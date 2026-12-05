@@ -3,10 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentSellerProfile } from "@/lib/auth";
 import { getSellerBalance } from "@/lib/wallet";
 import { Icon } from "@/components/ui/icon";
-import { PayoutButton } from "./payout-button";
-import { formatLKR } from "@/lib/pricing";
-
-const MIN_PAYOUT = 1000;
+import { formatLKR, MIN_PAYOUT } from "@/lib/pricing";
+import { formatDay, nextPayoutDay } from "@/lib/server/money";
 
 type Activity = {
   key: string;
@@ -25,8 +23,21 @@ export default async function EarningsPage() {
   const sellerId = seller?.id ?? "";
 
   const { held, available } = await getSellerBalance(supabase, sellerId);
-  const hasBank = Boolean(seller?.bank_account_number);
-  const canPayout = hasBank && seller?.nic_verified && available >= MIN_PAYOUT;
+  const { data: account } = await supabase
+    .from("seller_payout_accounts")
+    .select("bank_name, account_number, verified_at")
+    .eq("seller_id", sellerId)
+    .maybeSingle();
+  const hasBank = Boolean(account);
+  const payoutNote = !seller?.nic_verified
+    ? "Verify your NIC to get paid."
+    : !hasBank
+      ? "Add your bank account to get paid."
+      : !account?.verified_at
+        ? "We are checking your bank account name against your NIC."
+        : available >= MIN_PAYOUT
+          ? `Paid to your bank on ${formatDay(nextPayoutDay())}.`
+          : `Paid on Mondays and Thursdays once you have ${formatLKR(MIN_PAYOUT)} available.`;
 
   const { data: nextRelease } = await supabase
     .from("wallet_entries")
@@ -121,7 +132,9 @@ export default async function EarningsPage() {
           </p>
           <div className="mt-4 flex items-center gap-2">
             {hasBank && seller?.nic_verified ? (
-              <PayoutButton disabled={!canPayout} />
+              <span className="rounded-xl bg-white/15 px-3.5 py-3 text-xs font-bold text-[#E4D9FB]">
+                {payoutNote}
+              </span>
             ) : (
               <Link
                 href={seller?.nic_verified ? "/earnings/bank" : "/verify-nic"}
@@ -151,9 +164,9 @@ export default async function EarningsPage() {
           </span>
           <div className="flex-1">
             <p className="text-sm font-extrabold">
-              {seller?.bank_name} ···· {(seller?.bank_account_number ?? "").slice(-4)}
+              {account?.bank_name} ···· {(account?.account_number ?? "").slice(-4)}
             </p>
-            {seller?.nic_verified ? (
+            {account?.verified_at ? (
               <span className="mt-0.5 flex items-center gap-1 text-[11.5px] font-bold text-brand-text">
                 <Icon name="verified" filled className="text-[13px]" /> Name matches NIC
               </span>

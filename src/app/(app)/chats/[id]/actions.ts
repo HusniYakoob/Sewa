@@ -3,6 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { maskContactDetails } from "@/lib/contact-mask";
+import { cleanImage } from "@/lib/server/images";
+import { allow, TOO_MANY } from "@/lib/server/rate-limit";
 
 export interface MessageState {
   error?: string;
@@ -41,7 +44,25 @@ async function requireParticipant(supabase: Awaited<ReturnType<typeof createClie
     if (block) return null;
   }
 
-  return { userId: user.id, isBuyer, otherUserId };
+  return {
+    userId: user.id,
+    isBuyer,
+    otherUserId,
+    buyerId: convo.buyer_id as string,
+    sellerId: convo.seller_id as string,
+  };
+}
+
+/** True once this buyer and seller have a paid, accepted booking together. */
+async function pairHasPaidBooking(buyerId: string, sellerId: string): Promise<boolean> {
+  const { data } = await createAdminClient()
+    .from("bookings")
+    .select("id")
+    .eq("buyer_id", buyerId)
+    .eq("seller_id", sellerId)
+    .in("status", ["accepted", "arrived", "in_progress", "completed", "disputed"])
+    .limit(1);
+  return Boolean(data?.length);
 }
 
 /** Send a text message. Photo/location messages are inserted client-side after upload. */
@@ -49,18 +70,23 @@ export async function sendMessage(formData: FormData): Promise<MessageState> {
   const conversationId = String(formData.get("conversation_id") ?? "");
   const body = String(formData.get("body") ?? "").trim();
   if (!conversationId || !body) return { error: "Type a message." };
+  if (body.length > 2000) return { error: "This message is too long." };
 
   const supabase = await createClient();
   const ctx = await requireParticipant(supabase, conversationId);
   if (!ctx) return { error: "Not allowed." };
+  if (!(await allow(`msg:${ctx.userId}`, 30, 60))) return { error: TOO_MANY };
 
+  // Phone numbers, emails and chat-app links are hidden until the pair has a
+  // paid booking, so deals and payments stay protected on Sewa.
+  const text = (await pairHasPaidBooking(ctx.buyerId, ctx.sellerId)) ? body : maskContactDetails(body);
   const { error } = await supabase.from("messages").insert({
     conversation_id: conversationId,
     sender_id: ctx.userId,
     type: "text",
-    body,
+    body: text,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: "Something went wrong. Please try again." };
 
   await supabase
     .from("conversations")
@@ -110,43 +136,39 @@ export async function markConversationRead(conversationId: string): Promise<void
 }
 
 /**
- * Upload a chat photo server-side (same pattern as avatar upload — no
- * client-to-Supabase network dependency) and post it as a photo message.
+ * Post a photo in a chat. The server re-encodes it (removing location and
+ * camera data) and stores it in the private chat-photos bucket. People see it
+ * through /chats/photo/<message id>, which checks they are in the chat.
  */
 export async function sendPhotoMessage(formData: FormData): Promise<MessageState> {
   const conversationId = String(formData.get("conversation_id") ?? "");
-  const file = formData.get("file");
-  if (!conversationId || !(file instanceof File) || file.size === 0) {
-    return { error: "Choose a photo." };
-  }
-
+  if (!conversationId) return { error: "Choose a photo." };
   const supabase = await createClient();
   const ctx = await requireParticipant(supabase, conversationId);
   if (!ctx) return { error: "Not allowed." };
+  if (!(await allow(`upload:${ctx.userId}`, 30, 3600))) return { error: TOO_MANY };
+
+  const img = await cleanImage(formData.get("file"), 1600);
+  if (!img.ok) return { error: img.error };
 
   const admin = createAdminClient();
-  const ext = file.name.split(".").pop() || "jpg";
-  const path = `${ctx.userId}/${Date.now()}.${ext}`;
+  const path = `${conversationId}/${crypto.randomUUID()}.jpg`;
   const { error: upErr } = await admin.storage
     .from("chat-photos")
-    .upload(path, file, { contentType: file.type });
-  if (upErr) return { error: upErr.message };
+    .upload(path, img.data, { contentType: "image/jpeg" });
+  if (upErr) return { error: "The photo could not be sent. Please try again." };
 
-  const { data } = admin.storage.from("chat-photos").getPublicUrl(path);
-
-  const { error } = await supabase.from("messages").insert({
+  const { error } = await admin.from("messages").insert({
     conversation_id: conversationId,
     sender_id: ctx.userId,
     type: "photo",
-    photo_url: data.publicUrl,
+    photo_url: path,
   });
-  if (error) return { error: error.message };
-
-  await supabase
+  if (error) return { error: "The photo could not be sent. Please try again." };
+  await admin
     .from("conversations")
     .update({ updated_at: new Date().toISOString() })
     .eq("id", conversationId);
-
   revalidatePath(`/chats/${conversationId}`);
   return {};
 }

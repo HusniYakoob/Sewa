@@ -26,4 +26,7 @@ Written English, British spelling, no contractions, no idioms, no exclamation ma
 - Row-level security on every table; contact details hidden until a booking is paid, enforced in the database.
 - Fees: buyers 5%, sellers 10%, stored per seller so rates can change by setting.
 - Plans live in `docs/`. Record new decisions there in the same commit.
+- Security rules (migrations 0012 and 0013): browsers may change only harmless columns, enforced by database triggers and column grants; anything about money, trust or identity is written by the server with the service role after its own checks. Phone, email and bank details are never readable from the browser. Every uploaded photo goes through `cleanImage` on the server. New server actions validate input, check the caller, rate-limit with `allow()`, and never return raw database errors.
+- Before shipping a migration, run `supabase/tests/run.sh` against a local Postgres and add a check for each new rule to `supabase/tests/rules_test.sql`.
+- Setup steps for the owner live in `docs/SETUP_STEPS.md`.
 - Before pushing: type check, lint and production build.

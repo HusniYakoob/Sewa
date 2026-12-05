@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { isOn } from "@/lib/server/settings";
 import { getCurrentSellerProfile } from "@/lib/auth";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -36,6 +37,7 @@ export default async function ServicesPage() {
   ]);
 
   const services = (data ?? []) as unknown as Row[];
+  const boostsOn = await isOn("boosts");
   const limit = planData?.ad_limit ?? serviceLimitFor(false);
   const isFree = !planData?.key || planData.key === "starter";
   const atLimit = services.length >= limit;
@@ -118,9 +120,16 @@ export default async function ServicesPage() {
                   <span>{s.total_bookings} bookings</span>
                 </p>
               </div>
-              <span className="text-xs font-extrabold text-brand-text">
-                From {formatLKR(s.price)}
-              </span>
+              <div className="flex flex-col items-end gap-1.5">
+                <span className="text-xs font-extrabold text-brand-text">
+                  From {formatLKR(s.price)}
+                </span>
+                {boostsOn && s.status === "active" ? (
+                  <Link href={`/boost/${s.id}`} className="text-[11px] font-extrabold text-brand-text underline">
+                    Boost
+                  </Link>
+                ) : null}
+              </div>
             </div>
           ))
         )}

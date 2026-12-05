@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { createClient } from "@/lib/supabase/client";
+import { shrinkPhoto } from "@/lib/client-images";
 import { submitNic } from "./nic-actions";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
@@ -62,7 +62,7 @@ function DocCard({
   );
 }
 
-export function NicForm({ userId }: { userId: string }) {
+export function NicForm() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [fullName, setFullName] = useState("");
@@ -73,7 +73,7 @@ export function NicForm({ userId }: { userId: string }) {
   const nicInputRef = useRef<HTMLInputElement>(null);
   const selfieInputRef = useRef<HTMLInputElement>(null);
 
-  async function handle(formData: FormData) {
+  async function handle() {
     setError(null);
 
     if (!nicNumber.trim() || !fullName.trim() || !nicFile?.size || !selfieFile?.size) {
@@ -81,27 +81,14 @@ export function NicForm({ userId }: { userId: string }) {
       return;
     }
 
-    const supabase = createClient();
-    const stamp = Date.now();
-    const ext = (f: File) => f.name.split(".").pop() || "jpg";
-    const nicPath = `${userId}/nic-${stamp}.${ext(nicFile)}`;
-    const selfiePath = `${userId}/selfie-${stamp}.${ext(selfieFile)}`;
-
-    const u1 = await supabase.storage
-      .from("nic-documents")
-      .upload(nicPath, nicFile, { upsert: true });
-    if (u1.error) return setError(u1.error.message);
-    const u2 = await supabase.storage
-      .from("nic-documents")
-      .upload(selfiePath, selfieFile, { upsert: true });
-    if (u2.error) return setError(u2.error.message);
-
+    // Photos are shrunk here and cleaned again on the server, which stores
+    // them privately. The NIC number itself is never stored.
     const payload = new FormData();
     payload.set("nic_number", nicNumber);
     payload.set("full_name", fullName);
     payload.set("date_of_birth", dob);
-    payload.set("document_url", nicPath);
-    payload.set("selfie_url", selfiePath);
+    payload.set("nic_photo", await shrinkPhoto(nicFile, 2000));
+    payload.set("selfie_photo", await shrinkPhoto(selfieFile, 1600));
 
     const res = await submitNic({}, payload);
     if (res.error) setError(res.error);
@@ -121,7 +108,7 @@ export function NicForm({ userId }: { userId: string }) {
     <form action={handle} className="px-[22px] pt-5">
       <h1 className="text-[26px] font-extrabold tracking-tight">Verify your identity</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        We check every pro against their NIC. It stays encrypted and is never shared.
+        We check every pro against their NIC. Your photos are deleted after the check.
       </p>
 
       <label className="mb-1.5 mt-5 block text-[12.5px] font-bold text-muted-foreground">
@@ -183,7 +170,8 @@ export function NicForm({ userId }: { userId: string }) {
       <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-brand-tint p-3.5">
         <Icon name="shield" filled className="mt-0.5 text-lg text-brand-text" />
         <span className="text-xs leading-relaxed">
-          Your documents are stored privately, and seen only by our verification team.
+          Your photos are seen only by our verification team and deleted once we have checked
+          them. We keep only the last 4 digits of your NIC number.
         </span>
       </div>
 

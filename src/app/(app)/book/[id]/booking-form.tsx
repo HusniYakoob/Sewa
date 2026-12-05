@@ -48,6 +48,7 @@ export function BookingForm({
   sellerVerified,
   sellerRating,
   sellerReviews,
+  companyName = null,
 }: {
   serviceId: string;
   title: string;
@@ -59,12 +60,14 @@ export function BookingForm({
   sellerVerified: boolean;
   sellerRating: number;
   sellerReviews: number;
+  companyName?: string | null;
 }) {
   const [step, setStep] = useState<"schedule" | "review">("schedule");
   const [monthOffset, setMonthOffset] = useState(0);
   const [date, setDate] = useState<Date | null>(null);
   const [time, setTime] = useState<string | null>(null);
   const [location, setLocation] = useState(area ?? "");
+  const [forCompany, setForCompany] = useState(Boolean(companyName));
   const [state, action, pending] = useActionState<BookingState, FormData>(
     createBooking,
     {},
@@ -107,6 +110,7 @@ export function BookingForm({
         <input type="hidden" name="date" value={isoDate} />
         <input type="hidden" name="time" value={time24} />
         <input type="hidden" name="location" value={location} />
+        {companyName ? <input type="hidden" name="for_company" value={forCompany ? "on" : ""} /> : null}
 
         <div className="flex items-center gap-3">
           <button
@@ -117,7 +121,7 @@ export function BookingForm({
           >
             <Icon name="arrow_back" />
           </button>
-          <p className="flex-1 text-[17px] font-extrabold">Review &amp; request</p>
+          <p className="flex-1 text-[17px] font-extrabold">Review and Pay</p>
           <span className="text-xs font-extrabold text-brand-text">3 / 3</span>
         </div>
 
@@ -198,8 +202,9 @@ export function BookingForm({
             <div className="mt-3 flex items-start gap-2 rounded-xl bg-brand-tint p-3">
               <Icon name="info" filled className="mt-0.5 text-base text-brand-text" />
               <span className="text-xs leading-relaxed">
-                You won&rsquo;t be charged yet — {sellerName.split(" ")[0]} confirms first, then
-                your card is charged and payment is held safely until the job is done.
+                You pay now and Sewa holds the payment safely. {sellerName.split(" ")[0]} has 24
+                hours to accept. If they do not, or if they decline, you get a full refund
+                automatically.
               </span>
             </div>
           </div>
@@ -231,6 +236,23 @@ export function BookingForm({
             </div>
           ) : null}
 
+          {companyName ? (
+            <label className="mt-3 flex cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] border-border bg-surface p-4">
+              <input
+                type="checkbox"
+                checked={forCompany}
+                onChange={(e) => setForCompany(e.target.checked)}
+                className="h-5 w-5 accent-[var(--brand)]"
+              />
+              <span className="flex-1 text-[13px]">
+                <span className="block font-extrabold">Book for {companyName}</span>
+                <span className="text-xs text-muted-foreground">
+                  Shown on your company&rsquo;s monthly statement.
+                </span>
+              </span>
+            </label>
+          ) : null}
+
           {state.error ? (
             <p className="mt-3 flex items-center gap-1.5 text-sm text-danger">
               <Icon name="error" className="text-base" />
@@ -245,12 +267,12 @@ export function BookingForm({
             disabled={pending}
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_12px_26px_rgba(131,77,251,.35)] transition active:scale-[.97] disabled:opacity-60"
           >
-            <Icon name="send" className="text-lg" />
-            {pending ? "Sending…" : "Send booking request"}
+            <Icon name="lock" className="text-lg" />
+            {pending ? "Please Wait" : `Continue to Pay ${formatLKR(fees.totalCharged)}`}
           </button>
           <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
-            Your card is only charged if {sellerName.split(" ")[0]} confirms. By continuing you
-            agree to Sewa&rsquo;s Terms and the cancellation policy above.
+            Full refund if {sellerName.split(" ")[0]} does not accept. By continuing you agree to
+            Sewa&rsquo;s Terms and the cancellation policy above.
           </p>
         </div>
       </form>

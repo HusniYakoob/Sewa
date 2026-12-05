@@ -1,117 +1,316 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { redirect } from "next/navigation";
+import { requireAdmin, audit, isUuid, round2 } from "@/lib/server/guards";
+import { moneyView } from "@/lib/server/money";
+import type { SettingKey } from "@/lib/supabase/types";
 
-/** Confirm the caller is an admin, then hand back a service-role client. */
-async function requireAdmin() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-  const { data } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-  if ((data as { role?: string } | null)?.role !== "admin") return null;
-  return { admin: createAdminClient(), adminId: user.id };
-}
+/**
+ * Admin console actions. Every one:
+ *   1. checks the caller is an admin (requireAdmin),
+ *   2. validates its input,
+ *   3. only moves a row from the state it expects (so double clicks and
+ *      two admins at once cannot apply something twice),
+ *   4. writes an audit log line.
+ * Actions that move money or ban people need the admin to type a word.
+ */
 
-async function logAction(
-  admin: ReturnType<typeof createAdminClient>,
-  adminId: string,
-  action: string,
-  entityType: string,
-  entityId: string,
-) {
-  await admin.from("audit_logs").insert({
-    admin_id: adminId,
-    action,
-    entity_type: entityType,
-    entity_id: entityId,
-  });
-}
+type Ctx = NonNullable<Awaited<ReturnType<typeof requireAdmin>>>;
 
-/** Approve a pending payout (ready for the bank transfer). */
-export async function approvePayout(formData: FormData) {
+async function ctxOrBack(): Promise<Ctx> {
   const ctx = await requireAdmin();
-  if (!ctx) return;
-  const id = String(formData.get("payout_id") ?? "");
-  await ctx.admin
-    .from("payouts")
-    .update({
-      status: "approved",
-      approved_by: ctx.adminId,
-      approved_at: new Date().toISOString(),
-    })
-    .eq("id", id)
-    .eq("status", "pending");
-  await logAction(ctx.admin, ctx.adminId, "approved_payout", "payout", id);
+  if (!ctx) redirect("/home");
+  return ctx;
+}
+
+function str(formData: FormData, key: string, max = 500): string {
+  return String(formData.get(key) ?? "").trim().slice(0, max);
+}
+
+function back(path: string, msg?: string): never {
+  redirect(msg ? `${path}?msg=${encodeURIComponent(msg)}` : path);
+}
+
+function confirmed(formData: FormData, word: string): boolean {
+  return str(formData, "confirm", 20).toUpperCase() === word;
+}
+
+// ---------------------------------------------------------------------------
+// Payouts
+// ---------------------------------------------------------------------------
+
+/** Create a payout run for every seller who can be paid now. */
+export async function createPayoutRun(formData: FormData) {
+  const ctx = await ctxOrBack();
+  if (!confirmed(formData, "RUN")) back("/admin/payouts", "Type RUN to create the payout run.");
+  const { data, error } = await ctx.admin.rpc("create_payout_run", { p_admin: ctx.adminId });
+  if (error) back("/admin/payouts", "The payout run could not be created.");
+  if (!data) back("/admin/payouts", "Nobody is due a payout right now.");
+  await audit(ctx.admin, ctx.adminId, "created_payout_run", "payout_run", data as string);
   revalidatePath("/admin/payouts");
+  back(`/admin/payouts/${data}`);
 }
 
-/** Mark an approved payout as paid after the bank transfer is done. */
-export async function markPayoutPaid(formData: FormData) {
-  const ctx = await requireAdmin();
-  if (!ctx) return;
-  const id = String(formData.get("payout_id") ?? "");
+/** After the bank file is processed: every payout in the run is paid. */
+export async function markRunPaid(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const runId = str(formData, "run_id", 40);
+  const reference = str(formData, "bank_reference", 100);
+  if (!isUuid(runId)) back("/admin/payouts");
+  if (!reference) back(`/admin/payouts/${runId}`, "Enter the bank reference first.");
+  if (!confirmed(formData, "PAID")) back(`/admin/payouts/${runId}`, "Type PAID to confirm.");
+  const now = new Date().toISOString();
+  const { data: run } = await ctx.admin
+    .from("payout_runs")
+    .update({ status: "paid", bank_reference: reference, paid_at: now, paid_by: ctx.adminId })
+    .eq("id", runId)
+    .eq("status", "open")
+    .select("id");
+  if (!run?.length) back(`/admin/payouts/${runId}`, "This run is not open.");
   await ctx.admin
     .from("payouts")
-    .update({ status: "completed", processed_at: new Date().toISOString() })
-    .eq("id", id)
+    .update({ status: "completed", processed_at: now, bank_reference: reference })
+    .eq("run_id", runId)
     .in("status", ["approved", "processing"]);
-  await logAction(ctx.admin, ctx.adminId, "completed_payout", "payout", id);
+  await audit(ctx.admin, ctx.adminId, "paid_payout_run", "payout_run", runId, { note: reference });
   revalidatePath("/admin/payouts");
+  back(`/admin/payouts/${runId}`, "Run marked paid.");
 }
 
-/** Reject a payout, which frees the reserved balance back to the seller. */
-export async function rejectPayout(formData: FormData) {
-  const ctx = await requireAdmin();
-  if (!ctx) return;
-  const id = String(formData.get("payout_id") ?? "");
-  const reason = String(formData.get("reason") ?? "Rejected by admin");
+/** One transfer in a run bounced: mark it failed; the balance returns to the seller. */
+export async function markPayoutFailed(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const id = str(formData, "payout_id", 40);
+  const runId = str(formData, "run_id", 40);
+  const reason = str(formData, "reason", 200) || "Bank transfer failed";
+  if (!isUuid(id)) back("/admin/payouts");
   await ctx.admin
     .from("payouts")
     .update({ status: "failed", failure_reason: reason })
     .eq("id", id)
-    .in("status", ["pending", "approved"]);
-  await logAction(ctx.admin, ctx.adminId, "rejected_payout", "payout", id);
+    .in("status", ["approved", "processing", "completed"]);
+  await audit(ctx.admin, ctx.adminId, "failed_payout", "payout", id, { note: reason });
   revalidatePath("/admin/payouts");
+  back(isUuid(runId) ? `/admin/payouts/${runId}` : "/admin/payouts", "Payout marked failed.");
 }
 
-/** Approve a NIC submission: marks it verified and flips the seller flag. */
-export async function approveNic(formData: FormData) {
-  const ctx = await requireAdmin();
-  if (!ctx) return;
-  const userId = String(formData.get("user_id") ?? "");
+/** The bank account name matches the NIC name: payouts may go to it. */
+export async function verifyPayoutAccount(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const sellerId = str(formData, "seller_id", 40);
+  if (!isUuid(sellerId)) back("/admin/payouts");
+  await ctx.admin
+    .from("seller_payout_accounts")
+    .update({ verified_at: new Date().toISOString(), verified_by: ctx.adminId })
+    .eq("seller_id", sellerId);
+  await audit(ctx.admin, ctx.adminId, "verified_payout_account", "seller_profile", sellerId);
+  revalidatePath("/admin/payouts");
+  back("/admin/payouts", "Account checked.");
+}
+
+// ---------------------------------------------------------------------------
+// Refunds and disputes
+// ---------------------------------------------------------------------------
+
+/** A refund has been sent back through PayHere. */
+export async function markRefundSent(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const id = str(formData, "refund_id", 40);
+  const reference = str(formData, "reference", 100);
+  if (!isUuid(id)) back("/admin/refunds");
+  if (!reference) back("/admin/refunds", "Enter the PayHere refund reference.");
   const now = new Date().toISOString();
+  const { data: rows } = await ctx.admin
+    .from("refunds")
+    .update({
+      status: "completed",
+      processed_at: now,
+      sent_at: now,
+      sent_by: ctx.adminId,
+      sent_reference: reference,
+      payhere_refund_id: reference,
+    })
+    .eq("id", id)
+    .in("status", ["approved", "processing"])
+    .select("payment_id, amount");
+  const refund = rows?.[0] as { payment_id: string; amount: number } | undefined;
+  if (refund) {
+    const { data: pay } = await ctx.admin
+      .from("payments")
+      .select("amount")
+      .eq("id", refund.payment_id)
+      .maybeSingle();
+    const full = Number(refund.amount) >= Number(pay?.amount ?? 0);
+    await ctx.admin
+      .from("payments")
+      .update({ status: full ? "refunded" : "partially_refunded", escrow_status: "refunded" })
+      .eq("id", refund.payment_id);
+  }
+  await audit(ctx.admin, ctx.adminId, "sent_refund", "refund", id, { note: reference });
+  revalidatePath("/admin/refunds");
+  revalidatePath("/admin");
+  back("/admin/refunds", "Refund marked sent.");
+}
+
+/**
+ * Decide a dispute. "Refund" approves a refund of the amount entered (full by
+ * default) and takes the seller's earning back in proportion; "Reject" closes
+ * it and the seller's payment is released as normal.
+ */
+export async function decideDispute(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const id = str(formData, "refund_id", 40);
+  const decision = str(formData, "decision", 10);
+  const note = str(formData, "note", 500);
+  if (!isUuid(id)) back("/admin/refunds");
+
+  const { data: rRow } = await ctx.admin
+    .from("refunds")
+    .select("id, amount, payment_id, booking_id, status")
+    .eq("id", id)
+    .maybeSingle();
+  const refund = rRow as { amount: number; payment_id: string; booking_id: string; status: string } | null;
+  if (!refund || refund.status !== "pending") back("/admin/refunds", "This dispute is already decided.");
+
+  const now = new Date().toISOString();
+  if (decision === "reject") {
+    await ctx.admin
+      .from("refunds")
+      .update({ status: "rejected", approved_by: ctx.adminId, approved_at: now, approval_notes: note || null })
+      .eq("id", id)
+      .eq("status", "pending");
+    await ctx.admin.from("bookings").update({ status: "completed" }).eq("id", refund.booking_id).eq("status", "disputed");
+    await audit(ctx.admin, ctx.adminId, "rejected_dispute", "refund", id, { note });
+    revalidatePath("/admin/refunds");
+    back("/admin/refunds", "Dispute closed without a refund.");
+  }
+
+  const requested = Number(str(formData, "amount", 20) || refund.amount);
+  const amount = round2(Math.min(Math.max(requested, 0), Number(refund.amount)));
+  if (!(amount > 0)) back("/admin/refunds", "Enter a refund amount.");
+
+  const { data: bk } = await ctx.admin
+    .from("bookings")
+    .select("seller_id, total_charged, seller_net")
+    .eq("id", refund.booking_id)
+    .maybeSingle();
+  const booking = bk as { seller_id: string; total_charged: number; seller_net: number } | null;
+
+  await ctx.admin
+    .from("refunds")
+    .update({ status: "approved", amount, approved_by: ctx.adminId, approved_at: now, approval_notes: note || null })
+    .eq("id", id)
+    .eq("status", "pending");
+
+  // Take back the seller's share in proportion to the refund.
+  if (booking) {
+    const { data: earning } = await ctx.admin
+      .from("wallet_entries")
+      .select("id")
+      .eq("booking_id", refund.booking_id)
+      .eq("type", "earning")
+      .maybeSingle();
+    if (earning) {
+      const share = round2(Number(booking.seller_net) * (amount / Number(booking.total_charged)));
+      if (share > 0) {
+        await ctx.admin.from("wallet_entries").insert({
+          seller_id: booking.seller_id,
+          booking_id: refund.booking_id,
+          type: "refund_clawback",
+          amount: share,
+          status: "available",
+          available_at: now,
+          note: "Refund after a dispute",
+        });
+      }
+    }
+  }
+  await ctx.admin.from("bookings").update({ status: "completed" }).eq("id", refund.booking_id).eq("status", "disputed");
+  await audit(ctx.admin, ctx.adminId, "approved_dispute", "refund", id, { changes: { amount }, note });
+  revalidatePath("/admin/refunds");
+  back("/admin/refunds", "Refund approved. Send it in PayHere, then mark it sent.");
+}
+
+// ---------------------------------------------------------------------------
+// Money
+// ---------------------------------------------------------------------------
+
+/** Record profit moved from the Half Motion account to the owner. */
+export async function recordProfitTransfer(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const amount = round2(Number(str(formData, "amount", 20)));
+  const reference = str(formData, "bank_reference", 100);
+  const note = str(formData, "note", 200);
+  if (!(amount > 0)) back("/admin", "Enter an amount.");
+  if (!confirmed(formData, "MOVE")) back("/admin", "Type MOVE to confirm.");
+  const view = await moneyView(ctx.admin);
+  if (amount > view.profitReady) {
+    back("/admin", "That is more than the profit ready to move.");
+  }
+  const { data } = await ctx.admin
+    .from("profit_transfers")
+    .insert({ amount, bank_reference: reference || null, note: note || null, created_by: ctx.adminId })
+    .select("id")
+    .single();
+  await audit(ctx.admin, ctx.adminId, "recorded_profit_transfer", "profit_transfer", data?.id ?? null, {
+    changes: { amount },
+    note: reference,
+  });
+  revalidatePath("/admin");
+  back("/admin", "Transfer recorded.");
+}
+
+// ---------------------------------------------------------------------------
+// NIC
+// ---------------------------------------------------------------------------
+
+async function deleteNicPhotos(ctx: Ctx, userId: string) {
+  const { data } = await ctx.admin
+    .from("nic_verifications")
+    .select("document_url, selfie_url")
+    .eq("user_id", userId)
+    .maybeSingle();
+  const paths = [data?.document_url, data?.selfie_url].filter(Boolean) as string[];
+  if (paths.length) await ctx.admin.storage.from("nic-documents").remove(paths);
   await ctx.admin
     .from("nic_verifications")
-    .update({
-      status: "approved",
-      reviewed_by: ctx.adminId,
-      reviewed_at: now,
-      rejection_reason: null,
-    })
+    .update({ document_url: null, selfie_url: null, documents_deleted_at: new Date().toISOString() })
     .eq("user_id", userId);
-  await ctx.admin
-    .from("seller_profiles")
-    .update({ nic_verified: true, nic_verified_at: now })
-    .eq("user_id", userId);
-  await logAction(ctx.admin, ctx.adminId, "approved_nic", "nic", userId);
-  revalidatePath("/admin/nic");
 }
 
-/** Reject a NIC submission with a reason. */
+/** Approve a NIC: the seller is verified and the photos are deleted. */
+export async function approveNic(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const userId = str(formData, "user_id", 40);
+  if (!isUuid(userId)) back("/admin/nic");
+  const now = new Date().toISOString();
+  const { data: rows } = await ctx.admin
+    .from("nic_verifications")
+    .update({ status: "approved", reviewed_by: ctx.adminId, reviewed_at: now, rejection_reason: null })
+    .eq("user_id", userId)
+    .eq("status", "pending")
+    .select("user_id");
+  if (!rows?.length) back("/admin/nic", "This submission was already reviewed.");
+  const { data: sp } = await ctx.admin
+    .from("seller_profiles")
+    .update({ nic_verified: true, nic_verified_at: now })
+    .eq("user_id", userId)
+    .select("id");
+  if (sp?.[0]) await ctx.admin.rpc("refresh_seller_rank", { p_seller: sp[0].id });
+  await deleteNicPhotos(ctx, userId);
+  await audit(ctx.admin, ctx.adminId, "approved_nic", "profile", userId);
+  revalidatePath("/admin/nic");
+  back("/admin/nic", "Approved. The photos have been deleted.");
+}
+
+/** Reject a NIC with a reason; the photos are deleted and the seller may resubmit. */
 export async function rejectNic(formData: FormData) {
-  const ctx = await requireAdmin();
-  if (!ctx) return;
-  const userId = String(formData.get("user_id") ?? "");
-  const reason = String(formData.get("reason") ?? "Not verifiable");
-  await ctx.admin
+  const ctx = await ctxOrBack();
+  const userId = str(formData, "user_id", 40);
+  const reason = str(formData, "reason", 300) || "The photos could not be verified.";
+  if (!isUuid(userId)) back("/admin/nic");
+  const { data: rows } = await ctx.admin
     .from("nic_verifications")
     .update({
       status: "rejected",
@@ -119,127 +318,198 @@ export async function rejectNic(formData: FormData) {
       reviewed_at: new Date().toISOString(),
       rejection_reason: reason,
     })
-    .eq("user_id", userId);
-  await ctx.admin
-    .from("seller_profiles")
-    .update({ nic_verified: false })
-    .eq("user_id", userId);
-  await logAction(ctx.admin, ctx.adminId, "rejected_nic", "nic", userId);
+    .eq("user_id", userId)
+    .eq("status", "pending")
+    .select("user_id");
+  if (!rows?.length) back("/admin/nic", "This submission was already reviewed.");
+  await ctx.admin.from("seller_profiles").update({ nic_verified: false }).eq("user_id", userId);
+  await deleteNicPhotos(ctx, userId);
+  await audit(ctx.admin, ctx.adminId, "rejected_nic", "profile", userId, { note: reason });
   revalidatePath("/admin/nic");
+  back("/admin/nic", "Rejected. The photos have been deleted.");
 }
 
-/** Approve a refund: refund the payment and claw back the seller's earning. */
-export async function approveRefund(formData: FormData) {
-  const ctx = await requireAdmin();
-  if (!ctx) return;
-  const id = String(formData.get("refund_id") ?? "");
-  const { data: rRow } = await ctx.admin
-    .from("refunds")
-    .select("id, amount, payment_id, booking_id, status")
-    .eq("id", id)
-    .maybeSingle();
-  const refund = rRow as {
-    amount: number;
-    payment_id: string;
-    booking_id: string;
-    status: string;
-  } | null;
-  if (!refund || refund.status !== "pending") return;
+// ---------------------------------------------------------------------------
+// Sellers
+// ---------------------------------------------------------------------------
 
-  const now = new Date().toISOString();
-
-  const { data: pRow } = await ctx.admin
-    .from("payments")
-    .select("amount")
-    .eq("id", refund.payment_id)
-    .maybeSingle();
-  const paymentAmount = Number((pRow as { amount: number } | null)?.amount ?? 0);
-  const fully = Number(refund.amount) >= paymentAmount;
-  await ctx.admin
-    .from("payments")
-    .update({
-      status: fully ? "refunded" : "partially_refunded",
-      escrow_status: "refunded",
-    })
-    .eq("id", refund.payment_id);
-
-  // If the seller was already credited for this job, reverse it.
-  const { data: earning } = await ctx.admin
-    .from("wallet_entries")
-    .select("amount")
-    .eq("booking_id", refund.booking_id)
-    .eq("type", "earning")
-    .maybeSingle();
-  if (earning) {
-    const { data: bk } = await ctx.admin
-      .from("bookings")
-      .select("seller_id")
-      .eq("id", refund.booking_id)
-      .maybeSingle();
-    await ctx.admin.from("wallet_entries").insert({
-      seller_id: (bk as { seller_id: string }).seller_id,
-      booking_id: refund.booking_id,
-      type: "refund_clawback",
-      amount: Number((earning as { amount: number }).amount),
-      status: "available",
-      available_at: now,
-      note: "Refund clawback",
-    });
-  }
-
-  await ctx.admin
-    .from("refunds")
-    .update({
-      status: "completed",
-      approved_by: ctx.adminId,
-      approved_at: now,
-      processed_at: now,
-    })
-    .eq("id", id);
-  await logAction(ctx.admin, ctx.adminId, "approved_refund", "refund", id);
-  revalidatePath("/admin/refunds");
-  revalidatePath("/earnings");
-}
-
-/** Flip a seller's Pro status (raises their listing limit from 3 to 10). */
-/** Set a seller's plan directly (comp upgrades, support overrides). */
+/** Set a seller's plan directly (support overrides). */
 export async function setSellerPlan(formData: FormData) {
-  const ctx = await requireAdmin();
-  if (!ctx) return;
-  const sellerId = String(formData.get("seller_id") ?? "");
-  const planKey = String(formData.get("plan_key") ?? "");
-
+  const ctx = await ctxOrBack();
+  const sellerId = str(formData, "seller_id", 40);
+  const planKey = str(formData, "plan_key", 20);
+  if (!isUuid(sellerId)) back("/admin/sellers");
   const { data: plan } = await ctx.admin
     .from("plans")
     .select("id, commission_rate")
     .eq("key", planKey)
     .maybeSingle();
-  if (!plan) return;
-
+  if (!plan) back("/admin/sellers");
   await ctx.admin
     .from("seller_profiles")
-    .update({ plan_id: plan.id, commission_rate: plan.commission_rate })
+    .update({ plan_id: plan.id, commission_rate: plan.commission_rate, is_pro: planKey !== "starter" })
     .eq("id", sellerId);
-  await logAction(ctx.admin, ctx.adminId, `set_plan_${planKey}`, "seller_profile", sellerId);
+  await audit(ctx.admin, ctx.adminId, "set_plan", "seller_profile", sellerId, { changes: { plan: planKey } });
   revalidatePath("/admin/sellers");
+  back("/admin/sellers", "Plan updated.");
 }
 
-/** Reject a refund request. */
-export async function rejectRefund(formData: FormData) {
-  const ctx = await requireAdmin();
-  if (!ctx) return;
-  const id = String(formData.get("refund_id") ?? "");
-  const reason = String(formData.get("reason") ?? "Rejected");
+/** Pause or restore a seller. Paused sellers' ads are hidden and they cannot accept jobs. */
+export async function setSellerSuspended(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const sellerId = str(formData, "seller_id", 40);
+  const suspend = str(formData, "suspend", 5) === "1";
+  const reason = str(formData, "reason", 300);
+  if (!isUuid(sellerId)) back("/admin/sellers");
   await ctx.admin
-    .from("refunds")
+    .from("seller_profiles")
+    .update({ suspended: suspend, suspended_reason: suspend ? reason || "Paused by Sewa" : null })
+    .eq("id", sellerId);
+  await audit(ctx.admin, ctx.adminId, suspend ? "suspended_seller" : "restored_seller", "seller_profile", sellerId, {
+    note: reason,
+  });
+  revalidatePath("/admin/sellers");
+  back("/admin/sellers", suspend ? "Seller paused." : "Seller restored.");
+}
+
+/** Remove a strike given in error. */
+export async function removeStrike(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const strikeId = str(formData, "strike_id", 40);
+  const note = str(formData, "note", 300) || "Removed by admin";
+  if (!isUuid(strikeId)) back("/admin/sellers");
+  const { data } = await ctx.admin
+    .from("seller_strikes")
+    .update({ removed_at: new Date().toISOString(), removed_by: ctx.adminId, removed_note: note })
+    .eq("id", strikeId)
+    .is("removed_at", null)
+    .select("seller_id");
+  if (data?.[0]) await ctx.admin.rpc("recount_seller_strikes", { p_seller: data[0].seller_id });
+  await audit(ctx.admin, ctx.adminId, "removed_strike", "seller_strike", strikeId, { note });
+  revalidatePath("/admin/sellers");
+  back("/admin/sellers", "Strike removed.");
+}
+
+/** Ban a person: their NIC hash is blocked for good and their seller account paused. */
+export async function banByNic(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const userId = str(formData, "user_id", 40);
+  const reason = str(formData, "reason", 300);
+  if (!isUuid(userId)) back("/admin/sellers");
+  if (!reason) back("/admin/sellers", "Enter a reason for the ban.");
+  if (!confirmed(formData, "BAN")) back("/admin/sellers", "Type BAN to confirm.");
+  const { data: nic } = await ctx.admin
+    .from("nic_verifications")
+    .select("nic_hash")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!nic?.nic_hash) back("/admin/sellers", "This person has no NIC on record.");
+  await ctx.admin
+    .from("banned_nics")
+    .upsert({ nic_hash: nic.nic_hash, reason, banned_by: ctx.adminId }, { onConflict: "nic_hash" });
+  await ctx.admin
+    .from("seller_profiles")
+    .update({ suspended: true, suspended_reason: "Banned" })
+    .eq("user_id", userId);
+  await ctx.admin.from("services").update({ status: "paused" }).in(
+    "seller_id",
+    ((await ctx.admin.from("seller_profiles").select("id").eq("user_id", userId)).data ?? []).map(
+      (r: { id: string }) => r.id,
+    ),
+  );
+  await audit(ctx.admin, ctx.adminId, "banned_nic", "profile", userId, { note: reason });
+  revalidatePath("/admin/sellers");
+  back("/admin/sellers", "Banned.");
+}
+
+// ---------------------------------------------------------------------------
+// Switches, prices, boosts, companies
+// ---------------------------------------------------------------------------
+
+const SETTING_KEYS: SettingKey[] = [
+  "signups",
+  "bookings",
+  "payments",
+  "boosts",
+  "pro_plans",
+  "corporate",
+  "maintenance",
+];
+
+export async function setSwitch(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const key = str(formData, "key", 20) as SettingKey;
+  const enabled = str(formData, "enabled", 5) === "1";
+  if (!SETTING_KEYS.includes(key)) back("/admin/settings");
+  if (key === "maintenance" && enabled && !confirmed(formData, "PAUSE")) {
+    back("/admin/settings", "Type PAUSE to turn on maintenance.");
+  }
+  await ctx.admin
+    .from("app_settings")
+    .upsert({ key, enabled, updated_at: new Date().toISOString(), updated_by: ctx.adminId }, { onConflict: "key" });
+  await audit(ctx.admin, ctx.adminId, `switch_${key}_${enabled ? "on" : "off"}`, "app_setting", null);
+  revalidatePath("/", "layout");
+  back("/admin/settings", "Saved.");
+}
+
+export async function savePriceGuide(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const categoryId = str(formData, "category_id", 40);
+  const subRaw = str(formData, "subcategory_id", 40);
+  const subcategoryId = isUuid(subRaw) ? subRaw : null;
+  const low = round2(Number(str(formData, "low", 20)));
+  const high = round2(Number(str(formData, "high", 20)));
+  if (!isUuid(categoryId)) back("/admin/prices");
+  if (!(low > 0) || !(high > low)) back("/admin/prices", "High must be more than Low, and both above zero.");
+
+  let q = ctx.admin.from("price_guides").select("id").eq("category_id", categoryId);
+  q = subcategoryId ? q.eq("subcategory_id", subcategoryId) : q.is("subcategory_id", null);
+  const { data: existing } = await q.maybeSingle();
+  const row = { category_id: categoryId, subcategory_id: subcategoryId, low, high, updated_by: ctx.adminId, updated_at: new Date().toISOString() };
+  if (existing) await ctx.admin.from("price_guides").update(row).eq("id", existing.id);
+  else await ctx.admin.from("price_guides").insert(row);
+  await audit(ctx.admin, ctx.adminId, "saved_price_guide", "category", categoryId, { changes: { low, high, subcategoryId } });
+  revalidatePath("/admin/prices");
+  back("/admin/prices", "Saved.");
+}
+
+export async function saveBoostOption(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const id = str(formData, "id", 40);
+  const days = Math.round(Number(str(formData, "days", 5)));
+  const price = round2(Number(str(formData, "price_lkr", 20)));
+  const active = str(formData, "active", 5) === "1";
+  if (!(days >= 1 && days <= 60) || !(price > 0)) back("/admin/boosts", "Enter 1 to 60 days and a price.");
+  if (isUuid(id)) {
+    await ctx.admin.from("boost_options").update({ days, price_lkr: price, active }).eq("id", id);
+  } else {
+    await ctx.admin.from("boost_options").insert({ days, price_lkr: price, active, sort_order: days });
+  }
+  await audit(ctx.admin, ctx.adminId, "saved_boost_option", "boost_option", isUuid(id) ? id : null, {
+    changes: { days, price, active },
+  });
+  revalidatePath("/admin/boosts");
+  back("/admin/boosts", "Saved.");
+}
+
+export async function decideCompany(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const id = str(formData, "company_id", 40);
+  const decision = str(formData, "decision", 10);
+  const reason = str(formData, "reason", 300);
+  if (!isUuid(id)) back("/admin/companies");
+  const status =
+    decision === "approve" ? "approved" : decision === "suspend" ? "suspended" : "rejected";
+  await ctx.admin
+    .from("companies")
     .update({
-      status: "rejected",
-      approved_by: ctx.adminId,
-      approved_at: new Date().toISOString(),
-      approval_notes: reason,
+      status,
+      rejection_reason: status === "approved" ? null : reason || null,
+      reviewed_by: ctx.adminId,
+      reviewed_at: new Date().toISOString(),
     })
-    .eq("id", id)
-    .eq("status", "pending");
-  await logAction(ctx.admin, ctx.adminId, "rejected_refund", "refund", id);
-  revalidatePath("/admin/refunds");
+    .eq("id", id);
+  await audit(ctx.admin, ctx.adminId, `company_${status}`, "company", id, { note: reason });
+  revalidatePath("/admin/companies");
+  back("/admin/companies", "Saved.");
 }

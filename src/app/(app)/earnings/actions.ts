@@ -1,96 +1,50 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { getSellerBalance } from "@/lib/wallet";
+import { getCurrentSellerProfile } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { allow, TOO_MANY } from "@/lib/server/rate-limit";
 
 export interface EarningsState {
   error?: string;
   ok?: boolean;
 }
 
-const MIN_PAYOUT = 1000;
-
-async function currentSeller() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { supabase, error: "You are signed out." as const };
-  const { data } = await supabase
-    .from("seller_profiles")
-    .select("*")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  const seller = data as Record<string, unknown> | null;
-  if (!seller) return { supabase, error: "Seller profile not found." as const };
-  return { supabase, seller };
-}
-
-/** Save the seller's payout bank details. */
+/**
+ * Save the seller's payout bank account. Bank details live in their own
+ * private table (owner and admin only). Any change clears the admin's name
+ * check, so payouts pause until the new account is checked against the NIC.
+ * Payouts are sent by Sewa on Mondays and Thursdays; sellers do not request them.
+ */
 export async function updateBankDetails(
   _prev: EarningsState,
   formData: FormData,
 ): Promise<EarningsState> {
   const name = String(formData.get("bank_account_name") ?? "").trim();
-  const number = String(formData.get("bank_account_number") ?? "").trim();
+  const number = String(formData.get("bank_account_number") ?? "").replace(/[\s-]/g, "");
   const bank = String(formData.get("bank_name") ?? "").trim();
   const branch = String(formData.get("bank_branch") ?? "").trim();
 
-  if (!name || !number || !bank) {
-    return { error: "Account name, number and bank are required." };
+  if (!name || !number || !bank) return { error: "Account name, number and bank are required." };
+  if (name.length > 120 || bank.length > 80 || branch.length > 80) {
+    return { error: "Please shorten the details." };
   }
+  if (!/^\d{6,20}$/.test(number)) return { error: "Enter the account number using digits only." };
 
-  const res = await currentSeller();
-  if ("error" in res && res.error) return { error: res.error };
-  const { supabase, seller } = res as { supabase: Awaited<ReturnType<typeof createClient>>; seller: Record<string, unknown> };
+  const seller = await getCurrentSellerProfile();
+  if (!seller) return { error: "Seller profile not found." };
+  if (!(await allow(`bank:${seller.id}`, 5, 86400))) return { error: TOO_MANY };
 
-  const { error } = await supabase
-    .from("seller_profiles")
-    .update({
-      bank_account_name: name,
-      bank_account_number: number,
+  const { error } = await createAdminClient().from("seller_payout_accounts").upsert(
+    {
+      seller_id: seller.id,
+      account_name: name,
+      account_number: number,
       bank_name: bank,
-      bank_branch: branch || null,
-    })
-    .eq("id", seller.id as string);
-  if (error) return { error: error.message };
-
+      branch: branch || null,
+    },
+    { onConflict: "seller_id" },
+  );
+  if (error) return { error: "Your bank details could not be saved. Please try again." };
   redirect("/earnings");
-}
-
-/** Request a payout of the full available balance. */
-export async function requestPayout(
-  _prev: EarningsState,
-  _formData: FormData,
-): Promise<EarningsState> {
-  const res = await currentSeller();
-  if ("error" in res && res.error) return { error: res.error };
-  const { supabase, seller } = res as { supabase: Awaited<ReturnType<typeof createClient>>; seller: Record<string, unknown> };
-
-  if (!seller.nic_verified) {
-    return { error: "Verify your NIC before requesting a payout." };
-  }
-  if (!seller.bank_account_number) {
-    return { error: "Add your bank details first." };
-  }
-
-  const { available } = await getSellerBalance(supabase, seller.id as string);
-  if (available < MIN_PAYOUT) {
-    return { error: `Minimum payout is LKR ${MIN_PAYOUT.toLocaleString()}.` };
-  }
-
-  const { error } = await supabase.from("payouts").insert({
-    seller_id: seller.id as string,
-    amount: available,
-    status: "pending",
-    bank_account_name: seller.bank_account_name as string,
-    bank_account_number: seller.bank_account_number as string,
-    bank_name: seller.bank_name as string,
-  });
-  if (error) return { error: error.message };
-
-  revalidatePath("/earnings");
-  return { ok: true };
 }

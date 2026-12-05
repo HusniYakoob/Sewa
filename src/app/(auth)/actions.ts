@@ -2,6 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { allow, clientKey, TOO_MANY } from "@/lib/server/rate-limit";
+import { blockedBy, getSettings, PAUSED } from "@/lib/server/settings";
 import type { UserRole } from "@/lib/supabase/types";
 
 export interface AuthState {
@@ -18,6 +21,7 @@ export async function requestPasswordReset(
 ): Promise<AuthState> {
   const email = String(formData.get("email") ?? "").trim();
   if (!email) return { error: "Enter your email." };
+  if (!(await allow(`reset:${await clientKey()}`, 5, 3600))) return { error: TOO_MANY };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -63,10 +67,17 @@ export async function signIn(
   if (!email || !password) {
     return { error: "Enter your email and password." };
   }
+  const ip = await clientKey();
+  if (
+    !(await allow(`signin:${ip}`, 20, 900)) ||
+    !(await allow(`signin:${email.toLowerCase()}`, 10, 900))
+  ) {
+    return { error: TOO_MANY };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: error.message };
+  if (error) return { error: "The email or password is not correct." };
 
   redirect("/home");
 }
@@ -91,6 +102,10 @@ export async function signUp(
   if (password.length < 8) {
     return { error: "Password must be at least 8 characters." };
   }
+  if (fullName.length > 80) return { error: "Enter a shorter name." };
+  const paused = await blockedBy("signups");
+  if (paused) return { error: paused };
+  if (!(await allow(`signup:${await clientKey()}`, 5, 3600))) return { error: TOO_MANY };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
@@ -136,9 +151,28 @@ export async function sendPhoneCode(
   if (!/^\+94\d{9}$/.test(phone)) {
     return { error: "Enter a valid Sri Lankan mobile number." };
   }
+  const settings = await getSettings();
+  if (settings.maintenance) return { error: PAUSED.maintenance };
+  const ip = await clientKey();
+  if (
+    !(await allow(`sms:${ip}`, 5, 3600)) ||
+    !(await allow(`sms:${phone}`, 3, 900))
+  ) {
+    return { error: TOO_MANY };
+  }
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({ phone });
-  if (error) return { error: error.message };
+  // While sign-ups are paused, existing accounts can still sign in.
+  const { error } = await supabase.auth.signInWithOtp({
+    phone,
+    options: { shouldCreateUser: settings.signups },
+  });
+  if (error) {
+    return {
+      error: settings.signups
+        ? "The code could not be sent. Please try again shortly."
+        : PAUSED.signups,
+    };
+  }
   redirect(`/verify-phone?phone=${encodeURIComponent(phone)}`);
 }
 
@@ -152,18 +186,26 @@ export async function verifyPhoneCode(
 ): Promise<AuthState> {
   const phone = String(formData.get("phone") ?? "").trim();
   const token = String(formData.get("token") ?? "").trim();
-  if (token.length < 6) return { error: "Enter the 6-digit code." };
+  if (!/^\d{6}$/.test(token)) return { error: "Enter the 6-digit code." };
+  if (!(await allow(`otp:${phone}`, 6, 900))) return { error: TOO_MANY };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
-  if (error) return { error: error.message };
+  if (error) return { error: "That code is not correct or has expired." };
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "Something went wrong. Try again." };
 
-  await supabase.from("profiles").update({ phone_verified: true }).eq("id", user.id);
+  // Phone verification is a trusted field: only the server sets it, and only
+  // to the number Supabase Auth has just confirmed with the code.
+  if (user.phone) {
+    await createAdminClient()
+      .from("profiles")
+      .update({ phone: `+${user.phone.replace(/^\+/, "")}`, phone_verified: true })
+      .eq("id", user.id);
+  }
 
   const { data: profile } = await supabase
     .from("profiles")

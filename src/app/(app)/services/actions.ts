@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { serviceLimitFor } from "@/lib/pricing";
+import { allow, TOO_MANY } from "@/lib/server/rate-limit";
+import { maintenanceMessage } from "@/lib/server/settings";
 
 export interface ServiceFormState {
   error?: string;
@@ -31,15 +33,25 @@ export async function createService(
   if (!title || !categoryId) {
     return { error: "Title and category are required." };
   }
-  if (packages.some((p) => !Number.isFinite(p.price) || p.price <= 0)) {
+  if (packages.some((p) => !Number.isFinite(p.price) || p.price <= 0 || p.price >= 10_000_000)) {
     return { error: "Enter a valid price for every package." };
   }
+  if (title.length < 3 || title.length > 120) return { error: "Use a title of 3 to 120 characters." };
+  if (description.length > 5000 || locationArea.length > 80) {
+    return { error: "Please shorten the description or area." };
+  }
+  if (packages.some((p) => p.name.length > 60 || p.description.length > 1000)) {
+    return { error: "Please shorten the package details." };
+  }
+  const paused = await maintenanceMessage();
+  if (paused) return { error: paused };
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "You are signed out." };
+  if (!(await allow(`ad:${user.id}`, 20, 86400))) return { error: TOO_MANY };
 
   const { data: sellerData } = await supabase
     .from("seller_profiles")

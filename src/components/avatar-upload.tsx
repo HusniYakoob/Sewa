@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { uploadAvatar } from "@/app/(app)/account/edit/actions";
+import { shrinkPhoto } from "@/lib/client-images";
 
 /**
  * AvatarUpload — the profile-photo circle with a camera badge overlay.
@@ -32,10 +33,9 @@ export function AvatarUpload({
     e.target.value = "";
     if (!file) return;
 
-    const formData = new FormData();
-    formData.set("file", file);
-
     startTransition(async () => {
+      const formData = new FormData();
+      formData.set("file", await shrinkPhoto(file, 1024));
       const result = await uploadAvatar(formData);
       if (result.error) {
         setError(result.error);

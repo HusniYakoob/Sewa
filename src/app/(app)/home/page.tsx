@@ -3,6 +3,7 @@ import { getCurrentProfile, getCurrentSellerProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/ui/icon";
 import { Avatar } from "@/components/ui/avatar";
+import { sponsoredServiceIds } from "@/lib/server/sponsored";
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
 
@@ -90,9 +91,31 @@ export default async function HomePage() {
       "id, title, price, rating, seller:seller_profiles(rating, nic_verified, plan:plans(key), profile:profiles(full_name))",
     )
     .eq("status", "active")
+    .order("rank_score", { ascending: false })
     .order("rating", { ascending: false })
     .limit(4);
-  const gigs = (gigData ?? []) as unknown as {
+  const ranked = (gigData ?? []) as unknown as GigRow[];
+  // One boosted ad leads the row, marked Sponsored (only while boosts are on).
+  const boostedIds = await sponsoredServiceIds(1);
+  let sponsoredId: string | null = null;
+  let gigs = ranked;
+  if (boostedIds.length) {
+    const { data: boostedRow } = await supabase
+      .from("services")
+      .select(
+        "id, title, price, rating, seller:seller_profiles(rating, nic_verified, plan:plans(key), profile:profiles(full_name))",
+      )
+      .eq("status", "active")
+      .in("id", boostedIds)
+      .limit(1)
+      .maybeSingle();
+    if (boostedRow) {
+      const row = boostedRow as unknown as GigRow;
+      sponsoredId = row.id;
+      gigs = [row, ...ranked.filter((g) => g.id !== row.id)].slice(0, 4);
+    }
+  }
+  type GigRow = {
     id: string;
     title: string;
     price: number;
@@ -103,7 +126,7 @@ export default async function HomePage() {
       plan: { key: string } | null;
       profile: { full_name: string } | null;
     } | null;
-  }[];
+  };
 
   // "Top pros" ranks by the seller's own rating, not the gig's — dedupe by
   // seller so the same pro doesn't show twice from two of their gigs.
@@ -252,6 +275,11 @@ export default async function HomePage() {
                   className="relative h-24"
                   style={{ background: `linear-gradient(135deg, ${g1}, ${g2})` }}
                 >
+                  {g.id === sponsoredId ? (
+                    <span className="absolute bottom-2 left-2.5 rounded-md bg-black/45 px-2 py-0.5 text-[9px] font-extrabold tracking-wide text-white">
+                      SPONSORED
+                    </span>
+                  ) : null}
                   {isPro ? (
                     <span className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-accent px-2 py-1">
                       <Icon name="workspace_premium" className="text-[11px] text-[#5B4B00]" />

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getMyCompany } from "@/lib/server/company";
 import { BookingForm } from "./booking-form";
 
 export default async function BookPage({
@@ -39,8 +40,10 @@ export default async function BookPage({
     pkg = p;
   }
 
+  const company = await getMyCompany();
   return (
     <BookingForm
+      companyName={company?.status === "approved" ? company.name : null}
       serviceId={data.id}
       title={data.title}
       area={data.location_area}

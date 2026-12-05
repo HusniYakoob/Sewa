@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface RescheduleState {
   error?: string;
@@ -18,8 +19,11 @@ export async function requestReschedule(
   const time = String(formData.get("time") ?? "");
   const note = String(formData.get("note") ?? "").trim();
 
-  if (!bookingId || !date || !time) return { error: "Pick a new date and time." };
-  const proposed = new Date(`${date}T${time}`);
+  if (!bookingId || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) {
+    return { error: "Pick a new date and time." };
+  }
+  if (note.length > 500) return { error: "Please shorten the note." };
+  const proposed = new Date(`${date}T${time}:00+05:30`);
   if (Number.isNaN(proposed.getTime()) || proposed.getTime() < Date.now()) {
     return { error: "Choose a future date and time." };
   }
@@ -30,7 +34,18 @@ export async function requestReschedule(
   } = await supabase.auth.getUser();
   if (!user) return { error: "You are signed out." };
 
-  const { error } = await supabase
+  // Browsers cannot update bookings; the server checks the caller is the
+  // buyer and that the booking is still upcoming, then records the proposal.
+  const { data: own } = await supabase
+    .from("bookings")
+    .select("id, status")
+    .eq("id", bookingId)
+    .eq("buyer_id", user.id)
+    .maybeSingle();
+  if (!own || !["pending", "accepted"].includes(own.status)) {
+    return { error: "This booking can no longer be rescheduled." };
+  }
+  const { error } = await createAdminClient()
     .from("bookings")
     .update({
       reschedule_proposed_at: proposed.toISOString(),
@@ -39,7 +54,7 @@ export async function requestReschedule(
     })
     .eq("id", bookingId)
     .eq("buyer_id", user.id);
-  if (error) return { error: error.message };
+  if (error) return { error: "Something went wrong. Please try again." };
 
   revalidatePath(`/booking/${bookingId}`);
   revalidatePath("/bookings");

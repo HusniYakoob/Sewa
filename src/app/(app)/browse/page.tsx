@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { SaveButton } from "@/components/save-button";
 import { formatLKR } from "@/lib/pricing";
+import { sponsoredServiceIds } from "@/lib/server/sponsored";
 
 type BrowseService = {
   id: string;
@@ -71,8 +72,17 @@ export default async function BrowsePage({
   if (subcategoryId) query = query.eq("subcategory_id", subcategoryId);
   else if (categoryId) query = query.eq("category_id", categoryId);
 
-  const { data } = await query.order("rating", { ascending: false });
-  const services = (data ?? []) as unknown as BrowseService[];
+  // Ranked by rating, reviews and reliability (strikes lower an ad), with up
+  // to two boosted ads from this list shown first and marked Sponsored.
+  const { data } = await query
+    .order("rank_score", { ascending: false })
+    .order("rating", { ascending: false })
+    .limit(100);
+  const ranked = (data ?? []) as unknown as BrowseService[];
+  const boosted = new Set(await sponsoredServiceIds());
+  const sponsored = ranked.filter((s) => boosted.has(s.id)).slice(0, 2);
+  const sponsoredIds = new Set(sponsored.map((s) => s.id));
+  const services = [...sponsored, ...ranked.filter((s) => !sponsoredIds.has(s.id))];
 
   const profile = await getCurrentProfile();
   const { data: savedRows } = profile
@@ -145,6 +155,11 @@ export default async function BrowsePage({
                     className="relative h-[110px]"
                     style={{ background: `linear-gradient(135deg, ${g1}, ${g2})` }}
                   >
+                    {sponsoredIds.has(s.id) ? (
+                      <span className="absolute bottom-2.5 left-2.5 rounded-lg bg-black/45 px-2.5 py-1 text-[9.5px] font-extrabold tracking-wide text-white">
+                        SPONSORED
+                      </span>
+                    ) : null}
                     {isPro ? (
                       <span className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-lg bg-black/35 px-2.5 py-1">
                         <Icon name="workspace_premium" className="text-xs text-accent" />

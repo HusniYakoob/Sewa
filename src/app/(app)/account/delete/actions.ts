@@ -3,20 +3,27 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getSellerBalance } from "@/lib/wallet";
 
 export interface DeleteAccountState {
   error?: string;
 }
 
+/**
+ * Delete an account, removing exactly what the privacy policy promises:
+ * name, photo, phone, email, bio, bank account, NIC record and photos,
+ * saved ads, blocks and company memberships. Booking, payment and payout
+ * records stay (anonymous) because the law requires them for accounting, and
+ * messages stay in the other person's chat under "Deleted account".
+ * Not allowed while a job is open or money is still owed to the person.
+ */
 export async function deleteAccount(
   _prev: DeleteAccountState,
   formData: FormData,
 ): Promise<DeleteAccountState> {
-  const confirmText = String(formData.get("confirm") ?? "");
-  if (confirmText !== "DELETE") {
+  if (String(formData.get("confirm") ?? "") !== "DELETE") {
     return { error: 'Type "DELETE" to confirm.' };
   }
-
   const supabase = await createClient();
   const {
     data: { user },
@@ -24,8 +31,73 @@ export async function deleteAccount(
   if (!user) return { error: "You are signed out." };
 
   const admin = createAdminClient();
-  const { error } = await admin.auth.admin.deleteUser(user.id);
-  if (error) return { error: error.message };
+  const { data: seller } = await admin.from("seller_profiles").select("id").eq("user_id", user.id).maybeSingle();
+
+  const open = ["pending", "accepted", "arrived", "in_progress", "disputed"];
+  const { data: buying } = await admin.from("bookings").select("id").eq("buyer_id", user.id).in("status", open).limit(1);
+  const { data: selling } = seller
+    ? await admin.from("bookings").select("id").eq("seller_id", seller.id).in("status", open).limit(1)
+    : { data: [] };
+  if (buying?.length || selling?.length) {
+    return { error: "Please finish or cancel your open bookings first." };
+  }
+  if (seller) {
+    const balance = await getSellerBalance(supabase, seller.id);
+    const { data: inRun } = await admin
+      .from("payouts")
+      .select("id")
+      .eq("seller_id", seller.id)
+      .in("status", ["pending", "approved", "processing"])
+      .limit(1);
+    if (balance.held + balance.available > 0 || inRun?.length) {
+      return { error: "You still have earnings to be paid. Please wait for your last payout." };
+    }
+  }
+
+  // Files first, then the rows that point to them.
+  const { data: nic } = await admin
+    .from("nic_verifications")
+    .select("document_url, selfie_url")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  const nicFiles = [nic?.document_url, nic?.selfie_url].filter(Boolean) as string[];
+  if (nicFiles.length) await admin.storage.from("nic-documents").remove(nicFiles);
+  await admin.storage.from("avatars").remove([`${user.id}/avatar.jpg`]);
+
+  await admin.from("nic_verifications").delete().eq("user_id", user.id);
+  await admin.from("saved_services").delete().eq("buyer_id", user.id);
+  await admin.from("blocks").delete().or(`blocker_id.eq.${user.id},blocked_id.eq.${user.id}`);
+  await admin.from("company_members").delete().eq("user_id", user.id);
+  if (seller) {
+    await admin.from("seller_payout_accounts").delete().eq("seller_id", seller.id);
+    await admin.from("services").update({ status: "paused" }).eq("seller_id", seller.id);
+    await admin
+      .from("seller_profiles")
+      .update({ description: null, service_areas: [], suspended: true, suspended_reason: "Account deleted" })
+      .eq("id", seller.id);
+  }
+  await admin
+    .from("profiles")
+    .update({
+      full_name: "Deleted account",
+      phone: null,
+      email: null,
+      avatar_url: null,
+      bio: null,
+      phone_verified: false,
+    })
+    .eq("id", user.id);
+
+  // Soft delete keeps the user id so old bookings stay consistent; Supabase
+  // removes the sign-in details and the person can no longer sign in.
+  const { error } = await admin.auth.admin.deleteUser(user.id, true);
+  if (error) return { error: "Your account could not be deleted. Please contact support." };
+  await admin.from("audit_logs").insert({
+    admin_id: null,
+    action: "account_deleted_by_user",
+    entity_type: "profile",
+    entity_id: user.id,
+  });
 
   await supabase.auth.signOut();
   redirect("/welcome");

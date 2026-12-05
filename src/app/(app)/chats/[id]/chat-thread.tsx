@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { createClient } from "@/lib/supabase/client";
 import { sendMessage, sendPhotoMessage } from "./actions";
+import { shrinkPhoto } from "@/lib/client-images";
 import { cn } from "@/lib/utils";
 
 interface Msg {
@@ -38,6 +39,7 @@ export function ChatThread({
   const [pending, startTransition] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const localCount = useRef(0);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
@@ -52,19 +54,28 @@ export function ChatThread({
         { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` },
         (payload) => {
           const row = payload.new as Msg;
-          setMessages((prev) => (prev.some((m) => m.id === row.id) ? prev : [...prev, row]));
+          setMessages((prev) => {
+            if (prev.some((m) => m.id === row.id)) return prev;
+            // Our own message comes back from the server (possibly with contact
+            // details hidden): it replaces the oldest local placeholder.
+            if (row.sender_id === currentUserId) {
+              const i = prev.findIndex((m) => m.id.startsWith("local-"));
+              if (i >= 0) return [...prev.slice(0, i), ...prev.slice(i + 1), row];
+            }
+            return [...prev, row];
+          });
         },
       )
       .subscribe();
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [conversationId]);
+  }, [conversationId, currentUserId]);
 
   function submitText(text: string) {
     if (!text.trim()) return;
     const optimistic: Msg = {
-      id: `local-${Date.now()}`,
+      id: `local-${(localCount.current += 1)}`,
       sender_id: currentUserId,
       type: "text",
       body: text,
@@ -86,15 +97,14 @@ export function ChatThread({
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    const fd = new FormData();
-    fd.set("conversation_id", conversationId);
-    fd.set("file", file);
     startTransition(async () => {
+      const fd = new FormData();
+      fd.set("conversation_id", conversationId);
+      fd.set("file", await shrinkPhoto(file));
       await sendPhotoMessage(fd);
     });
   }
 
-  let lastDay = "";
 
   return (
     <div className="flex h-dvh flex-col">
@@ -153,11 +163,10 @@ export function ChatThread({
             Say hello to start the conversation.
           </p>
         ) : null}
-        {messages.map((m) => {
+        {messages.map((m, i) => {
           const mine = m.sender_id === currentUserId;
           const day = new Date(m.created_at).toDateString();
-          const showDay = day !== lastDay;
-          lastDay = day;
+          const showDay = i === 0 || day !== new Date(messages[i - 1].created_at).toDateString();
           return (
             <div key={m.id}>
               {showDay ? (
@@ -168,7 +177,7 @@ export function ChatThread({
               <div className={cn("flex flex-col", mine ? "items-end" : "items-start")}>
                 {m.type === "photo" && m.photo_url ? (
                   <img
-                    src={m.photo_url}
+                    src={`/chats/photo/${m.id}`}
                     alt="Shared photo"
                     className="max-w-[70%] rounded-2xl object-cover"
                   />

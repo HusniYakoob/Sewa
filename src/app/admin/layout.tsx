@@ -17,22 +17,23 @@ export default async function AdminLayout({
     <div className="min-h-dvh">
       <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-surface px-4">
         <span className="font-bold tracking-tight">Sewa Admin</span>
-        <nav className="flex items-center gap-4 text-sm">
-          <Link href="/admin" className="text-muted-foreground hover:text-foreground">
-            Dashboard
-          </Link>
-          <Link href="/admin/payouts" className="text-muted-foreground hover:text-foreground">
-            Payouts
-          </Link>
-          <Link href="/admin/sellers" className="text-muted-foreground hover:text-foreground">
-            Sellers
-          </Link>
-          <Link href="/admin/nic" className="text-muted-foreground hover:text-foreground">
-            NIC
-          </Link>
-          <Link href="/admin/refunds" className="text-muted-foreground hover:text-foreground">
-            Refunds
-          </Link>
+        <nav className="flex items-center gap-4 overflow-x-auto text-sm">
+          {[
+            ["/admin", "Money"],
+            ["/admin/payouts", "Payouts"],
+            ["/admin/refunds", "Refunds"],
+            ["/admin/nic", "NIC"],
+            ["/admin/sellers", "Sellers"],
+            ["/admin/companies", "Companies"],
+            ["/admin/prices", "Prices"],
+            ["/admin/boosts", "Boosts"],
+            ["/admin/settings", "Switches"],
+            ["/admin/audit", "Log"],
+          ].map(([href, label]) => (
+            <Link key={href} href={href} className="whitespace-nowrap text-muted-foreground hover:text-foreground">
+              {label}
+            </Link>
+          ))}
         </nav>
         <form action={signOut} className="ml-auto">
           <button
@@ -44,7 +45,7 @@ export default async function AdminLayout({
           </button>
         </form>
       </header>
-      <main className="mx-auto max-w-3xl p-4">{children}</main>
+      <main className="mx-auto max-w-4xl p-4">{children}</main>
     </div>
   );
 }

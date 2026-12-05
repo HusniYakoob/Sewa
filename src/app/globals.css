@@ -111,7 +111,7 @@
   --radius-xl: calc(var(--radius) + 4px); /* 20 */
   --radius-2xl: calc(var(--radius) + 8px); /* 24 */
 
-  --font-sans: var(--font-schibsted);
+  --font-sans: var(--font-schibsted), var(--font-sinhala), var(--font-tamil);
   --font-mono: var(--font-schibsted);
 }
 

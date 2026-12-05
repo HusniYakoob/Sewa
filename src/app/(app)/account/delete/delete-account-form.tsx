@@ -36,9 +36,11 @@ export function DeleteAccountForm() {
       <div className="mt-6 rounded-2xl border-[1.5px] border-danger/30 bg-danger/5 p-4">
         <p className="text-[13px] font-bold text-danger">Before you go</p>
         <ul className="mt-2 flex flex-col gap-1.5 text-xs text-muted-foreground">
-          <li>• Any upcoming bookings should be cancelled first</li>
-          <li>• Wallet balances aren&rsquo;t paid out automatically</li>
-          <li>• Your reviews and chat history will be removed</li>
+          <li>• Open bookings must be finished or cancelled first</li>
+          <li>• Sellers must receive their last payout first</li>
+          <li>• Your name, photo, phone, email, bank details and NIC record are removed</li>
+          <li>• Booking and payment records are kept without your name, as the law requires</li>
+          <li>• Messages you sent stay in the other person&rsquo;s chat as &ldquo;Deleted account&rdquo;</li>
         </ul>
       </div>
 

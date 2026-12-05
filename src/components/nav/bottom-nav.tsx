@@ -5,22 +5,25 @@ import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
-type Tab = { href: string; label: string; icon: string };
+import type { Dictionary } from "@/i18n/dictionaries";
 
-const BUYER_TABS: Tab[] = [
-  { href: "/home", label: "Home", icon: "home" },
-  { href: "/categories", label: "Services", icon: "grid_view" },
-  { href: "/bookings", label: "Bookings", icon: "event" },
-  { href: "/chats", label: "Chat", icon: "chat_bubble" },
-  { href: "/account", label: "Account", icon: "person" },
+type Tab = { href: string; label: string; icon: string };
+type NavWords = Dictionary["nav"];
+
+const buyerTabs = (t: NavWords): Tab[] => [
+  { href: "/home", label: t.home, icon: "home" },
+  { href: "/categories", label: t.services, icon: "grid_view" },
+  { href: "/bookings", label: t.bookings, icon: "event" },
+  { href: "/chats", label: t.chat, icon: "chat_bubble" },
+  { href: "/account", label: t.account, icon: "person" },
 ];
 
-const SELLER_TABS: Tab[] = [
-  { href: "/home", label: "Dashboard", icon: "space_dashboard" },
-  { href: "/services", label: "My Ads", icon: "campaign" },
-  { href: "/bookings", label: "Jobs", icon: "event" },
-  { href: "/earnings", label: "Wallet", icon: "account_balance_wallet" },
-  { href: "/account", label: "Account", icon: "person" },
+const sellerTabs = (t: NavWords): Tab[] => [
+  { href: "/home", label: t.dashboard, icon: "space_dashboard" },
+  { href: "/services", label: t.myAds, icon: "campaign" },
+  { href: "/bookings", label: t.jobs, icon: "event" },
+  { href: "/earnings", label: t.wallet, icon: "account_balance_wallet" },
+  { href: "/account", label: t.account, icon: "person" },
 ];
 
 /**
@@ -28,9 +31,9 @@ const SELLER_TABS: Tab[] = [
  * expands to show its label. Buyer vs. seller tabs follow the account's
  * current context (the Buying<->Selling toggle), not the fixed role.
  */
-export function BottomNav({ context }: { context: "buyer" | "seller" }) {
+export function BottomNav({ context, words }: { context: "buyer" | "seller"; words: NavWords }) {
   const pathname = usePathname();
-  const tabs = context === "seller" ? SELLER_TABS : BUYER_TABS;
+  const tabs = context === "seller" ? sellerTabs(words) : buyerTabs(words);
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(12px+env(safe-area-inset-bottom))]">
@@ -48,7 +51,11 @@ export function BottomNav({ context }: { context: "buyer" | "seller" }) {
                 )}
               >
                 <Icon name={tab.icon} filled={active} className="text-[22px]" />
-                {active ? <span className="text-[13px] font-extrabold">{tab.label}</span> : null}
+                {active ? (
+                  <span className="truncate text-[13px] font-extrabold">{tab.label}</span>
+                ) : (
+                  <span className="sr-only">{tab.label}</span>
+                )}
               </Link>
             </li>
           );

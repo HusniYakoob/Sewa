@@ -17,9 +17,9 @@ export async function createReview(
   const sellerId = String(formData.get("seller_id") ?? "");
   const serviceId = String(formData.get("service_id") ?? "");
   const rating = Number(formData.get("rating") ?? 0);
-  const comment = String(formData.get("comment") ?? "").trim();
+  const comment = String(formData.get("comment") ?? "").trim().slice(0, 2000);
 
-  if (!rating || rating < 1 || rating > 5) {
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     return { error: "Pick a rating from 1 to 5 stars." };
   }
 
@@ -37,7 +37,7 @@ export async function createReview(
     rating,
     comment: comment || null,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: "Something went wrong. Please try again." };
 
   revalidatePath(`/booking/${bookingId}`);
   return { ok: true };

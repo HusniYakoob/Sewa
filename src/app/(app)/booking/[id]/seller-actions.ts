@@ -1,9 +1,13 @@
 "use server";
 
+import crypto from "crypto";
+
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { HOLD_WINDOW_HOURS } from "@/lib/pricing";
+import { createAutoRefund } from "@/lib/server/refunds";
+import { allow, TOO_MANY } from "@/lib/server/rate-limit";
 
 export interface JobState {
   error?: string;
@@ -47,10 +51,8 @@ async function requireSellerBooking(bookingId: string) {
 }
 
 /**
- * Seller confirms a pending request. This does NOT charge the buyer — it
- * just unlocks the buyer's "pay now" step (see book/[id]/actions.ts and
- * booking/[id]/page.tsx). Actual payment is still captured by the PayHere
- * webhook, same as before.
+ * Seller accepts a paid request within its 24-hour window. The booking is
+ * confirmed and the buyer's contact details become visible to the seller.
  */
 export async function approveBookingRequest(
   _prev: JobState,
@@ -60,20 +62,33 @@ export async function approveBookingRequest(
   const res = await requireSellerBooking(bookingId);
   if ("error" in res) return { error: res.error };
   const { admin, booking } = res;
-
-  if (booking.status !== "pending" || booking.seller_approved_at) {
-    return { error: "This request has already been actioned." };
+  if (booking.status !== "pending" || !booking.paid_at) {
+    return { error: "This request has already been answered." };
   }
-  await admin
+  if (booking.request_expires_at && new Date(booking.request_expires_at as string) <= new Date()) {
+    return { error: "This request has expired and the customer has been refunded." };
+  }
+  const { data: sp } = await admin
+    .from("seller_profiles")
+    .select("suspended")
+    .eq("id", booking.seller_id as string)
+    .maybeSingle();
+  if (sp?.suspended) return { error: "Your account is paused. Please contact Sewa support." };
+  const now = new Date().toISOString();
+  const { data: done } = await admin
     .from("bookings")
-    .update({ seller_approved_at: new Date().toISOString() })
-    .eq("id", bookingId);
+    .update({ status: "accepted", accepted_at: now, seller_approved_at: now })
+    .eq("id", bookingId)
+    .eq("status", "pending")
+    .not("paid_at", "is", null)
+    .select("id");
+  if (!done?.length) return { error: "This request has already been answered." };
   revalidatePath(`/booking/${bookingId}`);
   revalidatePath("/bookings");
   return { ok: true };
 }
 
-/** Seller declines a pending request. No charge ever happened, so this just closes it. */
+/** Seller declines a paid request. The buyer is refunded in full; no strike. */
 export async function declineBookingRequest(
   _prev: JobState,
   formData: FormData,
@@ -82,14 +97,23 @@ export async function declineBookingRequest(
   const res = await requireSellerBooking(bookingId);
   if ("error" in res) return { error: res.error };
   const { admin, booking } = res;
-
-  if (booking.status !== "pending" || booking.seller_approved_at) {
-    return { error: "This request has already been actioned." };
+  if (booking.status !== "pending" || !booking.paid_at) {
+    return { error: "This request has already been answered." };
   }
-  await admin
+  const { data: done } = await admin
     .from("bookings")
     .update({ status: "declined", cancelled_at: new Date().toISOString(), cancelled_by: "seller" })
-    .eq("id", bookingId);
+    .eq("id", bookingId)
+    .eq("status", "pending")
+    .select("id");
+  if (!done?.length) return { error: "This request has already been answered." };
+  await createAutoRefund(admin, {
+    bookingId,
+    buyerId: booking.buyer_id as string,
+    amount: Number(booking.total_charged),
+    kind: "decline",
+    explanation: "Automatic full refund: the provider declined the request.",
+  });
   revalidatePath(`/booking/${bookingId}`);
   revalidatePath("/bookings");
   return { ok: true };
@@ -129,6 +153,8 @@ async function checkPin(
     .maybeSingle();
   const pins = row as Record<string, unknown> | null;
   if (!pins) return { error: "PINs not found for this booking." };
+  if (!/^\d{6}$/.test(entered)) return { error: "Enter the 6-digit PIN." };
+  if (!(await allow(`pin:${bookingId}`, 10, 3600))) return { error: TOO_MANY };
 
   const lockedUntil = pins[`${which}_pin_locked_until`] as string | null;
   if (lockedUntil && new Date(lockedUntil) > new Date()) {
@@ -136,7 +162,7 @@ async function checkPin(
   }
 
   const actual = String(pins[`${which}_pin`] ?? "");
-  if (entered !== actual) {
+  if (!crypto.timingSafeEqual(Buffer.from(entered.padEnd(6)), Buffer.from(actual.padEnd(6)))) {
     const attempts = Number(pins[`${which}_pin_attempts`] ?? 0) + 1;
     const update: Record<string, unknown> = {
       [`${which}_pin_attempts`]: attempts,
@@ -209,11 +235,14 @@ export async function verifyEndPin(
   if (check.error) return { error: check.error };
 
   const now = new Date();
-  // Complete the booking.
-  await admin
+  // Complete the booking (only once, even if the button is pressed twice).
+  const { data: completed } = await admin
     .from("bookings")
     .update({ status: "completed", completed_at: now.toISOString() })
-    .eq("id", bookingId);
+    .eq("id", bookingId)
+    .eq("status", "in_progress")
+    .select("id");
+  if (!completed?.length) return { ok: true };
 
   // Release escrow on the payment.
   await admin
@@ -234,6 +263,26 @@ export async function verifyEndPin(
     available_at: availableAt,
     note: "Job completed",
   });
+
+  // Job counters shown on profiles and ads.
+  const { data: counts } = await admin
+    .from("seller_profiles")
+    .select("total_bookings")
+    .eq("id", booking.seller_id as string)
+    .maybeSingle();
+  await admin
+    .from("seller_profiles")
+    .update({ total_bookings: Number(counts?.total_bookings ?? 0) + 1 })
+    .eq("id", booking.seller_id as string);
+  const { data: svc } = await admin
+    .from("services")
+    .select("total_bookings")
+    .eq("id", booking.service_id as string)
+    .maybeSingle();
+  await admin
+    .from("services")
+    .update({ total_bookings: Number(svc?.total_bookings ?? 0) + 1 })
+    .eq("id", booking.service_id as string);
 
   revalidatePath(`/booking/${bookingId}`);
   revalidatePath("/earnings");

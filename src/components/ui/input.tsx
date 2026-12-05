@@ -6,8 +6,7 @@ import { Icon } from "@/components/ui/icon";
  * Input — text/number/email field. 48px tall to match buttons and stay
  * thumb-friendly on mobile.
  */
-export interface InputProps
-  extends React.InputHTMLAttributes<HTMLInputElement> {}
+export type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 
 export function Input({ className, type = "text", ...props }: InputProps) {
   return (

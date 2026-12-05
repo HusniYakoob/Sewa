@@ -18,7 +18,10 @@ export async function updateSellerDetails(
   const serviceAreas = areasRaw
     .split(",")
     .map((a) => a.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 20)
+    .map((a) => a.slice(0, 60));
+  if (description.length > 2000) return { error: "Please shorten your description." };
 
   const supabase = await createClient();
   const {
@@ -30,7 +33,7 @@ export async function updateSellerDetails(
     .from("seller_profiles")
     .update({ description, service_areas: serviceAreas })
     .eq("user_id", user.id);
-  if (error) return { error: error.message };
+  if (error) return { error: "Something went wrong. Please try again." };
 
   revalidatePath("/seller-profile");
   revalidatePath("/account");

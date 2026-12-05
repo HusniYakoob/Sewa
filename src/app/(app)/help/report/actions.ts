@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { allow, TOO_MANY } from "@/lib/server/rate-limit";
 
 export interface ReportState {
   error?: string;
@@ -22,14 +23,17 @@ export async function fileReport(
     return { error: "Choose a category." };
   }
   if (!subject) return { error: "Tell us what happened." };
+  if (subject.length > 200 || details.length > 4000) return { error: "Please shorten your report." };
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "You are signed out." };
+  if (!(await allow(`report:${user.id}`, 10, 86400))) return { error: TOO_MANY };
 
   let reportedUserId: string | null = null;
+  let linkedBooking: string | null = null;
   if (bookingId) {
     const { data: booking } = await supabase
       .from("bookings")
@@ -37,6 +41,7 @@ export async function fileReport(
       .eq("id", bookingId)
       .maybeSingle();
     if (booking) {
+      linkedBooking = bookingId;
       const sellerUserId = (booking.seller as unknown as { user_id: string } | null)?.user_id;
       reportedUserId = booking.buyer_id === user.id ? (sellerUserId ?? null) : booking.buyer_id;
     }
@@ -45,12 +50,12 @@ export async function fileReport(
   const { error } = await supabase.from("reports").insert({
     reporter_id: user.id,
     reported_user_id: reportedUserId,
-    booking_id: bookingId,
+    booking_id: linkedBooking,
     category,
     subject,
     details: details || null,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: "Something went wrong. Please try again." };
 
   redirect("/help/report/sent");
 }

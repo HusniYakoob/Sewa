@@ -142,8 +142,9 @@ export function BookingRequestReview({
         <div className="mt-4 flex items-start gap-2 rounded-2xl bg-brand-tint p-3.5">
           <Icon name="info" filled className="mt-0.5 text-base text-brand-text" />
           <span className="text-xs leading-relaxed">
-            Confirming lets {buyerFirstName} complete payment. Funds are held safely by Sewa and
-            paid out to you once the job is marked complete.
+            {buyerFirstName} has already paid, and Sewa holds the payment safely. Accept within
+            24 hours or the request closes and {buyerFirstName} is refunded. You are paid after
+            the job is done.
           </span>
         </div>
 

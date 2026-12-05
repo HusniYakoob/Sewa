@@ -79,10 +79,7 @@ export interface SellerProfile extends Timestamps {
   availability: Record<string, [string, string][]>;
   strikes: number;
   suspended: boolean;
-  bank_account_name: string | null;
-  bank_account_number: string | null;
-  bank_name: string | null;
-  bank_branch: string | null;
+  suspended_reason: string | null;
   description: string | null;
   service_areas: string[];
   plan_id: string | null;
@@ -191,6 +188,9 @@ export interface Booking extends Timestamps {
   reschedule_requested_by: Actor | null;
   reschedule_note: string | null;
   seller_approved_at: string | null;
+  paid_at: string | null;
+  request_expires_at: string | null;
+  company_id: string | null;
 }
 
 export interface SavedService {
@@ -244,8 +244,10 @@ export interface WalletEntry {
 export interface NicVerification extends Timestamps {
   id: string;
   user_id: string;
-  nic_number_enc: string | null;
+  nic_hash: string | null;
+  nic_last4: string | null;
   nic_masked: string | null;
+  documents_deleted_at: string | null;
   full_name: string | null;
   date_of_birth: string | null;
   document_url: string | null;
@@ -281,6 +283,53 @@ export interface Refund extends Timestamps {
   approval_notes: string | null;
   payhere_refund_id: string | null;
   processed_at: string | null;
+  kind: RefundKind;
+  sent_reference: string | null;
+  sent_at: string | null;
+}
+
+export type RefundKind = "dispute" | "cancellation" | "decline" | "expiry" | "late_payment";
+
+export interface SellerPayoutAccount {
+  seller_id: string;
+  account_name: string;
+  account_number: string;
+  bank_name: string;
+  branch: string | null;
+  verified_at: string | null;
+  verified_by: string | null;
+  updated_at: string;
+}
+
+export type SettingKey =
+  | "signups"
+  | "bookings"
+  | "payments"
+  | "boosts"
+  | "pro_plans"
+  | "corporate"
+  | "maintenance";
+
+export interface PriceGuide {
+  id: string;
+  category_id: string;
+  subcategory_id: string | null;
+  low: number;
+  high: number;
+}
+
+export interface Company {
+  id: string;
+  name: string;
+  br_number: string;
+  contact_name: string;
+  contact_phone: string;
+  contact_email: string;
+  billing_address: string;
+  status: "pending" | "approved" | "rejected" | "suspended";
+  rejection_reason: string | null;
+  created_by: string | null;
+  created_at: string;
 }
 
 export interface Payout extends Timestamps {

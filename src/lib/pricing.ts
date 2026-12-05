@@ -17,6 +17,19 @@ export const GUARANTEE_RESERVE_RATE = 0; // no Guarantee at launch
 
 /** Hold window before completed earnings become withdrawable (hours). */
 export const HOLD_WINDOW_HOURS = 72;
+/** Hours a seller has to accept a paid request before it expires with a full refund. */
+export const REQUEST_WINDOW_HOURS = 24;
+/** Smallest payout sent in a payout run (LKR). Smaller balances wait for the next run. */
+export const MIN_PAYOUT = 1000;
+
+/** Where a price sits against the admin's range for its category. */
+export type PriceMark = "low" | "good" | "high";
+export function priceMark(price: number, guide: { low: number; high: number } | null): PriceMark | null {
+  if (!guide || !Number.isFinite(price) || price <= 0) return null;
+  if (price < Number(guide.low)) return "low";
+  if (price > Number(guide.high)) return "high";
+  return "good";
+}
 
 /** Active service listings a seller may have: 3 on the free plan, 10 on Pro. */
 export const FREE_SERVICE_LIMIT = 3;

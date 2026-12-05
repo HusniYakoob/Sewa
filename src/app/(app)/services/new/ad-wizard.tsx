@@ -4,7 +4,7 @@ import { useActionState, useMemo, useState } from "react";
 import Link from "next/link";
 import { createService, type ServiceFormState } from "../actions";
 import { Icon } from "@/components/ui/icon";
-import { formatLKR } from "@/lib/pricing";
+import { formatLKR, priceMark } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
 type Subcategory = { id: string; name: string; category_id: string };
@@ -13,7 +13,15 @@ type Category = { id: string; name: string; subcategories: Subcategory[] };
 const STEPS = ["Basics", "Photos", "Pricing", "Review"];
 const TIERS = ["basic", "standard", "premium"] as const;
 
-export function AdWizard({ categories }: { categories: Category[] }) {
+type Guide = { category_id: string; subcategory_id: string | null; low: number; high: number };
+
+const MARK = {
+  low: { label: "Low", text: "Below the usual range. You may be underpricing your work.", cls: "text-warning" },
+  good: { label: "Good", text: "Within the usual range for this service.", cls: "text-success" },
+  high: { label: "High", text: "Above the usual range. Buyers may compare carefully.", cls: "text-warning" },
+} as const;
+
+export function AdWizard({ categories, guides = [] }: { categories: Category[]; guides?: Guide[] }) {
   const [step, setStep] = useState(0);
   const [title, setTitle] = useState("");
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
@@ -33,6 +41,14 @@ export function AdWizard({ categories }: { categories: Category[] }) {
   const subcategories = useMemo(
     () => categories.find((c) => c.id === categoryId)?.subcategories ?? [],
     [categories, categoryId],
+  );
+  // The subcategory's range if the admin set one, otherwise the category's.
+  const guide = useMemo(
+    () =>
+      guides.find((g) => g.category_id === categoryId && g.subcategory_id === (subcategoryId || null)) ??
+      guides.find((g) => g.category_id === categoryId && g.subcategory_id === null) ??
+      null,
+    [guides, categoryId, subcategoryId],
   );
 
   const canNext = [
@@ -172,6 +188,19 @@ export function AdWizard({ categories }: { categories: Category[] }) {
                   placeholder="5000"
                   className="mt-1.5 h-11 w-full rounded-lg border-[1.5px] border-border bg-background px-3.5 text-sm font-semibold focus-visible:border-brand focus-visible:outline-none"
                 />
+                {(() => {
+                  const mark = priceMark(Number(prices[tier]), guide);
+                  if (!mark || !guide) return null;
+                  return (
+                    <p className="mt-2 text-xs leading-relaxed">
+                      <span className={`font-extrabold ${MARK[mark].cls}`}>{MARK[mark].label}</span>{" "}
+                      <span className="text-muted-foreground">
+                        {MARK[mark].text} Usual: {formatLKR(Number(guide.low))} to{" "}
+                        {formatLKR(Number(guide.high))}.
+                      </span>
+                    </p>
+                  );
+                })()}
               </div>
             ))}
           </div>

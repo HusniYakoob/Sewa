@@ -1,0 +1,58 @@
+import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { SettingKey } from "@/lib/supabase/types";
+
+/**
+ * Console switches (public.app_settings). Read fresh on every server check so
+ * a switch turned off in the console applies at once. If the table cannot be
+ * read, the defaults below apply: everything on except the features that
+ * launch switched off.
+ */
+const DEFAULTS: Record<SettingKey, boolean> = {
+  signups: true,
+  bookings: true,
+  payments: true,
+  boosts: false,
+  pro_plans: false,
+  corporate: true,
+  maintenance: false,
+};
+
+export async function getSettings(): Promise<Record<SettingKey, boolean>> {
+  try {
+    const { data } = await createAdminClient().from("app_settings").select("key, enabled");
+    const out = { ...DEFAULTS };
+    for (const row of (data ?? []) as { key: SettingKey; enabled: boolean }[]) {
+      if (row.key in out) out[row.key] = row.enabled;
+    }
+    return out;
+  } catch {
+    return { ...DEFAULTS };
+  }
+}
+
+export async function isOn(key: SettingKey): Promise<boolean> {
+  return (await getSettings())[key];
+}
+
+export const PAUSED: Record<SettingKey, string> = {
+  signups: "New accounts are paused for now. Please try again later.",
+  bookings: "New bookings are paused for now. Please try again later.",
+  payments: "Payments are paused for now. Please try again later.",
+  boosts: "Boosted listings are not available yet.",
+  pro_plans: "Paid plans are not available yet.",
+  corporate: "Company accounts are not available yet.",
+  maintenance: "Sewa is being updated. Please try again shortly.",
+};
+
+/** Returns an error message when the feature is off or Sewa is in maintenance. */
+export async function blockedBy(key: SettingKey): Promise<string | null> {
+  const s = await getSettings();
+  if (s.maintenance) return PAUSED.maintenance;
+  return s[key] ? null : PAUSED[key];
+}
+
+/** The maintenance message while maintenance mode is on, otherwise null. */
+export async function maintenanceMessage(): Promise<string | null> {
+  return (await getSettings()).maintenance ? PAUSED.maintenance : null;
+}

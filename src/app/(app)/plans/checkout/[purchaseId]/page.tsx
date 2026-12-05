@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { PayForm } from "@/app/(app)/pay/[id]/pay-form";
 import { payhereEnv, formatAmount, generateCheckoutHash } from "@/lib/payhere";
 import { formatLKR } from "@/lib/pricing";
+import { blockedBy } from "@/lib/server/settings";
 
 export default async function PlanCheckoutPage({
   params,
@@ -29,6 +30,7 @@ export default async function PlanCheckoutPage({
     plan: { name: string } | null;
   };
   if (purchase.status !== "pending") redirect("/account");
+  if (await blockedBy("pro_plans")) redirect("/plans?unavailable=1");
 
   const { merchantId, checkoutUrl, appUrl, configured } = payhereEnv();
   const amount = Number(purchase.amount);

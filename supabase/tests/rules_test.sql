@@ -1,0 +1,81 @@
+\set ON_ERROR_STOP 0
+-- Rule checks. Each block prints what it expects. Run with supabase/tests/run.sh.
+-- seed as owner
+insert into auth.users (id, email, phone, raw_user_meta_data) values
+ ('00000000-0000-0000-0000-00000000000a','a@x','+94771111111','{"full_name":"Buyer A"}'),
+ ('00000000-0000-0000-0000-00000000000b','b@x','+94772222222','{"full_name":"Seller B","role":"seller"}');
+update profiles set phone = '+94772222222' where id = '00000000-0000-0000-0000-00000000000b';
+update profiles set phone = '+94771111111' where id = '00000000-0000-0000-0000-00000000000a';
+insert into categories (id, name, slug) values ('00000000-0000-0000-0000-0000000000c1','Cleaning','cleaning');
+update seller_profiles set nic_verified = true where user_id = '00000000-0000-0000-0000-00000000000b';
+insert into services (id, seller_id, category_id, title, price, status)
+ select '00000000-0000-0000-0000-0000000000e1'::text::uuid, id, '00000000-0000-0000-0000-0000000000c1', 'Home cleaning', 5000, 'active' from seller_profiles limit 1;
+insert into bookings (id, buyer_id, seller_id, service_id, scheduled_at, service_amount, buyer_fee, total_charged, seller_commission, seller_net, platform_net, status, paid_at, request_expires_at)
+ select '00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-00000000000a', seller_id, id, now() + interval '3 days', 5000, 250, 5250, 500, 4500, 618.75, 'pending', now() - interval '25 hours', now() - interval '1 hour' from services;
+insert into payments (booking_id, buyer_id, seller_id, amount, status) select id, buyer_id, seller_id, 5250, 'succeeded' from bookings;
+
+-- act as buyer A
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select set_config('request.jwt.claim.role','authenticated', false);
+\echo '--- T1 role escalation (expect: phone_verified update denied; role stays buyer)'
+update profiles set role = 'admin' where id = auth.uid();
+update profiles set phone_verified = true where id = auth.uid();
+select role, phone_verified from profiles where id = auth.uid();
+\echo '--- T2 read phone column (expect permission denied)'
+select phone from profiles where id = auth.uid();
+\echo '--- T3 see seller name (expect Seller B)'
+select full_name from profiles where id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T4 insert booking (expect RLS error)'
+insert into bookings (buyer_id, seller_id, service_id, scheduled_at, service_amount, total_charged) select auth.uid(), seller_id, id, now()+interval '1 day', 1, 1 from services;
+\echo '--- T5 contact before accept (expect 0 rows)'
+select * from booking_contact('00000000-0000-0000-0000-0000000000f1');
+\echo '--- T6 call server-only function (expect permission denied)'
+select expire_stale_requests();
+\echo '--- T7 read bank table (expect 0 rows)'
+select count(*) from seller_payout_accounts;
+reset role;
+
+-- act as seller B
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+\echo '--- T8 seller self-verify/commission (expect strikes 0, commission 0.100, description changed)'
+update seller_profiles set commission_rate = 0, strikes = 0, suspended = false, description = 'Hello' where user_id = auth.uid();
+select commission_rate, description from seller_profiles where user_id = auth.uid();
+\echo '--- T9 seller edits service rating (expect rating 0)'
+update services set rating = 5, title = 'Deep cleaning' returning rating, title;
+reset role;
+
+\echo '--- T10 expiry job (expect 1, then cancelled + approved refund 5250)'
+select expire_stale_requests();
+select status, cancelled_by from bookings;
+select amount, status, kind from refunds;
+
+\echo '--- T11 contact after accept'
+update bookings set status = 'accepted', paid_at = now();
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select * from booking_contact('00000000-0000-0000-0000-0000000000f1');
+reset role;
+
+\echo '--- T12 strikes: three suspend'
+select add_seller_strike(id, null, 'test') from seller_profiles;
+select add_seller_strike(id, null, 'test') from seller_profiles;
+select add_seller_strike(id, null, 'test') from seller_profiles;
+select strikes, suspended, suspended_reason from seller_profiles;
+select rank_score from services;
+
+\echo '--- T13 payout run'
+update seller_profiles set suspended = false;
+insert into wallet_entries (seller_id, booking_id, type, amount, status, available_at) select id, null, 'earning', 4500, 'pending', now() - interval '1 hour' from seller_profiles;
+insert into seller_payout_accounts (seller_id, account_name, account_number, bank_name, verified_at) select id, 'B Seller', '1234567890', 'Commercial Bank', now() from seller_profiles;
+select * from seller_balances();
+select create_payout_run('00000000-0000-0000-0000-00000000000a') is not null as run_created;
+select amount, status, bank_account_number from payouts;
+select * from seller_balances();
+\echo '--- T14 bank change resets check'
+update seller_payout_accounts set account_number = '999999999';
+select verified_at is null from seller_payout_accounts;
+\echo '--- T15 money summary and statement'
+select money_summary();
+select kind, amount from monthly_statement(current_date);

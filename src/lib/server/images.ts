@@ -1,0 +1,40 @@
+import "server-only";
+import sharp from "sharp";
+
+/**
+ * Every photo a person uploads passes through here before it is stored.
+ * Decoding and re-encoding the image:
+ *   - proves the file really is an image (a renamed script or web page fails),
+ *   - removes all metadata, including GPS location and camera details,
+ *   - turns the photo the right way up, then shrinks it to a sensible size.
+ * The output is always a JPEG, which is the only type the buckets accept.
+ */
+const ACCEPTED = new Set(["jpeg", "png", "webp", "gif", "avif", "heif"]);
+export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+
+export type ImageResult = { ok: true; data: Buffer } | { ok: false; error: string };
+
+export async function cleanImage(file: unknown, maxSide: number): Promise<ImageResult> {
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: "Choose a photo." };
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return { ok: false, error: "This photo is too large. Choose one under 8 MB." };
+  }
+  try {
+    const input = Buffer.from(await file.arrayBuffer());
+    const meta = await sharp(input, { limitInputPixels: 50_000_000 }).metadata();
+    if (!meta.format || !ACCEPTED.has(meta.format)) {
+      return { ok: false, error: "Choose a JPEG or PNG photo." };
+    }
+    const data = await sharp(input, { limitInputPixels: 50_000_000, animated: false })
+      .rotate()
+      .resize({ width: maxSide, height: maxSide, fit: "inside", withoutEnlargement: true })
+      .flatten({ background: "#ffffff" })
+      .jpeg({ quality: 82, mozjpeg: true })
+      .toBuffer();
+    return { ok: true, data };
+  } catch {
+    return { ok: false, error: "This photo could not be read. Choose a JPEG or PNG photo." };
+  }
+}

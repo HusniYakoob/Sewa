@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -11,20 +10,10 @@ import { BookingRequestReview } from "./booking-request-review";
 import { ReviewForm } from "./review-form";
 import { CancelForm } from "./cancel-form";
 import { RefundForm } from "./refund-form";
-import { buttonVariants } from "@/components/ui/button";
 import { formatLKR, cancellationFee } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
+import { getDictionary } from "@/i18n/server";
 
-const STATUS_LABEL: Record<BookingStatus, string> = {
-  pending: "AWAITING SELLER",
-  accepted: "CONFIRMED",
-  declined: "DECLINED",
-  arrived: "PROVIDER ARRIVED",
-  in_progress: "IN PROGRESS",
-  completed: "COMPLETED",
-  cancelled: "CANCELLED",
-  disputed: "DISPUTED",
-};
 
 export default async function BookingPage({
   params,
@@ -35,6 +24,7 @@ export default async function BookingPage({
 }) {
   const { id } = await params;
   const { paid, cancelled } = await searchParams;
+  const t = await getDictionary();
   const supabase = await createClient();
   const {
     data: { user },
@@ -43,7 +33,7 @@ export default async function BookingPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, total_charged, seller_net, seller_commission, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, started_at, arrived_at, package:service_packages(name), service:services(title), buyer:profiles(full_name, phone, created_at)",
+      "id, status, total_charged, seller_net, seller_commission, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, package:service_packages(name), service:services(title)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -62,6 +52,7 @@ export default async function BookingPage({
     seller_id: string;
     service_id: string;
     seller_approved_at: string | null;
+    paid_at: string | null;
     started_at: string | null;
     arrived_at: string | null;
     package: { name: string } | null;
@@ -73,24 +64,26 @@ export default async function BookingPage({
 
   // Seller view: job progression + PIN entry.
   if (booking.buyer_id !== user?.id) {
-    // profiles RLS only lets a user read their own row, so the buyer embed
-    // above is always null from the seller's session — the seller's right
-    // to see the buyer's name/phone comes from owning this booking, which
-    // is already confirmed (RLS on `bookings` wouldn't have returned this
-    // row otherwise), so an admin-client lookup here is safe and scoped.
-    // Best-effort: if the service-role key isn't configured, fall back to
-    // the placeholder name rather than taking the whole page down.
+    // Requests reach the seller only once they are paid.
+    if (booking.status === "pending" && !booking.paid_at) notFound();
+
+    // The buyer's name and account age come from the server; the phone number
+    // only through booking_contact(), which the database releases once the
+    // booking is paid and accepted ("contact hidden until paid").
     try {
       const admin = createAdminClient();
       const { data: buyerRow } = await admin
         .from("profiles")
-        .select("full_name, phone, created_at")
+        .select("full_name, created_at")
         .eq("id", booking.buyer_id)
         .maybeSingle();
-      if (buyerRow) booking.buyer = buyerRow;
+      if (buyerRow) booking.buyer = { ...buyerRow, phone: null };
     } catch {
-      // leave booking.buyer as-is (null) — components already fall back gracefully
+      // leave booking.buyer as-is (null); components fall back gracefully
     }
+    const { data: contactRows } = await supabase.rpc("booking_contact", { p_booking: id });
+    const contact = (contactRows as { full_name: string; phone: string | null }[] | null)?.[0];
+    if (contact && booking.buyer) booking.buyer.phone = contact.phone;
 
     const seller = await getCurrentSellerProfile();
     let planLabel = "Starter plan · 10%";
@@ -161,9 +154,9 @@ export default async function BookingPage({
     );
   }
 
-  // Buyer view: an unapproved request still belongs on the "waiting" screen.
-  if (booking.status === "pending" && !booking.seller_approved_at) {
-    redirect(`/booking/${id}/requested`);
+  // Buyer view: unpaid goes to payment; paid and unanswered is the waiting screen.
+  if (booking.status === "pending") {
+    redirect(booking.paid_at ? `/booking/${id}/requested` : `/pay/${id}`);
   }
 
   // Buyer view.
@@ -185,24 +178,21 @@ export default async function BookingPage({
     .from("refunds")
     .select("status, amount")
     .eq("booking_id", id)
+    .order("created_at", { ascending: false })
+    .limit(1)
     .maybeSingle();
   const refund = refundRow as { status: string; amount: number } | null;
 
-  const isPaid = booking.status !== "pending" && booking.status !== "cancelled";
+  const isPaid = Boolean(booking.paid_at) && !["pending", "cancelled", "declined"].includes(booking.status);
   const cancellable = ["pending", "accepted", "arrived"].includes(booking.status);
-  const buyerFee =
-    booking.status === "pending"
-      ? 0
-      : cancellationFee(booking.total_charged, new Date(booking.scheduled_at).getTime(), {
-          arrived: booking.status === "arrived",
-          bySeller: false,
-        });
+  const buyerFee = cancellationFee(booking.total_charged, new Date(booking.scheduled_at).getTime(), {
+    arrived: booking.status === "arrived",
+    bySeller: false,
+  });
   const cancelNote =
-    booking.status === "pending"
-      ? "This booking is not paid yet, so cancelling is free."
-      : buyerFee > 0
-        ? `A cancellation fee of ${formatLKR(buyerFee)} applies. You will be refunded ${formatLKR(booking.total_charged - buyerFee)}.`
-        : "You will be fully refunded.";
+    buyerFee > 0
+      ? `A cancellation fee of ${formatLKR(buyerFee)} applies. You will be refunded ${formatLKR(booking.total_charged - buyerFee)}.`
+      : "You will be fully refunded.";
 
   const sched = new Date(booking.scheduled_at);
   const dateStr = sched.toLocaleDateString("en-LK", {
@@ -278,7 +268,7 @@ export default async function BookingPage({
               <p className="mt-1 text-[17px] font-extrabold">#{ref}</p>
             </div>
             <span className="rounded-full bg-accent px-2.5 py-1 text-[10.5px] font-extrabold tracking-wide text-accent-foreground">
-              {STATUS_LABEL[booking.status]}
+              {t.status[booking.status].toUpperCase()}
             </span>
           </div>
           <div className="relative mt-4 flex items-center gap-3">
@@ -355,11 +345,6 @@ export default async function BookingPage({
 
       {/* Actions */}
       <div className="mt-5 flex flex-col gap-2.5 px-[22px]">
-        {booking.status === "pending" ? (
-          <Link href={`/pay/${booking.id}`} className={buttonVariants({ block: true })}>
-            <Icon name="lock" /> Pay now
-          </Link>
-        ) : null}
 
         {cancellable ? <CancelForm bookingId={booking.id} note={cancelNote} /> : null}
 

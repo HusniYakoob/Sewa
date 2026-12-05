@@ -20,7 +20,7 @@ export function WithdrawButton({ bookingId }: { bookingId: string }) {
     <form
       action={action}
       onSubmit={(e) => {
-        if (!confirm("Withdraw this booking request?")) e.preventDefault();
+        if (!confirm("Withdraw this request? You will get a full refund.")) e.preventDefault();
       }}
     >
       <input type="hidden" name="booking_id" value={bookingId} />
@@ -29,7 +29,7 @@ export function WithdrawButton({ bookingId }: { bookingId: string }) {
         disabled={pending}
         className="w-full text-center text-[13px] font-extrabold text-danger disabled:opacity-60"
       >
-        {pending ? "Withdrawing…" : "Withdraw request"}
+        {pending ? "Withdrawing" : "Withdraw Request"}
       </button>
     </form>
   );

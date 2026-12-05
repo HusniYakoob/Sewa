@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
+import { Noto_Sans_Sinhala, Noto_Sans_Tamil, Schibsted_Grotesk } from "next/font/google";
+import { getLocale } from "@/i18n/server";
 import "material-symbols/rounded.css";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -12,22 +13,39 @@ const sans = Schibsted_Grotesk({
   display: "swap",
 });
 
+// Sinhala and Tamil letters come from Noto; Latin text keeps the brand face.
+const sinhala = Noto_Sans_Sinhala({
+  variable: "--font-sinhala",
+  subsets: ["sinhala"],
+  weight: ["400", "600", "700"],
+  display: "swap",
+  preload: false,
+});
+const tamil = Noto_Sans_Tamil({
+  variable: "--font-tamil",
+  subsets: ["tamil"],
+  weight: ["400", "600", "700"],
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: "Sewa — Trusted local services in Sri Lanka",
   description:
     "Book trusted, NIC-verified local service providers across Sri Lanka. Secure payment, every job protected.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
   return (
     <html
-      lang="en"
+      lang={locale}
       suppressHydrationWarning
-      className={`${sans.variable} h-full antialiased`}
+      className={`${sans.variable} ${sinhala.variable} ${tamil.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>{children}</ThemeProvider>

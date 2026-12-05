@@ -27,7 +27,7 @@ export async function GET(req: Request) {
   const admin = createAdminClient();
   await admin
     .from("seller_profiles")
-    .update({ plan_id: starter.id, commission_rate: starter.commission_rate, plan_renews_at: null })
+    .update({ plan_id: starter.id, commission_rate: starter.commission_rate, plan_renews_at: null, is_pro: false })
     .eq("id", seller.id);
 
   return NextResponse.redirect(new URL("/account", req.url));

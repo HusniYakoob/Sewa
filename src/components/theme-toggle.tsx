@@ -11,8 +11,12 @@ import { cn } from "@/lib/utils";
  */
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => setMounted(true), []);
+  // True only in the browser after hydration, without setting state in an effect.
+  const mounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   const options = [
     { value: "light", label: "Light", icon: "light_mode" },

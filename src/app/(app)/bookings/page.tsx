@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { getCurrentProfile } from "@/lib/auth";
+import { getCurrentProfile, getCurrentSellerProfile } from "@/lib/auth";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonVariants } from "@/components/ui/button";
@@ -13,7 +13,8 @@ type BookingRow = {
   status: BookingStatus;
   scheduled_at: string;
   total_charged: number;
-  seller_approved_at: string | null;
+  paid_at: string | null;
+  seller_id: string;
   service: { title: string } | null;
   seller: { profile: { full_name: string } | null } | null;
   buyer: { full_name: string } | null;
@@ -35,11 +36,15 @@ export default async function BookingsPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, scheduled_at, total_charged, seller_approved_at, service:services(title), seller:seller_profiles(profile:profiles(full_name)), buyer:profiles(full_name)",
+      "id, status, scheduled_at, total_charged, paid_at, seller_id, service:services(title), seller:seller_profiles(profile:profiles(full_name)), buyer:profiles(full_name)",
     )
     .order("scheduled_at", { ascending: false });
 
-  const all = (data ?? []) as unknown as BookingRow[];
+  const seller = isSeller ? await getCurrentSellerProfile() : null;
+  // Sellers see their own jobs, and requests only once the customer has paid.
+  const all = ((data ?? []) as unknown as BookingRow[]).filter((b) =>
+    isSeller ? b.seller_id === seller?.id && (b.status !== "pending" || Boolean(b.paid_at)) : true,
+  );
   const bookings = all.filter((b) =>
     isCompleted
       ? b.status === "completed"
@@ -119,7 +124,7 @@ export default async function BookingsPage({
               <div className="flex items-center gap-2">
                 <StatusChip
                   status={b.status}
-                  approved={Boolean(b.seller_approved_at)}
+                  approved={Boolean(b.paid_at)}
                   inverted={b.status === "in_progress"}
                 />
                 <div className="flex-1" />
@@ -162,12 +167,12 @@ export default async function BookingsPage({
                   className={b.status === "in_progress" ? "text-white/40" : "text-muted-foreground"}
                 />
               </div>
-              {!isCompleted && !isSeller && b.status === "pending" && b.seller_approved_at ? (
+              {!isCompleted && !isSeller && b.status === "pending" && !b.paid_at ? (
                 <Link
                   href={`/pay/${b.id}`}
                   className="mt-3.5 flex items-center justify-center gap-1.5 rounded-xl bg-brand py-2.5 text-center text-xs font-extrabold text-white"
                 >
-                  <Icon name="lock" className="text-sm" /> Pay now
+                  <Icon name="lock" className="text-sm" /> Pay Now
                 </Link>
               ) : null}
               {!isCompleted && !isSeller && b.status === "accepted" ? (
@@ -212,8 +217,8 @@ function StatusChip({
 }) {
   const map: Partial<Record<BookingStatus, { label: string; icon: string }>> = {
     pending: approved
-      ? { label: "APPROVED — PAY NOW", icon: "lock_open" }
-      : { label: "AWAITING SELLER", icon: "schedule_send" },
+      ? { label: "AWAITING SELLER", icon: "schedule_send" }
+      : { label: "NOT PAID YET", icon: "lock_open" },
     accepted: { label: "IN ESCROW", icon: "lock" },
     arrived: { label: "PROVIDER ARRIVED", icon: "location_on" },
     in_progress: { label: "IN PROGRESS", icon: "bolt" },

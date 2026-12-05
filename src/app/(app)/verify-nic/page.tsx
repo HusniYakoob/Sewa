@@ -63,7 +63,7 @@ export default async function VerifyNicPage() {
               </p>
             </div>
           ) : null}
-          <NicForm userId={profile?.id ?? ""} />
+          <NicForm />
         </>
       )}
     </div>

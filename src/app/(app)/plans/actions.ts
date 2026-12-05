@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { blockedBy } from "@/lib/server/settings";
 
 /** Create a pending plan purchase, then send the seller to PayHere checkout. */
 export async function purchasePlan(formData: FormData): Promise<void> {
@@ -33,7 +35,12 @@ export async function purchasePlan(formData: FormData): Promise<void> {
     redirect(`/plans/switch-to-starter`);
   }
 
-  const { data: purchase, error } = await supabase
+  // Paid plans stay behind a console switch until each category has enough sellers.
+  if (await blockedBy("pro_plans")) redirect("/plans?unavailable=1");
+
+  // The price comes from the plans table, never from the form; the row is
+  // written by the server because browsers may not insert purchases.
+  const { data: purchase, error } = await createAdminClient()
     .from("plan_purchases")
     .insert({ seller_id: seller.id, plan_id: plan.id, amount: plan.price_lkr, status: "pending" })
     .select("id")

@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 const BUYER_MENU = [
   { href: "/bookings", icon: "event", label: "My bookings" },
   { href: "/saved", icon: "favorite", label: "Saved & Favorites" },
+  { href: "/company", icon: "apartment", label: "Company Account" },
+  { href: "/settings/language", icon: "translate", label: "Language" },
   { href: "/help", icon: "help", label: "Help & support" },
 ];
 
@@ -19,6 +21,7 @@ const SELLER_MENU = [
   { href: "/services", icon: "campaign", label: "My Service Ads" },
   { href: "/earnings/bank", icon: "account_balance", label: "Bank details" },
   { href: "/verify-nic", icon: "verified_user", label: "Verification" },
+  { href: "/settings/language", icon: "translate", label: "Language" },
   { href: "/help", icon: "help", label: "Help & support" },
 ];
 

@@ -1,48 +1,58 @@
 /* eslint-disable @next/next/no-img-element */
-import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/server/guards";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { approveNic, rejectNic } from "../actions";
+import { Notice, PageTitle } from "../ui";
 
-export default async function AdminNicPage() {
-  const supabase = await createClient();
-  const { data } = await supabase
+/**
+ * NIC review queue. Photos are shown through links that work for two minutes
+ * and are deleted as soon as you approve or reject.
+ */
+export default async function AdminNicPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ msg?: string }>;
+}) {
+  const { msg } = await searchParams;
+  const ctx = await requireAdmin();
+  if (!ctx) redirect("/home");
+  const { data } = await ctx.admin
     .from("nic_verifications")
-    .select("user_id, nic_masked, full_name, date_of_birth, document_url, selfie_url, created_at")
+    .select("user_id, nic_last4, full_name, date_of_birth, document_url, selfie_url, created_at")
     .eq("status", "pending")
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .limit(20);
 
   const rows = (data ?? []) as {
     user_id: string;
-    nic_masked: string | null;
+    nic_last4: string | null;
     full_name: string | null;
     date_of_birth: string | null;
     document_url: string | null;
     selfie_url: string | null;
   }[];
 
+  const bucket = ctx.admin.storage.from("nic-documents");
   async function signed(path: string | null): Promise<string | null> {
     if (!path) return null;
-    const { data } = await supabase.storage
-      .from("nic-documents")
-      .createSignedUrl(path, 600);
+    const { data } = await bucket.createSignedUrl(path, 120);
     return data?.signedUrl ?? null;
   }
-
   const items = await Promise.all(
-    rows.map(async (r) => ({
-      ...r,
-      docUrl: await signed(r.document_url),
-      selfieUrl: await signed(r.selfie_url),
-    })),
+    rows.map(async (r) => ({ ...r, docUrl: await signed(r.document_url), selfieUrl: await signed(r.selfie_url) })),
   );
 
   return (
     <div>
-      <h1 className="mb-4 text-xl font-bold tracking-tight">NIC verification</h1>
+      <Notice msg={msg} />
+      <PageTitle sub="Check that the name, NIC photo and selfie match. Photos are deleted once you decide.">
+        NIC Verification
+      </PageTitle>
       {items.length === 0 ? (
         <EmptyState icon="badge" title="No submissions to review" />
       ) : (
@@ -52,31 +62,28 @@ export default async function AdminNicPage() {
               <Card>
                 <p className="font-semibold">{r.full_name}</p>
                 <p className="text-sm text-muted-foreground">
-                  NIC {r.nic_masked}
-                  {r.date_of_birth ? ` · DOB ${r.date_of_birth}` : ""}
+                  NIC ending {r.nic_last4 ?? "unknown"}
+                  {r.date_of_birth ? ` · Born ${r.date_of_birth}` : ""}
                 </p>
-
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  {r.docUrl ? (
-                    <a href={r.docUrl} target="_blank" rel="noreferrer">
-                      <img
-                        src={r.docUrl}
-                        alt="NIC document"
-                        className="h-32 w-full rounded-lg border border-border object-cover"
-                      />
-                    </a>
-                  ) : null}
-                  {r.selfieUrl ? (
-                    <a href={r.selfieUrl} target="_blank" rel="noreferrer">
-                      <img
-                        src={r.selfieUrl}
-                        alt="Selfie"
-                        className="h-32 w-full rounded-lg border border-border object-cover"
-                      />
-                    </a>
-                  ) : null}
+                  {[
+                    { url: r.docUrl, alt: "NIC photo" },
+                    { url: r.selfieUrl, alt: "Selfie with NIC" },
+                  ].map((p) =>
+                    p.url ? (
+                      <a key={p.alt} href={p.url} target="_blank" rel="noreferrer noopener">
+                        <img
+                          src={p.url}
+                          alt={p.alt}
+                          referrerPolicy="no-referrer"
+                          className="h-40 w-full rounded-lg border border-border object-cover"
+                        />
+                      </a>
+                    ) : (
+                      <p key={p.alt} className="text-sm text-muted-foreground">{p.alt} missing</p>
+                    ),
+                  )}
                 </div>
-
                 <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
                   <form action={approveNic}>
                     <input type="hidden" name="user_id" value={r.user_id} />
@@ -86,10 +93,8 @@ export default async function AdminNicPage() {
                   </form>
                   <form action={rejectNic} className="flex gap-2">
                     <input type="hidden" name="user_id" value={r.user_id} />
-                    <Input name="reason" placeholder="Reason (optional)" className="h-9" />
-                    <Button size="sm" variant="destructive" type="submit">
-                      Reject
-                    </Button>
+                    <Input name="reason" placeholder="Reason shown to the seller" className="h-9" />
+                    <Button size="sm" variant="destructive" type="submit">Reject</Button>
                   </form>
                 </div>
               </Card>

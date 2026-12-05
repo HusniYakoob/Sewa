@@ -9,9 +9,9 @@ A checklist from today to a working launch in one Colombo suburb. Tick items as 
 - [x] **Decided:** web app first, then the same code in a Capacitor shell for iPhone and Android.
 - [x] **Decided:** launch with boosted listings, the Pro seller plan and a corporate section. Boosted listings and Pro stay behind console switches until each category has enough sellers.
 - [x] **Decided:** no AdSense.
-- [ ] Change the fee code from the old 5% / 12.5% to 5% / 10% (database comments, fee calculation, receipts).
-- [ ] Remove "Sewa Guarantee" from the app's copy until a funded Guarantee exists (choose-role and booking screens mention it today).
-- [ ] Per-seller commission rate stored as a setting (for Pro and repeat-booking rates later).
+- [x] Change the fee code from the old 5% / 12.5% to 5% / 10% (database comments, fee calculation, receipts).
+- [x] Remove "Sewa Guarantee" from the app's copy until a funded Guarantee exists (choose-role and booking screens mention it today).
+- [x] Per-seller commission rate stored as a setting (for Pro and repeat-booking rates later).
 - [ ] Repeat-booking rates: to be discussed.
 - [x] **Decided:** sellers set their own price when posting. Buyers and sellers see a Low, Good or High guide (like Airtasker), from admin-set ranges per category at launch, then from real booking prices.
 - [ ] Category list: everyday, common services (owner to send the list).
@@ -23,35 +23,35 @@ A checklist from today to a working launch in one Colombo suburb. Tick items as 
 
 - [ ] **PayHere:** confirm they accept a services marketplace, settlement days, refunds, and whether authorise and capture is available (and for how many days).
 - [ ] **Bank:** transfer fee per payout, bulk payment file format, payments API (later), second account for seller money (later).
-- [ ] Flow built: buyer pays → PayHere → Half Motion account → seller paid on payout days.
+- [x] Flow built: buyer pays → PayHere → Half Motion account → seller paid on payout days.
 - [x] **Decided:** payout days Monday and Thursday, by bulk transfer file upload.
 - [x] **Decided:** hold period 72 hours after the end PIN for everyone at launch; 24 hours for trusted sellers later.
-- [ ] Seller balance in the app: Pending, Available, Paid, with payout reference.
-- [ ] Payouts only to an account in the name on the verified NIC.
+- [x] Seller balance in the app: Pending, Available, Paid, with payout reference.
+- [x] Payouts only to an account in the name on the verified NIC.
 - [x] **Decided:** Sewa pays the bank transfer fee; write it in the seller terms.
 - [x] **Decided:** no Sewa Guarantee and no reserve at launch. Quality problems are settled in the 72-hour dispute window from the seller's held money; rare serious cases decided one by one. A real, funded Guarantee is launched publicly only after raising money.
 
 ## 3. Admin Console (Web)
 
 - [ ] Owner role now; limited Support and Finance roles later.
-- [ ] Audit log of every admin action; typed confirmation for dangerous actions.
-- [ ] Feature switches enforced on the server: sign-ups, bookings, payments, boosted listings, Pro, maintenance mode.
-- [ ] NIC review queue (short-lived image links, photos deleted after the decision).
-- [ ] Disputes and refunds queue.
-- [ ] Payouts: due list, overdue alerts, payout file, mark paid with bank reference.
-- [ ] Money dashboard: waiting from PayHere, owed to sellers, Guarantee reserve, refund buffer, profit ready to move.
-- [ ] Monthly statement for the accountant.
-- [ ] Reports, suspensions, bans (banned by hashed NIC).
+- [x] Audit log of every admin action; typed confirmation for dangerous actions.
+- [x] Feature switches enforced on the server: sign-ups, bookings, payments, boosted listings, Pro, maintenance mode.
+- [x] NIC review queue (short-lived image links, photos deleted after the decision).
+- [x] Disputes and refunds queue.
+- [x] Payouts: due list, payout file, mark paid with bank reference. (Overdue alerts later.)
+- [x] Money dashboard: owed to sellers, refund buffer, refunds to send, open disputes, profit ready to move. (No Guarantee reserve at launch; money PayHere has not settled yet is not shown separately until PayHere's settlement report is connected.)
+- [x] Monthly statement for the accountant.
+- [x] Reports, suspensions, bans (banned by hashed NIC).
 
 ## 4. Safety and Data
 
-- [ ] Row-level security on every table; service key only on the server.
-- [ ] Phone and contact details hidden until a booking is paid, enforced in the database, with a test.
-- [ ] NIC numbers stored as a hash with a secret plus the last 4 digits; NIC photos deleted after verification (unless the lawyer says a retention period is required).
-- [ ] Location data removed from uploaded photos.
+- [x] Row-level security on every table; service key only on the server.
+- [x] Phone and contact details hidden until a booking is paid, enforced in the database, with a test.
+- [x] NIC numbers stored as a hash with a secret plus the last 4 digits; NIC photos deleted after verification (unless the lawyer says a retention period is required).
+- [x] Location data removed from uploaded photos.
 - [ ] Start and end PIN with time and location logged.
 - [ ] SOS button (119, 1990), Share My Job, in-app chat only, report and block.
-- [ ] Account deletion that removes exactly what the privacy policy says.
+- [x] Account deletion that removes exactly what the privacy policy says.
 - [ ] Two-step sign-in on Supabase, Vercel, PayHere, GitHub, domain and email.
 - [ ] Daily backups (Supabase Pro), error alerts, uptime checks, budget alerts.
 
@@ -70,10 +70,10 @@ A checklist from today to a working launch in one Colombo suburb. Tick items as 
 
 
 - [ ] Seller requirements to join; manual review of each new seller's first jobs.
-- [ ] Cancellation fees by timing, and the "Arrived" lock.
+- [x] Cancellation fees by timing, and the "Arrived" lock.
 - [ ] Disputes: evidence (before and after photos, chat), decision time, partial refunds.
 - [ ] Reviews only after a completed job; no fake reviews; abusive review handling.
-- [ ] "Sponsored" label on boosted listings; trust badges earned, never bought.
+- [x] "Sponsored" label on boosted listings; trust badges earned, never bought.
 
 ## 7. Operations
 
@@ -132,3 +132,22 @@ Kept from the original working plan so nothing decided is lost.
 **NIC verification:** the Department for Registration of Persons offers an official NIC check for registered organisations. Ask about registration and cost; manual review is the fallback.
 
 **Growth stance:** self-fund the launch; raise money only after repeat bookings are proven, for support and marketing.
+
+## 10. Built in December 2026
+
+What the code does now (details in the migrations `0012_security.sql` and `0013_operations.sql`):
+
+- **Booking flow:** the buyer pays when booking; the seller sees the request only once it is paid and has 24 hours (or until the job time, if sooner) to accept. No answer, a decline or a withdrawal refunds the buyer in full. Unpaid requests close after 24 hours. A database job runs every 10 minutes.
+- **Refunds:** refunds Sewa owes by its rules are created automatically and listed in the console under Refunds to Send; the owner sends each in PayHere and marks it sent with the reference. Disputes (within 72 hours of the job) wait for a decision, with partial refunds possible; the seller's money stays held while a dispute is open.
+- **Strikes:** a seller who cancels an accepted booking gets a strike; strikes lower their ads in lists and expire after 90 days; 3 strikes pause the seller until an admin restores them.
+- **Late buyer cancellations:** the fee is shared like a normal job (the seller's usual share goes to the seller).
+- **NIC:** only a keyed hash and the last 4 digits are kept; one account per NIC; bans by hash; photos deleted on approve or reject.
+- **Payouts:** the console lists who is due, creates a payout run, gives a bank file (CSV), and marks the run paid with the bank reference. Bank accounts are checked against the NIC name once, and again after any change.
+- **Money view:** what should be in the account, what is set aside (owed to sellers, refund buffer, refunds to send, open disputes), profit ready to move, and a record of profit moved. Monthly statement download.
+- **Switches:** sign-ups, bookings, payments, boosted listings, paid plans, company accounts, maintenance. Boosted listings and paid plans start switched off.
+- **Price guide:** admin sets Low and High per category or subcategory; sellers see Low, Good or High while pricing.
+- **Boosted listings:** sellers pay for 7 or 14 days (prices set in the console); up to two Sponsored ads lead a category list, one leads Home, rotated fairly.
+- **Company accounts:** apply, admin approval, members, company bookings, monthly statement. Each booking is still paid by card; monthly invoicing on credit is for later.
+- **Languages:** English, Sinhala and Tamil picker with fonts; navigation, booking statuses and maintenance are translated. The other screens are translated during the redesign, and a native speaker checks every translation.
+- **Phone sign-in:** a Supabase Send SMS hook sends codes through Notify.lk (setup in `docs/SETUP_STEPS.md`).
+- **Security:** clients can no longer change roles, verification, strikes, ratings or money rows; contact details and bank details are private; every photo is re-encoded on the server (location removed); rate limits on sign-in, codes, bookings, messages, uploads and reports; phone numbers and emails in chat are hidden until the pair has a paid booking; security headers on every page.

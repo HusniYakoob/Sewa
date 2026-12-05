@@ -64,7 +64,9 @@ export function verifyNotifySignature(params: {
       params.status_code +
       secretHash,
   );
-  return local === params.md5sig;
+  const given = Buffer.from(String(params.md5sig ?? "").toUpperCase());
+  const expected = Buffer.from(local);
+  return given.length === expected.length && crypto.timingSafeEqual(given, expected);
 }
 
 /** PayHere status codes. 2 = success. */

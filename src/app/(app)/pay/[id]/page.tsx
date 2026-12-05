@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { PayForm } from "./pay-form";
 import { payhereEnv, formatAmount, generateCheckoutHash } from "@/lib/payhere";
 import { formatLKR } from "@/lib/pricing";
+import { blockedBy } from "@/lib/server/settings";
 
 const INCLUDED = [
   "Vetted, NIC-verified providers",
@@ -24,7 +25,7 @@ export default async function PayPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, scheduled_at, location, service_amount, buyer_fee, total_charged, buyer_id, seller_approved_at, service:services(title), seller:seller_profiles(rating, total_reviews, total_bookings, profile:profiles(full_name))",
+      "id, status, scheduled_at, location, service_amount, buyer_fee, total_charged, buyer_id, paid_at, service:services(title), seller:seller_profiles(rating, total_reviews, total_bookings, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -38,7 +39,7 @@ export default async function PayPage({
     buyer_fee: number;
     total_charged: number;
     buyer_id: string;
-    seller_approved_at: string | null;
+    paid_at: string | null;
     service: { title: string } | null;
     seller: {
       rating: number;
@@ -48,12 +49,14 @@ export default async function PayPage({
     } | null;
   } | null;
 
-  if (!booking) notFound();
+  if (!booking || booking.buyer_id !== profile?.id) notFound();
   if (booking.status !== "pending") redirect(`/booking/${id}`);
-  // Not yet approved by the seller — nothing to pay for yet.
-  if (!booking.seller_approved_at) redirect(`/booking/${id}/requested`);
+  // Already paid: the request is with the seller.
+  if (booking.paid_at) redirect(`/booking/${id}/requested`);
 
-  const { merchantId, checkoutUrl, appUrl, configured } = payhereEnv();
+  const paused = await blockedBy("payments");
+  const { merchantId, checkoutUrl, appUrl, configured: hasKeys } = payhereEnv();
+  const configured = hasKeys && !paused;
   const amount = Number(booking.total_charged);
   const [firstName, ...rest] = (profile?.full_name || "Customer").split(" ");
   const lastName = rest.join(" ") || firstName;
@@ -61,7 +64,7 @@ export default async function PayPage({
 
   const fields: Record<string, string> = {
     merchant_id: merchantId,
-    return_url: `${appUrl}/booking/${id}?paid=1`,
+    return_url: `${appUrl}/booking/${id}/requested?returned=1`,
     cancel_url: `${appUrl}/booking/${id}?cancelled=1`,
     notify_url: `${appUrl}/api/payments/payhere/webhook`,
     order_id: id,
@@ -167,7 +170,8 @@ export default async function PayPage({
           <div className="mt-3 flex items-start gap-2 rounded-xl bg-brand-tint px-3.5 py-3">
             <Icon name="lock" filled className="text-base text-brand-text" />
             <span className="text-xs leading-relaxed">
-              Payment protected — held safely, released after your END PIN confirms the job.
+              Your payment is held safely and released to the provider only after the job is
+              done. Full refund if the provider does not accept within 24 hours.
             </span>
           </div>
         </div>
@@ -214,11 +218,10 @@ export default async function PayPage({
         ) : (
           <div className="rounded-2xl border border-warning/40 bg-surface p-4">
             <p className="flex items-center gap-2 text-sm font-bold">
-              <Icon name="info" className="text-warning" /> Payments not configured
+              <Icon name="info" className="text-warning" /> Payments Unavailable
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Add your PayHere sandbox keys to enable checkout. Your booking is
-              saved as pending.
+              {paused ?? "Payments are not set up yet. Your booking is saved; please try again later."}
             </p>
           </div>
         )}

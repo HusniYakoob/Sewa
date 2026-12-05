@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
 import { BottomNav } from "@/components/nav/bottom-nav";
 import { PageTransition } from "@/components/nav/page-transition";
+import { Icon } from "@/components/ui/icon";
+import { maintenanceMessage } from "@/lib/server/settings";
+import { getDictionary } from "@/i18n/server";
 
 export default async function AppLayout({
   children,
@@ -13,12 +16,26 @@ export default async function AppLayout({
   if (profile.role === "admin") redirect("/admin");
   if (!profile.onboarding_completed) redirect("/choose-role");
 
+  // Maintenance mode (console switch): every screen shows this instead.
+  const [paused, t] = await Promise.all([maintenanceMessage(), getDictionary()]);
+  if (paused) {
+    return (
+      <main className="flex min-h-dvh flex-col items-center justify-center px-8 text-center">
+        <Icon name="construction" className="text-5xl text-brand-text" />
+        <h1 className="mt-4 text-[22px] font-extrabold tracking-tight">{t.maintenance.title}</h1>
+        <p className="mt-2 max-w-[300px] text-sm leading-relaxed text-muted-foreground">
+          {t.maintenance.body}
+        </p>
+      </main>
+    );
+  }
+
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="mx-auto w-full max-w-md flex-1 pb-[calc(4rem+env(safe-area-inset-bottom)+1rem)]">
         <PageTransition>{children}</PageTransition>
       </div>
-      <BottomNav context={profile.active_context} />
+      <BottomNav context={profile.active_context} words={t.nav} />
     </div>
   );
 }

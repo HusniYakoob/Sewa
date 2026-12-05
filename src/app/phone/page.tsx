@@ -4,7 +4,6 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { sendPhoneCode, type AuthState } from "../(auth)/actions";
 import { Icon } from "@/components/ui/icon";
-import { cn } from "@/lib/utils";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "back"];
 

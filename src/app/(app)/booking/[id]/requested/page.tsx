@@ -8,10 +8,13 @@ import { WithdrawButton } from "./withdraw-button";
 
 export default async function BookingRequestedPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ returned?: string }>;
 }) {
   const { id } = await params;
+  const { returned } = await searchParams;
   const profile = await getCurrentProfile();
   if (!profile) redirect("/welcome");
 
@@ -19,7 +22,7 @@ export default async function BookingRequestedPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, scheduled_at, total_charged, buyer_id, service:services(title), seller:seller_profiles(id, user_id, profile:profiles(full_name))",
+      "id, status, paid_at, scheduled_at, total_charged, buyer_id, service:services(title), seller:seller_profiles(id, user_id, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -28,6 +31,7 @@ export default async function BookingRequestedPage({
   const booking = data as unknown as {
     id: string;
     status: string;
+    paid_at: string | null;
     scheduled_at: string;
     total_charged: number;
     service: { title: string } | null;
@@ -35,6 +39,23 @@ export default async function BookingRequestedPage({
   };
 
   if (booking.status !== "pending") redirect(`/booking/${id}`);
+  if (!booking.paid_at) {
+    if (!returned) redirect(`/pay/${id}`);
+    // Back from PayHere before its confirmation reached us: check again shortly.
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center px-[22px] text-center">
+        <meta httpEquiv="refresh" content="4" />
+        <Icon name="hourglass_top" className="text-4xl text-brand-text" />
+        <h1 className="mt-4 text-[20px] font-extrabold tracking-tight">Confirming Your Payment</h1>
+        <p className="mt-2 max-w-[280px] text-sm leading-relaxed text-muted-foreground">
+          This usually takes a few seconds. This page updates by itself.
+        </p>
+        <Link href={`/pay/${id}`} className="mt-6 text-[13px] font-extrabold text-brand-text">
+          Payment Did Not Go Through
+        </Link>
+      </div>
+    );
+  }
 
   const sellerName = booking.seller?.profile?.full_name ?? "your pro";
   const firstName = sellerName.split(" ")[0];
@@ -52,8 +73,8 @@ export default async function BookingRequestedPage({
           Request sent to {firstName}
         </h1>
         <p className="mt-2 max-w-[280px] text-sm leading-relaxed text-muted-foreground">
-          They usually respond within 30 minutes. We&rsquo;ll notify you the moment they confirm
-          — your card won&rsquo;t be charged until then.
+          Your payment is held safely. {firstName} has 24 hours to accept. If they do not, or if
+          they decline, you get a full refund automatically.
         </p>
 
         <div className="mt-5.5 flex w-full max-w-[290px] items-center gap-3 rounded-2xl border-[1.5px] border-border bg-surface p-4 text-left">

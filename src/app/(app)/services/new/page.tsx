@@ -11,7 +11,7 @@ export default async function NewServicePage() {
   const seller = await getCurrentSellerProfile();
   const supabase = await createClient();
 
-  const [{ data: categories }, { count }] = await Promise.all([
+  const [{ data: categories }, { count }, { data: guides }] = await Promise.all([
     supabase
       .from("categories")
       .select("id, name, subcategories(id, name, category_id)")
@@ -21,6 +21,7 @@ export default async function NewServicePage() {
       .from("services")
       .select("id", { count: "exact", head: true })
       .eq("seller_id", seller?.id ?? ""),
+    supabase.from("price_guides").select("category_id, subcategory_id, low, high"),
   ]);
 
   const { data: planData } = seller?.plan_id
@@ -58,5 +59,5 @@ export default async function NewServicePage() {
     );
   }
 
-  return <AdWizard categories={categories ?? []} />;
+  return <AdWizard categories={categories ?? []} guides={guides ?? []} />;
 }
