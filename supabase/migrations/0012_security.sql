@@ -198,14 +198,23 @@ create trigger trg_reset_payout_account_check
   before update on public.seller_payout_accounts
   for each row execute function public.reset_payout_account_check();
 
-insert into public.seller_payout_accounts (seller_id, account_name, account_number, bank_name, branch)
-select id, bank_account_name, regexp_replace(bank_account_number, '\D', '', 'g'), bank_name, bank_branch
-from public.seller_profiles
-where bank_account_number is not null
-  and regexp_replace(bank_account_number, '\D', '', 'g') ~ '^[0-9]{6,20}$'
-  and coalesce(length(bank_account_name), 0) >= 2
-  and coalesce(length(bank_name), 0) >= 2
-on conflict (seller_id) do nothing;
+-- Copy existing bank details across (skipped if this file has run before).
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'seller_profiles'
+               and column_name = 'bank_account_number') then
+    insert into public.seller_payout_accounts (seller_id, account_name, account_number, bank_name, branch)
+    select id, bank_account_name, regexp_replace(bank_account_number, '\D', '', 'g'), bank_name, bank_branch
+    from public.seller_profiles
+    where bank_account_number is not null
+      and regexp_replace(bank_account_number, '\D', '', 'g') ~ '^[0-9]{6,20}$'
+      and coalesce(length(bank_account_name), 0) >= 2
+      and coalesce(length(bank_name), 0) >= 2
+    on conflict (seller_id) do nothing;
+  end if;
+end;
+$$;
 
 alter table public.seller_profiles drop column if exists bank_account_name;
 alter table public.seller_profiles drop column if exists bank_account_number;
@@ -304,6 +313,7 @@ create trigger trg_guard_conversation_write
   for each row execute function public.guard_conversation_write();
 
 drop policy if exists "buyer or seller starts conversation" on public.conversations;
+drop policy if exists "buyer starts conversation" on public.conversations;
 create policy "buyer starts conversation" on public.conversations
   for insert with check (
     buyer_id = auth.uid()
@@ -365,6 +375,7 @@ drop policy if exists "avatar update own" on storage.objects;
 drop policy if exists "avatar delete own" on storage.objects;
 drop policy if exists "nic upload own" on storage.objects;
 drop policy if exists "nic read own or admin" on storage.objects;
+drop policy if exists "nic read admin" on storage.objects;
 create policy "nic read admin" on storage.objects
   for select to authenticated
   using (bucket_id = 'nic-documents' and public.is_admin());
