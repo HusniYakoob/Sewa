@@ -67,7 +67,7 @@ export default async function AdminDashboard({
         <Money
           label="Refund buffer"
           value={m.heldForUpcoming}
-          hint={`Paid for ${m.upcomingCount} jobs not done yet. Refunded if cancelled.`}
+          hint={`Paid for ${m.upcomingCount} ${m.upcomingCount === 1 ? "job" : "jobs"} not done yet. Refunded if cancelled.`}
         />
         <Money label="Refunds to send" value={m.refundsToSend} tone={m.refundsToSend > 0 ? "warning" : undefined} />
         <Money label="Open disputes" value={m.disputesOpen} hint="Set aside until each is decided." />
