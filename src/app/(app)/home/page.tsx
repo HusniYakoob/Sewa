@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NotificationBell } from "@/components/notification-bell";
 import { getCurrentProfile, getCurrentSellerProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/ui/icon";
@@ -157,10 +158,7 @@ export default async function HomePage() {
           <Icon name="expand_more" className="text-[15px] text-muted-foreground" />
         </span>
         <div className="flex items-center gap-2.5">
-          <span className="relative flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface">
-            <Icon name="notifications" className="text-[18px]" />
-            <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full border border-surface bg-danger" />
-          </span>
+          <NotificationBell size="sm" />
           <Link href="/account">
             <Avatar
               avatarUrl={profile?.avatar_url}
@@ -518,10 +516,7 @@ async function SellerHome({
           <p className="text-xs font-bold text-muted-foreground">{greetingFor(Number(hour), t)}</p>
           <p className="mt-0.5 text-[19px] font-extrabold">{firstName}</p>
         </div>
-        <span className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface">
-          <Icon name="notifications" className="text-[19px]" />
-          <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full border border-surface bg-danger" />
-        </span>
+        <NotificationBell />
         <Link href="/account">
           <Avatar avatarUrl={avatarUrl} name={name} size="sm" className="h-10 w-10" />
         </Link>

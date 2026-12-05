@@ -23,6 +23,7 @@ const en = {
       pro_plans: "Paid plans are not available yet.",
       corporate: "Company accounts are not available yet.",
       maintenance: "Sewa is being updated. Please try again shortly.",
+      sms_alerts: "Text message alerts are off.",
     },
   },
   nav: {
@@ -78,6 +79,7 @@ const si: typeof en = {
       pro_plans: "ගෙවන සැලසුම් තවම ලබා ගත නොහැක.",
       corporate: "සමාගම් ගිණුම් තවම ලබා ගත නොහැක.",
       maintenance: "Sewa යාවත්කාලීන කරමින් පවතී. කරුණාකර ටික වේලාවකින් උත්සාහ කරන්න.",
+      sms_alerts: "කෙටි පණිවිඩ දැනුම්දීම් අක්‍රියයි.",
     },
   },
   nav: {
@@ -133,6 +135,7 @@ const ta: typeof en = {
       pro_plans: "கட்டணத் திட்டங்கள் இன்னும் கிடைக்கவில்லை.",
       corporate: "நிறுவனக் கணக்குகள் இன்னும் கிடைக்கவில்லை.",
       maintenance: "Sewa புதுப்பிக்கப்படுகிறது. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.",
+      sms_alerts: "குறுஞ்செய்தி அறிவிப்புகள் நிறுத்தப்பட்டுள்ளன.",
     },
   },
   nav: {

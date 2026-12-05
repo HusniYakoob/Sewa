@@ -79,3 +79,19 @@ select verified_at is null from seller_payout_accounts;
 \echo '--- T15 money summary and statement'
 select money_summary();
 select kind, amount from monthly_statement(current_date);
+\echo '--- T16 notifications: queue on expiry and reminders (expect in-app rows for buyer and seller, email rows)'
+update profiles set email = 'a@x' where id = '00000000-0000-0000-0000-00000000000a';
+update profiles set email = 'b@x' where id = '00000000-0000-0000-0000-00000000000b';
+update bookings set status = 'pending', paid_at = now() - interval '25 hours', request_expires_at = now() - interval '1 minute';
+delete from refunds;
+select expire_stale_requests();
+select kind, user_id = '00000000-0000-0000-0000-00000000000a' as is_buyer from notifications order by kind;
+select channel, kind from notification_outbox order by kind;
+select count(*) as claimed from claim_outbox(10);
+\echo '--- T17 a user can mark own notification read but not change its kind (expect error on kind)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+update notifications set read_at = now() where user_id = auth.uid();
+update notifications set kind = 'x';
+select count(*) filter (where read_at is not null) as read_rows from notifications;
+reset role;

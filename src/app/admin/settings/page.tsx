@@ -15,6 +15,11 @@ const SWITCHES: { key: SettingKey; label: string; help: string }[] = [
   { key: "pro_plans", label: "Paid Seller Plans", help: "On: sellers can buy Pro and Business plans." },
   { key: "corporate", label: "Company Accounts", help: "On: companies can apply and book for their staff." },
   {
+    key: "sms_alerts",
+    label: "Text Message Alerts",
+    help: "On: urgent booking alerts also go by text message (new request, closing soon, confirmed, provider arrived). Each text costs about LKR 0.65 to 0.85 through Text.lk.",
+  },
+  {
     key: "maintenance",
     label: "Maintenance Mode",
     help: "On: the app shows a maintenance screen to everyone except admins, and nothing can be changed.",

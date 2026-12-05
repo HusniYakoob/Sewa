@@ -4,9 +4,15 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationToggles } from "./notification-toggles";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { LOCALE_NAMES } from "@/i18n/dictionaries";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function SettingsPage() {
-  const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
+  const supabase = await createClient();
+  const [locale, t, { data: notif }] = await Promise.all([
+    getLocale(),
+    getDictionary(),
+    supabase.from("notification_settings").select("bookings, messages, promo").maybeSingle(),
+  ]);
   return (
     <div>
       <div className="flex items-center gap-3.5 px-[22px] pt-3">
@@ -29,7 +35,13 @@ export default async function SettingsPage() {
         <p className="mb-2.5 mt-[22px] text-[11.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
           {t.account.settings.notifications}
         </p>
-        <NotificationToggles />
+        <NotificationToggles
+          initial={{
+            bookings: notif?.bookings ?? true,
+            messages: notif?.messages ?? true,
+            promo: notif?.promo ?? false,
+          }}
+        />
 
         <p className="mb-2.5 mt-[22px] text-[11.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
           {t.account.settings.security}

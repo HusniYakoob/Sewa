@@ -4,6 +4,7 @@ import { verifyNotifySignature, payhereEnv, PAYHERE_STATUS, formatAmount } from 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createAutoRefund } from "@/lib/server/refunds";
 import { REQUEST_WINDOW_HOURS } from "@/lib/pricing";
+import { notify, sellerUserId } from "@/lib/server/notify";
 
 export const runtime = "nodejs";
 
@@ -248,5 +249,6 @@ export async function POST(req: Request) {
     { onConflict: "booking_id", ignoreDuplicates: true },
   );
   await logEvent(admin, "booking_paid", p, paymentId);
+  await notify(await sellerUserId(booking.seller_id), "booking_request", { bookingId: booking.id });
   return NextResponse.json({ ok: true });
 }

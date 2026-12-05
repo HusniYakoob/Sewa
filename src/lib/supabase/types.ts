@@ -308,7 +308,8 @@ export type SettingKey =
   | "boosts"
   | "pro_plans"
   | "corporate"
-  | "maintenance";
+  | "maintenance"
+  | "sms_alerts";
 
 export interface PriceGuide {
   id: string;

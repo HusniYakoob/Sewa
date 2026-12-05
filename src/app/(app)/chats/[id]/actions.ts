@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { maskContactDetails } from "@/lib/contact-mask";
+import { notifyNewMessage } from "@/lib/server/notify";
 import { cleanImage } from "@/lib/server/images";
 import { allow, tooMany } from "@/lib/server/rate-limit";
 import { getDictionary } from "@/i18n/server";
@@ -66,6 +67,11 @@ async function pairHasPaidBooking(buyerId: string, sellerId: string): Promise<bo
   return Boolean(data?.length);
 }
 
+async function senderName(userId: string): Promise<string> {
+  const { data } = await createAdminClient().from("profiles").select("full_name").eq("id", userId).maybeSingle();
+  return (data as { full_name: string } | null)?.full_name || "Someone";
+}
+
 /** Send a text message. Photo/location messages are inserted client-side after upload. */
 export async function sendMessage(formData: FormData): Promise<MessageState> {
   const conversationId = String(formData.get("conversation_id") ?? "");
@@ -97,6 +103,12 @@ export async function sendMessage(formData: FormData): Promise<MessageState> {
 
   revalidatePath(`/chats/${conversationId}`);
   revalidatePath("/chats");
+  await notifyNewMessage({
+    recipientId: ctx.otherUserId,
+    conversationId,
+    recipientSide: ctx.isBuyer ? "seller" : "buyer",
+    senderName: await senderName(ctx.userId),
+  });
   return {};
 }
 
@@ -173,5 +185,11 @@ export async function sendPhotoMessage(formData: FormData): Promise<MessageState
     .update({ updated_at: new Date().toISOString() })
     .eq("id", conversationId);
   revalidatePath(`/chats/${conversationId}`);
+  await notifyNewMessage({
+    recipientId: ctx.otherUserId,
+    conversationId,
+    recipientSide: ctx.isBuyer ? "seller" : "buyer",
+    senderName: await senderName(ctx.userId),
+  });
   return {};
 }

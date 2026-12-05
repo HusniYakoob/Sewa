@@ -95,6 +95,30 @@ Send me screenshots of anything that looks wrong.
 7. Vercel, add `SEND_SMS_HOOK_SECRET` with that secret. Redeploy.
 8. Test: open `/phone` in the app, enter your number, and the code should arrive from "Sewa".
 
+## Part 7b. Notifications and Email
+
+Sewa tells people what happened in three ways: the bell list in the app (works as soon as the database update below is in), emails (needs Resend), and text messages for urgent booking events (needs Text.lk, Part 7, and the console switch).
+
+**1. Database update.** Supabase, **Database**, **Extensions**: turn on `pg_net`. Then **SQL Editor**, **+ New query**, paste all of `supabase/migrations/0014_notifications.sql`, **Run**.
+
+**2. Resend (free up to 3,000 emails a month).**
+1. Sign up at https://resend.com.
+2. **API Keys**, **Create API Key**, name it Sewa, permission **Sending access**, **Add**. Copy it.
+3. Vercel: add `RESEND_API_KEY` (Sensitive) with that key.
+4. Until you add a domain, Resend only delivers to your own Resend sign-in email, which is enough for testing. For real use: Resend, **Domains**, **Add Domain**, your domain, then add the DNS records it shows at your domain provider, wait for **Verified**, and add `EMAIL_FROM` in Vercel as `Sewa <notifications@your-domain>`.
+
+**3. The queue secret (so reminders and expiry notices go out on time).**
+1. Terminal: `openssl rand -hex 32`. Copy the line. Save it in your password manager as "Sewa OUTBOX_SECRET".
+2. Vercel: add `OUTBOX_SECRET` (Sensitive) with it. Redeploy.
+3. Supabase, **SQL Editor**, **+ New query**. Paste the two lines below, replace PASTE_THE_SECRET with your value (keep the quotes), **Run**:
+   ```sql
+   select vault.create_secret('https://sewa-two.vercel.app/api/notify/outbox', 'sewa_outbox_url');
+   select vault.create_secret('PASTE_THE_SECRET', 'sewa_outbox_secret');
+   ```
+4. Check: `select jobname, schedule from cron.job;` should list `sewa-expire-requests` and `sewa-send-notifications`. If the second is missing, `pg_net` was off: turn it on and run `0014_notifications.sql` again.
+
+**4. Text message alerts (optional, cost money).** After Text.lk is set up (Part 7): console, **Switches**, **Text Message Alerts**, **Turn On**. Only people with a verified phone receive them.
+
 ## Part 8. Console Settings Before Launch
 
 1. `/admin/prices`: Low and High for every launch category.

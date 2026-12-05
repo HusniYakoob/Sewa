@@ -17,6 +17,7 @@ const DEFAULTS: Record<SettingKey, boolean> = {
   pro_plans: false,
   corporate: true,
   maintenance: false,
+  sms_alerts: false,
 };
 
 export async function getSettings(): Promise<Record<SettingKey, boolean>> {
@@ -44,6 +45,7 @@ export const PAUSED: Record<SettingKey, string> = {
   pro_plans: "Paid plans are not available yet.",
   corporate: "Company accounts are not available yet.",
   maintenance: "Sewa is being updated. Please try again shortly.",
+  sms_alerts: "Text message alerts are off.",
 };
 
 /** Returns an error message (in the person's language) when the feature is off or Sewa is in maintenance. */

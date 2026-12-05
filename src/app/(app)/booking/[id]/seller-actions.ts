@@ -10,6 +10,7 @@ import { createAutoRefund } from "@/lib/server/refunds";
 import { allow, tooMany } from "@/lib/server/rate-limit";
 import { getDictionary } from "@/i18n/server";
 import { fill } from "@/i18n/format";
+import { notify, sellerUserId } from "@/lib/server/notify";
 
 export interface JobState {
   error?: string;
@@ -86,6 +87,7 @@ export async function approveBookingRequest(
     .not("paid_at", "is", null)
     .select("id");
   if (!done?.length) return { error: e.alreadyAnswered };
+  await notify(booking.buyer_id as string, "booking_accepted", { bookingId });
   revalidatePath(`/booking/${bookingId}`);
   revalidatePath("/bookings");
   return { ok: true };
@@ -117,6 +119,7 @@ export async function declineBookingRequest(
     kind: "decline",
     explanation: "Automatic full refund: the provider declined the request.",
   });
+  await notify(booking.buyer_id as string, "booking_declined", { bookingId, link: "/bookings" });
   revalidatePath(`/booking/${bookingId}`);
   revalidatePath("/bookings");
   return { ok: true };
@@ -139,6 +142,7 @@ export async function markArrived(
     .from("bookings")
     .update({ status: "arrived", arrived_at: new Date().toISOString() })
     .eq("id", bookingId);
+  await notify(booking.buyer_id as string, "seller_arrived", { bookingId });
   revalidatePath(`/booking/${bookingId}`);
   return { ok: true };
 }
@@ -287,6 +291,13 @@ export async function verifyEndPin(
     .from("services")
     .update({ total_bookings: Number(svc?.total_bookings ?? 0) + 1 })
     .eq("id", booking.service_id as string);
+
+  await notify(booking.buyer_id as string, "job_completed", { bookingId });
+  await notify(await sellerUserId(booking.seller_id as string), "job_completed_seller", {
+    bookingId,
+    data: { amount: Number(booking.seller_net ?? 0) },
+    link: "/earnings",
+  });
 
   revalidatePath(`/booking/${bookingId}`);
   revalidatePath("/earnings");

@@ -8,6 +8,7 @@ import { createAutoRefund } from "@/lib/server/refunds";
 import { allow, tooMany } from "@/lib/server/rate-limit";
 import { round2 } from "@/lib/server/guards";
 import { getDictionary } from "@/i18n/server";
+import { notify, sellerUserId } from "@/lib/server/notify";
 
 export interface ActionState {
   error?: string;
@@ -127,10 +128,27 @@ export async function cancelBooking(
   }
 
   if (isSeller) {
-    await admin.rpc("add_seller_strike", {
+    const { data: strikes } = await admin.rpc("add_seller_strike", {
       p_seller: sellerId,
       p_booking: bookingId,
       p_reason: reason ? `Cancelled an accepted booking: ${reason}` : "Cancelled an accepted booking",
+    });
+    await notify(booking.buyer_id as string, "cancelled_by_seller", {
+      bookingId,
+      data: { amount: total },
+      link: "/bookings",
+    });
+    await notify(user.id, "strike_added", { bookingId });
+    if (Number(strikes) >= 3) {
+      await notify(user.id, "seller_paused", {
+        data: { reason: t.notify.kinds.strike_added.body },
+        link: "/help",
+      });
+    }
+  } else if (status !== "pending") {
+    await notify(await sellerUserId(booking.seller_id as string), "cancelled_by_buyer", {
+      bookingId,
+      link: "/bookings",
     });
   }
 
@@ -203,6 +221,8 @@ export async function requestRefund(
   });
   if (error) return { error: e.alreadyReported };
   await admin.from("bookings").update({ status: "disputed" }).eq("id", bookingId).eq("status", "completed");
+  const { data: sellerRow } = await admin.from("bookings").select("seller_id").eq("id", bookingId).maybeSingle();
+  await notify(await sellerUserId(sellerRow?.seller_id), "dispute_opened", { bookingId });
 
   revalidatePath(`/booking/${bookingId}`);
   return { ok: true };

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { saveNotificationSetting, type NotificationSettingKey } from "./notification-actions";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
@@ -12,16 +13,24 @@ const TOGGLES = [
 ] as const;
 
 /**
- * UI-only — no push infrastructure is wired up yet, so these don't persist
- * or trigger real notifications. Kept local so the screen still feels alive.
+ * Notification switches, saved to notification_settings. Bookings controls
+ * booking and payment emails and texts; Messages controls the email about an
+ * unread chat message; news and offers are not sent yet. Account notices
+ * (verification, payouts, refunds) are always sent.
  */
-export function NotificationToggles() {
+export function NotificationToggles({ initial }: { initial: Record<NotificationSettingKey, boolean> }) {
   const words = useT().account.settings;
-  const [state, setState] = useState<Record<string, boolean>>({
-    bookings: true,
-    messages: true,
-    promo: false,
-  });
+  const [state, setState] = useState<Record<string, boolean>>(initial);
+  const [, startTransition] = useTransition();
+
+  function toggle(key: NotificationSettingKey) {
+    const next = !state[key];
+    setState((s) => ({ ...s, [key]: next }));
+    startTransition(async () => {
+      const ok = await saveNotificationSetting(key, next);
+      if (!ok) setState((s) => ({ ...s, [key]: !next }));
+    });
+  }
 
   return (
     <div className="overflow-hidden rounded-2xl border-[1.5px] border-border bg-surface">
@@ -43,7 +52,7 @@ export function NotificationToggles() {
               type="button"
               role="switch"
               aria-checked={on}
-              onClick={() => setState((s) => ({ ...s, [t.key]: !s[t.key] }))}
+              onClick={() => toggle(t.key)}
               className={cn(
                 "relative h-7 w-12 flex-none rounded-full transition-colors",
                 on ? "bg-brand" : "bg-surface-muted",

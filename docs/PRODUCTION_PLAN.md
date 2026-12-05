@@ -151,3 +151,11 @@ What the code does now (details in the migrations `0012_security.sql` and `0013_
 - **Languages:** English, Sinhala and Tamil picker with fonts; navigation, booking statuses and maintenance are translated. The other screens are translated during the redesign, and a native speaker checks every translation.
 - **Phone sign-in:** a Supabase Send SMS hook sends codes through Text.lk (Notify.lk kept as a fallback) (setup in `docs/SETUP_STEPS.md`).
 - **Security:** clients can no longer change roles, verification, strikes, ratings or money rows; contact details and bank details are private; every photo is re-encoded on the server (location removed); rate limits on sign-in, codes, bookings, messages, uploads and reports; phone numbers and emails in chat are hidden until the pair has a paid booking; security headers on every page.
+
+## 11. Notifications (December 2026)
+
+- In-app list behind the bell, unread count, opened list marks all read.
+- Emails through Resend for every booking, payment, refund, payout, verification, dispute and company event, in the person's language; texts through Text.lk for urgent booking events, behind the console switch Text Message Alerts.
+- Reminders: seller 6 hours before a request closes; both people the day before a job. Chat: one email if a message is still unread after 10 minutes.
+- Settings, Notifications switches are saved: Bookings (emails and texts), Messages (chat emails), Offers (nothing sent yet). Account notices always send.
+- Plain email design for now; branded in the redesign.
