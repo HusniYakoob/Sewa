@@ -8,7 +8,7 @@ export const runtime = "nodejs";
  * Supabase Auth "Send SMS" hook. When someone asks for a sign-in code,
  * Supabase calls this endpoint with the phone number and the code, signed
  * with the hook secret (Standard Webhooks). We check the signature and the
- * timestamp, then send the text through our Sri Lankan SMS gateway.
+ * timestamp, then send the text through our Sri Lankan SMS gateway (Text.lk).
  *
  * Set up: Supabase, Authentication, Hooks, Send SMS hook, type HTTPS, URL
  * https://<your site>/api/auth/sms-hook. Copy the secret it shows into

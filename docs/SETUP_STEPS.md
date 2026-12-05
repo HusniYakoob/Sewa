@@ -1,59 +1,119 @@
 # Sewa Setup Steps
 
-Steps for the owner after the December 2026 build. Do them in this order. Keys go only into Vercel or Supabase, never into chat.
+Everything the owner does after the December 2026 build, in order. Each part says where to click. Keys and passwords go only into Vercel or Supabase, never into chat or GitHub.
 
-## 1. Update the Database
+---
+
+## Part 1. Tidy GitHub (5 minutes, once)
+
+1. Open https://github.com/HusniYakoob/Sewa/settings.
+2. **General**, section **Default branch**: if it does not say `main`, press the two arrows, choose `main`, **Update**, **I understand, update the default branch**.
+3. Open https://github.com/HusniYakoob/Sewa/branches. Next to `claude/business-idea-feedback-ka6ftt`, press the bin icon to delete it.
+
+## Part 2. Update the Database (10 minutes)
 
 1. Open https://supabase.com/dashboard and choose the Sewa project.
-2. Left menu: **Database**, then **Extensions**. Search **pg_cron** and turn it on. (This runs the 24-hour expiry every 10 minutes.)
-3. Left menu: **SQL Editor**, then **New query**.
-4. Open `supabase/migrations/0012_security.sql` on GitHub, press **Copy raw file**, paste it into the editor, press **Run**. Wait for "Success".
-5. New query again. Do the same with `supabase/migrations/0013_operations.sql`.
-6. Check it worked: run this, and you should see three rows with `true`:
+2. Left menu **Database**, then **Extensions**. Search `pg_cron`. Turn it on, press **Enable extension**. This runs the 24-hour expiry every 10 minutes.
+3. Left menu **SQL Editor**, then **+ New query** (top left).
+4. In another tab open https://github.com/HusniYakoob/Sewa/blob/main/supabase/migrations/0012_security.sql. Press the **Copy raw file** button (two squares, top right of the file).
+5. Back in Supabase, click inside the editor, paste, press **Run** (bottom right). Wait for **Success. No rows returned**.
+6. **+ New query** again and do the same with `0013_operations.sql`.
+7. **+ New query** again, paste this and press **Run**:
    ```sql
    select to_regclass('public.seller_payout_accounts') is not null as has_0012,
           to_regclass('public.payout_runs') is not null as has_0013,
           exists (select 1 from cron.job where jobname = 'sewa-expire-requests') as has_job;
    ```
+   You should see `true` three times. If `has_job` is `false`, pg_cron was not on: turn it on (step 2) and run `0013_operations.sql` again; it is safe to run twice.
 
-Note: 0012 moves sellers' bank details into a new private table and removes the old columns. Test data only today, so nothing is lost.
+If any step shows a red error, take a screenshot of it and send it to me. Do not run anything else first.
 
-## 2. Add the New Keys in Vercel
+## Part 3. Two Security Keys in Vercel (10 minutes)
 
-Vercel, the Sewa project, **Settings**, **Environment Variables**. For each one: **Add New**, type the name, paste the value, tick Production, Preview and Development, **Save**. Choose type **Sensitive**.
+These protect NIC numbers and the attempt limits. You make them yourself; nobody else sees them.
 
-| Name | Value |
-| --- | --- |
-| `NIC_HASH_SECRET` | A random value of 64 characters. On your Mac: open Terminal, type `openssl rand -hex 32`, press Enter, copy the line it prints. Keep a copy in your password manager. Never change it later. |
-| `RATE_LIMIT_SALT` | Another value made the same way. |
+1. On your Mac open **Terminal** (Spotlight, type Terminal).
+2. Type `openssl rand -hex 32` and press Enter. It prints a line of 64 letters and numbers. Copy it.
+3. Save it in your password manager as "Sewa NIC_HASH_SECRET". Never change it later: changing it breaks the duplicate and ban checks.
+4. Open https://vercel.com, the Sewa project, **Settings**, **Environment Variables**.
+5. **Key**: `NIC_HASH_SECRET`. **Value**: paste. Tick **Production**, **Preview**, **Development**. Turn on **Sensitive**. **Save**.
+6. Back in Terminal, run `openssl rand -hex 32` again and add a second variable the same way: **Key** `RATE_LIMIT_SALT`.
+7. **Deployments** tab, the top one, the three dots, **Redeploy**, **Redeploy**. Wait for **Ready**.
 
-Then **Deployments**, the newest one, the three dots, **Redeploy**.
+## Part 4. Make Yourself Admin (2 minutes)
 
-Until `NIC_HASH_SECRET` is set, NIC verification shows "not available right now"; nothing else breaks.
+1. Sign up in the app with your own email if you have not already.
+2. Supabase, **Table Editor**, table **profiles**. Find your row (your name). Double-click the **role** cell, choose `admin`, press Enter, then **Save**.
+3. Open https://sewa-two.vercel.app/admin. You should see **Money** at the top.
 
-## 3. Phone Sign-In Codes (when you are ready)
+## Part 5. PayHere Sandbox (20 minutes)
 
-1. Create an account at https://notify.lk and top up a small amount. Ask them for a sender name "Sewa" (until approved, codes come from "NotifyDEMO").
-2. In Notify.lk, **Settings**, **API Keys**: note your **User ID** and **API Key**.
-3. Vercel: add `NOTIFY_LK_USER_ID`, `NOTIFY_LK_API_KEY`, `NOTIFY_LK_SENDER_ID` (Sewa once approved) and `SMS_PROVIDER` = `notifylk`.
-4. Supabase: **Authentication**, **Sign In / Providers**, **Phone**: turn on. Provider can stay as it is; the hook below replaces it.
-5. Supabase: **Authentication**, **Hooks**, **Add hook**, **Send SMS hook**, type **HTTPS**, URL `https://sewa-two.vercel.app/api/auth/sms-hook` (or your domain). Press **Generate secret**, copy it, then **Create**.
-6. Vercel: add `SEND_SMS_HOOK_SECRET` with that secret. Redeploy.
-7. Test: open the app, sign in with your phone, and check the code arrives.
+The sandbox is PayHere's practice mode: fake cards, no real money.
 
-## 4. Make Yourself Admin (if not done)
+1. Sign up at https://sandbox.payhere.lk (separate from the live account).
+2. **Settings**, **Domains and Credentials**, **Add Domain/App**. Domain `sewa-two.vercel.app`, **Request to Allow**. Sandbox domains are approved at once.
+3. Copy the **Merchant ID** (top of the page) and the **Merchant Secret** shown for that domain.
+4. Vercel, **Environment Variables**, add (all **Sensitive**):
+   - `PAYHERE_MERCHANT_ID`: the merchant ID
+   - `PAYHERE_MERCHANT_SECRET`: the merchant secret
+   - `PAYHERE_PAYMENT_URL`: `https://sandbox.payhere.lk/pay`
+5. Redeploy as in Part 3, step 7.
 
-Supabase, **Table Editor**, **profiles**, find your row, set **role** to `admin`, **Save**. Then open `/admin`.
+You do not set a notify URL in PayHere: Sewa sends it with every payment.
 
-## 5. First Console Settings
+## Part 6. Test the Whole Flow (45 minutes)
 
-1. `/admin/prices`: set Low and High for each category you launch with.
-2. `/admin/boosts`: check the boost prices (starting values 7 days LKR 1,000 and 14 days LKR 1,800).
-3. `/admin/settings`: Boosted Listings and Paid Seller Plans start Off. Turn them on when each category has enough sellers.
+Use two different browsers (for example Safari and Chrome) so you can be buyer and seller at the same time. Use two new test accounts, not your admin account.
 
-## 6. How the Money Works in the Console
+1. **Seller (browser A):** sign up, choose **Seller**. Go to **Account**, **Verification**, enter a real-looking NIC and two photos. (Use your own NIC for the test; the photos are deleted after you decide.)
+2. **You as admin (browser A, then sign in as admin, or a third browser):** `/admin/nic`, check the photos, **Approve**. The message confirms the photos were deleted.
+3. **Seller:** **Account**, **Bank Details**, add an account in the same name as the NIC.
+4. **Admin:** `/admin/payouts`, under **Bank Accounts to Check** press **Names Match**.
+5. **Admin:** `/admin/prices`, set Low and High for the category you will test.
+6. **Seller:** **My Ads**, create an ad. While typing prices you should see Low, Good or High.
+7. **Buyer (browser B):** sign up as a buyer, open the ad, choose a time, **Continue to Pay**, then pay with a PayHere sandbox test card (listed on PayHere's sandbox help page).
+8. You should land on **Request Sent**. **Seller:** the request appears under **Jobs**. Press **Accept**. The buyer's phone number now shows for the seller.
+9. **Seller:** **Arrived**. **Buyer:** open the booking and read out the **Start PIN**. **Seller:** enter it. Then the same with the **End PIN**.
+10. **Admin:** `/admin`. The seller's money shows under **Owed to sellers**, inside the 72-hour hold.
+11. To test payouts without waiting 72 hours, run this in the Supabase SQL Editor (test data only):
+    ```sql
+    update wallet_entries set available_at = now() where type = 'earning';
+    ```
+    Then `/admin/payouts`, type `RUN`, **Create Payout Run**, **Download File**, open it to check, then type any reference and `PAID`, **Mark Paid**.
+12. Also try: the seller declining a request, and a buyer booking that nobody answers. Within 24 hours, and up to 10 minutes after, the request should close by itself and appear in `/admin/refunds` under **To Send in PayHere**. In the sandbox you can refund it from the PayHere sandbox portal and press **Mark Sent**.
 
-- **Payout days (Monday and Thursday):** `/admin/payouts`, check any **Bank Accounts to Check**, type RUN, **Create Payout Run**, **Download File**, upload it in your bank's bulk transfer page, then type the bank reference and PAID, **Mark Paid**.
-- **Refunds:** `/admin/refunds`. Each item under **To Send in PayHere**: open the payment in the PayHere portal, refund the amount shown, then paste PayHere's reference and **Mark Sent**.
-- **Profit:** `/admin` shows **Profit ready to move**. After moving money to your own account, record it there (type MOVE).
-- **Accountant:** `/admin`, **Monthly Statement**, choose the month, **Download**.
+Send me screenshots of anything that looks wrong.
+
+## Part 7. Phone Sign-In with Text.lk (when you are ready)
+
+1. Sign up at https://text.lk. The free Starter plan is enough; top up Rs 500 or more (about Rs 0.84 per text at that level, less for bigger top-ups).
+2. Dashboard, **Sending**, **Sender ID**: request `Sewa`. Approval takes a few hours to 3 business days. Text.lk does not allow its demo sender (TextLKDemo) for sign-in codes, so wait for this approval before going live.
+3. Dashboard, **Developers**: copy the **API Token**.
+4. Vercel, add (all **Sensitive**): `SMS_PROVIDER` = `textlk`, `TEXTLK_API_TOKEN` = the token, `TEXTLK_SENDER_ID` = `Sewa`.
+5. Supabase, **Authentication**, **Sign In / Providers**, **Phone**: turn it on, **Save**.
+6. Supabase, **Authentication**, **Hooks**, **Add hook**, **Send SMS hook**. Type **HTTPS**. URL `https://sewa-two.vercel.app/api/auth/sms-hook`. Press **Generate secret**, copy it, press **Create**.
+7. Vercel, add `SEND_SMS_HOOK_SECRET` with that secret. Redeploy.
+8. Test: open `/phone` in the app, enter your number, and the code should arrive from "Sewa".
+
+## Part 8. Console Settings Before Launch
+
+1. `/admin/prices`: Low and High for every launch category.
+2. `/admin/boosts`: set the boost prices you want (starting values are 7 days Rs 1,000 and 14 days Rs 1,800).
+3. `/admin/settings`: Boosted Listings and Paid Seller Plans start **Off**. Turn them on when each category has enough sellers.
+4. **Going live with real money** (after the lawyer session): in Vercel change `PAYHERE_PAYMENT_URL` to `https://www.payhere.lk/pay`, and the merchant ID and secret to the live ones from your live PayHere account (add the domain there too). Redeploy.
+
+## Part 9. Your Regular Work in the Console
+
+- **Monday and Thursday:** `/admin/payouts`: check any bank accounts waiting, type `RUN`, **Create Payout Run**, **Download File**, upload it in your bank's bulk transfer page, then enter the bank's reference, type `PAID`, **Mark Paid**.
+- **Every day:** `/admin` **To Do** boxes. **Refunds to send**: refund each in the PayHere portal, paste PayHere's reference, **Mark Sent**. **Disputes**: decide within 72 hours. **NIC checks**: approve or reject.
+- **When you take profit:** `/admin` shows **Profit ready to move**. Move the money in your bank, then record it here (type `MOVE`).
+- **Each month:** `/admin`, **Monthly Statement**, download, send to your accountant.
+
+## Part 10. Things Only You Can Do
+
+- Send me the launch category list (everyday services for Colombo and suburbs).
+- Send the brand assets when ready (logo, colours, fonts); then the screens are redesigned and the remaining text translated.
+- Ask PayHere: do they accept a services marketplace; settlement days; refund fees; and whether a refund API is available on your account.
+- Ask your bank: bulk transfer file format (send me a blank template) and the fee per transfer.
+- Book the lawyer session before the first real booking (holding customer money, terms, privacy policy).
+- Find a native Sinhala speaker and a native Tamil speaker to check the translations.

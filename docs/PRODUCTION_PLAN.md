@@ -79,7 +79,7 @@ A checklist from today to a working launch in one Colombo suburb. Tick items as 
 
 - [ ] Support on WhatsApp with set hours and response targets.
 - [ ] Incident log from day one.
-- [ ] SMS provider for sign-in codes chosen and budgeted.
+- [x] **Decided:** SMS provider Text.lk (about Rs 0.64 to 0.84 per text); sender ID "Sewa" to be approved before launch.
 - [ ] Running costs at launch: Vercel Pro, Supabase Pro, SMS, Resend when past the free limit.
 
 ## 8. Launch
@@ -149,5 +149,5 @@ What the code does now (details in the migrations `0012_security.sql` and `0013_
 - **Boosted listings:** sellers pay for 7 or 14 days (prices set in the console); up to two Sponsored ads lead a category list, one leads Home, rotated fairly.
 - **Company accounts:** apply, admin approval, members, company bookings, monthly statement. Each booking is still paid by card; monthly invoicing on credit is for later.
 - **Languages:** English, Sinhala and Tamil picker with fonts; navigation, booking statuses and maintenance are translated. The other screens are translated during the redesign, and a native speaker checks every translation.
-- **Phone sign-in:** a Supabase Send SMS hook sends codes through Notify.lk (setup in `docs/SETUP_STEPS.md`).
+- **Phone sign-in:** a Supabase Send SMS hook sends codes through Text.lk (Notify.lk kept as a fallback) (setup in `docs/SETUP_STEPS.md`).
 - **Security:** clients can no longer change roles, verification, strikes, ratings or money rows; contact details and bank details are private; every photo is re-encoded on the server (location removed); rate limits on sign-in, codes, bookings, messages, uploads and reports; phone numbers and emails in chat are hidden until the pair has a paid booking; security headers on every page.
