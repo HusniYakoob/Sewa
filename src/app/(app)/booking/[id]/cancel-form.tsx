@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { cancelBooking, type ActionState } from "./booking-actions";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { useT } from "@/i18n/client";
 
 export function CancelForm({
   bookingId,
@@ -12,6 +13,7 @@ export function CancelForm({
   bookingId: string;
   note: string;
 }) {
+  const w = useT().booking.cancel;
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<ActionState, FormData>(
     cancelBooking,
@@ -29,7 +31,7 @@ export function CancelForm({
         className="text-danger"
         onClick={() => setOpen(true)}
       >
-        Cancel booking
+        {w.cancelBooking}
       </Button>
     );
   }
@@ -41,7 +43,7 @@ export function CancelForm({
       <textarea
         name="reason"
         rows={2}
-        placeholder="Reason (optional)"
+        placeholder={w.reasonPlaceholder}
         className="w-full rounded-lg border border-border bg-surface p-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       />
       {state.error ? (
@@ -52,10 +54,10 @@ export function CancelForm({
       ) : null}
       <div className="flex gap-2">
         <Button type="button" variant="secondary" block onClick={() => setOpen(false)}>
-          Keep booking
+          {w.keep}
         </Button>
         <Button type="submit" variant="destructive" block disabled={pending}>
-          {pending ? "Cancelling" : "Confirm cancel"}
+          {pending ? w.cancelling : w.confirm}
         </Button>
       </div>
     </form>

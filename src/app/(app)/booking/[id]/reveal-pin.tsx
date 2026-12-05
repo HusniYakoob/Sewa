@@ -3,16 +3,19 @@
 import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
+import { fill } from "@/i18n/format";
 
 /** A PIN the buyer reveals and reads out to the provider. */
 export function RevealPin({ label, pin }: { label: string; pin: string }) {
+  const t = useT();
   const [shown, setShown] = useState(false);
   return (
     <button
       type="button"
       onClick={() => setShown((s) => !s)}
       className="flex w-full items-center justify-between rounded-lg border border-border bg-surface px-4 py-3 text-left"
-      aria-label={shown ? `Hide ${label}` : `Reveal ${label}`}
+      aria-label={fill(shown ? t.booking.pin.hide : t.booking.pin.reveal, { label })}
     >
       <div>
         <p className="text-xs text-muted-foreground">{label}</p>

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { getDictionary } from "@/i18n/server";
 
 export interface ReviewState {
   error?: string;
@@ -18,16 +19,17 @@ export async function createReview(
   const serviceId = String(formData.get("service_id") ?? "");
   const rating = Number(formData.get("rating") ?? 0);
   const comment = String(formData.get("comment") ?? "").trim().slice(0, 2000);
+  const t = await getDictionary();
 
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-    return { error: "Pick a rating from 1 to 5 stars." };
+    return { error: t.booking.review.pickRating };
   }
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "You are signed out." };
+  if (!user) return { error: t.common.signedOut };
 
   const { error } = await supabase.from("reviews").insert({
     booking_id: bookingId,
@@ -37,7 +39,7 @@ export async function createReview(
     rating,
     comment: comment || null,
   });
-  if (error) return { error: "Something went wrong. Please try again." };
+  if (error) return { error: t.common.genericError };
 
   revalidatePath(`/booking/${bookingId}`);
   return { ok: true };

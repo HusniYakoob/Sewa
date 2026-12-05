@@ -3,6 +3,7 @@ import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
+import { getDictionary } from "@/i18n/server";
 
 type ConversationRow = {
   id: string;
@@ -15,6 +16,7 @@ type ConversationRow = {
 };
 
 export default async function ChatsPage() {
+  const t = await getDictionary();
   const profile = await getCurrentProfile();
   const supabase = await createClient();
 
@@ -43,17 +45,17 @@ export default async function ChatsPage() {
 
   return (
     <div>
-      <h1 className="px-[22px] pt-3 text-[28px] font-extrabold tracking-tight">Chats</h1>
+      <h1 className="px-[22px] pt-3 text-[28px] font-extrabold tracking-tight">{t.account.chats.title}</h1>
       <div className="px-[22px] pt-3.5">
         <div className="flex items-center gap-2.5 rounded-2xl border-[1.5px] border-border bg-surface px-4 py-3">
           <Icon name="search" className="text-muted-foreground" />
-          <span className="text-[13.5px] text-muted-foreground">Search chats</span>
+          <span className="text-[13.5px] text-muted-foreground">{t.account.chats.search}</span>
         </div>
       </div>
 
       <div className="flex flex-col px-[22px] pb-24 pt-3">
         {withLastMessage.length === 0 ? (
-          <EmptyState icon="chat_bubble" title="No conversations yet" />
+          <EmptyState icon="chat_bubble" title={t.account.chats.empty} />
         ) : (
           withLastMessage.map((c) => {
             const buyerSide = isBuyer(c);
@@ -65,10 +67,10 @@ export default async function ChatsPage() {
               : !c.seller_last_read_at || new Date(c.seller_last_read_at) < new Date(c.updated_at);
             const preview =
               c.last?.type === "photo"
-                ? "📷 Photo"
+                ? `📷 ${t.account.chats.photo}`
                 : c.last?.type === "location"
-                  ? "📍 Location shared"
-                  : c.last?.body ?? "Say hello";
+                  ? `📍 ${t.account.chats.location}`
+                  : c.last?.body ?? t.account.chats.sayHello;
 
             return (
               <Link

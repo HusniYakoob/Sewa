@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { allow, TOO_MANY } from "@/lib/server/rate-limit";
+import { allow, tooMany } from "@/lib/server/rate-limit";
+import { getDictionary } from "@/i18n/server";
 
 export interface ReportState {
   error?: string;
@@ -14,23 +15,24 @@ export async function fileReport(
   _prev: ReportState,
   formData: FormData,
 ): Promise<ReportState> {
+  const t = await getDictionary();
   const category = String(formData.get("category") ?? "");
   const subject = String(formData.get("subject") ?? "").trim();
   const details = String(formData.get("details") ?? "").trim();
   const bookingId = String(formData.get("booking_id") ?? "") || null;
 
   if (!CATEGORIES.includes(category as (typeof CATEGORIES)[number])) {
-    return { error: "Choose a category." };
+    return { error: t.account.report.chooseCategory };
   }
-  if (!subject) return { error: "Tell us what happened." };
-  if (subject.length > 200 || details.length > 4000) return { error: "Please shorten your report." };
+  if (!subject) return { error: t.account.report.tellUs };
+  if (subject.length > 200 || details.length > 4000) return { error: t.account.report.shorten };
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "You are signed out." };
-  if (!(await allow(`report:${user.id}`, 10, 86400))) return { error: TOO_MANY };
+  if (!user) return { error: t.common.signedOut };
+  if (!(await allow(`report:${user.id}`, 10, 86400))) return { error: await tooMany() };
 
   let reportedUserId: string | null = null;
   let linkedBooking: string | null = null;
@@ -55,7 +57,7 @@ export async function fileReport(
     subject,
     details: details || null,
   });
-  if (error) return { error: "Something went wrong. Please try again." };
+  if (error) return { error: t.common.genericError };
 
   redirect("/help/report/sent");
 }

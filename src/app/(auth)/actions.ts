@@ -3,8 +3,9 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { allow, clientKey, TOO_MANY } from "@/lib/server/rate-limit";
-import { blockedBy, getSettings, PAUSED } from "@/lib/server/settings";
+import { allow, clientKey, tooMany } from "@/lib/server/rate-limit";
+import { blockedBy, getSettings } from "@/lib/server/settings";
+import { getDictionary } from "@/i18n/server";
 import type { UserRole } from "@/lib/supabase/types";
 
 export interface AuthState {
@@ -19,9 +20,10 @@ export async function requestPasswordReset(
   _prev: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const t = await getDictionary();
   const email = String(formData.get("email") ?? "").trim();
-  if (!email) return { error: "Enter your email." };
-  if (!(await allow(`reset:${await clientKey()}`, 5, 3600))) return { error: TOO_MANY };
+  if (!email) return { error: t.auth.errors.enterEmail };
+  if (!(await allow(`reset:${await clientKey()}`, 5, 3600))) return { error: await tooMany() };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -36,20 +38,21 @@ export async function updatePassword(
   _prev: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const t = await getDictionary();
   const password = String(formData.get("password") ?? "");
   const confirmPassword = String(formData.get("confirm_password") ?? "");
   if (password.length < 8) {
-    return { error: "Password must be at least 8 characters." };
+    return { error: t.auth.errors.passwordShort };
   }
   if (password !== confirmPassword) {
-    return { error: "Passwords do not match." };
+    return { error: t.auth.errors.passwordMismatch };
   }
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return { error: "Reset link expired. Request a new one." };
+    return { error: t.auth.errors.resetExpired };
   }
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: error.message };
@@ -61,23 +64,24 @@ export async function signIn(
   _prev: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const t = await getDictionary();
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password) {
-    return { error: "Enter your email and password." };
+    return { error: t.auth.errors.enterEmailPassword };
   }
   const ip = await clientKey();
   if (
     !(await allow(`signin:${ip}`, 20, 900)) ||
     !(await allow(`signin:${email.toLowerCase()}`, 10, 900))
   ) {
-    return { error: TOO_MANY };
+    return { error: await tooMany() };
   }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: "The email or password is not correct." };
+  if (error) return { error: t.auth.errors.wrongLogin };
 
   redirect("/home");
 }
@@ -92,20 +96,21 @@ export async function signUp(
   _prev: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const t = await getDictionary();
   const fullName = String(formData.get("full_name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
 
   if (!fullName || !email || !password) {
-    return { error: "Name, email and password are required." };
+    return { error: t.auth.errors.signupRequired };
   }
   if (password.length < 8) {
-    return { error: "Password must be at least 8 characters." };
+    return { error: t.auth.errors.passwordShort };
   }
-  if (fullName.length > 80) return { error: "Enter a shorter name." };
+  if (fullName.length > 80) return { error: t.auth.errors.nameTooLong };
   const paused = await blockedBy("signups");
   if (paused) return { error: paused };
-  if (!(await allow(`signup:${await clientKey()}`, 5, 3600))) return { error: TOO_MANY };
+  if (!(await allow(`signup:${await clientKey()}`, 5, 3600))) return { error: await tooMany() };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
@@ -147,18 +152,19 @@ export async function sendPhoneCode(
   _prev: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const t = await getDictionary();
   const phone = String(formData.get("phone") ?? "").trim();
   if (!/^\+94\d{9}$/.test(phone)) {
-    return { error: "Enter a valid Sri Lankan mobile number." };
+    return { error: t.auth.errors.invalidPhone };
   }
   const settings = await getSettings();
-  if (settings.maintenance) return { error: PAUSED.maintenance };
+  if (settings.maintenance) return { error: t.common.paused.maintenance };
   const ip = await clientKey();
   if (
     !(await allow(`sms:${ip}`, 5, 3600)) ||
     !(await allow(`sms:${phone}`, 3, 900))
   ) {
-    return { error: TOO_MANY };
+    return { error: await tooMany() };
   }
   const supabase = await createClient();
   // While sign-ups are paused, existing accounts can still sign in.
@@ -169,8 +175,8 @@ export async function sendPhoneCode(
   if (error) {
     return {
       error: settings.signups
-        ? "The code could not be sent. Please try again shortly."
-        : PAUSED.signups,
+        ? t.auth.errors.codeNotSent
+        : t.common.paused.signups,
     };
   }
   redirect(`/verify-phone?phone=${encodeURIComponent(phone)}`);
@@ -186,17 +192,18 @@ export async function verifyPhoneCode(
 ): Promise<AuthState> {
   const phone = String(formData.get("phone") ?? "").trim();
   const token = String(formData.get("token") ?? "").trim();
-  if (!/^\d{6}$/.test(token)) return { error: "Enter the 6-digit code." };
-  if (!(await allow(`otp:${phone}`, 6, 900))) return { error: TOO_MANY };
+  const t = await getDictionary();
+  if (!/^\d{6}$/.test(token)) return { error: t.auth.errors.enterCode };
+  if (!(await allow(`otp:${phone}`, 6, 900))) return { error: await tooMany() };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
-  if (error) return { error: "That code is not correct or has expired." };
+  if (error) return { error: t.auth.errors.wrongCode };
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "Something went wrong. Try again." };
+  if (!user) return { error: t.common.genericError };
 
   // Phone verification is a trusted field: only the server sets it, and only
   // to the number Supabase Auth has just confirmed with the code.

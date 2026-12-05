@@ -7,7 +7,9 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { HOLD_WINDOW_HOURS } from "@/lib/pricing";
 import { createAutoRefund } from "@/lib/server/refunds";
-import { allow, TOO_MANY } from "@/lib/server/rate-limit";
+import { allow, tooMany } from "@/lib/server/rate-limit";
+import { getDictionary } from "@/i18n/server";
+import { fill } from "@/i18n/format";
 
 export interface JobState {
   error?: string;
@@ -23,11 +25,12 @@ const MAX_ATTEMPTS = 3;
  * check is the security boundary — never skip it.
  */
 async function requireSellerBooking(bookingId: string) {
+  const t = await getDictionary();
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "You are signed out." as const };
+  if (!user) return { error: t.common.signedOut };
 
   const { data: sp } = await supabase
     .from("seller_profiles")
@@ -35,7 +38,7 @@ async function requireSellerBooking(bookingId: string) {
     .eq("user_id", user.id)
     .maybeSingle();
   const sellerId = (sp as { id: string } | null)?.id;
-  if (!sellerId) return { error: "Seller profile not found." as const };
+  if (!sellerId) return { error: t.booking.errors.noSellerProfile };
 
   const admin = createAdminClient();
   const { data: b } = await admin
@@ -45,9 +48,9 @@ async function requireSellerBooking(bookingId: string) {
     .maybeSingle();
   const booking = b as Record<string, unknown> | null;
   if (!booking || booking.seller_id !== sellerId) {
-    return { error: "This is not your job." as const };
+    return { error: t.booking.errors.notYourJob };
   }
-  return { admin, booking } as const;
+  return { admin, booking, e: t.booking.errors } as const;
 }
 
 /**
@@ -61,19 +64,19 @@ export async function approveBookingRequest(
   const bookingId = String(formData.get("booking_id") ?? "");
   const res = await requireSellerBooking(bookingId);
   if ("error" in res) return { error: res.error };
-  const { admin, booking } = res;
+  const { admin, booking, e } = res;
   if (booking.status !== "pending" || !booking.paid_at) {
-    return { error: "This request has already been answered." };
+    return { error: e.alreadyAnswered };
   }
   if (booking.request_expires_at && new Date(booking.request_expires_at as string) <= new Date()) {
-    return { error: "This request has expired and the customer has been refunded." };
+    return { error: e.requestExpired };
   }
   const { data: sp } = await admin
     .from("seller_profiles")
     .select("suspended")
     .eq("id", booking.seller_id as string)
     .maybeSingle();
-  if (sp?.suspended) return { error: "Your account is paused. Please contact Sewa support." };
+  if (sp?.suspended) return { error: e.accountPaused };
   const now = new Date().toISOString();
   const { data: done } = await admin
     .from("bookings")
@@ -82,7 +85,7 @@ export async function approveBookingRequest(
     .eq("status", "pending")
     .not("paid_at", "is", null)
     .select("id");
-  if (!done?.length) return { error: "This request has already been answered." };
+  if (!done?.length) return { error: e.alreadyAnswered };
   revalidatePath(`/booking/${bookingId}`);
   revalidatePath("/bookings");
   return { ok: true };
@@ -96,9 +99,9 @@ export async function declineBookingRequest(
   const bookingId = String(formData.get("booking_id") ?? "");
   const res = await requireSellerBooking(bookingId);
   if ("error" in res) return { error: res.error };
-  const { admin, booking } = res;
+  const { admin, booking, e } = res;
   if (booking.status !== "pending" || !booking.paid_at) {
-    return { error: "This request has already been answered." };
+    return { error: e.alreadyAnswered };
   }
   const { data: done } = await admin
     .from("bookings")
@@ -106,7 +109,7 @@ export async function declineBookingRequest(
     .eq("id", bookingId)
     .eq("status", "pending")
     .select("id");
-  if (!done?.length) return { error: "This request has already been answered." };
+  if (!done?.length) return { error: e.alreadyAnswered };
   await createAutoRefund(admin, {
     bookingId,
     buyerId: booking.buyer_id as string,
@@ -127,10 +130,10 @@ export async function markArrived(
   const bookingId = String(formData.get("booking_id") ?? "");
   const res = await requireSellerBooking(bookingId);
   if ("error" in res) return { error: res.error };
-  const { admin, booking } = res;
+  const { admin, booking, e } = res;
 
   if (booking.status !== "accepted") {
-    return { error: "You can only mark arrived on a confirmed booking." };
+    return { error: e.arrivedOnlyConfirmed };
   }
   await admin
     .from("bookings")
@@ -146,19 +149,20 @@ async function checkPin(
   which: "start" | "end",
   entered: string,
 ): Promise<{ error?: string; ok?: boolean }> {
+  const e = (await getDictionary()).booking.errors;
   const { data: row } = await admin
     .from("booking_pins")
     .select("*")
     .eq("booking_id", bookingId)
     .maybeSingle();
   const pins = row as Record<string, unknown> | null;
-  if (!pins) return { error: "PINs not found for this booking." };
-  if (!/^\d{6}$/.test(entered)) return { error: "Enter the 6-digit PIN." };
-  if (!(await allow(`pin:${bookingId}`, 10, 3600))) return { error: TOO_MANY };
+  if (!pins) return { error: e.pinsNotFound };
+  if (!/^\d{6}$/.test(entered)) return { error: e.enterPin };
+  if (!(await allow(`pin:${bookingId}`, 10, 3600))) return { error: await tooMany() };
 
   const lockedUntil = pins[`${which}_pin_locked_until`] as string | null;
   if (lockedUntil && new Date(lockedUntil) > new Date()) {
-    return { error: "Too many wrong attempts. Try again in a few minutes." };
+    return { error: e.pinLocked };
   }
 
   const actual = String(pins[`${which}_pin`] ?? "");
@@ -176,8 +180,8 @@ async function checkPin(
     return {
       error:
         attempts >= MAX_ATTEMPTS
-          ? `Locked for ${LOCK_MINUTES} minutes after ${MAX_ATTEMPTS} wrong attempts.`
-          : "Wrong PIN. Ask the customer to read it again.",
+          ? fill(e.pinLockedFor, { minutes: LOCK_MINUTES, attempts: MAX_ATTEMPTS })
+          : e.wrongPin,
     };
   }
 
@@ -201,10 +205,10 @@ export async function verifyStartPin(
   const pin = String(formData.get("pin") ?? "").trim();
   const res = await requireSellerBooking(bookingId);
   if ("error" in res) return { error: res.error };
-  const { admin, booking } = res;
+  const { admin, booking, e } = res;
 
   if (booking.status !== "arrived") {
-    return { error: "Mark yourself arrived before starting." };
+    return { error: e.markArrivedFirst };
   }
   const check = await checkPin(admin, bookingId, "start", pin);
   if (check.error) return { error: check.error };
@@ -226,10 +230,10 @@ export async function verifyEndPin(
   const pin = String(formData.get("pin") ?? "").trim();
   const res = await requireSellerBooking(bookingId);
   if ("error" in res) return { error: res.error };
-  const { admin, booking } = res;
+  const { admin, booking, e } = res;
 
   if (booking.status !== "in_progress") {
-    return { error: "Start the service before ending it." };
+    return { error: e.startFirst };
   }
   const check = await checkPin(admin, bookingId, "end", pin);
   if (check.error) return { error: check.error };

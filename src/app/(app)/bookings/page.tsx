@@ -7,6 +7,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
+import { getDictionary, getLocale } from "@/i18n/server";
+import { dateTag } from "@/i18n/format";
+import type { Dictionary } from "@/i18n/dictionaries";
 
 type BookingRow = {
   id: string;
@@ -31,6 +34,9 @@ export default async function BookingsPage({
   const isCompleted = tab === "completed";
   const profile = await getCurrentProfile();
   const isSeller = profile?.active_context === "seller";
+  const t = await getDictionary();
+  const w = t.booking.list;
+  const tag = dateTag(await getLocale());
 
   const supabase = await createClient();
   const { data } = await supabase
@@ -58,7 +64,7 @@ export default async function BookingsPage({
   return (
     <div>
       <h1 className="px-[22px] pt-3 text-[28px] font-extrabold tracking-tight">
-        {isSeller ? "Jobs" : "Bookings"}
+        {isSeller ? t.nav.jobs : t.nav.bookings}
       </h1>
 
       <div className="mx-[22px] mt-4.5 flex rounded-2xl bg-surface-muted p-1">
@@ -69,7 +75,7 @@ export default async function BookingsPage({
             !isCompleted ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground",
           )}
         >
-          Upcoming
+          {w.upcoming}
         </Link>
         <Link
           href="/bookings?tab=completed"
@@ -78,13 +84,13 @@ export default async function BookingsPage({
             isCompleted ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground",
           )}
         >
-          Completed
+          {w.completed}
         </Link>
       </div>
 
       {isCompleted && bookings.length > 0 ? (
         <div className="mx-[22px] mt-3 flex items-center justify-between rounded-2xl bg-brand-tint px-4 py-3">
-          <span className="text-xs font-bold text-brand-text">Total spent</span>
+          <span className="text-xs font-bold text-brand-text">{w.totalSpent}</span>
           <span className="text-[15px] font-extrabold text-brand-text">
             {formatLKR(completedTotal)}
           </span>
@@ -95,16 +101,12 @@ export default async function BookingsPage({
         {bookings.length === 0 ? (
           <EmptyState
             icon={isCompleted ? "task_alt" : "event_busy"}
-            title={isCompleted ? "Nothing completed yet" : "No bookings yet"}
-            description={
-              isCompleted
-                ? "Finished jobs will show up here."
-                : "Your upcoming bookings will appear here."
-            }
+            title={isCompleted ? w.emptyCompletedTitle : w.emptyTitle}
+            description={isCompleted ? w.emptyCompletedBody : w.emptyBody}
             action={
               !isCompleted ? (
                 <Link href="/categories" className={buttonVariants({ size: "sm" })}>
-                  Browse services
+                  {w.browse}
                 </Link>
               ) : undefined
             }
@@ -126,6 +128,7 @@ export default async function BookingsPage({
                   status={b.status}
                   approved={Boolean(b.paid_at)}
                   inverted={b.status === "in_progress"}
+                  t={t}
                 />
                 <div className="flex-1" />
                 <span
@@ -145,7 +148,7 @@ export default async function BookingsPage({
                   )}
                 />
                 <div className="flex-1">
-                  <p className="text-[15px] font-extrabold">{b.service?.title ?? "Service"}</p>
+                  <p className="text-[15px] font-extrabold">{b.service?.title ?? t.booking.form.service}</p>
                   <p
                     className={cn(
                       "mt-0.5 text-xs",
@@ -153,7 +156,7 @@ export default async function BookingsPage({
                     )}
                   >
                     {isSeller ? b.buyer?.full_name : b.seller?.profile?.full_name} ·{" "}
-                    {new Date(b.scheduled_at).toLocaleString("en-LK", {
+                    {new Date(b.scheduled_at).toLocaleString(tag, {
                       weekday: "short",
                       day: "numeric",
                       month: "short",
@@ -172,7 +175,7 @@ export default async function BookingsPage({
                   href={`/pay/${b.id}`}
                   className="mt-3.5 flex items-center justify-center gap-1.5 rounded-xl bg-brand py-2.5 text-center text-xs font-extrabold text-white"
                 >
-                  <Icon name="lock" className="text-sm" /> Pay Now
+                  <Icon name="lock" className="text-sm" /> {w.payNow}
                 </Link>
               ) : null}
               {!isCompleted && !isSeller && b.status === "accepted" ? (
@@ -181,10 +184,10 @@ export default async function BookingsPage({
                     href={`/bookings/${b.id}/reschedule`}
                     className="flex-1 rounded-xl border-[1.5px] border-border py-2.5 text-center text-xs font-extrabold"
                   >
-                    Reschedule
+                    {w.reschedule}
                   </Link>
                   <span className="flex-1 rounded-xl border-[1.5px] border-danger/30 py-2.5 text-center text-xs font-extrabold text-danger">
-                    Cancel
+                    {w.cancel}
                   </span>
                 </div>
               ) : null}
@@ -210,20 +213,23 @@ function StatusChip({
   status,
   approved,
   inverted,
+  t,
 }: {
   status: BookingStatus;
   approved: boolean;
   inverted: boolean;
+  t: Dictionary;
 }) {
+  const w = t.booking.list;
   const map: Partial<Record<BookingStatus, { label: string; icon: string }>> = {
     pending: approved
-      ? { label: "AWAITING SELLER", icon: "schedule_send" }
-      : { label: "NOT PAID YET", icon: "lock_open" },
-    accepted: { label: "IN ESCROW", icon: "lock" },
-    arrived: { label: "PROVIDER ARRIVED", icon: "location_on" },
-    in_progress: { label: "IN PROGRESS", icon: "bolt" },
+      ? { label: w.chipAwaiting, icon: "schedule_send" }
+      : { label: w.chipNotPaid, icon: "lock_open" },
+    accepted: { label: w.chipHeld, icon: "lock" },
+    arrived: { label: t.status.arrived, icon: "location_on" },
+    in_progress: { label: t.status.in_progress, icon: "bolt" },
   };
-  const info = map[status] ?? { label: status.toUpperCase(), icon: "info" };
+  const info = map[status] ?? { label: t.status[status], icon: "info" };
   return (
     <span
       className={cn(
@@ -240,7 +246,7 @@ function StatusChip({
           className={cn("text-xs", inverted ? "text-white" : "text-brand-text")}
         />
       )}
-      <span className={cn("text-[11px] font-extrabold", inverted ? "text-white" : "text-brand-text")}>
+      <span className={cn("text-[11px] font-extrabold uppercase", inverted ? "text-white" : "text-brand-text")}>
         {info.label}
       </span>
     </span>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/ui/icon";
+import { getDictionary } from "@/i18n/server";
 
 export default async function SubcategoriesPage({
   params,
@@ -10,6 +11,7 @@ export default async function SubcategoriesPage({
 }) {
   const { slug } = await params;
   const supabase = await createClient();
+  const t = await getDictionary();
   const { data: category } = await supabase
     .from("categories")
     .select("id, name, slug")
@@ -31,14 +33,14 @@ export default async function SubcategoriesPage({
       <div className="flex items-center gap-3.5 px-[22px] pt-3">
         <Link
           href="/categories"
-          aria-label="Back"
+          aria-label={t.common.back}
           className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full border border-border bg-surface"
         >
           <Icon name="arrow_back" />
         </Link>
         <div>
           <p className="text-[17px] font-extrabold">{category.name}</p>
-          <p className="mt-0.5 text-[11.5px] text-muted-foreground">Choose a subcategory</p>
+          <p className="mt-0.5 text-[11.5px] text-muted-foreground">{t.browse.categories.chooseSub}</p>
         </div>
       </div>
 

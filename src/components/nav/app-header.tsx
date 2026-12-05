@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
+import { useT } from "@/i18n/client";
 
 /**
  * App screen header. Optional back link and a single trailing action to keep
@@ -14,12 +17,13 @@ export function AppHeader({
   backHref?: string;
   action?: { href: string; icon: string; label: string };
 }) {
+  const t = useT();
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-surface/95 px-4 backdrop-blur">
       {backHref ? (
         <Link
           href={backHref}
-          aria-label="Back"
+          aria-label={t.common.back}
           className="-ml-2 inline-flex h-10 w-10 items-center justify-center rounded-lg hover:bg-surface-muted"
         >
           <Icon name="arrow_back" />

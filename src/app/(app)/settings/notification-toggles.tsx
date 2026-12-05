@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 
 const TOGGLES = [
-  { key: "bookings", icon: "event_available", name: "Booking updates", desc: "Confirmations, reschedules, cancellations" },
-  { key: "messages", icon: "chat", name: "New messages", desc: "Chat from buyers and sellers" },
-  { key: "promo", icon: "campaign", name: "Offers & tips", desc: "Occasional promos from Sewa" },
+  { key: "bookings", icon: "event_available", name: "bookingsName", desc: "bookingsDesc" },
+  { key: "messages", icon: "chat", name: "messagesName", desc: "messagesDesc" },
+  { key: "promo", icon: "campaign", name: "promoName", desc: "promoDesc" },
 ] as const;
 
 /**
@@ -15,6 +16,7 @@ const TOGGLES = [
  * or trigger real notifications. Kept local so the screen still feels alive.
  */
 export function NotificationToggles() {
+  const words = useT().account.settings;
   const [state, setState] = useState<Record<string, boolean>>({
     bookings: true,
     messages: true,
@@ -34,8 +36,8 @@ export function NotificationToggles() {
               <Icon name={t.icon} className="text-[19px] text-brand-text" />
             </span>
             <div className="flex-1">
-              <p className="text-sm font-bold">{t.name}</p>
-              <p className="mt-0.5 text-[11.5px] text-muted-foreground">{t.desc}</p>
+              <p className="text-sm font-bold">{words[t.name]}</p>
+              <p className="mt-0.5 text-[11.5px] text-muted-foreground">{words[t.desc]}</p>
             </div>
             <button
               type="button"

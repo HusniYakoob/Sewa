@@ -6,6 +6,9 @@ import { Avatar } from "@/components/ui/avatar";
 import { sponsoredServiceIds } from "@/lib/server/sponsored";
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
+import { getDictionary, getLocale } from "@/i18n/server";
+import { dateTag, fill } from "@/i18n/format";
+import type { Dictionary } from "@/i18n/dictionaries";
 
 const GRADIENTS = [
   ["#834DFB", "#6B2FE0"],
@@ -16,22 +19,24 @@ const GRADIENTS = [
 ];
 
 const PROMOS = [
-  { icon: "workspace_premium", g1: "#834DFB", g2: "#6B2FE0", title: "Become a Seller", subtitle: "Free to join — start earning today", href: "/become-seller" },
-  { icon: "verified_user", g1: "#F0A868", g2: "#E0453C", title: "Verified, trusted pros", subtitle: "Every seller is NIC-checked", href: "/categories" },
-  { icon: "shield", g1: "#3467C9", g2: "#12A150", title: "Payment protection", subtitle: "Held safe until the job is done", href: "/help" },
+  { icon: "workspace_premium", g1: "#834DFB", g2: "#6B2FE0", title: "promoSellerTitle", subtitle: "promoSellerBody", href: "/become-seller" },
+  { icon: "verified_user", g1: "#F0A868", g2: "#E0453C", title: "promoTrustTitle", subtitle: "promoTrustBody", href: "/categories" },
+  { icon: "shield", g1: "#3467C9", g2: "#12A150", title: "promoPayTitle", subtitle: "promoPayBody", href: "/help" },
 ] as const;
 
-function greetingFor(hour: number) {
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
+function greetingFor(hour: number, t: Dictionary) {
+  if (hour < 12) return t.browse.home.morning;
+  if (hour < 17) return t.browse.home.afternoon;
+  return t.browse.home.evening;
 }
 
 export default async function HomePage() {
   const profile = await getCurrentProfile();
   const supabase = await createClient();
+  const t = await getDictionary();
+  const locale = await getLocale();
   const isSeller = profile?.active_context === "seller";
-  const firstName = profile?.full_name?.split(" ")[0] || "there";
+  const firstName = profile?.full_name?.split(" ")[0] || t.browse.home.noName;
 
   if (isSeller) {
     return (
@@ -169,17 +174,17 @@ export default async function HomePage() {
 
       <div className="px-[22px] pt-5">
         <p className="text-[13px] font-bold text-muted-foreground">
-          {greetingFor(Number(hour))}, {firstName}
+          {fill(t.browse.home.greetingName, { greeting: greetingFor(Number(hour), t), name: firstName })}
         </p>
         <h1 className="mt-1 text-[26px] font-extrabold leading-[1.15] tracking-tight">
-          What do you need done today?
+          {t.browse.home.headline}
         </h1>
         <Link
           href="/categories"
           className="mt-4 flex items-center gap-2.5 rounded-2xl border-[1.5px] border-border bg-surface px-4 py-3.5"
         >
           <Icon name="search" className="text-brand-text" />
-          <span className="flex-1 text-sm text-muted-foreground">Search services or pros</span>
+          <span className="flex-1 text-sm text-muted-foreground">{t.browse.home.search}</span>
           <Icon name="tune" className="text-lg text-muted-foreground/60" />
         </Link>
       </div>
@@ -188,7 +193,7 @@ export default async function HomePage() {
       <div className="mt-5 flex gap-3 overflow-x-auto px-[22px] pb-0.5">
         {PROMOS.map((p) => (
           <Link
-            key={p.title}
+            key={p.href}
             href={p.href}
             className="relative flex-none w-[280px] overflow-hidden rounded-[20px] p-4.5"
             style={{ background: `linear-gradient(135deg, ${p.g1}, ${p.g2})` }}
@@ -197,8 +202,8 @@ export default async function HomePage() {
             <span className="relative flex h-9 w-9 items-center justify-center rounded-[11px] bg-white/20">
               <Icon name={p.icon} className="text-lg text-white" />
             </span>
-            <p className="relative mt-3 text-[15px] font-extrabold text-white">{p.title}</p>
-            <p className="relative mt-0.5 text-xs text-white/85">{p.subtitle}</p>
+            <p className="relative mt-3 text-[15px] font-extrabold text-white">{t.browse.home[p.title]}</p>
+            <p className="relative mt-0.5 text-xs text-white/85">{t.browse.home[p.subtitle]}</p>
           </Link>
         ))}
       </div>
@@ -216,8 +221,10 @@ export default async function HomePage() {
             </span>
           </span>
           <div className="flex-1">
-            <p className="text-[13px] font-extrabold">{active.service?.title ?? "Job"} in progress</p>
-            <p className="mt-0.5 text-[11.5px] text-muted-foreground">Tap to view PINs</p>
+            <p className="text-[13px] font-extrabold">
+              {fill(t.browse.home.activeJob, { title: active.service?.title ?? t.browse.common.job })}
+            </p>
+            <p className="mt-0.5 text-[11.5px] text-muted-foreground">{t.browse.home.viewPins}</p>
           </div>
           <Icon name="chevron_right" className="text-brand-text" />
         </Link>
@@ -226,9 +233,9 @@ export default async function HomePage() {
       {/* Browse by category */}
       <div className="mt-5.5 px-[22px]">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-[16px] font-extrabold">Browse by category</h2>
+          <h2 className="text-[16px] font-extrabold">{t.browse.home.browseByCategory}</h2>
           <Link href="/categories" className="text-[12.5px] font-extrabold text-brand-text">
-            See all
+            {t.browse.home.seeAll}
           </Link>
         </div>
       </div>
@@ -250,15 +257,15 @@ export default async function HomePage() {
       {/* Featured service ads */}
       <div className="mt-5 px-[22px]">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-[16px] font-extrabold">Featured service ads</h2>
+          <h2 className="text-[16px] font-extrabold">{t.browse.home.featured}</h2>
           <Link href="/browse" className="text-[12.5px] font-extrabold text-brand-text">
-            See all
+            {t.browse.home.seeAll}
           </Link>
         </div>
       </div>
       {gigs.length === 0 ? (
         <p className="mt-3 px-[22px] text-sm text-muted-foreground">
-          New providers are joining. Check back soon.
+          {t.browse.home.noGigs}
         </p>
       ) : (
         <div className="mt-3.5 flex gap-3 overflow-x-auto px-[22px] pb-0.5">
@@ -276,8 +283,8 @@ export default async function HomePage() {
                   style={{ background: `linear-gradient(135deg, ${g1}, ${g2})` }}
                 >
                   {g.id === sponsoredId ? (
-                    <span className="absolute bottom-2 left-2.5 rounded-md bg-black/45 px-2 py-0.5 text-[9px] font-extrabold tracking-wide text-white">
-                      SPONSORED
+                    <span className="absolute bottom-2 left-2.5 rounded-md bg-black/45 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white">
+                      {t.browse.common.sponsored}
                     </span>
                   ) : null}
                   {isPro ? (
@@ -291,7 +298,7 @@ export default async function HomePage() {
                   <p className="line-clamp-2 h-8 text-[12.5px] font-extrabold leading-tight">{g.title}</p>
                   <div className="mt-1.5 flex items-center gap-1">
                     <span className="truncate text-[11.5px] font-bold text-muted-foreground">
-                      {g.seller?.profile?.full_name ?? "Sewa pro"}
+                      {g.seller?.profile?.full_name ?? t.browse.common.sewaPro}
                     </span>
                     {g.seller?.nic_verified ? (
                       <Icon name="verified" filled className="flex-none text-xs text-brand-text" />
@@ -315,9 +322,9 @@ export default async function HomePage() {
       {upcoming ? (
         <div className="mt-5.5 px-[22px]">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[16px] font-extrabold">Upcoming</h2>
+            <h2 className="text-[16px] font-extrabold">{t.browse.home.upcoming}</h2>
             <Link href="/bookings" className="text-[12.5px] font-extrabold text-brand-text">
-              See all
+              {t.browse.home.seeAll}
             </Link>
           </div>
           <Link
@@ -332,13 +339,13 @@ export default async function HomePage() {
             />
             <div className="flex-1">
               <p className="flex items-center gap-1.5 text-sm font-extrabold">
-                {upcoming.seller?.profile?.full_name ?? "Sewa pro"}
+                {upcoming.seller?.profile?.full_name ?? t.browse.common.sewaPro}
                 <Icon name="verified" filled className="text-sm text-brand-text" />
               </p>
               <div className="mt-1 flex items-center gap-2.5 text-[11.5px] text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <Icon name="calendar_month" className="text-sm" />
-                  {new Date(upcoming.scheduled_at).toLocaleDateString("en-LK", {
+                  {new Date(upcoming.scheduled_at).toLocaleDateString(dateTag(locale), {
                     weekday: "short",
                     day: "numeric",
                     month: "short",
@@ -346,7 +353,7 @@ export default async function HomePage() {
                 </span>
                 <span className="flex items-center gap-1">
                   <Icon name="schedule" className="text-sm" />
-                  {new Date(upcoming.scheduled_at).toLocaleTimeString("en-LK", {
+                  {new Date(upcoming.scheduled_at).toLocaleTimeString(dateTag(locale), {
                     hour: "numeric",
                     minute: "2-digit",
                   })}
@@ -361,7 +368,7 @@ export default async function HomePage() {
       {/* Top pros near you */}
       {topPros.length > 0 ? (
         <div className="mt-5 px-[22px]">
-          <h2 className="text-[16px] font-extrabold">Top pros near you</h2>
+          <h2 className="text-[16px] font-extrabold">{t.browse.home.topPros}</h2>
           <div className="mt-3 flex flex-col gap-2.5">
             {topPros.map((g, i) => {
               const [g1] = GRADIENTS[i % GRADIENTS.length];
@@ -377,7 +384,7 @@ export default async function HomePage() {
                   />
                   <div className="flex-1">
                     <p className="flex items-center gap-1 text-sm font-extrabold">
-                      {g.seller?.profile?.full_name ?? "Sewa pro"}
+                      {g.seller?.profile?.full_name ?? t.browse.common.sewaPro}
                       <Icon name="verified" filled className="text-sm text-brand-text" />
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">{g.title}</p>
@@ -407,6 +414,9 @@ async function SellerHome({
 }) {
   const supabase = await createClient();
   const seller = await getCurrentSellerProfile();
+  const t = await getDictionary();
+  const locale = await getLocale();
+  const tt = t.browse.sellerHome;
   const profileIncomplete =
     !seller?.description?.trim() || (seller?.service_areas?.length ?? 0) === 0;
 
@@ -491,13 +501,13 @@ async function SellerHome({
   const hour = new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "Asia/Colombo" });
 
   const stats = [
-    { icon: "task_alt", label: "Jobs completed", value: String(seller?.total_bookings ?? 0) },
-    { icon: "star", label: "Rating", value: (seller?.rating ?? 0).toFixed(1) },
-    { icon: "campaign", label: "Active ads", value: String(adsCount) },
+    { icon: "task_alt", label: tt.jobsCompleted, value: String(seller?.total_bookings ?? 0) },
+    { icon: "star", label: tt.rating, value: (seller?.rating ?? 0).toFixed(1) },
+    { icon: "campaign", label: tt.activeAds, value: String(adsCount) },
     {
       icon: "verified_user",
-      label: "NIC status",
-      value: seller?.nic_verified ? "Verified" : "Pending",
+      label: tt.nicStatus,
+      value: seller?.nic_verified ? tt.verified : tt.pending,
     },
   ];
 
@@ -505,7 +515,7 @@ async function SellerHome({
     <div>
       <div className="flex items-center gap-2.5 px-[22px] pt-3.5">
         <div className="flex-1">
-          <p className="text-xs font-bold text-muted-foreground">{greetingFor(Number(hour))}</p>
+          <p className="text-xs font-bold text-muted-foreground">{greetingFor(Number(hour), t)}</p>
           <p className="mt-0.5 text-[19px] font-extrabold">{firstName}</p>
         </div>
         <span className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface">
@@ -521,8 +531,8 @@ async function SellerHome({
         <div className="relative overflow-hidden bg-[linear-gradient(135deg,#834dfb,#6b2fe0)] p-5">
           <div className="pointer-events-none absolute -right-8 -top-8 h-[130px] w-[130px] rounded-full bg-white/10" />
           <div className="relative">
-            <p className="text-[11px] font-extrabold tracking-wide text-[#D9C9FF]">
-              THIS MONTH&rsquo;S EARNINGS
+            <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#D9C9FF]">
+              {tt.earningsMonth}
             </p>
             <p className="mt-1 text-[34px] font-extrabold leading-none tracking-tight text-white">
               {formatLKR(monthEarnings)}
@@ -535,8 +545,7 @@ async function SellerHome({
                   className="text-sm text-[#3DDC84]"
                 />
                 <span className="text-[11.5px] font-bold text-white">
-                  {trendPct >= 0 ? "+" : ""}
-                  {trendPct}% vs last month
+                  {fill(tt.trend, { change: `${trendPct >= 0 ? "+" : ""}${trendPct}%` })}
                 </span>
               </span>
             ) : null}
@@ -545,10 +554,10 @@ async function SellerHome({
                 <div className="my-4 h-px bg-white/20" />
                 <div className="flex items-baseline justify-between">
                   <span className="text-xs font-bold text-[#E4D9FB]">
-                    Upgrade for more ads &amp; lower fees
+                    {tt.upgrade}
                   </span>
                   <Link href="/plans" className="text-xs font-extrabold text-accent">
-                    View plans →
+                    {tt.viewPlans} →
                   </Link>
                 </div>
               </>
@@ -556,9 +565,9 @@ async function SellerHome({
           </div>
         </div>
         <div className="bg-surface p-4.5">
-          <p className="text-xs font-bold text-muted-foreground">My income</p>
+          <p className="text-xs font-bold text-muted-foreground">{tt.myIncome}</p>
           <p className="mt-0.5 text-2xl font-extrabold">{formatLKR(weekTotal)}</p>
-          <p className="text-[11px] text-muted-foreground/70">Last 7 days</p>
+          <p className="text-[11px] text-muted-foreground/70">{tt.last7}</p>
           <div className="mt-4 flex h-[70px] items-end gap-2">
             {dayBuckets.map((b, i) => (
               <div key={i} className="flex-1">
@@ -575,7 +584,7 @@ async function SellerHome({
                 key={i}
                 className="flex-1 text-center text-[10px] font-bold text-muted-foreground/60"
               >
-                {b.date.toLocaleDateString("en-LK", { weekday: "narrow" })}
+                {b.date.toLocaleDateString(dateTag(locale), { weekday: "narrow" })}
               </span>
             ))}
           </div>
@@ -607,10 +616,8 @@ async function SellerHome({
               <Icon name="edit_note" className="text-brand-text" />
             </span>
             <div className="flex-1">
-              <p className="text-[13.5px] font-extrabold">Complete your seller profile</p>
-              <p className="text-xs text-muted-foreground">
-                Add a bio and your service areas so buyers trust you faster.
-              </p>
+              <p className="text-[13.5px] font-extrabold">{tt.profileTitle}</p>
+              <p className="text-xs text-muted-foreground">{tt.profileBody}</p>
             </div>
             <Icon name="chevron_right" className="text-brand-text" />
           </Link>
@@ -620,9 +627,9 @@ async function SellerHome({
       {recent.length > 0 ? (
         <div className="mx-[22px] mt-3.5 rounded-[20px] border-[1.5px] border-border bg-surface p-4">
           <div className="mb-2.5 flex items-center justify-between">
-            <span className="text-sm font-extrabold">Recent payouts</span>
+            <span className="text-sm font-extrabold">{tt.recentPayouts}</span>
             <Link href="/earnings" className="text-xs font-extrabold text-brand-text">
-              See all
+              {t.browse.home.seeAll}
             </Link>
           </div>
           <div className="flex flex-col gap-2.5">
@@ -632,10 +639,10 @@ async function SellerHome({
                   <Icon name="cleaning_services" className="text-[17px] text-brand-text" />
                 </span>
                 <div className="flex-1">
-                  <p className="text-[13px] font-bold">{r.service?.title ?? "Job"}</p>
+                  <p className="text-[13px] font-bold">{r.service?.title ?? t.browse.common.job}</p>
                   <p className="text-[11px] text-muted-foreground/70">
                     {r.completed_at
-                      ? new Date(r.completed_at).toLocaleDateString("en-LK", {
+                      ? new Date(r.completed_at).toLocaleDateString(dateTag(locale), {
                           weekday: "short",
                           day: "numeric",
                           month: "short",
@@ -652,10 +659,10 @@ async function SellerHome({
 
       <div className="grid grid-cols-2 gap-3 px-[22px] pb-24 pt-5">
         {[
-          { href: "/services", icon: "campaign", label: "My Service Ads" },
-          { href: "/bookings", icon: "event", label: "Jobs" },
-          { href: "/earnings", icon: "account_balance_wallet", label: "Wallet" },
-          { href: "/verify-nic", icon: "verified_user", label: "Verification" },
+          { href: "/services", icon: "campaign", label: tt.myServiceAds },
+          { href: "/bookings", icon: "event", label: t.nav.jobs },
+          { href: "/earnings", icon: "account_balance_wallet", label: t.nav.wallet },
+          { href: "/verify-nic", icon: "verified_user", label: tt.verification },
         ].map((l) => (
           <Link
             key={l.href}

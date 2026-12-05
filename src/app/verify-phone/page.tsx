@@ -7,10 +7,14 @@ import { verifyPhoneCode, sendPhoneCode, type AuthState } from "../(auth)/action
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { Rich } from "@/app/(auth)/parts";
+import { useT } from "@/i18n/client";
+import { fill } from "@/i18n/format";
 
 const LEN = 6;
 
 function VerifyPhoneForm() {
+  const t = useT();
   const params = useSearchParams();
   const phone = params.get("phone") ?? "";
 
@@ -27,14 +31,14 @@ function VerifyPhoneForm() {
 
   useEffect(() => {
     inputs.current[0]?.focus();
-    const t = setTimeout(() => setDetecting(false), 6000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setDetecting(false), 6000);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
     if (seconds <= 0) return;
-    const t = setTimeout(() => setSeconds((s) => s - 1), 1000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setSeconds((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
   }, [seconds]);
 
   const code = digits.join("");
@@ -75,7 +79,7 @@ function VerifyPhoneForm() {
     <div className="px-6 pt-3">
       <Link
         href="/phone"
-        aria-label="Back"
+        aria-label={t.common.back}
         className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
       >
         <Icon name="arrow_back" />
@@ -85,11 +89,11 @@ function VerifyPhoneForm() {
         <Icon name="sms" filled className="text-[30px] text-brand-text" />
       </span>
 
-      <h1 className="mt-5 text-[27px] font-extrabold tracking-tight">Enter the code</h1>
+      <h1 className="mt-5 text-[27px] font-extrabold tracking-tight">{t.auth.verify.title}</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        6-digit code sent to <b className="text-foreground">{phone}</b> ·{" "}
+        <Rich text={t.auth.verify.sentTo} parts={{ phone: <b className="text-foreground">{phone}</b> }} /> ·{" "}
         <Link href="/phone" className="font-bold text-brand-text hover:underline">
-          Edit
+          {t.auth.verify.edit}
         </Link>
       </p>
 
@@ -110,7 +114,7 @@ function VerifyPhoneForm() {
               inputMode="numeric"
               autoComplete={i === 0 ? "one-time-code" : "off"}
               maxLength={LEN}
-              aria-label={`Digit ${i + 1}`}
+              aria-label={fill(t.auth.verify.digit, { n: i + 1 })}
               className={cn(
                 "h-[62px] w-full rounded-2xl border-2 bg-surface text-center text-[26px] font-extrabold text-foreground transition-all focus:outline-none",
                 d
@@ -124,15 +128,15 @@ function VerifyPhoneForm() {
         {detecting ? (
           <div className="mt-5 inline-flex items-center gap-2 rounded-xl bg-brand-tint px-3.5 py-2.5">
             <Icon name="autorenew" className="animate-spin text-lg text-brand-text" />
-            <span className="text-xs font-bold text-brand-text">Detecting code from SMS…</span>
+            <span className="text-xs font-bold text-brand-text">{t.auth.verify.detecting}</span>
           </div>
         ) : null}
 
         <div className="mt-5 flex items-center gap-1.5 text-[13px]">
-          <span className="text-muted-foreground">Didn&rsquo;t get it?</span>
+          <span className="text-muted-foreground">{t.auth.verify.noCode}</span>
           {seconds > 0 ? (
             <span className="font-extrabold text-muted-foreground/50">
-              Resend in 0:{String(seconds).padStart(2, "0")}
+              {fill(t.auth.verify.resendIn, { seconds: String(seconds).padStart(2, "0") })}
             </span>
           ) : (
             <button
@@ -141,7 +145,7 @@ function VerifyPhoneForm() {
               disabled={resending}
               className="font-extrabold text-brand-text hover:underline disabled:opacity-50"
             >
-              {resending ? "Sending…" : "Resend"}
+              {resending ? t.auth.shared.sending : t.auth.verify.resend}
             </button>
           )}
         </div>
@@ -160,7 +164,7 @@ function VerifyPhoneForm() {
           className="mt-8"
           disabled={pending || code.length < LEN}
         >
-          {pending ? "Verifying" : "Verify"}
+          {pending ? t.auth.verify.verifying : t.auth.verify.verify}
         </Button>
       </form>
     </div>

@@ -7,6 +7,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { SaveButton } from "@/components/save-button";
 import { formatLKR } from "@/lib/pricing";
 import { sponsoredServiceIds } from "@/lib/server/sponsored";
+import { getDictionary } from "@/i18n/server";
+import { fill } from "@/i18n/format";
 
 type BrowseService = {
   id: string;
@@ -38,9 +40,12 @@ export default async function BrowsePage({
 }) {
   const { category, subcategory } = await searchParams;
   const supabase = await createClient();
+  const t = await getDictionary();
+  const tb = t.browse.browse;
+  const [fromBefore, fromAfter] = t.browse.common.fromPrice.split("{price}");
 
   let categoryId: string | undefined;
-  let categoryName = "Browse services";
+  let categoryName = tb.title;
   if (category) {
     const { data: cat } = await supabase
       .from("categories")
@@ -95,7 +100,7 @@ export default async function BrowsePage({
       <div className="flex items-center gap-3.5 px-[22px] pt-3">
         <Link
           href="/categories"
-          aria-label="Back"
+          aria-label={t.common.back}
           className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full border border-border bg-surface"
         >
           <Icon name="arrow_back" />
@@ -106,37 +111,37 @@ export default async function BrowsePage({
       <div className="px-[22px] pt-3.5">
         <div className="flex items-center gap-2.5 rounded-2xl border-[1.5px] border-border bg-surface px-4 py-3">
           <Icon name="search" className="text-muted-foreground" />
-          <span className="text-[13.5px] text-muted-foreground">Search cleaners, gigs…</span>
+          <span className="text-[13.5px] text-muted-foreground">{tb.search}</span>
         </div>
       </div>
 
       <div className="flex gap-2 overflow-x-auto px-[22px] pt-3">
         <span className="flex flex-none items-center gap-1 rounded-full bg-brand px-3.5 py-2 text-xs font-extrabold text-white">
-          Recommended <Icon name="expand_more" className="text-sm" />
+          {tb.recommended} <Icon name="expand_more" className="text-sm" />
         </span>
         <span className="flex flex-none items-center rounded-full border-[1.5px] border-border bg-surface px-3.5 py-2 text-xs font-bold">
-          Price
+          {tb.price}
         </span>
         <span className="flex flex-none items-center rounded-full border-[1.5px] border-border bg-surface px-3.5 py-2 text-xs font-bold">
-          Rating
+          {tb.rating}
         </span>
         <span className="flex flex-none items-center gap-1 rounded-full border-[1.5px] border-border bg-surface px-3.5 py-2 text-xs font-bold">
-          <Icon name="verified" className="text-sm text-brand-text" /> Verified only
+          <Icon name="verified" className="text-sm text-brand-text" /> {tb.verifiedOnly}
         </span>
       </div>
 
       <div className="px-[22px] pb-24 pt-4">
         <p className="mb-3 text-[11.5px] font-bold text-muted-foreground">
-          {services.length} gig{services.length === 1 ? "" : "s"} near you
+          {services.length === 1 ? tb.countOne : fill(tb.countMany, { count: services.length })}
         </p>
         {services.length === 0 ? (
           <EmptyState
             icon="search_off"
-            title="No pros nearby right now"
-            description="Try a wider area or a different category."
+            title={tb.emptyTitle}
+            description={tb.emptyBody}
             action={
               <Link href="/categories" className={buttonVariants({ size: "sm" })}>
-                Search a wider area
+                {tb.emptyAction}
               </Link>
             }
           />
@@ -156,8 +161,8 @@ export default async function BrowsePage({
                     style={{ background: `linear-gradient(135deg, ${g1}, ${g2})` }}
                   >
                     {sponsoredIds.has(s.id) ? (
-                      <span className="absolute bottom-2.5 left-2.5 rounded-lg bg-black/45 px-2.5 py-1 text-[9.5px] font-extrabold tracking-wide text-white">
-                        SPONSORED
+                      <span className="absolute bottom-2.5 left-2.5 rounded-lg bg-black/45 px-2.5 py-1 text-[9.5px] font-extrabold uppercase tracking-wide text-white">
+                        {t.browse.common.sponsored}
                       </span>
                     ) : null}
                     {isPro ? (
@@ -204,10 +209,11 @@ export default async function BrowsePage({
                         ) : null}
                       </div>
                       <span className="text-[11px] text-muted-foreground">
-                        From{" "}
+                        {fromBefore}
                         <span className="text-[15px] font-extrabold text-brand-text">
                           {formatLKR(s.price)}
                         </span>
+                        {fromAfter}
                       </span>
                     </div>
                   </div>

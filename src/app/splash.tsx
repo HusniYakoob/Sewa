@@ -2,14 +2,16 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useT } from "@/i18n/client";
 
 /** Plays the logo reveal, then hands off to /login once it settles. */
 export function Splash() {
   const router = useRouter();
+  const t = useT();
 
   useEffect(() => {
-    const t = setTimeout(() => router.replace("/welcome"), 1800);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => router.replace("/welcome"), 1800);
+    return () => clearTimeout(timer);
   }, [router]);
 
   return (
@@ -32,13 +34,13 @@ export function Splash() {
             sewa<span className="splash-dot text-accent">.</span>
           </div>
           <div className="splash-tag text-base font-semibold tracking-wide text-[#E4D9FB]">
-            Book it. Done.
+            {t.auth.splash.tagline}
           </div>
         </div>
       </div>
 
-      <p className="splash-actions relative pb-10 text-center text-[11px] font-semibold tracking-[1.5px] text-white/55">
-        HALF MOTION LTD · COLOMBO
+      <p className="splash-actions relative pb-10 text-center text-[11px] font-semibold uppercase tracking-[1.5px] text-white/55">
+        {t.auth.splash.company}
       </p>
     </main>
   );

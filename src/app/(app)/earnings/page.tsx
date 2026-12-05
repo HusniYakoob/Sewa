@@ -4,7 +4,9 @@ import { getCurrentSellerProfile } from "@/lib/auth";
 import { getSellerBalance } from "@/lib/wallet";
 import { Icon } from "@/components/ui/icon";
 import { formatLKR, MIN_PAYOUT } from "@/lib/pricing";
-import { formatDay, nextPayoutDay } from "@/lib/server/money";
+import { nextPayoutDay } from "@/lib/server/money";
+import { getDictionary, getLocale } from "@/i18n/server";
+import { dateTag, fill } from "@/i18n/format";
 
 type Activity = {
   key: string;
@@ -20,6 +22,16 @@ type Activity = {
 export default async function EarningsPage() {
   const seller = await getCurrentSellerProfile();
   const supabase = await createClient();
+  const t = await getDictionary();
+  const e = t.seller.earnings;
+  const locale = await getLocale();
+  const formatDay = (d: Date) =>
+    d.toLocaleDateString(dateTag(locale), {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Colombo",
+    });
   const sellerId = seller?.id ?? "";
 
   const { held, available } = await getSellerBalance(supabase, sellerId);
@@ -30,14 +42,14 @@ export default async function EarningsPage() {
     .maybeSingle();
   const hasBank = Boolean(account);
   const payoutNote = !seller?.nic_verified
-    ? "Verify your NIC to get paid."
+    ? e.noteVerifyNic
     : !hasBank
-      ? "Add your bank account to get paid."
+      ? e.noteAddBank
       : !account?.verified_at
-        ? "We are checking your bank account name against your NIC."
+        ? e.noteChecking
         : available >= MIN_PAYOUT
-          ? `Paid to your bank on ${formatDay(nextPayoutDay())}.`
-          : `Paid on Mondays and Thursdays once you have ${formatLKR(MIN_PAYOUT)} available.`;
+          ? fill(e.notePaidOn, { date: formatDay(nextPayoutDay()) })
+          : fill(e.noteSchedule, { amount: formatLKR(MIN_PAYOUT) });
 
   const { data: nextRelease } = await supabase
     .from("wallet_entries")
@@ -49,7 +61,7 @@ export default async function EarningsPage() {
     .limit(1)
     .maybeSingle();
   const releaseLabel = nextRelease?.available_at
-    ? new Date(nextRelease.available_at).toLocaleDateString("en-LK", { weekday: "short" })
+    ? new Date(nextRelease.available_at).toLocaleDateString(dateTag(locale), { weekday: "short" })
     : null;
 
   const [{ data: entryRows }, { data: payoutRows }] = await Promise.all([
@@ -68,10 +80,17 @@ export default async function EarningsPage() {
   ]);
 
   const fmtDate = (s: string) =>
-    new Date(s).toLocaleDateString("en-LK", { day: "numeric", month: "short" });
+    new Date(s).toLocaleDateString(dateTag(locale), { day: "numeric", month: "short" });
 
+  const payoutStatus: Record<string, string> = {
+    pending: e.payoutPending,
+    approved: e.payoutApproved,
+    processing: e.payoutProcessing,
+    completed: e.payoutCompleted,
+    failed: e.payoutFailed,
+  };
   const activity: Activity[] = [];
-  for (const e of (entryRows ?? []) as {
+  for (const row of (entryRows ?? []) as {
     id: string;
     type: string;
     amount: number;
@@ -79,22 +98,22 @@ export default async function EarningsPage() {
     booking_id: string | null;
   }[]) {
     const map: Record<string, { icon: string; title: string; pos: boolean }> = {
-      earning: { icon: "add_card", title: "Job earning", pos: true },
-      refund_clawback: { icon: "undo", title: "Refund reversed", pos: false },
-      guarantee_reserve: { icon: "shield", title: "Adjustment", pos: false },
-      adjustment: { icon: "tune", title: "Adjustment", pos: true },
-      payout: { icon: "account_balance", title: "Payout", pos: false },
+      earning: { icon: "add_card", title: e.entryEarning, pos: true },
+      refund_clawback: { icon: "undo", title: e.entryRefundReversed, pos: false },
+      guarantee_reserve: { icon: "shield", title: e.entryAdjustment, pos: false },
+      adjustment: { icon: "tune", title: e.entryAdjustment, pos: true },
+      payout: { icon: "account_balance", title: e.entryPayout, pos: false },
     };
-    const m = map[e.type] ?? map.adjustment;
+    const m = map[row.type] ?? map.adjustment;
     activity.push({
-      key: `e${e.id}`,
+      key: `e${row.id}`,
       icon: m.icon,
       title: m.title,
-      sub: fmtDate(e.created_at),
-      amount: `${m.pos ? "+" : "−"} ${formatLKR(Math.abs(Number(e.amount)))}`,
+      sub: fmtDate(row.created_at),
+      amount: `${m.pos ? "+" : "−"} ${formatLKR(Math.abs(Number(row.amount)))}`,
       positive: m.pos,
-      at: new Date(e.created_at).getTime(),
-      bookingId: e.type === "earning" ? e.booking_id : null,
+      at: new Date(row.created_at).getTime(),
+      bookingId: row.type === "earning" ? row.booking_id : null,
     });
   }
   for (const p of (payoutRows ?? []) as {
@@ -106,7 +125,7 @@ export default async function EarningsPage() {
     activity.push({
       key: `p${p.id}`,
       icon: "account_balance",
-      title: `Payout · ${p.status}`,
+      title: fill(e.payoutWithStatus, { status: payoutStatus[p.status] ?? p.status }),
       sub: fmtDate(p.requested_at),
       amount: `− ${formatLKR(Number(p.amount))}`,
       positive: false,
@@ -118,14 +137,14 @@ export default async function EarningsPage() {
 
   return (
     <div className="px-[22px] pt-4">
-      <h1 className="text-[28px] font-extrabold tracking-tight">Earnings</h1>
+      <h1 className="text-[28px] font-extrabold tracking-tight">{e.title}</h1>
 
       {/* Balance card */}
       <div className="bg-[linear-gradient(135deg,#834dfb,#6b2fe0)] dark:bg-[linear-gradient(135deg,#834dfb,#5b27c9)] relative mt-4 overflow-hidden rounded-[24px] p-[22px] text-white">
         <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10" />
         <div className="relative">
-          <p className="text-[11.5px] font-extrabold tracking-wider text-[#D9C9FF]">
-            AVAILABLE
+          <p className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#D9C9FF]">
+            {e.available}
           </p>
           <p className="mt-1 text-[38px] font-extrabold leading-none tracking-tight tabular-nums">
             {formatLKR(available)}
@@ -140,13 +159,14 @@ export default async function EarningsPage() {
                 href={seller?.nic_verified ? "/earnings/bank" : "/verify-nic"}
                 className="rounded-xl bg-accent px-6 py-3 text-sm font-extrabold text-accent-foreground"
               >
-                {seller?.nic_verified ? "Add bank" : "Verify NIC"}
+                {seller?.nic_verified ? e.addBank : e.verifyNic}
               </Link>
             )}
             <div className="flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-3">
               <Icon name="lock" className="text-[15px] text-[#E4D9FB]" />
               <span className="text-xs font-bold text-[#E4D9FB]">
-                {formatLKR(held)} on hold{releaseLabel ? ` · ${releaseLabel}` : ""}
+                {fill(e.onHold, { amount: formatLKR(held) })}
+                {releaseLabel ? ` · ${releaseLabel}` : ""}
               </span>
             </div>
           </div>
@@ -168,7 +188,7 @@ export default async function EarningsPage() {
             </p>
             {account?.verified_at ? (
               <span className="mt-0.5 flex items-center gap-1 text-[11.5px] font-bold text-brand-text">
-                <Icon name="verified" filled className="text-[13px]" /> Name matches NIC
+                <Icon name="verified" filled className="text-[13px]" /> {e.nameMatches}
               </span>
             ) : null}
           </div>
@@ -178,10 +198,10 @@ export default async function EarningsPage() {
 
       {/* Activity */}
       <section className="pt-5 pb-24">
-        <h2 className="text-base font-extrabold">Activity</h2>
+        <h2 className="text-base font-extrabold">{e.activity}</h2>
         {activity.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            No activity yet. Completed jobs will show here.
+            {e.empty}
           </p>
         ) : (
           <div className="mt-1.5 flex flex-col">

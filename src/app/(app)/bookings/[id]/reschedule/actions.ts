@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getDictionary } from "@/i18n/server";
 
 export interface RescheduleState {
   error?: string;
@@ -18,21 +19,23 @@ export async function requestReschedule(
   const date = String(formData.get("date") ?? "");
   const time = String(formData.get("time") ?? "");
   const note = String(formData.get("note") ?? "").trim();
+  const t = await getDictionary();
+  const w = t.booking.reschedule;
 
   if (!bookingId || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) {
-    return { error: "Pick a new date and time." };
+    return { error: w.pickNew };
   }
-  if (note.length > 500) return { error: "Please shorten the note." };
+  if (note.length > 500) return { error: w.shortenNote };
   const proposed = new Date(`${date}T${time}:00+05:30`);
   if (Number.isNaN(proposed.getTime()) || proposed.getTime() < Date.now()) {
-    return { error: "Choose a future date and time." };
+    return { error: w.future };
   }
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "You are signed out." };
+  if (!user) return { error: t.common.signedOut };
 
   // Browsers cannot update bookings; the server checks the caller is the
   // buyer and that the booking is still upcoming, then records the proposal.
@@ -43,7 +46,7 @@ export async function requestReschedule(
     .eq("buyer_id", user.id)
     .maybeSingle();
   if (!own || !["pending", "accepted"].includes(own.status)) {
-    return { error: "This booking can no longer be rescheduled." };
+    return { error: w.cannot };
   }
   const { error } = await createAdminClient()
     .from("bookings")
@@ -54,7 +57,7 @@ export async function requestReschedule(
     })
     .eq("id", bookingId)
     .eq("buyer_id", user.id);
-  if (error) return { error: "Something went wrong. Please try again." };
+  if (error) return { error: t.common.genericError };
 
   revalidatePath(`/booking/${bookingId}`);
   revalidatePath("/bookings");

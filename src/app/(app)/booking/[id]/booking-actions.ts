@@ -5,8 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cancellationFee, HOLD_WINDOW_HOURS } from "@/lib/pricing";
 import { createAutoRefund } from "@/lib/server/refunds";
-import { allow, TOO_MANY } from "@/lib/server/rate-limit";
+import { allow, tooMany } from "@/lib/server/rate-limit";
 import { round2 } from "@/lib/server/guards";
+import { getDictionary } from "@/i18n/server";
 
 export interface ActionState {
   error?: string;
@@ -32,12 +33,14 @@ export async function cancelBooking(
 ): Promise<ActionState> {
   const bookingId = String(formData.get("booking_id") ?? "");
   const reason = String(formData.get("reason") ?? "").trim().slice(0, 500);
+  const t = await getDictionary();
+  const e = t.booking.errors;
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "You are signed out." };
+  if (!user) return { error: t.common.signedOut };
 
   const { data: sp } = await supabase
     .from("seller_profiles")
@@ -49,18 +52,18 @@ export async function cancelBooking(
   const admin = createAdminClient();
   const { data: bRow } = await admin.from("bookings").select("*").eq("id", bookingId).maybeSingle();
   const booking = bRow as Record<string, unknown> | null;
-  if (!booking) return { error: "Booking not found." };
+  if (!booking) return { error: e.notFound };
 
   const isBuyer = booking.buyer_id === user.id;
   const isSeller = sellerId != null && booking.seller_id === sellerId;
-  if (!isBuyer && !isSeller) return { error: "This is not your booking." };
+  if (!isBuyer && !isSeller) return { error: e.notYours };
   const status = booking.status as string;
   if (!CANCELLABLE.includes(status)) {
-    return { error: "This booking can no longer be cancelled." };
+    return { error: e.cannotCancel };
   }
   // A seller answers an unaccepted request with Decline, not Cancel.
   if (isSeller && status === "pending") {
-    return { error: "Use Decline to turn down a request." };
+    return { error: e.useDecline };
   }
 
   const paid = Boolean(booking.paid_at);
@@ -86,7 +89,7 @@ export async function cancelBooking(
     .eq("id", bookingId)
     .eq("status", status)
     .select("id");
-  if (!done?.length) return { error: "This booking has just changed. Please refresh." };
+  if (!done?.length) return { error: e.changed };
 
   if (paid) {
     await createAutoRefund(admin, {
@@ -145,13 +148,15 @@ export async function requestRefund(
   const reasonRaw = String(formData.get("reason") ?? "other");
   const reason = ["quality", "incomplete", "no_show", "other"].includes(reasonRaw) ? reasonRaw : "other";
   const explanation = String(formData.get("explanation") ?? "").trim().slice(0, 2000);
+  const t = await getDictionary();
+  const e = t.booking.errors;
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "You are signed out." };
-  if (!(await allow(`dispute:${user.id}`, 5, 86400))) return { error: TOO_MANY };
+  if (!user) return { error: t.common.signedOut };
+  if (!(await allow(`dispute:${user.id}`, 5, 86400))) return { error: await tooMany() };
 
   const { data: bRow } = await supabase
     .from("bookings")
@@ -166,14 +171,14 @@ export async function requestRefund(
     completed_at: string | null;
   } | null;
   if (!booking || booking.buyer_id !== user.id || booking.status !== "completed") {
-    return { error: "Refunds can only be requested on completed jobs." };
+    return { error: e.refundCompletedOnly };
   }
   // Disputes are accepted while the seller's payment is still held.
   const holdEnds = booking.completed_at
     ? new Date(booking.completed_at).getTime() + 72 * 3600_000
     : 0;
   if (Date.now() > holdEnds) {
-    return { error: "Problems must be reported within 72 hours of the job. Please contact support." };
+    return { error: e.refundTooLate };
   }
 
   const admin = createAdminClient();
@@ -183,7 +188,7 @@ export async function requestRefund(
     .eq("booking_id", bookingId)
     .eq("status", "succeeded")
     .maybeSingle();
-  if (!pay) return { error: "Payment not found." };
+  if (!pay) return { error: e.paymentNotFound };
 
   const { error } = await admin.from("refunds").insert({
     payment_id: pay.id,
@@ -196,7 +201,7 @@ export async function requestRefund(
     refund_method: "original",
     kind: "dispute",
   });
-  if (error) return { error: "You have already reported a problem with this job." };
+  if (error) return { error: e.alreadyReported };
   await admin.from("bookings").update({ status: "disputed" }).eq("id", bookingId).eq("status", "completed");
 
   revalidatePath(`/booking/${bookingId}`);

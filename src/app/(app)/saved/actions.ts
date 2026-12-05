@@ -2,13 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { getDictionary } from "@/i18n/server";
 
 export async function toggleSaved(serviceId: string, saved: boolean): Promise<{ error?: string }> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "Sign in to save services." };
+  if (!user) return { error: (await getDictionary()).browse.saved.signIn };
 
   if (saved) {
     await supabase.from("saved_services").delete().eq("buyer_id", user.id).eq("service_id", serviceId);

@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-
-const TAGS = ["On time", "Great work", "Friendly", "Would rebook"];
+import { useT } from "@/i18n/client";
+import { fill } from "@/i18n/format";
 
 export function ReviewForm({
   bookingId,
@@ -18,6 +18,8 @@ export function ReviewForm({
   sellerId: string;
   serviceId: string;
 }) {
+  const w = useT().booking.review;
+  const TAGS = [w.tagOnTime, w.tagGreatWork, w.tagFriendly, w.tagRebook];
   const [rating, setRating] = useState(0);
   const [tags, setTags] = useState<string[]>([]);
   const [comment, setComment] = useState("");
@@ -30,7 +32,7 @@ export function ReviewForm({
     return (
       <Card className="flex items-center gap-2 border-success/40">
         <Icon name="check_circle" filled className="text-success" />
-        <p className="text-sm font-medium">Thanks for your review.</p>
+        <p className="text-sm font-medium">{w.thanks}</p>
       </Card>
     );
   }
@@ -51,14 +53,14 @@ export function ReviewForm({
       <input type="hidden" name="rating" value={rating} />
       <input type="hidden" name="comment" value={combinedComment} />
 
-      <p className="text-center text-[15px] font-extrabold">How was your provider?</p>
+      <p className="text-center text-[15px] font-extrabold">{w.howWas}</p>
       <div className="flex justify-center gap-1.5">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
             type="button"
             onClick={() => setRating(n)}
-            aria-label={`${n} star${n > 1 ? "s" : ""}`}
+            aria-label={n === 1 ? w.starOne : fill(w.starMany, { count: n })}
             className="p-0.5 transition active:scale-110"
           >
             <Icon
@@ -98,14 +100,16 @@ export function ReviewForm({
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         rows={3}
-        placeholder="Add a note for other buyers…"
+        placeholder={w.notePlaceholder}
         className="w-full rounded-2xl border-[1.5px] border-border bg-background p-4 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       />
 
       <div className="flex items-start gap-2 rounded-2xl bg-brand-tint px-3.5 py-3">
         <Icon name="schedule" filled className="mt-0.5 text-base text-brand-text" />
         <p className="text-xs leading-relaxed">
-          Payment releases from escrow after the <b>72-hour dispute window</b>.
+          {w.releaseNote.split("{window}")[0]}
+          <b>{w.disputeWindow}</b>
+          {w.releaseNote.split("{window}")[1]}
         </p>
       </div>
 
@@ -117,7 +121,7 @@ export function ReviewForm({
       ) : null}
 
       <Button type="submit" size="lg" block disabled={pending || rating === 0}>
-        {pending ? "Submitting" : "Submit review"}
+        {pending ? w.submitting : w.submit}
       </Button>
     </form>
   );

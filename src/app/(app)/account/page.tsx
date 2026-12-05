@@ -7,25 +7,30 @@ import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
 import { setActiveContext } from "./actions";
 import { cn } from "@/lib/utils";
+import { getDictionary } from "@/i18n/server";
+import { fill } from "@/i18n/format";
 
-const BUYER_MENU = [
-  { href: "/bookings", icon: "event", label: "My bookings" },
-  { href: "/saved", icon: "favorite", label: "Saved & Favorites" },
-  { href: "/company", icon: "apartment", label: "Company Account" },
-  { href: "/settings/language", icon: "translate", label: "Language" },
-  { href: "/help", icon: "help", label: "Help & support" },
+type MenuKey = "myBookings" | "saved" | "company" | "language" | "help" | "businessProfile" | "serviceAds" | "bankDetails" | "verification";
+
+const BUYER_MENU: { href: string; icon: string; label: MenuKey }[] = [
+  { href: "/bookings", icon: "event", label: "myBookings" },
+  { href: "/saved", icon: "favorite", label: "saved" },
+  { href: "/company", icon: "apartment", label: "company" },
+  { href: "/settings/language", icon: "translate", label: "language" },
+  { href: "/help", icon: "help", label: "help" },
 ];
 
-const SELLER_MENU = [
-  { href: "/seller-profile", icon: "storefront", label: "Business profile" },
-  { href: "/services", icon: "campaign", label: "My Service Ads" },
-  { href: "/earnings/bank", icon: "account_balance", label: "Bank details" },
-  { href: "/verify-nic", icon: "verified_user", label: "Verification" },
-  { href: "/settings/language", icon: "translate", label: "Language" },
-  { href: "/help", icon: "help", label: "Help & support" },
+const SELLER_MENU: { href: string; icon: string; label: MenuKey }[] = [
+  { href: "/seller-profile", icon: "storefront", label: "businessProfile" },
+  { href: "/services", icon: "campaign", label: "serviceAds" },
+  { href: "/earnings/bank", icon: "account_balance", label: "bankDetails" },
+  { href: "/verify-nic", icon: "verified_user", label: "verification" },
+  { href: "/settings/language", icon: "translate", label: "language" },
+  { href: "/help", icon: "help", label: "help" },
 ];
 
 export default async function AccountPage() {
+  const t = await getDictionary();
   const profile = await getCurrentProfile();
   const seller = profile?.role === "seller" || profile?.active_context === "seller"
     ? await getCurrentSellerProfile()
@@ -71,7 +76,7 @@ export default async function AccountPage() {
               )}
             >
               <Icon name="shopping_bag" filled={!selling} className="text-[17px]" />
-              Buying
+              {t.account.home.buying}
             </button>
           </form>
           <form action={setActiveContext} className="flex-1">
@@ -84,7 +89,7 @@ export default async function AccountPage() {
               )}
             >
               <Icon name="handyman" filled={selling} className="text-[17px]" />
-              Selling
+              {t.account.home.selling}
             </button>
           </form>
         </div>
@@ -94,13 +99,13 @@ export default async function AccountPage() {
         <Avatar avatarUrl={profile?.avatar_url} name={profile?.full_name} size="lg" />
         <div className="flex-1">
           <div className="flex items-center gap-1.5">
-            <span className="text-[17px] font-extrabold">{profile?.full_name || "You"}</span>
+            <span className="text-[17px] font-extrabold">{profile?.full_name || t.account.home.you}</span>
             {selling && seller?.nic_verified ? (
               <Icon name="verified" filled className="text-sm text-brand-text" />
             ) : null}
           </div>
           <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-            {selling ? planName : "Buyer"}
+            {selling ? planName : t.account.home.buyer}
             {location ? ` · ${location}` : ""}
             {selling && seller ? (
               <>
@@ -120,9 +125,9 @@ export default async function AccountPage() {
 
       {selling ? (
         <div className="mx-[22px] mt-3.5 grid grid-cols-3 gap-2">
-          <StatChip value={formatLKR(monthEarnings).replace("LKR ", "")} label="LKR THIS MO." />
-          <StatChip value={String(seller?.total_bookings ?? 0)} label="TOTAL JOBS" />
-          <StatChip value={(seller?.rating ?? 0).toFixed(1)} label="PRO RATING" />
+          <StatChip value={formatLKR(monthEarnings).replace("LKR ", "")} label={t.account.home.statMonth} />
+          <StatChip value={String(seller?.total_bookings ?? 0)} label={t.account.home.statJobs} />
+          <StatChip value={(seller?.rating ?? 0).toFixed(1)} label={t.account.home.statRating} />
         </div>
       ) : null}
 
@@ -136,8 +141,8 @@ export default async function AccountPage() {
             <Icon name="handyman" filled className="text-[22px] text-[#1B1C2B]" />
           </span>
           <div className="relative flex-1">
-            <p className="text-[14.5px] font-extrabold text-white">Become a Seller</p>
-            <p className="mt-0.5 text-xs text-[#9A96AB]">Free to join — plans from LKR 0</p>
+            <p className="text-[14.5px] font-extrabold text-white">{t.account.home.becomeSeller}</p>
+            <p className="mt-0.5 text-xs text-[#9A96AB]">{t.account.home.becomeSellerNote}</p>
           </div>
           <Icon name="chevron_right" className="text-muted-foreground" />
         </Link>
@@ -163,10 +168,10 @@ export default async function AccountPage() {
           </span>
           <div className="flex-1">
             <p className={cn("text-[13.5px] font-extrabold", selling ? "text-white" : "")}>
-              {planName} plan
+              {fill(t.account.home.plan, { plan: planName })}
             </p>
             <p className={cn("mt-0.5 text-[11.5px]", selling ? "text-[#9A96AB]" : "text-muted-foreground")}>
-              Manage your seller plan
+              {t.account.home.managePlan}
             </p>
           </div>
           <Icon name="chevron_right" className="text-muted-foreground" />
@@ -183,7 +188,7 @@ export default async function AccountPage() {
             <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-surface-muted">
               <Icon name={m.icon} className="text-[19px] text-brand-text" />
             </span>
-            <span className="flex-1 text-sm font-bold">{m.label}</span>
+            <span className="flex-1 text-sm font-bold">{t.account.menu[m.label]}</span>
             <Icon name="chevron_right" className="text-muted-foreground/40" />
           </Link>
         ))}
@@ -194,14 +199,14 @@ export default async function AccountPage() {
           <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-surface-muted">
             <Icon name="settings" className="text-[19px] text-brand-text" />
           </span>
-          <span className="flex-1 text-sm font-bold">Settings</span>
+          <span className="flex-1 text-sm font-bold">{t.account.menu.settings}</span>
           <Icon name="chevron_right" className="text-muted-foreground/40" />
         </Link>
       </div>
 
       <form action={signOut} className="mx-[22px] mt-4.5 pb-24 text-center">
         <button type="submit" className="text-[13.5px] font-extrabold text-danger">
-          Sign out
+          {t.account.home.signOut}
         </button>
       </form>
     </div>
@@ -212,7 +217,7 @@ function StatChip({ value, label }: { value: string; label: string }) {
   return (
     <div className="rounded-2xl border-[1.5px] border-border bg-surface py-3 text-center">
       <p className="text-[15px] font-extrabold">{value}</p>
-      <p className="mt-0.5 text-[9px] font-extrabold tracking-wide text-muted-foreground">
+      <p className="mt-0.5 text-[9px] font-extrabold uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
     </div>

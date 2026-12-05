@@ -6,6 +6,8 @@ import { PayForm } from "@/app/(app)/pay/[id]/pay-form";
 import { payhereEnv, formatAmount, generateCheckoutHash } from "@/lib/payhere";
 import { formatLKR } from "@/lib/pricing";
 import { blockedBy } from "@/lib/server/settings";
+import { getDictionary } from "@/i18n/server";
+import { fill } from "@/i18n/format";
 
 export default async function PlanCheckoutPage({
   params,
@@ -32,6 +34,7 @@ export default async function PlanCheckoutPage({
   if (purchase.status !== "pending") redirect("/account");
   if (await blockedBy("pro_plans")) redirect("/plans?unavailable=1");
 
+  const t = await getDictionary();
   const { merchantId, checkoutUrl, appUrl, configured } = payhereEnv();
   const amount = Number(purchase.amount);
   const orderId = `plan_${purchase.id}`;
@@ -59,21 +62,25 @@ export default async function PlanCheckoutPage({
 
   return (
     <div className="flex min-h-dvh flex-col px-[22px] pb-24 pt-3">
-      <p className="text-[17px] font-extrabold">Upgrade to {purchase.plan?.name}</p>
+      <p className="text-[17px] font-extrabold">
+        {fill(t.seller.plans.upgradeTo, { plan: purchase.plan?.name ?? "" })}
+      </p>
       <div className="mt-5 rounded-2xl border-[1.5px] border-border bg-surface p-4">
         <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">{purchase.plan?.name} plan · monthly</span>
+          <span className="text-muted-foreground">
+            {fill(t.seller.plans.monthly, { plan: purchase.plan?.name ?? "" })}
+          </span>
           <span className="font-extrabold">{formatLKR(amount)}</span>
         </div>
       </div>
       <div className="flex-1" />
       <div className="pb-8">
         {configured ? (
-          <PayForm checkoutUrl={checkoutUrl} fields={fields} label={`Pay ${formatLKR(amount)}`} />
+          <PayForm checkoutUrl={checkoutUrl} fields={fields} label={fill(t.seller.shared.pay, { amount: formatLKR(amount) })} />
         ) : (
           <div className="rounded-2xl border border-warning/40 bg-surface p-4">
             <p className="flex items-center gap-2 text-sm font-bold">
-              <Icon name="info" className="text-warning" /> Payments not configured
+              <Icon name="info" className="text-warning" /> {t.seller.shared.paymentsNotSetUp}
             </p>
           </div>
         )}

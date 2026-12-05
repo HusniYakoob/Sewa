@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { SettingKey } from "@/lib/supabase/types";
+import { getDictionary } from "@/i18n/server";
 
 /**
  * Console switches (public.app_settings). Read fresh on every server check so
@@ -45,14 +46,16 @@ export const PAUSED: Record<SettingKey, string> = {
   maintenance: "Sewa is being updated. Please try again shortly.",
 };
 
-/** Returns an error message when the feature is off or Sewa is in maintenance. */
+/** Returns an error message (in the person's language) when the feature is off or Sewa is in maintenance. */
 export async function blockedBy(key: SettingKey): Promise<string | null> {
   const s = await getSettings();
-  if (s.maintenance) return PAUSED.maintenance;
-  return s[key] ? null : PAUSED[key];
+  if (!s.maintenance && s[key]) return null;
+  const words = (await getDictionary()).common.paused;
+  return s.maintenance ? words.maintenance : words[key];
 }
 
 /** The maintenance message while maintenance mode is on, otherwise null. */
 export async function maintenanceMessage(): Promise<string | null> {
-  return (await getSettings()).maintenance ? PAUSED.maintenance : null;
+  if (!(await getSettings()).maintenance) return null;
+  return (await getDictionary()).common.paused.maintenance;
 }

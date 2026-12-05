@@ -5,30 +5,31 @@ import Link from "next/link";
 import { completeRoleChoice } from "../(auth)/actions";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
-
-const ROLES = [
-  {
-    value: "buyer" as const,
-    icon: "search",
-    title: "Book a service",
-    subtitle: "Find and hire trusted, verified pros nearby.",
-  },
-  {
-    value: "seller" as const,
-    icon: "handyman",
-    title: "Offer my services",
-    subtitle: "List your gigs and start earning on Sewa.",
-  },
-];
+import { useT } from "@/i18n/client";
 
 export default function ChooseRolePage() {
+  const t = useT();
   const [role, setRole] = useState<"buyer" | "seller">("buyer");
+  const ROLES = [
+    {
+      value: "buyer" as const,
+      icon: "search",
+      title: t.auth.role.buyerTitle,
+      subtitle: t.auth.role.buyerSubtitle,
+    },
+    {
+      value: "seller" as const,
+      icon: "handyman",
+      title: t.auth.role.sellerTitle,
+      subtitle: t.auth.role.sellerSubtitle,
+    },
+  ];
 
   return (
     <main className="flex min-h-dvh flex-col bg-background px-6 pt-3">
       <Link
         href="/verify-phone"
-        aria-label="Back"
+        aria-label={t.common.back}
         className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
       >
         <Icon name="arrow_back" />
@@ -37,16 +38,16 @@ export default function ChooseRolePage() {
       <div className="flex-1 pt-5">
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-brand-tint text-sm font-extrabold text-brand-text">
-            Hi
+            {t.auth.role.hi}
           </span>
-          <span className="text-sm font-bold text-muted-foreground">Welcome to Sewa 👋</span>
+          <span className="text-sm font-bold text-muted-foreground">{t.auth.role.welcome} 👋</span>
         </div>
 
         <h1 className="mt-4 text-[27px] font-extrabold tracking-tight">
-          How will you use Sewa?
+          {t.auth.role.title}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Pick one to get started — you can switch anytime from your profile.
+          {t.auth.role.intro}
         </p>
 
         <div className="mt-6 flex flex-col gap-3.5">
@@ -95,7 +96,7 @@ export default function ChooseRolePage() {
         <div className="mt-5 flex items-start gap-2.5 px-1">
           <Icon name="shield" filled className="mt-0.5 text-[17px] text-brand-text" />
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Pros complete a quick NIC verification, and every payment is held safely until the job is done.
+            {t.auth.role.trust}
           </p>
         </div>
       </div>
@@ -106,7 +107,7 @@ export default function ChooseRolePage() {
           type="submit"
           className="flex w-full items-center justify-center rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_10px_26px_rgba(131,77,251,.3)] transition active:scale-[.98]"
         >
-          Continue as {role}
+          {role === "seller" ? t.auth.role.continueSeller : t.auth.role.continueBuyer}
         </button>
       </form>
     </main>

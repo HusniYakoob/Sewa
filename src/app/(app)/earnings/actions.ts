@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { getCurrentSellerProfile } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { allow, TOO_MANY } from "@/lib/server/rate-limit";
+import { allow, tooMany } from "@/lib/server/rate-limit";
+import { getDictionary } from "@/i18n/server";
 
 export interface EarningsState {
   error?: string;
@@ -20,20 +21,22 @@ export async function updateBankDetails(
   _prev: EarningsState,
   formData: FormData,
 ): Promise<EarningsState> {
+  const t = await getDictionary();
+  const b = t.seller.bank;
   const name = String(formData.get("bank_account_name") ?? "").trim();
   const number = String(formData.get("bank_account_number") ?? "").replace(/[\s-]/g, "");
   const bank = String(formData.get("bank_name") ?? "").trim();
   const branch = String(formData.get("bank_branch") ?? "").trim();
 
-  if (!name || !number || !bank) return { error: "Account name, number and bank are required." };
+  if (!name || !number || !bank) return { error: b.errRequired };
   if (name.length > 120 || bank.length > 80 || branch.length > 80) {
-    return { error: "Please shorten the details." };
+    return { error: b.errTooLong };
   }
-  if (!/^\d{6,20}$/.test(number)) return { error: "Enter the account number using digits only." };
+  if (!/^\d{6,20}$/.test(number)) return { error: b.errDigits };
 
   const seller = await getCurrentSellerProfile();
-  if (!seller) return { error: "Seller profile not found." };
-  if (!(await allow(`bank:${seller.id}`, 5, 86400))) return { error: TOO_MANY };
+  if (!seller) return { error: t.seller.shared.sellerNotFound };
+  if (!(await allow(`bank:${seller.id}`, 5, 86400))) return { error: await tooMany() };
 
   const { error } = await createAdminClient().from("seller_payout_accounts").upsert(
     {
@@ -45,6 +48,6 @@ export async function updateBankDetails(
     },
     { onConflict: "seller_id" },
   );
-  if (error) return { error: "Your bank details could not be saved. Please try again." };
+  if (error) return { error: b.errSave };
   redirect("/earnings");
 }

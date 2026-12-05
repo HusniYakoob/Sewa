@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSellerBalance } from "@/lib/wallet";
+import { getDictionary } from "@/i18n/server";
+import { fill } from "@/i18n/format";
 
 export interface DeleteAccountState {
   error?: string;
@@ -21,14 +23,15 @@ export async function deleteAccount(
   _prev: DeleteAccountState,
   formData: FormData,
 ): Promise<DeleteAccountState> {
+  const t = await getDictionary();
   if (String(formData.get("confirm") ?? "") !== "DELETE") {
-    return { error: 'Type "DELETE" to confirm.' };
+    return { error: fill(t.account.delete.typeError, { word: "DELETE" }) };
   }
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "You are signed out." };
+  if (!user) return { error: t.common.signedOut };
 
   const admin = createAdminClient();
   const { data: seller } = await admin.from("seller_profiles").select("id").eq("user_id", user.id).maybeSingle();
@@ -39,7 +42,7 @@ export async function deleteAccount(
     ? await admin.from("bookings").select("id").eq("seller_id", seller.id).in("status", open).limit(1)
     : { data: [] };
   if (buying?.length || selling?.length) {
-    return { error: "Please finish or cancel your open bookings first." };
+    return { error: t.account.delete.openBookings };
   }
   if (seller) {
     const balance = await getSellerBalance(supabase, seller.id);
@@ -50,7 +53,7 @@ export async function deleteAccount(
       .in("status", ["pending", "approved", "processing"])
       .limit(1);
     if (balance.held + balance.available > 0 || inRun?.length) {
-      return { error: "You still have earnings to be paid. Please wait for your last payout." };
+      return { error: t.account.delete.earningsOwed };
     }
   }
 
@@ -91,7 +94,7 @@ export async function deleteAccount(
   // Soft delete keeps the user id so old bookings stay consistent; Supabase
   // removes the sign-in details and the person can no longer sign in.
   const { error } = await admin.auth.admin.deleteUser(user.id, true);
-  if (error) return { error: "Your account could not be deleted. Please contact support." };
+  if (error) return { error: t.account.delete.failed };
   await admin.from("audit_logs").insert({
     admin_id: null,
     action: "account_deleted_by_user",

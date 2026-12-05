@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useT } from "@/i18n/client";
 
 /**
  * GoogleButton — "Continue with Google" with the multicolour G mark drawn
@@ -44,13 +45,46 @@ function GoogleG() {
 
 /** "or" divider between social sign-in and the email form. */
 export function AuthDivider() {
+  const t = useT();
   return (
     <div className="my-6 flex items-center gap-4">
       <span className="h-px flex-1 bg-border" />
       <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        or
+        {t.auth.shared.or}
       </span>
       <span className="h-px flex-1 bg-border" />
     </div>
+  );
+}
+
+/**
+ * Rich — fills {placeholders} in a translated sentence with elements, so word
+ * order can differ per language: <Rich text="Sent to {phone}" parts={{ phone: <b>…</b> }} />.
+ */
+export function Rich({ text, parts }: { text: string; parts: Record<string, React.ReactNode> }) {
+  const pieces = text.split(/\{(\w+)\}/);
+  return (
+    <>
+      {pieces.map((piece, i) => (
+        <React.Fragment key={i}>
+          {i % 2 === 1 ? (piece in parts ? parts[piece] : `{${piece}}`) : piece}
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
+
+/** "By continuing, you agree to Sewa's Terms of Service and Privacy Policy." */
+export function AgreeLine() {
+  const t = useT();
+  return (
+    <Rich
+      text={t.auth.shared.agreeContinue}
+      parts={{
+        br: <br />,
+        terms: <b className="text-foreground underline">{t.auth.shared.terms}</b>,
+        privacy: <b className="text-foreground underline">{t.auth.shared.privacy}</b>,
+      }}
+    />
   );
 }

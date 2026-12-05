@@ -6,22 +6,30 @@ import { createService, type ServiceFormState } from "../actions";
 import { Icon } from "@/components/ui/icon";
 import { formatLKR, priceMark } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
+import { fill } from "@/i18n/format";
 
 type Subcategory = { id: string; name: string; category_id: string };
 type Category = { id: string; name: string; subcategories: Subcategory[] };
 
-const STEPS = ["Basics", "Photos", "Pricing", "Review"];
 const TIERS = ["basic", "standard", "premium"] as const;
 
 type Guide = { category_id: string; subcategory_id: string | null; low: number; high: number };
 
-const MARK = {
-  low: { label: "Low", text: "Below the usual range. You may be underpricing your work.", cls: "text-warning" },
-  good: { label: "Good", text: "Within the usual range for this service.", cls: "text-success" },
-  high: { label: "High", text: "Above the usual range. Buyers may compare carefully.", cls: "text-warning" },
-} as const;
-
 export function AdWizard({ categories, guides = [] }: { categories: Category[]; guides?: Guide[] }) {
+  const t = useT();
+  const w = t.seller.wizard;
+  const STEPS = [w.stepBasics, w.stepPhotos, w.stepPricing, w.stepReview];
+  const TIER_LABEL: Record<(typeof TIERS)[number], string> = {
+    basic: w.tierBasic,
+    standard: w.tierStandard,
+    premium: w.tierPremium,
+  };
+  const MARK = {
+    low: { label: w.markLow, text: w.markLowText, cls: "text-warning" },
+    good: { label: w.markGood, text: w.markGoodText, cls: "text-success" },
+    high: { label: w.markHigh, text: w.markHighText, cls: "text-warning" },
+  } as const;
   const [step, setStep] = useState(0);
   const [title, setTitle] = useState("");
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
@@ -54,7 +62,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
   const canNext = [
     Boolean(title && categoryId),
     true,
-    TIERS.every((t) => Number(prices[t]) > 0),
+    TIERS.every((tier) => Number(prices[tier]) > 0),
     true,
   ][step];
 
@@ -65,8 +73,8 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
       <input type="hidden" name="subcategory_id" value={subcategoryId} />
       <input type="hidden" name="description" value={description} />
       <input type="hidden" name="location_area" value={locationArea} />
-      {TIERS.map((t) => (
-        <input key={t} type="hidden" name={`${t}_price`} value={prices[t]} />
+      {TIERS.map((tier) => (
+        <input key={tier} type="hidden" name={`${tier}_price`} value={prices[tier]} />
       ))}
       <input type="hidden" name="basic_name" value="Basic" />
       <input type="hidden" name="standard_name" value="Standard" />
@@ -76,12 +84,12 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
       <div className="flex items-center gap-3">
         <Link
           href="/services"
-          aria-label="Back"
+          aria-label={t.common.back}
           className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full border border-border bg-surface"
         >
           <Icon name="arrow_back" />
         </Link>
-        <p className="flex-1 text-[17px] font-extrabold">Create ad — {STEPS[step]}</p>
+        <p className="flex-1 text-[17px] font-extrabold">{fill(w.heading, { step: STEPS[step] })}</p>
         <span className="text-xs font-extrabold text-brand-text">{step + 1} / 4</span>
       </div>
       <div className="mt-3.5 flex gap-1.5">
@@ -96,15 +104,15 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
       <div className="flex-1 py-5">
         {step === 0 ? (
           <div className="flex flex-col gap-4">
-            <Field label="Ad title">
+            <Field label={w.adTitle}>
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Deep home cleaning, 2-3 bed apartments"
+                placeholder={w.adTitlePlaceholder}
                 className="h-12 w-full rounded-xl border-[1.5px] border-border bg-surface px-4 text-sm font-semibold placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-brand focus-visible:outline-none"
               />
             </Field>
-            <Field label="Category">
+            <Field label={w.category}>
               <select
                 value={categoryId}
                 onChange={(e) => {
@@ -121,13 +129,13 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
               </select>
             </Field>
             {subcategories.length > 0 ? (
-              <Field label="Subcategory">
+              <Field label={w.subcategory}>
                 <select
                   value={subcategoryId}
                   onChange={(e) => setSubcategoryId(e.target.value)}
                   className="h-12 w-full rounded-xl border-[1.5px] border-border bg-surface px-4 text-sm font-semibold focus-visible:border-brand focus-visible:outline-none"
                 >
-                  <option value="">General</option>
+                  <option value="">{w.general}</option>
                   {subcategories.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name}
@@ -136,20 +144,20 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
                 </select>
               </Field>
             ) : null}
-            <Field label="Area you serve">
+            <Field label={w.area}>
               <input
                 value={locationArea}
                 onChange={(e) => setLocationArea(e.target.value)}
-                placeholder="Nugegoda"
+                placeholder={w.areaPlaceholder}
                 className="h-12 w-full rounded-xl border-[1.5px] border-border bg-surface px-4 text-sm font-semibold placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-brand focus-visible:outline-none"
               />
             </Field>
-            <Field label="Description">
+            <Field label={w.description}>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={4}
-                placeholder="What's included, your experience, what makes you reliable."
+                placeholder={w.descriptionPlaceholder}
                 className="w-full rounded-xl border-[1.5px] border-border bg-surface p-4 text-sm placeholder:text-muted-foreground focus-visible:border-brand focus-visible:outline-none"
               />
             </Field>
@@ -161,10 +169,9 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
             <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-tint">
               <Icon name="photo_camera" className="text-2xl text-brand-text" />
             </span>
-            <p className="text-[15px] font-extrabold">Photo uploads are coming soon</p>
+            <p className="text-[15px] font-extrabold">{w.photosTitle}</p>
             <p className="max-w-[280px] text-xs leading-relaxed text-muted-foreground">
-              For now your ad shows a themed cover so buyers can still tell your
-              services apart at a glance — real photos will be addable here soon.
+              {w.photosBody}
             </p>
           </div>
         ) : null}
@@ -176,9 +183,9 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
                 key={tier}
                 className="rounded-2xl border-[1.5px] border-border bg-surface p-4"
               >
-                <p className="text-[14.5px] font-extrabold capitalize">{tier}</p>
+                <p className="text-[14.5px] font-extrabold capitalize">{TIER_LABEL[tier]}</p>
                 <label className="mt-2 block text-xs font-bold text-muted-foreground">
-                  Price (LKR)
+                  {w.priceLabel}
                 </label>
                 <input
                   type="number"
@@ -195,8 +202,11 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
                     <p className="mt-2 text-xs leading-relaxed">
                       <span className={`font-extrabold ${MARK[mark].cls}`}>{MARK[mark].label}</span>{" "}
                       <span className="text-muted-foreground">
-                        {MARK[mark].text} Usual: {formatLKR(Number(guide.low))} to{" "}
-                        {formatLKR(Number(guide.high))}.
+                        {MARK[mark].text}{" "}
+                        {fill(w.usual, {
+                          low: formatLKR(Number(guide.low)),
+                          high: formatLKR(Number(guide.high)),
+                        })}
                       </span>
                     </p>
                   );
@@ -209,17 +219,17 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
         {step === 3 ? (
           <div className="rounded-2xl border-[1.5px] border-border bg-surface p-4">
             <div className="h-[100px] rounded-xl bg-[linear-gradient(135deg,#834dfb,#6b2fe0)]" />
-            <p className="mt-3 text-[15px] font-extrabold">{title || "Your ad title"}</p>
+            <p className="mt-3 text-[15px] font-extrabold">{title || w.titleFallback}</p>
             <p className="mt-1 text-xs text-muted-foreground">
               {categories.find((c) => c.id === categoryId)?.name}
               {locationArea ? ` · ${locationArea}` : ""}
             </p>
             <div className="mt-3 flex flex-col gap-1.5">
-              {TIERS.map((t) => (
-                <div key={t} className="flex justify-between text-xs">
-                  <span className="capitalize text-muted-foreground">{t}</span>
+              {TIERS.map((tier) => (
+                <div key={tier} className="flex justify-between text-xs">
+                  <span className="capitalize text-muted-foreground">{TIER_LABEL[tier]}</span>
                   <span className="font-bold">
-                    {prices[t] ? formatLKR(Number(prices[t])) : "—"}
+                    {prices[tier] ? formatLKR(Number(prices[tier])) : "—"}
                   </span>
                 </div>
               ))}
@@ -242,7 +252,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
             onClick={() => setStep((s) => s - 1)}
             className="flex-1 rounded-2xl border-[1.5px] border-border py-4 text-[15px] font-extrabold"
           >
-            Back
+            {t.common.back}
           </button>
         ) : null}
         {step < 3 ? (
@@ -252,7 +262,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
             onClick={() => setStep((s) => s + 1)}
             className="flex-1 rounded-2xl bg-brand py-4 text-[15px] font-extrabold text-white disabled:opacity-40"
           >
-            Continue
+            {t.seller.shared.continue}
           </button>
         ) : (
           <button
@@ -260,7 +270,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
             disabled={pending}
             className="flex-1 rounded-2xl bg-brand py-4 text-[15px] font-extrabold text-white disabled:opacity-60"
           >
-            {pending ? "Publishing…" : "Publish"}
+            {pending ? w.publishing : w.publish}
           </button>
         )}
       </div>

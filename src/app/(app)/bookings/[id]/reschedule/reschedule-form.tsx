@@ -5,12 +5,25 @@ import Link from "next/link";
 import { requestReschedule, type RescheduleState } from "./actions";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { useT, useLocale } from "@/i18n/client";
+import { dateTag } from "@/i18n/format";
 
 const AM_SLOTS = ["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM"];
 const PM_SLOTS = ["12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM"];
-const DOW = ["S", "M", "T", "W", "T", "F", "S"];
+/** One-letter weekday names, Sunday first (4 January 2026 was a Sunday). */
+function weekdayLetters(tag: string): string[] {
+  return Array.from({ length: 7 }, (_, i) =>
+    new Date(2026, 0, 4 + i).toLocaleDateString(tag, { weekday: "narrow" }),
+  );
+}
 
-function buildMonth(monthOffset: number) {
+/** A slot such as "8:00 AM" written the local way. */
+function slotLabel(slot: string, tag: string): string {
+  const [h, m] = to24Hour(slot).split(":").map(Number);
+  return new Date(2026, 0, 1, h, m).toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" });
+}
+
+function buildMonth(monthOffset: number, tag: string) {
   const base = new Date();
   const first = new Date(base.getFullYear(), base.getMonth() + monthOffset, 1);
   const days: (Date | null)[] = [];
@@ -19,7 +32,7 @@ function buildMonth(monthOffset: number) {
   for (let d = 1; d <= daysInMonth; d++) {
     days.push(new Date(first.getFullYear(), first.getMonth(), d));
   }
-  return { label: first.toLocaleDateString("en-LK", { month: "long", year: "numeric" }), days };
+  return { label: first.toLocaleDateString(tag, { month: "long", year: "numeric" }), days };
 }
 
 function to24Hour(slot: string): string {
@@ -39,6 +52,10 @@ export function RescheduleForm({
   title: string;
   originalTime: string;
 }) {
+  const t = useT();
+  const w = t.booking.reschedule;
+  const f = t.booking.form;
+  const tag = dateTag(useLocale());
   const [monthOffset, setMonthOffset] = useState(0);
   const [date, setDate] = useState<Date | null>(null);
   const [time, setTime] = useState<string | null>(null);
@@ -47,11 +64,12 @@ export function RescheduleForm({
     {},
   );
 
-  const { label, days } = useMemo(() => buildMonth(monthOffset), [monthOffset]);
+  const { label, days } = useMemo(() => buildMonth(monthOffset, tag), [monthOffset, tag]);
+  const dow = useMemo(() => weekdayLetters(tag), [tag]);
   const today = useMemo(() => {
-    const t = new Date();
-    t.setHours(0, 0, 0, 0);
-    return t;
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
   }, []);
 
   const isoDate = date
@@ -67,19 +85,19 @@ export function RescheduleForm({
       <div className="flex items-center gap-3">
         <Link
           href="/bookings"
-          aria-label="Back"
+          aria-label={t.common.back}
           className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full border border-border bg-surface"
         >
           <Icon name="arrow_back" />
         </Link>
-        <p className="text-[17px] font-extrabold">Reschedule booking</p>
+        <p className="text-[17px] font-extrabold">{w.title}</p>
       </div>
 
       <p className="mt-4 text-xs text-muted-foreground">{title}</p>
       <p className="mt-1 text-xs">
-        <span className="font-bold text-muted-foreground/50">ORIGINAL TIME</span>{" "}
+        <span className="font-bold uppercase text-muted-foreground/50">{w.originalTime}</span>{" "}
         <span className="text-muted-foreground line-through">
-          {new Date(originalTime).toLocaleString("en-LK", {
+          {new Date(originalTime).toLocaleString(tag, {
             weekday: "short",
             day: "numeric",
             month: "short",
@@ -108,7 +126,7 @@ export function RescheduleForm({
           </button>
         </div>
         <div className="mt-3.5 grid grid-cols-7 gap-0.5">
-          {DOW.map((d, i) => (
+          {dow.map((d, i) => (
             <div key={i} className="py-1 text-center text-[11px] font-extrabold text-muted-foreground/60">
               {d}
             </div>
@@ -141,7 +159,7 @@ export function RescheduleForm({
         </div>
       </div>
 
-      <h2 className="mt-5 text-[15px] font-extrabold">Morning</h2>
+      <h2 className="mt-5 text-[15px] font-extrabold">{f.morning}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         {AM_SLOTS.map((slot) => (
           <button
@@ -155,11 +173,11 @@ export function RescheduleForm({
                 : "border-border bg-surface text-foreground",
             )}
           >
-            {slot}
+            {slotLabel(slot, tag)}
           </button>
         ))}
       </div>
-      <h2 className="mt-4 text-[15px] font-extrabold">Afternoon</h2>
+      <h2 className="mt-4 text-[15px] font-extrabold">{f.afternoon}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         {PM_SLOTS.map((slot) => (
           <button
@@ -173,20 +191,20 @@ export function RescheduleForm({
                 : "border-border bg-surface text-foreground",
             )}
           >
-            {slot}
+            {slotLabel(slot, tag)}
           </button>
         ))}
       </div>
 
       <div className="mt-4">
         <label htmlFor="note" className="text-[13px] font-bold">
-          Note to the pro (optional)
+          {w.noteLabel}
         </label>
         <textarea
           id="note"
           name="note"
           rows={2}
-          placeholder="Let them know why…"
+          placeholder={w.notePlaceholder}
           className="mt-1.5 w-full rounded-xl border-[1.5px] border-border bg-surface p-3.5 text-sm placeholder:text-muted-foreground focus-visible:border-brand focus-visible:outline-none"
         />
       </div>
@@ -205,7 +223,7 @@ export function RescheduleForm({
           disabled={!date || !time || pending}
           className="flex w-full items-center justify-center rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_12px_26px_rgba(131,77,251,.35)] transition active:scale-[.97] disabled:opacity-40"
         >
-          {pending ? "Sending…" : "Send reschedule request"}
+          {pending ? w.sending : w.send}
         </button>
       </div>
     </form>

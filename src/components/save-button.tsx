@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { toggleSaved } from "@/app/(app)/saved/actions";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 
 export function SaveButton({
   serviceId,
@@ -14,13 +15,14 @@ export function SaveButton({
   initialSaved: boolean;
   variant?: "overlay" | "solid" | "hero";
 }) {
+  const t = useT();
   const [saved, setSaved] = useState(initialSaved);
   const [pending, startTransition] = useTransition();
 
   return (
     <button
       type="button"
-      aria-label={saved ? "Remove from saved" : "Save service"}
+      aria-label={saved ? t.browse.saveButton.remove : t.browse.saveButton.save}
       aria-pressed={saved}
       disabled={pending}
       onClick={(e) => {

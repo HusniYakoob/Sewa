@@ -12,8 +12,8 @@ import { CancelForm } from "./cancel-form";
 import { RefundForm } from "./refund-form";
 import { formatLKR, cancellationFee } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
-import { getDictionary } from "@/i18n/server";
-
+import { getDictionary, getLocale } from "@/i18n/server";
+import { dateTag, fill } from "@/i18n/format";
 
 export default async function BookingPage({
   params,
@@ -25,6 +25,7 @@ export default async function BookingPage({
   const { id } = await params;
   const { paid, cancelled } = await searchParams;
   const t = await getDictionary();
+  const w = t.booking.detail;
   const supabase = await createClient();
   const {
     data: { user },
@@ -86,7 +87,7 @@ export default async function BookingPage({
     if (contact && booking.buyer) booking.buyer.phone = contact.phone;
 
     const seller = await getCurrentSellerProfile();
-    let planLabel = "Starter plan · 10%";
+    let planLabel = w.starterPlan;
     if (seller?.plan_id) {
       const { data: plan } = await supabase
         .from("plans")
@@ -94,7 +95,10 @@ export default async function BookingPage({
         .eq("id", seller.plan_id)
         .maybeSingle();
       if (plan) {
-        planLabel = `${plan.name} plan · ${Number((Number(plan.commission_rate) * 100).toFixed(1))}%`;
+        planLabel = fill(w.planLabel, {
+          name: plan.name,
+          rate: Number((Number(plan.commission_rate) * 100).toFixed(1)),
+        });
       }
     }
 
@@ -102,9 +106,9 @@ export default async function BookingPage({
       return (
         <BookingRequestReview
           bookingId={booking.id}
-          buyerName={booking.buyer?.full_name ?? "New customer"}
+          buyerName={booking.buyer?.full_name ?? w.newCustomer}
           buyerSince={booking.buyer?.created_at ?? null}
-          serviceTitle={booking.service?.title ?? "Service"}
+          serviceTitle={booking.service?.title ?? t.booking.form.service}
           packageName={booking.package?.name ?? null}
           scheduledAt={booking.scheduled_at}
           durationHours={booking.duration_hours}
@@ -138,7 +142,7 @@ export default async function BookingPage({
         bookingId={booking.id}
         status={booking.status}
         sellerApprovedAt={booking.seller_approved_at}
-        title={booking.service?.title ?? "Service"}
+        title={booking.service?.title ?? t.booking.form.service}
         scheduledAt={booking.scheduled_at}
         startedAt={booking.started_at}
         location={booking.location}
@@ -146,7 +150,7 @@ export default async function BookingPage({
         totalCharged={Number(booking.total_charged)}
         sellerCommission={Number(booking.seller_commission)}
         sellerNet={Number(booking.seller_net)}
-        buyerName={booking.buyer?.full_name ?? "Customer"}
+        buyerName={booking.buyer?.full_name ?? w.customer}
         buyerPhone={booking.buyer?.phone ?? null}
         review={review}
         walletStatus={walletStatus}
@@ -191,16 +195,20 @@ export default async function BookingPage({
   });
   const cancelNote =
     buyerFee > 0
-      ? `A cancellation fee of ${formatLKR(buyerFee)} applies. You will be refunded ${formatLKR(booking.total_charged - buyerFee)}.`
-      : "You will be fully refunded.";
+      ? fill(w.cancelFeeNote, {
+          fee: formatLKR(buyerFee),
+          refund: formatLKR(booking.total_charged - buyerFee),
+        })
+      : w.fullRefundNote;
+  const tag = dateTag(await getLocale());
 
   const sched = new Date(booking.scheduled_at);
-  const dateStr = sched.toLocaleDateString("en-LK", {
+  const dateStr = sched.toLocaleDateString(tag, {
     weekday: "short",
     day: "numeric",
     month: "short",
   });
-  const timeStr = sched.toLocaleTimeString("en-LK", {
+  const timeStr = sched.toLocaleTimeString(tag, {
     hour: "2-digit",
     minute: "2-digit",
   });
@@ -208,23 +216,23 @@ export default async function BookingPage({
 
   return (
     <div className="pb-24">
-      <AppHeader title="Booking" backHref="/bookings" />
+      <AppHeader title={w.title} backHref="/bookings" />
 
       <div className="flex flex-col items-center px-6 pt-4">
         <span className="flex h-[70px] w-[70px] items-center justify-center rounded-full bg-brand">
           <Icon name={isPaid ? "check" : "schedule"} className="text-[32px] text-white" />
         </span>
         <h1 className="mt-4 text-[25px] font-extrabold tracking-tight">
-          {paid || isPaid ? "Booking confirmed" : "Almost there"}
+          {paid || isPaid ? w.confirmed : w.almostThere}
         </h1>
         <p className="mt-1.5 text-center text-[13.5px] text-muted-foreground">
-          {isPaid ? "Paid & held safely in escrow" : "Complete payment to confirm"}
+          {isPaid ? w.paidHeld : w.completePayment}
         </p>
       </div>
 
       {isPaid && booking.status !== "completed" ? (
         <div className="mx-[22px] mt-5 flex items-center justify-between rounded-2xl border-[1.5px] border-border bg-surface p-4">
-          {(["Confirmed", "Scheduled today", "Complete"] as const).map((step, i) => {
+          {[w.stepConfirmed, w.stepToday, w.stepComplete].map((step, i) => {
             const stepIndex = ["accepted", "arrived", "in_progress"].includes(booking.status)
               ? booking.status === "accepted"
                 ? 0
@@ -252,7 +260,7 @@ export default async function BookingPage({
       {cancelled ? (
         <div className="mx-[22px] mt-4 flex items-center gap-2 rounded-2xl border border-warning/40 bg-surface p-3.5">
           <Icon name="info" className="text-warning" />
-          <p className="text-sm font-semibold">Payment was cancelled. You can try again.</p>
+          <p className="text-sm font-semibold">{w.paymentCancelled}</p>
         </div>
       ) : null}
 
@@ -262,8 +270,8 @@ export default async function BookingPage({
           <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
           <div className="relative flex items-start justify-between">
             <div>
-              <p className="text-[10.5px] font-extrabold tracking-widest text-[#D9C9FF]">
-                SEWA BOOKING
+              <p className="text-[10.5px] font-extrabold uppercase tracking-widest text-[#D9C9FF]">
+                {w.sewaBooking}
               </p>
               <p className="mt-1 text-[17px] font-extrabold">#{ref}</p>
             </div>
@@ -275,18 +283,18 @@ export default async function BookingPage({
             <span className="h-[50px] w-[50px] flex-none rounded-[15px] bg-white/25" />
             <div>
               <p className="text-[17px] font-extrabold tracking-tight">
-                {booking.service?.title ?? "Service"}
+                {booking.service?.title ?? t.booking.form.service}
               </p>
-              <p className="mt-0.5 text-xs text-[#D9C9FF]">NIC-verified provider</p>
+              <p className="mt-0.5 text-xs text-[#D9C9FF]">{w.nicVerified}</p>
             </div>
           </div>
         </div>
 
         <div className="bg-surface px-5 pb-2 pt-4">
           <div className="flex gap-2.5">
-            <TicketField label="DATE" value={dateStr} />
-            <TicketField label="TIME" value={timeStr} />
-            <TicketField label="PAID" value={formatLKR(booking.total_charged)} />
+            <TicketField label={w.date} value={dateStr} />
+            <TicketField label={w.time} value={timeStr} />
+            <TicketField label={w.paid} value={formatLKR(booking.total_charged)} />
           </div>
           {booking.location ? (
             <div className="mt-3.5 flex items-center gap-2">
@@ -299,7 +307,9 @@ export default async function BookingPage({
           <div className="mt-3 flex items-center gap-2 rounded-xl bg-brand-tint px-3.5 py-3">
             <Icon name="lock" filled className="text-[17px] text-brand-text" />
             <span className="text-xs leading-snug">
-              Funds release to the provider only after your <b>END PIN</b>.
+              {w.fundsRelease.split("{pin}")[0]}
+              <b>{w.endPinWord}</b>
+              {w.fundsRelease.split("{pin}")[1]}
             </span>
           </div>
         </div>
@@ -317,8 +327,8 @@ export default async function BookingPage({
             <>
               <div className="flex items-center gap-1.5">
                 <Icon name="pin" filled className="text-[15px] text-brand-text" />
-                <span className="text-[10.5px] font-extrabold tracking-wider text-brand-text">
-                  START PIN — SHARE ON ARRIVAL
+                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-brand-text">
+                  {w.startPin}
                 </span>
               </div>
               <div className="mt-3 flex gap-2.5">
@@ -332,12 +342,12 @@ export default async function BookingPage({
                 ))}
               </div>
               <div className="mt-4">
-                <RevealPin label="END PIN — after the job" pin={pins.end_pin} />
+                <RevealPin label={w.endPin} pin={pins.end_pin} />
               </div>
             </>
           ) : (
             <p className="py-2 text-center text-[13px] text-muted-foreground">
-              Your PINs appear here once payment is confirmed.
+              {w.pinsLater}
             </p>
           )}
         </div>
@@ -353,7 +363,10 @@ export default async function BookingPage({
             <div className="flex items-center gap-2 rounded-2xl bg-surface p-4 shadow-[0_6px_20px_-12px_rgba(131,77,251,.3)]">
               <Icon name="receipt_long" className="text-muted-foreground" />
               <p className="text-sm">
-                Refund {refund.status} · {formatLKR(refund.amount)}
+                {fill(w.refundLine, {
+                  status: w.refundStatus[refund.status as keyof typeof w.refundStatus] ?? refund.status,
+                })}{" "}
+                · {formatLKR(refund.amount)}
               </p>
             </div>
           ) : (
@@ -364,7 +377,7 @@ export default async function BookingPage({
         {booking.status === "completed" ? (
           review ? (
             <div className="rounded-2xl bg-surface p-4 shadow-[0_6px_20px_-12px_rgba(131,77,251,.3)]">
-              <p className="text-sm font-extrabold">Your review</p>
+              <p className="text-sm font-extrabold">{w.yourReview}</p>
               <div className="mt-1 flex gap-0.5">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <Icon
@@ -395,7 +408,7 @@ export default async function BookingPage({
 function TicketField({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex-1">
-      <p className="text-[10.5px] font-extrabold tracking-wide text-muted-foreground">
+      <p className="text-[10.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
       <p className="mt-0.5 text-sm font-extrabold tabular-nums">{value}</p>

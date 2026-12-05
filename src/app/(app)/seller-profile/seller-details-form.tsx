@@ -5,6 +5,7 @@ import { updateSellerDetails, type SellerDetailsState } from "./actions";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
+import { useT } from "@/i18n/client";
 
 export function SellerDetailsForm({
   description,
@@ -13,6 +14,8 @@ export function SellerDetailsForm({
   description: string;
   serviceAreas: string[];
 }) {
+  const t = useT();
+  const p = t.seller.profile;
   const [state, action, pending] = useActionState<SellerDetailsState, FormData>(
     updateSellerDetails,
     {},
@@ -26,24 +29,24 @@ export function SellerDetailsForm({
   return (
     <form action={action} className="flex flex-col gap-4">
       <Field
-        label="About your services"
+        label={p.about}
         htmlFor="description"
-        hint="What you offer, your experience, what makes you reliable."
+        hint={p.aboutHint}
       >
         <textarea
           id="description"
           name="description"
           rows={5}
           defaultValue={description}
-          placeholder="e.g. 8 years doing home cleaning and deep cleans across Colombo. I bring my own supplies and equipment."
+          placeholder={p.aboutPlaceholder}
           className="w-full rounded-lg border-[1.5px] border-border bg-surface p-4 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         />
       </Field>
 
       <Field
-        label="Service areas"
+        label={p.areas}
         htmlFor="service_areas"
-        hint="Separate multiple areas with commas, e.g. Nugegoda, Colombo 04, Dehiwala."
+        hint={p.areasHint}
       >
         <input
           id="service_areas"
@@ -51,7 +54,7 @@ export function SellerDetailsForm({
           type="text"
           value={areasInput}
           onChange={(e) => setAreasInput(e.target.value)}
-          placeholder="Nugegoda, Colombo 04, Dehiwala"
+          placeholder={p.areasPlaceholder}
           className="h-12 w-full rounded-md border-[1.5px] border-border bg-surface px-4 text-sm font-semibold text-foreground placeholder:font-normal placeholder:text-muted-foreground transition-colors focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         />
       </Field>
@@ -78,7 +81,7 @@ export function SellerDetailsForm({
       ) : null}
 
       <Button type="submit" size="lg" block disabled={pending}>
-        {pending ? "Saving" : "Save profile"}
+        {pending ? t.seller.shared.saving : p.save}
       </Button>
     </form>
   );

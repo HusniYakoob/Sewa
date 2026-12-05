@@ -7,17 +7,25 @@ import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
 import { computeFees } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { useT, useLocale } from "@/i18n/client";
+import { dateTag, fill } from "@/i18n/format";
 
 const AM_SLOTS = ["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM"];
 const PM_SLOTS = ["12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM"];
-const DOW = ["S", "M", "T", "W", "T", "F", "S"];
-const INCLUDED = [
-  "Vetted, NIC-verified providers",
-  "Payment held safely until you confirm",
-  "Free cancellation up to 24h before",
-];
+/** One-letter weekday names, Sunday first (4 January 2026 was a Sunday). */
+function weekdayLetters(tag: string): string[] {
+  return Array.from({ length: 7 }, (_, i) =>
+    new Date(2026, 0, 4 + i).toLocaleDateString(tag, { weekday: "narrow" }),
+  );
+}
 
-function buildMonth(monthOffset: number) {
+/** A slot such as "8:00 AM" written the local way. */
+function slotLabel(slot: string, tag: string): string {
+  const [h, m] = to24Hour(slot).split(":").map(Number);
+  return new Date(2026, 0, 1, h, m).toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" });
+}
+
+function buildMonth(monthOffset: number, tag: string) {
   const base = new Date();
   const first = new Date(base.getFullYear(), base.getMonth() + monthOffset, 1);
   const days: (Date | null)[] = [];
@@ -26,7 +34,7 @@ function buildMonth(monthOffset: number) {
   for (let d = 1; d <= daysInMonth; d++) {
     days.push(new Date(first.getFullYear(), first.getMonth(), d));
   }
-  return { label: first.toLocaleDateString("en-LK", { month: "long", year: "numeric" }), days };
+  return { label: first.toLocaleDateString(tag, { month: "long", year: "numeric" }), days };
 }
 
 function to24Hour(slot: string): string {
@@ -62,6 +70,11 @@ export function BookingForm({
   sellerReviews: number;
   companyName?: string | null;
 }) {
+  const t = useT();
+  const w = t.booking.form;
+  const tag = dateTag(useLocale());
+  const included = [w.included1, w.included2, w.included3];
+  const firstName = sellerName.split(" ")[0];
   const [step, setStep] = useState<"schedule" | "review">("schedule");
   const [monthOffset, setMonthOffset] = useState(0);
   const [date, setDate] = useState<Date | null>(null);
@@ -73,11 +86,12 @@ export function BookingForm({
     {},
   );
 
-  const { label, days } = useMemo(() => buildMonth(monthOffset), [monthOffset]);
+  const { label, days } = useMemo(() => buildMonth(monthOffset, tag), [monthOffset, tag]);
+  const dow = useMemo(() => weekdayLetters(tag), [tag]);
   const today = useMemo(() => {
-    const t = new Date();
-    t.setHours(0, 0, 0, 0);
-    return t;
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
   }, []);
 
   const isoDate = date
@@ -116,12 +130,12 @@ export function BookingForm({
           <button
             type="button"
             onClick={() => setStep("schedule")}
-            aria-label="Back"
+            aria-label={t.common.back}
             className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full border border-border bg-surface"
           >
             <Icon name="arrow_back" />
           </button>
-          <p className="flex-1 text-[17px] font-extrabold">Review and Pay</p>
+          <p className="flex-1 text-[17px] font-extrabold">{w.reviewTitle}</p>
           <span className="text-xs font-extrabold text-brand-text">3 / 3</span>
         </div>
 
@@ -148,14 +162,14 @@ export function BookingForm({
             <div className="flex flex-col gap-2">
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Icon name="calendar_month" className="text-base" />
-                {scheduledAt.toLocaleDateString("en-LK", {
+                {scheduledAt.toLocaleDateString(tag, {
                   weekday: "long",
                   day: "numeric",
                   month: "short",
                   year: "numeric",
                 })}{" "}
                 ·{" "}
-                {scheduledAt.toLocaleTimeString("en-LK", { hour: "numeric", minute: "2-digit" })}
+                {scheduledAt.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" })}
               </p>
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Icon name="location_on" className="text-base" />
@@ -165,11 +179,11 @@ export function BookingForm({
           </div>
 
           <div className="mt-3 rounded-2xl border-[1.5px] border-border bg-surface p-4">
-            <p className="mb-2.5 text-[11px] font-extrabold tracking-wide text-muted-foreground">
-              WHAT&rsquo;S INCLUDED
+            <p className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
+              {w.whatIsIncluded}
             </p>
             <div className="flex flex-col gap-2">
-              {INCLUDED.map((it) => (
+              {included.map((it) => (
                 <div key={it} className="flex items-start gap-2">
                   <Icon name="check_circle" filled className="mt-0.5 text-base text-success" />
                   <span className="text-xs leading-relaxed">{it}</span>
@@ -179,22 +193,22 @@ export function BookingForm({
           </div>
 
           <div className="mt-3 rounded-2xl border-[1.5px] border-border bg-surface p-4">
-            <p className="mb-2.5 text-[11px] font-extrabold tracking-wide text-muted-foreground">
-              PRICE BREAKDOWN
+            <p className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
+              {w.priceBreakdown}
             </p>
             <div className="flex justify-between py-1 text-[13.5px]">
               <span className="text-muted-foreground">
-                {packageName ?? "Service"}
+                {packageName ?? w.service}
               </span>
               <span className="font-bold">{formatLKR(fees.serviceAmount)}</span>
             </div>
             <div className="flex justify-between py-1 text-[13.5px]">
-              <span className="text-muted-foreground">Service fee (5%)</span>
+              <span className="text-muted-foreground">{w.serviceFee}</span>
               <span className="font-bold">{formatLKR(fees.buyerFee)}</span>
             </div>
             <div className="my-2.5 h-px bg-border" />
             <div className="flex items-center justify-between">
-              <span className="text-[15px] font-extrabold">Total</span>
+              <span className="text-[15px] font-extrabold">{w.total}</span>
               <span className="text-lg font-extrabold text-brand-text">
                 {formatLKR(fees.totalCharged)}
               </span>
@@ -202,9 +216,7 @@ export function BookingForm({
             <div className="mt-3 flex items-start gap-2 rounded-xl bg-brand-tint p-3">
               <Icon name="info" filled className="mt-0.5 text-base text-brand-text" />
               <span className="text-xs leading-relaxed">
-                You pay now and Sewa holds the payment safely. {sellerName.split(" ")[0]} has 24
-                hours to accept. If they do not, or if they decline, you get a full refund
-                automatically.
+                {fill(w.holdNote, { name: firstName })}
               </span>
             </div>
           </div>
@@ -213,24 +225,25 @@ export function BookingForm({
             <div className="mt-3 rounded-2xl border-[1.5px] border-border bg-surface p-4">
               <p className="flex items-center gap-2 text-[13px] font-extrabold">
                 <Icon name="event_busy" className="text-base text-muted-foreground" />
-                Cancellation policy
+                {w.cancelPolicy}
               </p>
               <div className="mt-2.5 flex flex-col gap-1.5">
                 <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">
-                    Before{" "}
-                    {cancelDeadline.toLocaleDateString("en-LK", { weekday: "short", day: "numeric", month: "short" })}
-                    , {cancelDeadline.toLocaleTimeString("en-LK", { hour: "numeric", minute: "2-digit" })}
+                    {fill(w.before, {
+                      date: cancelDeadline.toLocaleDateString(tag, { weekday: "short", day: "numeric", month: "short" }),
+                      time: cancelDeadline.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" }),
+                    })}
                   </span>
-                  <span className="font-extrabold text-success">Free</span>
+                  <span className="font-extrabold text-success">{w.free}</span>
                 </div>
                 <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">Within 24 hours of the slot</span>
-                  <span className="font-extrabold text-warning">25% fee</span>
+                  <span className="text-muted-foreground">{w.within24}</span>
+                  <span className="font-extrabold text-warning">{w.fee25}</span>
                 </div>
                 <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">After {sellerName.split(" ")[0]} arrives</span>
-                  <span className="font-extrabold text-danger">50% fee</span>
+                  <span className="text-muted-foreground">{fill(w.afterArrives, { name: firstName })}</span>
+                  <span className="font-extrabold text-danger">{w.fee50}</span>
                 </div>
               </div>
             </div>
@@ -245,10 +258,8 @@ export function BookingForm({
                 className="h-5 w-5 accent-[var(--brand)]"
               />
               <span className="flex-1 text-[13px]">
-                <span className="block font-extrabold">Book for {companyName}</span>
-                <span className="text-xs text-muted-foreground">
-                  Shown on your company&rsquo;s monthly statement.
-                </span>
+                <span className="block font-extrabold">{fill(w.bookFor, { company: companyName })}</span>
+                <span className="text-xs text-muted-foreground">{w.companyStatement}</span>
               </span>
             </label>
           ) : null}
@@ -268,11 +279,10 @@ export function BookingForm({
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_12px_26px_rgba(131,77,251,.35)] transition active:scale-[.97] disabled:opacity-60"
           >
             <Icon name="lock" className="text-lg" />
-            {pending ? "Please Wait" : `Continue to Pay ${formatLKR(fees.totalCharged)}`}
+            {pending ? w.pleaseWait : fill(w.continueToPay, { amount: formatLKR(fees.totalCharged) })}
           </button>
           <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
-            Full refund if {sellerName.split(" ")[0]} does not accept. By continuing you agree to
-            Sewa&rsquo;s Terms and the cancellation policy above.
+            {fill(w.terms, { name: firstName })}
           </p>
         </div>
       </form>
@@ -284,12 +294,12 @@ export function BookingForm({
       <div className="flex items-center gap-3">
         <Link
           href={`/service/${serviceId}`}
-          aria-label="Back"
+          aria-label={t.common.back}
           className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full border border-border bg-surface"
         >
           <Icon name="arrow_back" />
         </Link>
-        <p className="flex-1 text-[17px] font-extrabold">Pick a date &amp; time</p>
+        <p className="flex-1 text-[17px] font-extrabold">{w.pickTitle}</p>
         <span className="text-xs font-extrabold text-brand-text">2 / 3</span>
       </div>
       <div className="mt-3.5 flex gap-1.5">
@@ -300,7 +310,7 @@ export function BookingForm({
 
       <p className="mt-4 text-xs text-muted-foreground">
         {title}
-        {packageName ? ` · ${packageName} package` : ""}
+        {packageName ? ` · ${fill(w.packageLine, { name: packageName })}` : ""}
       </p>
 
       <div className="mt-3 rounded-[22px] border-[1.5px] border-border bg-surface p-4.5 shadow-[0_6px_20px_-14px_rgba(131,77,251,.5)]">
@@ -322,7 +332,7 @@ export function BookingForm({
           </button>
         </div>
         <div className="mt-3.5 grid grid-cols-7 gap-0.5">
-          {DOW.map((d, i) => (
+          {dow.map((d, i) => (
             <div key={i} className="py-1 text-center text-[11px] font-extrabold text-muted-foreground/60">
               {d}
             </div>
@@ -355,7 +365,7 @@ export function BookingForm({
         </div>
       </div>
 
-      <h2 className="mt-5 text-[15px] font-extrabold">Morning</h2>
+      <h2 className="mt-5 text-[15px] font-extrabold">{w.morning}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         {AM_SLOTS.map((slot) => (
           <button
@@ -369,11 +379,11 @@ export function BookingForm({
                 : "border-border bg-surface text-foreground",
             )}
           >
-            {slot}
+            {slotLabel(slot, tag)}
           </button>
         ))}
       </div>
-      <h2 className="mt-4 text-[15px] font-extrabold">Afternoon</h2>
+      <h2 className="mt-4 text-[15px] font-extrabold">{w.afternoon}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         {PM_SLOTS.map((slot) => (
           <button
@@ -387,20 +397,20 @@ export function BookingForm({
                 : "border-border bg-surface text-foreground",
             )}
           >
-            {slot}
+            {slotLabel(slot, tag)}
           </button>
         ))}
       </div>
 
       <div className="mt-5">
         <label htmlFor="location" className="text-[13px] font-bold text-foreground">
-          Address
+          {w.address}
         </label>
         <input
           id="location"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
-          placeholder="Where should the pro come?"
+          placeholder={w.addressPlaceholder}
           className="mt-1.5 h-12 w-full rounded-xl border-[1.5px] border-border bg-surface px-4 text-sm font-semibold placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-brand focus-visible:outline-none"
         />
       </div>
@@ -413,7 +423,7 @@ export function BookingForm({
           onClick={() => setStep("review")}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_12px_26px_rgba(131,77,251,.35)] transition active:scale-[.97] disabled:opacity-40"
         >
-          Continue
+          {w.continue}
           <Icon name="arrow_forward" className="text-xl" />
         </button>
       </div>

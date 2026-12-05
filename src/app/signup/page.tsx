@@ -7,8 +7,11 @@ import { Icon } from "@/components/ui/icon";
 import { IconInput } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { cn } from "@/lib/utils";
+import { Rich } from "@/app/(auth)/parts";
+import { useT } from "@/i18n/client";
 
 export default function SignupPage() {
+  const t = useT();
   const [state, action, pending] = useActionState<AuthState, FormData>(signUp, {});
   const [agreed, setAgreed] = useState(false);
 
@@ -16,44 +19,44 @@ export default function SignupPage() {
     <div className="flex min-h-dvh flex-col px-[22px] pt-3">
       <Link
         href="/welcome"
-        aria-label="Back"
+        aria-label={t.common.back}
         className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
       >
         <Icon name="arrow_back" />
       </Link>
 
       <form action={action} className="mt-5 flex flex-1 flex-col px-1">
-        <h1 className="text-[28px] font-extrabold tracking-tight">Create your account</h1>
+        <h1 className="text-[28px] font-extrabold tracking-tight">{t.auth.signup.title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Takes less than a minute. You can add more details later.
+          {t.auth.signup.intro}
         </p>
 
         <div className="mt-6 flex flex-col gap-3.5">
           <div>
             <label className="mb-1.5 block text-[12.5px] font-bold text-muted-foreground">
-              Full name
+              {t.auth.signup.fullName}
             </label>
-            <IconInput icon="person" name="full_name" autoComplete="name" placeholder="Your name" required />
+            <IconInput icon="person" name="full_name" autoComplete="name" placeholder={t.auth.signup.namePlaceholder} required />
           </div>
           <div>
             <label className="mb-1.5 block text-[12.5px] font-bold text-muted-foreground">
-              Email
+              {t.auth.shared.email}
             </label>
             <IconInput icon="mail" name="email" type="email" autoComplete="email" required />
           </div>
           <div>
             <label className="mb-1.5 block text-[12.5px] font-bold text-muted-foreground">
-              Password
+              {t.auth.shared.password}
             </label>
             <PasswordInput
               name="password"
               autoComplete="new-password"
-              placeholder="Create a password"
+              placeholder={t.auth.signup.passwordPlaceholder}
               minLength={8}
               required
             />
             <p className="mt-1.5 text-xs text-muted-foreground">
-              At least 8 characters, with a number
+              {t.auth.signup.passwordHint}
             </p>
           </div>
         </div>
@@ -66,8 +69,13 @@ export default function SignupPage() {
             className="mt-0.5 h-5 w-5 flex-none rounded-md border-border accent-brand"
           />
           <span className="text-xs leading-relaxed text-muted-foreground">
-            I agree to Sewa&rsquo;s <b className="text-foreground underline">Terms of Service</b> and{" "}
-            <b className="text-foreground underline">Privacy Policy</b>.
+            <Rich
+              text={t.auth.signup.agree}
+              parts={{
+                terms: <b className="text-foreground underline">{t.auth.shared.terms}</b>,
+                privacy: <b className="text-foreground underline">{t.auth.shared.privacy}</b>,
+              }}
+            />
           </span>
         </label>
 
@@ -87,12 +95,12 @@ export default function SignupPage() {
             (pending || !agreed) && "opacity-60",
           )}
         >
-          {pending ? "Creating account…" : "Create account"}
+          {pending ? t.auth.signup.creating : t.auth.signup.create}
         </button>
         <p className="mb-4 mt-4.5 text-center text-[13.5px] text-muted-foreground">
-          Already have an account?{" "}
+          {t.auth.signup.haveAccount}{" "}
           <Link href="/login" className="font-extrabold text-brand-text">
-            Sign in
+            {t.auth.shared.signIn}
           </Link>
         </p>
       </form>

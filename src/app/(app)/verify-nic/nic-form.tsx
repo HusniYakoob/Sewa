@@ -6,16 +6,18 @@ import { shrinkPhoto } from "@/lib/client-images";
 import { submitNic } from "./nic-actions";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
+  const t = useT();
   return (
     <button
       type="submit"
       disabled={pending}
       className="w-full rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_10px_26px_rgba(131,77,251,.3)] disabled:opacity-60"
     >
-      {pending ? "Submitting…" : "Continue"}
+      {pending ? t.seller.nic.submitting : t.seller.shared.continue}
     </button>
   );
 }
@@ -31,6 +33,7 @@ function DocCard({
   file: File | null;
   onPick: () => void;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -55,7 +58,7 @@ function DocCard({
       <div>
         <p className="text-[13.5px] font-extrabold">{label}</p>
         <p className={cn("mt-0.5 text-[11.5px] font-bold", file ? "text-success" : "text-muted-foreground")}>
-          {file ? "Added" : "Tap to add"}
+          {file ? t.seller.nic.added : t.seller.nic.tapToAdd}
         </p>
       </div>
     </button>
@@ -63,6 +66,8 @@ function DocCard({
 }
 
 export function NicForm() {
+  const t = useT();
+  const n = t.seller.nic;
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [fullName, setFullName] = useState("");
@@ -77,7 +82,7 @@ export function NicForm() {
     setError(null);
 
     if (!nicNumber.trim() || !fullName.trim() || !nicFile?.size || !selfieFile?.size) {
-      setError("Fill every field and add both photos.");
+      setError(n.errFillAll);
       return;
     }
 
@@ -99,31 +104,31 @@ export function NicForm() {
     return (
       <div className="mx-[22px] mt-4 flex items-center gap-3 rounded-2xl border-[1.5px] border-success/30 bg-success/5 p-4">
         <Icon name="check_circle" filled className="text-2xl text-success" />
-        <p className="text-sm font-bold">Submitted. An admin will review it shortly.</p>
+        <p className="text-sm font-bold">{n.submitted}</p>
       </div>
     );
   }
 
   return (
     <form action={handle} className="px-[22px] pt-5">
-      <h1 className="text-[26px] font-extrabold tracking-tight">Verify your identity</h1>
+      <h1 className="text-[26px] font-extrabold tracking-tight">{n.formTitle}</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        We check every pro against their NIC. Your photos are deleted after the check.
+        {n.formIntro}
       </p>
 
       <label className="mb-1.5 mt-5 block text-[12.5px] font-bold text-muted-foreground">
-        Full name (as on NIC)
+        {n.fullName}
       </label>
       <input
         value={fullName}
         onChange={(e) => setFullName(e.target.value)}
-        placeholder="Your full name"
+        placeholder={n.fullNamePlaceholder}
         className="h-12 w-full rounded-2xl border-[1.5px] border-border bg-surface px-4 text-sm font-semibold placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-brand focus-visible:outline-none"
         required
       />
 
       <label className="mb-1.5 mt-3.5 block text-[12.5px] font-bold text-muted-foreground">
-        NIC number
+        {n.nicNumber}
       </label>
       <input
         value={nicNumber}
@@ -134,7 +139,7 @@ export function NicForm() {
       />
 
       <label className="mb-1.5 mt-3.5 block text-[12.5px] font-bold text-muted-foreground">
-        Date of birth
+        {n.dob}
       </label>
       <input
         type="date"
@@ -143,12 +148,12 @@ export function NicForm() {
         className="h-12 w-full rounded-2xl border-[1.5px] border-border bg-surface px-4 text-sm font-semibold focus-visible:border-brand focus-visible:outline-none"
       />
 
-      <p className="mb-2.5 mt-5 text-[11px] font-extrabold tracking-wide text-muted-foreground">
-        DOCUMENTS
+      <p className="mb-2.5 mt-5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
+        {n.documents}
       </p>
       <div className="grid grid-cols-2 gap-2.5">
-        <DocCard icon="badge" label="NIC photo" file={nicFile} onPick={() => nicInputRef.current?.click()} />
-        <DocCard icon="face" label="Selfie with NIC" file={selfieFile} onPick={() => selfieInputRef.current?.click()} />
+        <DocCard icon="badge" label={n.nicPhoto} file={nicFile} onPick={() => nicInputRef.current?.click()} />
+        <DocCard icon="face" label={n.selfie} file={selfieFile} onPick={() => selfieInputRef.current?.click()} />
       </div>
       <input
         ref={nicInputRef}
@@ -170,8 +175,7 @@ export function NicForm() {
       <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-brand-tint p-3.5">
         <Icon name="shield" filled className="mt-0.5 text-lg text-brand-text" />
         <span className="text-xs leading-relaxed">
-          Your photos are seen only by our verification team and deleted once we have checked
-          them. We keep only the last 4 digits of your NIC number.
+          {n.privacy}
         </span>
       </div>
 

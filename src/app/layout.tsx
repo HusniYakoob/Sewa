@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Noto_Sans_Sinhala, Noto_Sans_Tamil, Schibsted_Grotesk } from "next/font/google";
 import { getLocale } from "@/i18n/server";
+import { I18nProvider } from "@/i18n/client";
+import { DICTIONARIES } from "@/i18n/dictionaries";
 import "material-symbols/rounded.css";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -48,7 +50,11 @@ export default async function RootLayout({
       className={`${sans.variable} ${sinhala.variable} ${tamil.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <I18nProvider locale={locale} t={DICTIONARIES[locale]}>
+            {children}
+          </I18nProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

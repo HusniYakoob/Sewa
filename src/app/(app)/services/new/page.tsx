@@ -6,8 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { serviceLimitFor } from "@/lib/pricing";
 import { AdWizard } from "./ad-wizard";
+import { getDictionary } from "@/i18n/server";
+import { fill } from "@/i18n/format";
 
 export default async function NewServicePage() {
+  const t = await getDictionary();
   const seller = await getCurrentSellerProfile();
   const supabase = await createClient();
 
@@ -37,7 +40,7 @@ export default async function NewServicePage() {
         <div className="flex items-center gap-3.5 px-[22px] pt-3">
           <Link
             href="/services"
-            aria-label="Back"
+            aria-label={t.common.back}
             className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
           >
             <Icon name="arrow_back" />
@@ -45,12 +48,12 @@ export default async function NewServicePage() {
         </div>
         <EmptyState
           icon="block"
-          title={`You've reached your plan's limit of ${limit} ads`}
-          description="Pause or delete an existing ad, or upgrade for more."
+          title={fill(t.seller.services.limitTitle, { limit })}
+          description={t.seller.services.limitBody}
           action={
             <Link href="/plans">
               <Button size="sm">
-                <Icon name="bolt" /> Upgrade plan
+                <Icon name="bolt" /> {t.seller.services.upgradePlan}
               </Button>
             </Link>
           }

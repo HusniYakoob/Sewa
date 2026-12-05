@@ -2,6 +2,7 @@ import "server-only";
 import crypto from "crypto";
 import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getDictionary } from "@/i18n/server";
 
 /**
  * Fixed-window rate limit kept in the database (public.hit_rate_limit), so it
@@ -37,4 +38,7 @@ export async function clientKey(): Promise<string> {
     .slice(0, 32);
 }
 
-export const TOO_MANY = "Too many attempts. Please wait a few minutes and try again.";
+/** "Too many attempts" in the person's language. */
+export async function tooMany(): Promise<string> {
+  return (await getDictionary()).common.tooMany;
+}

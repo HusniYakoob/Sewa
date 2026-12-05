@@ -1,7 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { getMyCompany } from "@/lib/server/company";
 import { isOn } from "@/lib/server/settings";
-import { formatDay } from "@/lib/server/money";
+import { getDictionary, getLocale } from "@/i18n/server";
+import { dateTag, fill } from "@/i18n/format";
 import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
@@ -20,22 +21,29 @@ export default async function CompanyPage({
   searchParams: Promise<{ month?: string }>;
 }) {
   const { month: monthParam } = await searchParams;
+  const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
+  const formatDay = (d: string) =>
+    new Date(d).toLocaleDateString(dateTag(locale), {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Colombo",
+    });
   const company = await getMyCompany();
   const enabled = await isOn("corporate");
 
   if (!company) {
     return (
       <div className="pb-24">
-        <AppHeader title="Company Account" backHref="/account" />
+        <AppHeader title={t.account.company.title} backHref="/account" />
         <div className="px-[22px] pt-2">
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Book trusted help for your office or staff, see every booking in one place, and get a
-            monthly statement for your accounts.
+            {t.account.company.intro}
           </p>
           {enabled ? (
             <CompanyApplyForm />
           ) : (
-            <p className="mt-4 text-sm font-semibold">Company accounts are not available yet.</p>
+            <p className="mt-4 text-sm font-semibold">{t.common.paused.corporate}</p>
           )}
         </div>
       </div>
@@ -86,27 +94,30 @@ export default async function CompanyPage({
           <p className="flex items-center gap-2 rounded-xl bg-brand-tint px-3.5 py-3 text-sm">
             <Icon name="hourglass_top" className="text-brand-text" />
             {company.status === "pending"
-              ? "We are checking your business registration."
-              : `This account is ${company.status}.${company.rejection_reason ? ` ${company.rejection_reason}` : ""}`}
+              ? t.account.company.pending
+              : `${company.status === "suspended" ? t.account.company.suspended : t.account.company.rejected}${company.rejection_reason ? ` ${company.rejection_reason}` : ""}`}
           </p>
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Icon name="verified" filled className="text-brand-text" /> Active. Choose &ldquo;Book for{" "}
-            {company.name}&rdquo; when you book.
+            <Icon name="verified" filled className="text-brand-text" />{" "}
+            {fill(t.account.company.active, { company: company.name })}
           </p>
         )}
 
-        <h2 className="mt-6 text-[15px] font-extrabold">People</h2>
+        <h2 className="mt-6 text-[15px] font-extrabold">{t.account.company.people}</h2>
         <ul className="mt-2 flex flex-col">
           {members.map((m) => (
             <li key={m.user_id} className="flex items-center justify-between border-b border-border py-3 text-sm">
               <span>
-                {nameOf.get(m.user_id) || "Member"} <span className="capitalize text-muted-foreground">· {m.role}</span>
+                {nameOf.get(m.user_id) || t.account.company.member}{" "}
+                <span className="capitalize text-muted-foreground">
+                  · {m.role === "owner" || m.role === "admin" || m.role === "staff" ? t.account.company[m.role] : m.role}
+                </span>
               </span>
               {isAdmin && m.role !== "owner" ? (
                 <form action={removeCompanyMember}>
                   <input type="hidden" name="user_id" value={m.user_id} />
-                  <button type="submit" className="text-xs font-extrabold text-danger">Remove</button>
+                  <button type="submit" className="text-xs font-extrabold text-danger">{t.account.company.remove}</button>
                 </form>
               ) : null}
             </li>
@@ -117,28 +128,28 @@ export default async function CompanyPage({
         {isAdmin ? (
           <>
             <div className="mt-6 flex items-center justify-between">
-              <h2 className="text-[15px] font-extrabold">Monthly Statement</h2>
+              <h2 className="text-[15px] font-extrabold">{t.account.company.statement}</h2>
               <form className="flex items-center gap-2">
                 <input
                   type="month"
                   name="month"
                   defaultValue={month}
-                  aria-label="Month"
+                  aria-label={t.account.company.month}
                   className="h-9 rounded-lg border border-border bg-surface px-2 text-sm"
                 />
-                <button type="submit" className="text-xs font-extrabold text-brand-text">Show</button>
+                <button type="submit" className="text-xs font-extrabold text-brand-text">{t.account.company.show}</button>
               </form>
             </div>
             <ul className="mt-2 flex flex-col">
               {billable.length === 0 ? (
-                <li className="py-3 text-sm text-muted-foreground">No company bookings this month.</li>
+                <li className="py-3 text-sm text-muted-foreground">{t.account.company.noBookings}</li>
               ) : (
                 billable.map((b) => (
                   <li key={b.id} className="flex justify-between gap-3 border-b border-border py-3 text-sm">
                     <span>
-                      {formatDay(b.scheduled_at)} · {b.service?.title ?? "Service"}
+                      {formatDay(b.scheduled_at)} · {b.service?.title ?? t.account.company.service}
                       <span className="block text-xs text-muted-foreground">
-                        Booked by {nameOf.get(b.buyer_id) || "a member"} · #SW-{b.id.slice(0, 5).toUpperCase()}
+                        {fill(t.account.company.bookedBy, { name: nameOf.get(b.buyer_id) || t.account.company.aMember })} · #SW-{b.id.slice(0, 5).toUpperCase()}
                       </span>
                     </span>
                     <span className="font-bold tabular-nums">{formatLKR(Number(b.total_charged))}</span>
@@ -147,7 +158,7 @@ export default async function CompanyPage({
               )}
             </ul>
             <p className="mt-3 flex justify-between text-sm font-extrabold">
-              <span>Total</span>
+              <span>{t.account.company.total}</span>
               <span className="tabular-nums">{formatLKR(total)}</span>
             </p>
           </>

@@ -4,16 +4,18 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { fileReport, type ReportState } from "./actions";
 import { Icon } from "@/components/ui/icon";
+import { useT } from "@/i18n/client";
 
 const CATEGORIES = [
-  { value: "payment", label: "Payment issue", icon: "payments" },
-  { value: "quality", label: "Job quality", icon: "cleaning_services" },
-  { value: "safety", label: "Safety concern", icon: "shield" },
-  { value: "no_show", label: "No-show", icon: "event_busy" },
-  { value: "other", label: "Something else", icon: "more_horiz" },
+  { value: "payment", icon: "payments" },
+  { value: "quality", icon: "cleaning_services" },
+  { value: "safety", icon: "shield" },
+  { value: "no_show", icon: "event_busy" },
+  { value: "other", icon: "more_horiz" },
 ] as const;
 
 export function ReportForm({ bookingId }: { bookingId: string | null }) {
+  const t = useT();
   const [state, action, pending] = useActionState<ReportState, FormData>(fileReport, {});
   const [category, setCategory] = useState<string>("");
 
@@ -22,21 +24,21 @@ export function ReportForm({ bookingId }: { bookingId: string | null }) {
       <input type="hidden" name="booking_id" value={bookingId ?? ""} />
       <Link
         href="/help"
-        aria-label="Back"
+        aria-label={t.common.back}
         className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
       >
         <Icon name="arrow_back" />
       </Link>
 
-      <h1 className="mt-4 text-[20px] font-extrabold tracking-tight">Report a problem</h1>
+      <h1 className="mt-4 text-[20px] font-extrabold tracking-tight">{t.account.report.title}</h1>
       <p className="mt-1.5 text-[13px] text-muted-foreground">
         {bookingId
-          ? "We'll look into what happened with this booking."
-          : "Tell us what went wrong — we usually reply within a day."}
+          ? t.account.report.introBooking
+          : t.account.report.intro}
       </p>
 
-      <p className="mb-2 mt-5 text-[11.5px] font-extrabold tracking-wide text-muted-foreground">
-        CATEGORY
+      <p className="mb-2 mt-5 text-[11.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
+        {t.account.report.category}
       </p>
       <div className="flex flex-col gap-2">
         {CATEGORIES.map((c) => (
@@ -55,23 +57,23 @@ export function ReportForm({ bookingId }: { bookingId: string | null }) {
               className="sr-only"
             />
             <Icon name={c.icon} className="text-brand-text" />
-            <span className="text-sm font-bold">{c.label}</span>
+            <span className="text-sm font-bold">{t.account.report[c.value]}</span>
           </label>
         ))}
       </div>
 
-      <label className="mb-1.5 mt-5 block text-[13px] font-bold">Subject</label>
+      <label className="mb-1.5 mt-5 block text-[13px] font-bold">{t.account.report.subject}</label>
       <input
         name="subject"
-        placeholder="Short summary"
+        placeholder={t.account.report.subjectPlaceholder}
         className="w-full rounded-2xl border-[1.5px] border-border bg-surface px-4 py-3.5 text-sm focus:border-brand focus:outline-none"
       />
 
-      <label className="mb-1.5 mt-4 block text-[13px] font-bold">Details (optional)</label>
+      <label className="mb-1.5 mt-4 block text-[13px] font-bold">{t.account.report.details}</label>
       <textarea
         name="details"
         rows={4}
-        placeholder="Anything else we should know?"
+        placeholder={t.account.report.detailsPlaceholder}
         className="w-full rounded-2xl border-[1.5px] border-border bg-surface px-4 py-3.5 text-sm focus:border-brand focus:outline-none"
       />
 
@@ -87,7 +89,7 @@ export function ReportForm({ bookingId }: { bookingId: string | null }) {
         disabled={pending}
         className="mt-6 flex w-full items-center justify-center rounded-2xl bg-brand py-4 text-[15px] font-extrabold text-white disabled:opacity-60"
       >
-        {pending ? "Sending…" : "Submit report"}
+        {pending ? t.account.report.sending : t.account.report.submit}
       </button>
     </form>
   );

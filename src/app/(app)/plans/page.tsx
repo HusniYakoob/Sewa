@@ -5,14 +5,17 @@ import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
 import { purchasePlan } from "./actions";
-
-const FEATURES: Record<string, string[]> = {
-  starter: ["3 active service ads", "Standard search placement", "Email support"],
-  pro: ["10 active service ads", "Higher search placement", "Lower commission", "Priority support"],
-  business: ["30 active service ads", "Top search placement", "Lowest commission", "Priority support"],
-};
+import { getDictionary } from "@/i18n/server";
+import { fill } from "@/i18n/format";
 
 export default async function PlansPage() {
+  const t = await getDictionary();
+  const p = t.seller.plans;
+  const FEATURES: Record<string, string[]> = {
+    starter: [p.ads3, p.placementStandard, p.supportEmail],
+    pro: [p.ads10, p.placementHigher, p.commissionLower, p.supportPriority],
+    business: [p.ads30, p.placementTop, p.commissionLowest, p.supportPriority],
+  };
   const seller = await getCurrentSellerProfile();
   if (!seller) redirect("/become-seller");
 
@@ -25,7 +28,7 @@ export default async function PlansPage() {
       <div className="flex items-center gap-3.5 px-[22px] pt-3">
         <Link
           href="/account"
-          aria-label="Back"
+          aria-label={t.common.back}
           className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
         >
           <Icon name="arrow_back" />
@@ -33,23 +36,23 @@ export default async function PlansPage() {
       </div>
 
       <div className="px-[22px] pt-4">
-        <h1 className="text-[27px] font-extrabold tracking-tight">Choose your plan</h1>
+        <h1 className="text-[27px] font-extrabold tracking-tight">{p.title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Free to join. Upgrade or downgrade anytime from your seller account.
+          {p.intro}
         </p>
 
         <div className="mt-5 flex flex-col gap-3">
-          {plans.map((p) => {
-            const isCurrent = p.id === seller.plan_id;
-            const totalFee = Number(p.commission_rate);
+          {plans.map((plan) => {
+            const isCurrent = plan.id === seller.plan_id;
+            const totalFee = Number(plan.commission_rate);
             return (
-              <form key={p.id} action={purchasePlan} className="relative">
-                <input type="hidden" name="plan_id" value={p.id} />
-                {p.key === "pro" ? (
+              <form key={plan.id} action={purchasePlan} className="relative">
+                <input type="hidden" name="plan_id" value={plan.id} />
+                {plan.key === "pro" ? (
                   <span className="absolute -top-2.5 right-4 flex items-center gap-1 rounded-full bg-accent px-2.5 py-1">
                     <Icon name="star" className="text-xs text-[#5B4B00]" />
-                    <span className="text-[9.5px] font-extrabold tracking-wide text-[#5B4B00]">
-                      MOST POPULAR
+                    <span className="text-[9.5px] font-extrabold uppercase tracking-wide text-[#5B4B00]">
+                      {p.mostPopular}
                     </span>
                   </span>
                 ) : null}
@@ -72,16 +75,16 @@ export default async function PlansPage() {
                     </span>
                     <div className="flex-1">
                       <div className="flex items-baseline justify-between">
-                        <span className="text-[17px] font-extrabold capitalize">{p.name}</span>
+                        <span className="text-[17px] font-extrabold capitalize">{plan.name}</span>
                         <span className="text-[15px] font-extrabold">
-                          {p.price_lkr > 0 ? `${formatLKR(p.price_lkr)}/mo` : "Free"}
+                          {plan.price_lkr > 0 ? fill(p.perMonth, { price: formatLKR(plan.price_lkr) }) : p.free}
                         </span>
                       </div>
                       <p className="mt-0.5 text-xs font-bold text-brand-text">
-                        {(totalFee * 100).toFixed(1)}% commission per booking
+                        {fill(p.commission, { rate: (totalFee * 100).toFixed(1) })}
                       </p>
                       <div className="mt-3 flex flex-col gap-1.5">
-                        {(FEATURES[p.key] ?? []).map((f) => (
+                        {(FEATURES[plan.key] ?? []).map((f) => (
                           <div key={f} className="flex items-start gap-2">
                             <Icon name="check_circle" filled className="mt-0.5 text-sm text-success" />
                             <span className="text-xs leading-snug text-muted-foreground">{f}</span>
@@ -97,7 +100,7 @@ export default async function PlansPage() {
         </div>
 
         <p className="mt-4 px-1 text-[11.5px] leading-relaxed text-muted-foreground">
-          You can change or cancel your plan anytime from Account → Manage plan.
+          {p.footer}
         </p>
       </div>
     </div>

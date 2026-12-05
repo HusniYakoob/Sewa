@@ -4,8 +4,11 @@ import { getCurrentProfile } from "@/lib/auth";
 import { Icon } from "@/components/ui/icon";
 import { NicForm } from "./nic-form";
 import type { NicStatus } from "@/lib/supabase/types";
+import { getDictionary } from "@/i18n/server";
 
 export default async function VerifyNicPage() {
+  const t = await getDictionary();
+  const n = t.seller.nic;
   const profile = await getCurrentProfile();
   const supabase = await createClient();
   const { data } = await supabase
@@ -20,24 +23,24 @@ export default async function VerifyNicPage() {
       <div className="flex items-center gap-3.5 px-[22px] pt-3">
         <Link
           href="/account"
-          aria-label="Back"
+          aria-label={t.common.back}
           className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
         >
           <Icon name="arrow_back" />
         </Link>
-        <p className="text-[16px] font-extrabold">Identity</p>
+        <p className="text-[16px] font-extrabold">{n.identity}</p>
       </div>
 
       {nic?.status === "approved" ? (
         <div className="mx-[22px] mt-5 flex items-center gap-3 rounded-2xl border-[1.5px] border-success/30 bg-success/5 p-4">
           <Icon name="verified_user" filled className="text-2xl text-success" />
-          <p className="text-sm font-bold">Your NIC is verified.</p>
+          <p className="text-sm font-bold">{n.verified}</p>
         </div>
       ) : nic?.status === "pending" ? (
         <div className="mx-[22px] mt-5 flex items-center gap-3 rounded-2xl border-[1.5px] border-warning/30 bg-warning/5 p-4">
           <Icon name="hourglass_top" className="text-2xl text-warning" />
           <p className="text-sm font-bold">
-            Verification in progress. We&rsquo;ll notify you once it&rsquo;s reviewed.
+            {n.inProgress}
           </p>
         </div>
       ) : (
@@ -48,17 +51,16 @@ export default async function VerifyNicPage() {
                 <Icon name="gpp_bad" filled className="text-[32px] text-danger" />
               </span>
               <h1 className="mt-4.5 text-[22px] font-extrabold tracking-tight">
-                We couldn&rsquo;t verify your NIC
+                {n.rejectedTitle}
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {nic.rejection_reason || "One or more documents didn't pass review."} Please fix
-                and resubmit below.
+                {nic.rejection_reason || n.rejectedDefault} {n.fixAndResubmit}
               </p>
               <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
                 <Icon name="support_agent" className="text-base" />
-                Think this is a mistake?{" "}
+                {n.mistake}{" "}
                 <Link href="/help" className="font-bold text-brand-text">
-                  Contact support
+                  {n.contactSupport}
                 </Link>
               </p>
             </div>

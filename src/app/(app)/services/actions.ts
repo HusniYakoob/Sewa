@@ -3,8 +3,10 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { serviceLimitFor } from "@/lib/pricing";
-import { allow, TOO_MANY } from "@/lib/server/rate-limit";
+import { allow, tooMany } from "@/lib/server/rate-limit";
 import { maintenanceMessage } from "@/lib/server/settings";
+import { getDictionary } from "@/i18n/server";
+import { fill } from "@/i18n/format";
 
 export interface ServiceFormState {
   error?: string;
@@ -15,6 +17,8 @@ export async function createService(
   _prev: ServiceFormState,
   formData: FormData,
 ): Promise<ServiceFormState> {
+  const t = await getDictionary();
+  const e = t.seller.services;
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const categoryId = String(formData.get("category_id") ?? "");
@@ -31,17 +35,17 @@ export async function createService(
   }));
 
   if (!title || !categoryId) {
-    return { error: "Title and category are required." };
+    return { error: e.errTitleCategory };
   }
   if (packages.some((p) => !Number.isFinite(p.price) || p.price <= 0 || p.price >= 10_000_000)) {
-    return { error: "Enter a valid price for every package." };
+    return { error: e.errPrice };
   }
-  if (title.length < 3 || title.length > 120) return { error: "Use a title of 3 to 120 characters." };
+  if (title.length < 3 || title.length > 120) return { error: e.errTitleLength };
   if (description.length > 5000 || locationArea.length > 80) {
-    return { error: "Please shorten the description or area." };
+    return { error: e.errShortenDescription };
   }
   if (packages.some((p) => p.name.length > 60 || p.description.length > 1000)) {
-    return { error: "Please shorten the package details." };
+    return { error: e.errShortenPackages };
   }
   const paused = await maintenanceMessage();
   if (paused) return { error: paused };
@@ -50,8 +54,8 @@ export async function createService(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "You are signed out." };
-  if (!(await allow(`ad:${user.id}`, 20, 86400))) return { error: TOO_MANY };
+  if (!user) return { error: t.common.signedOut };
+  if (!(await allow(`ad:${user.id}`, 20, 86400))) return { error: await tooMany() };
 
   const { data: sellerData } = await supabase
     .from("seller_profiles")
@@ -59,7 +63,7 @@ export async function createService(
     .eq("user_id", user.id)
     .maybeSingle();
   const seller = sellerData as unknown as { id: string; plan: { ad_limit: number } | null } | null;
-  if (!seller) return { error: "Seller profile not found." };
+  if (!seller) return { error: t.seller.shared.sellerNotFound };
 
   const { count } = await supabase
     .from("services")
@@ -68,7 +72,7 @@ export async function createService(
   const limit = seller.plan?.ad_limit ?? serviceLimitFor(false);
   if ((count ?? 0) >= limit) {
     return {
-      error: `You've reached your plan's limit of ${limit} service ads. Upgrade for more.`,
+      error: fill(e.errLimit, { limit }),
     };
   }
 
@@ -88,7 +92,10 @@ export async function createService(
     })
     .select("id")
     .single();
-  if (error || !service) return { error: error?.message ?? "Could not create the ad." };
+  if (error || !service) {
+    // The database refuses to publish for a seller whose NIC is not verified yet.
+    return { error: error?.code === "P0001" ? t.common.nicFirst : e.errCreate };
+  }
 
   const { error: pkgError } = await supabase.from("service_packages").insert(
     packages.map((p, i) => ({
@@ -101,7 +108,7 @@ export async function createService(
       sort_order: i + 1,
     })),
   );
-  if (pkgError) return { error: pkgError.message };
+  if (pkgError) return { error: e.errCreate };
 
   redirect("/services");
 }

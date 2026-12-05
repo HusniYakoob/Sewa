@@ -4,8 +4,10 @@ import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { cancelBooking, type ActionState } from "../booking-actions";
+import { useT } from "@/i18n/client";
 
 export function WithdrawButton({ bookingId }: { bookingId: string }) {
+  const w = useT().booking.requested;
   const router = useRouter();
   const [state, action, pending] = useActionState<ActionState, FormData>(
     cancelBooking,
@@ -20,7 +22,7 @@ export function WithdrawButton({ bookingId }: { bookingId: string }) {
     <form
       action={action}
       onSubmit={(e) => {
-        if (!confirm("Withdraw this request? You will get a full refund.")) e.preventDefault();
+        if (!confirm(w.withdrawConfirm)) e.preventDefault();
       }}
     >
       <input type="hidden" name="booking_id" value={bookingId} />
@@ -29,7 +31,7 @@ export function WithdrawButton({ bookingId }: { bookingId: string }) {
         disabled={pending}
         className="w-full text-center text-[13px] font-extrabold text-danger disabled:opacity-60"
       >
-        {pending ? "Withdrawing" : "Withdraw Request"}
+        {pending ? w.withdrawing : w.withdraw}
       </button>
     </form>
   );

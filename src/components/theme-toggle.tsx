@@ -4,12 +4,14 @@ import * as React from "react";
 import { useTheme } from "next-themes";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 
 /**
  * Segmented Light / Dark control for the Settings screen.
  * Renders nothing until mounted to avoid a hydration mismatch.
  */
 export function ThemeToggle() {
+  const t = useT();
   const { theme, setTheme } = useTheme();
   // True only in the browser after hydration, without setting state in an effect.
   const mounted = React.useSyncExternalStore(
@@ -19,9 +21,9 @@ export function ThemeToggle() {
   );
 
   const options = [
-    { value: "light", label: "Light", icon: "light_mode" },
-    { value: "dark", label: "Dark", icon: "dark_mode" },
-    { value: "system", label: "Auto", icon: "contrast" },
+    { value: "light", label: t.account.settings.themeLight, icon: "light_mode" },
+    { value: "dark", label: t.account.settings.themeDark, icon: "dark_mode" },
+    { value: "system", label: t.account.settings.themeAuto, icon: "contrast" },
   ] as const;
 
   return (

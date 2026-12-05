@@ -1,5 +1,8 @@
+"use client";
+
 /* eslint-disable @next/next/no-img-element */
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 
 /** Turn a full name into up-to-2 initials, e.g. "Husni Yakoob" -> "HY". */
 export function initialsOf(name: string | null | undefined): string {
@@ -34,11 +37,12 @@ export function Avatar({
   size?: keyof typeof SIZES;
   className?: string;
 }) {
+  const t = useT();
   if (avatarUrl) {
     return (
       <img
         src={avatarUrl}
-        alt={name || "Profile photo"}
+        alt={name || t.account.edit.profilePhoto}
         className={cn("flex-none rounded-full object-cover", SIZES[size], className)}
       />
     );

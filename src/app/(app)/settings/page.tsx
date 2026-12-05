@@ -2,34 +2,37 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationToggles } from "./notification-toggles";
+import { getDictionary, getLocale } from "@/i18n/server";
+import { LOCALE_NAMES } from "@/i18n/dictionaries";
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
   return (
     <div>
       <div className="flex items-center gap-3.5 px-[22px] pt-3">
         <Link
           href="/account"
-          aria-label="Back"
+          aria-label={t.common.back}
           className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
         >
           <Icon name="arrow_back" />
         </Link>
-        <p className="text-[19px] font-extrabold">Settings</p>
+        <p className="text-[19px] font-extrabold">{t.account.settings.title}</p>
       </div>
 
       <div className="px-[22px] pb-24 pt-5">
-        <p className="mb-2.5 text-[11.5px] font-extrabold tracking-wide text-muted-foreground">
-          APPEARANCE
+        <p className="mb-2.5 text-[11.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
+          {t.account.settings.appearance}
         </p>
         <ThemeToggle />
 
-        <p className="mb-2.5 mt-[22px] text-[11.5px] font-extrabold tracking-wide text-muted-foreground">
-          NOTIFICATIONS
+        <p className="mb-2.5 mt-[22px] text-[11.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
+          {t.account.settings.notifications}
         </p>
         <NotificationToggles />
 
-        <p className="mb-2.5 mt-[22px] text-[11.5px] font-extrabold tracking-wide text-muted-foreground">
-          SECURITY
+        <p className="mb-2.5 mt-[22px] text-[11.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
+          {t.account.settings.security}
         </p>
         <Link
           href="/settings/password"
@@ -39,29 +42,29 @@ export default function SettingsPage() {
             <Icon name="lock" className="text-[19px] text-brand-text" />
           </span>
           <div className="flex-1">
-            <p className="text-sm font-bold">Password &amp; security</p>
-            <p className="mt-0.5 text-[11.5px] text-muted-foreground">Change your password</p>
+            <p className="text-sm font-bold">{t.account.settings.password}</p>
+            <p className="mt-0.5 text-[11.5px] text-muted-foreground">{t.account.settings.passwordNote}</p>
           </div>
           <Icon name="chevron_right" className="text-muted-foreground/40" />
         </Link>
 
-        <p className="mb-2.5 mt-[22px] text-[11.5px] font-extrabold tracking-wide text-muted-foreground">
-          LANGUAGE
+        <p className="mb-2.5 mt-[22px] text-[11.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
+          {t.account.settings.language}
         </p>
         <div className="flex items-center gap-3.5 rounded-2xl border-[1.5px] border-border bg-surface p-4 opacity-70">
           <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-surface-muted">
             <Icon name="language" className="text-[19px] text-brand-text" />
           </span>
           <div className="flex-1">
-            <p className="text-sm font-bold">English</p>
+            <p className="text-sm font-bold">{LOCALE_NAMES[locale]}</p>
             <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-              සිංහල · தமிழ் — coming soon
+              {t.account.settings.languageNote}
             </p>
           </div>
         </div>
 
-        <p className="mb-2.5 mt-[22px] text-[11.5px] font-extrabold tracking-wide text-muted-foreground">
-          DANGER ZONE
+        <p className="mb-2.5 mt-[22px] text-[11.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
+          {t.account.settings.dangerZone}
         </p>
         <Link
           href="/account/delete"
@@ -71,9 +74,9 @@ export default function SettingsPage() {
             <Icon name="delete_forever" className="text-[19px] text-danger" />
           </span>
           <div className="flex-1">
-            <p className="text-sm font-bold text-danger">Delete account</p>
+            <p className="text-sm font-bold text-danger">{t.account.settings.deleteTitle}</p>
             <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-              Permanently erase your data
+              {t.account.settings.deleteNote}
             </p>
           </div>
           <Icon name="chevron_right" className="text-muted-foreground/40" />

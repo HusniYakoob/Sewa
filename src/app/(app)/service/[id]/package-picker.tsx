@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 
 export interface PackageOption {
   id: string;
@@ -22,14 +23,15 @@ export function PackagePicker({
   serviceId: string;
   packages: PackageOption[];
 }) {
+  const t = useT();
   const standardIdx = packages.findIndex((p) => p.tier === "standard");
   const [selected, setSelected] = useState(packages[standardIdx >= 0 ? standardIdx : 0]?.id);
   const active = packages.find((p) => p.id === selected) ?? packages[0];
 
   return (
     <>
-      <p className="mb-2.5 mt-5 text-[11px] font-extrabold tracking-wide text-muted-foreground">
-        CHOOSE A PACKAGE
+      <p className="mb-2.5 mt-5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
+        {t.browse.packages.choose}
       </p>
       <div className="flex flex-col gap-2.5">
         {packages.map((p) => {
@@ -64,7 +66,7 @@ export function PackagePicker({
       <div className="sticky bottom-0 -mx-[22px] mt-6 flex items-center gap-3.5 border-t border-border bg-background px-[22px] py-4">
         <div>
           <p className="text-[11px] text-muted-foreground">
-            Package · <span className="capitalize">{active?.name}</span>
+            {t.browse.packages.package} · <span className="capitalize">{active?.name}</span>
           </p>
           <p className="text-[19px] font-extrabold">{formatLKR(active?.price ?? 0)}</p>
         </div>
@@ -72,7 +74,7 @@ export function PackagePicker({
           href={`/book/${serviceId}?package=${active?.id}`}
           className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_10px_26px_rgba(131,77,251,.3)] transition active:scale-[.98]"
         >
-          Continue
+          {t.browse.packages.continue}
           <Icon name="arrow_forward" className="text-xl" />
         </Link>
       </div>

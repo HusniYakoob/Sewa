@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMyCompany } from "@/lib/server/company";
 import { BookingForm } from "./booking-form";
+import { getDictionary } from "@/i18n/server";
 
 export default async function BookPage({
   params,
@@ -41,6 +42,7 @@ export default async function BookPage({
   }
 
   const company = await getMyCompany();
+  const t = await getDictionary();
   return (
     <BookingForm
       companyName={company?.status === "approved" ? company.name : null}
@@ -50,7 +52,7 @@ export default async function BookPage({
       packageId={pkg?.id ?? null}
       packageName={pkg?.name ?? null}
       price={Number(pkg?.price ?? 0)}
-      sellerName={seller?.profile?.full_name ?? "Sewa pro"}
+      sellerName={seller?.profile?.full_name ?? t.booking.form.sewaPro}
       sellerVerified={seller?.nic_verified ?? false}
       sellerRating={seller?.rating ?? 0}
       sellerReviews={seller?.total_reviews ?? 0}

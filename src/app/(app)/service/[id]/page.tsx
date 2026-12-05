@@ -5,6 +5,8 @@ import { getCurrentProfile } from "@/lib/auth";
 import { Icon } from "@/components/ui/icon";
 import { SaveButton } from "@/components/save-button";
 import { PackagePicker, type PackageOption } from "./package-picker";
+import { getDictionary } from "@/i18n/server";
+import { fill } from "@/i18n/format";
 
 type ServiceDetail = {
   id: string;
@@ -24,11 +26,7 @@ type ServiceDetail = {
   } | null;
 };
 
-const INCLUDED = [
-  "Vetted, NIC-verified providers",
-  "Payment held safely until you confirm",
-  "Free cancellation up to 24h before",
-];
+const INCLUDED = ["included1", "included2", "included3"] as const;
 
 export default async function ServiceDetailPage({
   params,
@@ -37,6 +35,8 @@ export default async function ServiceDetailPage({
 }) {
   const { id } = await params;
   const supabase = await createClient();
+  const t = await getDictionary();
+  const ts = t.browse.service;
   const { data } = await supabase
     .from("services")
     .select(
@@ -92,13 +92,13 @@ export default async function ServiceDetailPage({
         {isPro ? (
           <span className="absolute bottom-4 left-[22px] flex items-center gap-1 rounded-lg bg-black/35 px-2.5 py-1.5">
             <Icon name="workspace_premium" className="text-[13px] text-accent" />
-            <span className="text-[10px] font-extrabold tracking-wide text-white">PRO SELLER</span>
+            <span className="text-[10px] font-extrabold uppercase tracking-wide text-white">{ts.proSeller}</span>
           </span>
         ) : null}
         <div className="absolute inset-x-[22px] top-3.5 flex justify-between">
           <Link
             href="/browse"
-            aria-label="Back"
+            aria-label={t.common.back}
             className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-white/85"
           >
             <Icon name="arrow_back" className="text-foreground" />
@@ -120,7 +120,9 @@ export default async function ServiceDetailPage({
             <span className="font-extrabold text-foreground">
               {(s.seller?.rating ?? 0).toFixed(1)}
             </span>
-            ({s.seller?.total_reviews ?? 0} reviews)
+            {(s.seller?.total_reviews ?? 0) === 1
+              ? ts.reviewsOne
+              : fill(ts.reviewsMany, { count: s.seller?.total_reviews ?? 0 })}
           </span>
           {s.location_area ? (
             <>
@@ -149,7 +151,9 @@ export default async function ServiceDetailPage({
               ) : null}
             </div>
             <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-              {s.seller?.total_bookings ?? 0} jobs completed · Member since {memberSince}
+              {(s.seller?.total_bookings ?? 0) === 1
+                ? fill(ts.statsOne, { year: memberSince })
+                : fill(ts.statsMany, { count: s.seller?.total_bookings ?? 0, year: memberSince })}
             </p>
           </div>
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-tint">
@@ -157,20 +161,20 @@ export default async function ServiceDetailPage({
           </span>
         </Link>
 
-        <p className="mb-2 mt-5 text-[11px] font-extrabold tracking-wide text-muted-foreground">
-          ABOUT THIS GIG
+        <p className="mb-2 mt-5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
+          {ts.about}
         </p>
         <p className="text-[13px] leading-relaxed text-muted-foreground">{s.description}</p>
 
         <div className="mt-4 rounded-[18px] border-[1.5px] border-border bg-surface p-4 shadow-[0_6px_20px_-14px_rgba(131,77,251,.5)]">
-          <p className="mb-2 text-[11px] font-extrabold tracking-wide text-muted-foreground">
-            WHAT&rsquo;S INCLUDED
+          <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
+            {ts.included}
           </p>
           <div className="flex flex-col gap-2.5">
             {INCLUDED.map((item) => (
               <div key={item} className="flex items-start gap-2">
                 <Icon name="check_circle" filled className="mt-0.5 text-base text-success" />
-                <span className="text-[12.5px] leading-snug text-muted-foreground">{item}</span>
+                <span className="text-[12.5px] leading-snug text-muted-foreground">{ts[item]}</span>
               </div>
             ))}
           </div>
@@ -180,15 +184,15 @@ export default async function ServiceDetailPage({
           <PackagePicker serviceId={s.id} packages={packages} />
         ) : (
           <p className="mt-5 text-sm text-muted-foreground">
-            This seller hasn&rsquo;t set up packages yet.
+            {ts.noPackages}
           </p>
         )}
 
         {reviews.length > 0 ? (
           <>
             <div className="mb-2.5 mt-6 flex items-center justify-between">
-              <p className="text-[11px] font-extrabold tracking-wide text-muted-foreground">
-                REVIEWS ({s.seller?.total_reviews ?? reviews.length})
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
+                {fill(ts.reviewsTitle, { count: s.seller?.total_reviews ?? reviews.length })}
               </p>
             </div>
             <div className="flex flex-col gap-2.5 pb-8">

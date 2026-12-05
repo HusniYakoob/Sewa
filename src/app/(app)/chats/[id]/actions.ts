@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { maskContactDetails } from "@/lib/contact-mask";
 import { cleanImage } from "@/lib/server/images";
-import { allow, TOO_MANY } from "@/lib/server/rate-limit";
+import { allow, tooMany } from "@/lib/server/rate-limit";
+import { getDictionary } from "@/i18n/server";
 
 export interface MessageState {
   error?: string;
@@ -69,13 +70,14 @@ async function pairHasPaidBooking(buyerId: string, sellerId: string): Promise<bo
 export async function sendMessage(formData: FormData): Promise<MessageState> {
   const conversationId = String(formData.get("conversation_id") ?? "");
   const body = String(formData.get("body") ?? "").trim();
-  if (!conversationId || !body) return { error: "Type a message." };
-  if (body.length > 2000) return { error: "This message is too long." };
+  const t = await getDictionary();
+  if (!conversationId || !body) return { error: t.account.chat.typeMessage };
+  if (body.length > 2000) return { error: t.account.chat.tooLong };
 
   const supabase = await createClient();
   const ctx = await requireParticipant(supabase, conversationId);
-  if (!ctx) return { error: "Not allowed." };
-  if (!(await allow(`msg:${ctx.userId}`, 30, 60))) return { error: TOO_MANY };
+  if (!ctx) return { error: t.account.chat.notAllowed };
+  if (!(await allow(`msg:${ctx.userId}`, 30, 60))) return { error: await tooMany() };
 
   // Phone numbers, emails and chat-app links are hidden until the pair has a
   // paid booking, so deals and payments stay protected on Sewa.
@@ -86,7 +88,7 @@ export async function sendMessage(formData: FormData): Promise<MessageState> {
     type: "text",
     body: text,
   });
-  if (error) return { error: "Something went wrong. Please try again." };
+  if (error) return { error: t.common.genericError };
 
   await supabase
     .from("conversations")
@@ -142,11 +144,12 @@ export async function markConversationRead(conversationId: string): Promise<void
  */
 export async function sendPhotoMessage(formData: FormData): Promise<MessageState> {
   const conversationId = String(formData.get("conversation_id") ?? "");
-  if (!conversationId) return { error: "Choose a photo." };
+  const t = await getDictionary();
+  if (!conversationId) return { error: t.account.chat.choosePhoto };
   const supabase = await createClient();
   const ctx = await requireParticipant(supabase, conversationId);
-  if (!ctx) return { error: "Not allowed." };
-  if (!(await allow(`upload:${ctx.userId}`, 30, 3600))) return { error: TOO_MANY };
+  if (!ctx) return { error: t.account.chat.notAllowed };
+  if (!(await allow(`upload:${ctx.userId}`, 30, 3600))) return { error: await tooMany() };
 
   const img = await cleanImage(formData.get("file"), 1600);
   if (!img.ok) return { error: img.error };
@@ -156,7 +159,7 @@ export async function sendPhotoMessage(formData: FormData): Promise<MessageState
   const { error: upErr } = await admin.storage
     .from("chat-photos")
     .upload(path, img.data, { contentType: "image/jpeg" });
-  if (upErr) return { error: "The photo could not be sent. Please try again." };
+  if (upErr) return { error: t.account.chat.photoFailed };
 
   const { error } = await admin.from("messages").insert({
     conversation_id: conversationId,
@@ -164,7 +167,7 @@ export async function sendPhotoMessage(formData: FormData): Promise<MessageState
     type: "photo",
     photo_url: path,
   });
-  if (error) return { error: "The photo could not be sent. Please try again." };
+  if (error) return { error: t.account.chat.photoFailed };
   await admin
     .from("conversations")
     .update({ updated_at: new Date().toISOString() })

@@ -6,6 +6,8 @@ import { PayForm } from "@/app/(app)/pay/[id]/pay-form";
 import { payhereEnv, formatAmount, generateCheckoutHash } from "@/lib/payhere";
 import { formatLKR } from "@/lib/pricing";
 import { blockedBy } from "@/lib/server/settings";
+import { getDictionary } from "@/i18n/server";
+import { fill } from "@/i18n/format";
 
 export default async function BoostPayPage({ params }: { params: Promise<{ boostId: string }> }) {
   const { boostId } = await params;
@@ -43,21 +45,24 @@ export default async function BoostPayPage({ params }: { params: Promise<{ boost
     country: "Sri Lanka",
     hash: generateCheckoutHash(orderId, amount),
   };
-  const title = (boost.service as unknown as { title: string } | null)?.title ?? "Your ad";
+  const t = await getDictionary();
+  const title = (boost.service as unknown as { title: string } | null)?.title ?? t.seller.boost.yourAd;
 
   return (
     <div className="pb-24">
-      <AppHeader title="Pay for Boost" backHref="/services" />
+      <AppHeader title={t.seller.boost.payTitle} backHref="/services" />
       <div className="px-[22px] pt-2">
         <p className="text-[15px] font-extrabold">{title}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Boosted for {boost.days} days · {formatLKR(amount)}
+          {boost.days === 1
+            ? fill(t.seller.boost.boostedForOne, { price: formatLKR(amount) })
+            : fill(t.seller.boost.boostedForMany, { days: boost.days, price: formatLKR(amount) })}
         </p>
         <div className="mt-5">
           {configured ? (
-            <PayForm checkoutUrl={checkoutUrl} fields={fields} label={`Pay ${formatLKR(amount)}`} />
+            <PayForm checkoutUrl={checkoutUrl} fields={fields} label={fill(t.seller.shared.pay, { amount: formatLKR(amount) })} />
           ) : (
-            <p className="text-sm text-muted-foreground">Payments are not set up yet.</p>
+            <p className="text-sm text-muted-foreground">{t.seller.shared.paymentsNotSetUp}</p>
           )}
         </div>
       </div>

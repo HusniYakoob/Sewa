@@ -7,6 +7,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { formatLKR, serviceLimitFor } from "@/lib/pricing";
 import type { ServiceStatus } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
+import { getDictionary } from "@/i18n/server";
+import { fill } from "@/i18n/format";
 
 type Row = {
   id: string;
@@ -16,13 +18,13 @@ type Row = {
   total_bookings: number;
 };
 
-const STATUS_LABEL: Record<ServiceStatus, string> = {
-  active: "Active",
-  draft: "Draft",
-  paused: "Paused",
-};
-
 export default async function ServicesPage() {
+  const t = await getDictionary();
+  const STATUS_LABEL: Record<ServiceStatus, string> = {
+    active: t.seller.services.statusActive,
+    draft: t.seller.services.statusDraft,
+    paused: t.seller.services.statusPaused,
+  };
   const seller = await getCurrentSellerProfile();
   const supabase = await createClient();
   const [{ data }, { data: planData }] = await Promise.all([
@@ -45,7 +47,7 @@ export default async function ServicesPage() {
   return (
     <div>
       <div className="flex items-center justify-between px-[22px] pt-3">
-        <h1 className="text-[28px] font-extrabold tracking-tight">My Service Ads</h1>
+        <h1 className="text-[28px] font-extrabold tracking-tight">{t.seller.services.title}</h1>
         {!atLimit ? (
           <Link
             href="/services/new"
@@ -60,10 +62,10 @@ export default async function ServicesPage() {
         <div className="pointer-events-none absolute -right-5 -top-5 h-[90px] w-[90px] rounded-full bg-white/10" />
         <div className="relative flex items-center justify-between">
           <span className="text-[13.5px] font-extrabold text-white">
-            {services.length} of {limit} ads used
+            {fill(t.seller.services.adsUsed, { used: services.length, limit })}
           </span>
           <span className="rounded-full bg-black/20 px-2.5 py-1 text-[10px] font-extrabold text-accent">
-            {isFree ? "Free plan" : (planData?.key ?? "Pro")}
+            {isFree ? t.seller.services.freePlan : (planData?.key ?? "Pro")}
           </span>
         </div>
         <div className="relative mt-2.5 h-[7px] overflow-hidden rounded-full bg-white/25">
@@ -77,7 +79,7 @@ export default async function ServicesPage() {
             href="/plans"
             className="relative mt-2.5 inline-block text-xs font-extrabold text-white underline"
           >
-            Upgrade to Pro — up to 10 ads →
+            {t.seller.services.upgrade} →
           </Link>
         ) : null}
       </div>
@@ -86,14 +88,14 @@ export default async function ServicesPage() {
         {services.length === 0 ? (
           <EmptyState
             icon="campaign"
-            title="No service ads yet"
-            description="Create your first ad so buyers can find and book you."
+            title={t.seller.services.emptyTitle}
+            description={t.seller.services.emptyBody}
             action={
               <Link
                 href="/services/new"
                 className="rounded-xl bg-brand px-4 py-2.5 text-sm font-extrabold text-white"
               >
-                Create ad
+                {t.seller.services.createAd}
               </Link>
             }
           />
@@ -117,16 +119,20 @@ export default async function ServicesPage() {
                   >
                     {STATUS_LABEL[s.status]}
                   </span>
-                  <span>{s.total_bookings} bookings</span>
+                  <span>
+                    {s.total_bookings === 1
+                      ? t.seller.services.bookingOne
+                      : fill(t.seller.services.bookingMany, { count: s.total_bookings })}
+                  </span>
                 </p>
               </div>
               <div className="flex flex-col items-end gap-1.5">
                 <span className="text-xs font-extrabold text-brand-text">
-                  From {formatLKR(s.price)}
+                  {fill(t.seller.services.fromPrice, { price: formatLKR(s.price) })}
                 </span>
                 {boostsOn && s.status === "active" ? (
                   <Link href={`/boost/${s.id}`} className="text-[11px] font-extrabold text-brand-text underline">
-                    Boost
+                    {t.seller.services.boost}
                   </Link>
                 ) : null}
               </div>

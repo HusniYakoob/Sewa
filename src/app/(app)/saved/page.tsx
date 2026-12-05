@@ -5,6 +5,8 @@ import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SaveButton } from "@/components/save-button";
 import { formatLKR } from "@/lib/pricing";
+import { getDictionary } from "@/i18n/server";
+import { fill } from "@/i18n/format";
 
 const GRADIENTS = [
   ["#834DFB", "#6B2FE0"],
@@ -16,6 +18,7 @@ const GRADIENTS = [
 export default async function SavedPage() {
   const profile = await getCurrentProfile();
   const supabase = await createClient();
+  const t = await getDictionary();
 
   const { data } = profile
     ? await supabase
@@ -43,20 +46,20 @@ export default async function SavedPage() {
       <div className="flex items-center gap-3.5 px-[22px] pt-3">
         <Link
           href="/account"
-          aria-label="Back"
+          aria-label={t.common.back}
           className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
         >
           <Icon name="arrow_back" />
         </Link>
-        <p className="text-[17px] font-extrabold">Saved &amp; Favorites</p>
+        <p className="text-[17px] font-extrabold">{t.browse.saved.title}</p>
       </div>
 
       <div className="px-[22px] pb-24 pt-4">
         {saved.length === 0 ? (
           <EmptyState
             icon="favorite_border"
-            title="Nothing saved yet"
-            description="Tap the heart on any service to save it here."
+            title={t.browse.saved.emptyTitle}
+            description={t.browse.saved.emptyBody}
           />
         ) : (
           <>
@@ -76,12 +79,12 @@ export default async function SavedPage() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13.5px] font-extrabold">{service.title}</p>
                     <p className="mt-1 flex items-center gap-1 text-[11.5px] text-muted-foreground">
-                      {service.seller?.profile?.full_name ?? "Sewa pro"} ·{" "}
+                      {service.seller?.profile?.full_name ?? t.browse.common.sewaPro} ·{" "}
                       <Icon name="star" filled className="text-[13px] text-[#EAB308]" />
                       {(service.rating ?? 0).toFixed(1)}
                     </p>
                     <p className="mt-0.5 text-[13px] font-extrabold text-brand-text">
-                      From {formatLKR(service.price)}
+                      {fill(t.browse.common.fromPrice, { price: formatLKR(service.price) })}
                     </p>
                   </div>
                   <SaveButton serviceId={service.id} initialSaved variant="solid" />
@@ -89,7 +92,7 @@ export default async function SavedPage() {
               );
             })}
             <p className="mt-1.5 px-1 text-center text-[11.5px] leading-relaxed text-muted-foreground">
-              Tap the heart on any service to save or remove it here.
+              {t.browse.saved.footer}
             </p>
           </>
         )}

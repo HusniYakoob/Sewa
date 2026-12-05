@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { signInWithGoogle } from "@/app/(auth)/actions";
-import { GoogleButton, AuthDivider } from "@/app/(auth)/parts";
+import { GoogleButton, AuthDivider, AgreeLine } from "@/app/(auth)/parts";
+import { getDictionary } from "@/i18n/server";
 
-export default function WelcomePage() {
+export default async function WelcomePage() {
+  const t = await getDictionary();
   return (
     <main className="flex min-h-dvh flex-col bg-background">
       {/* Gradient hero */}
@@ -18,15 +20,15 @@ export default function WelcomePage() {
           <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white/[.16] px-3 py-1.5">
             <span className="text-xs font-bold text-white">සේවා</span>
             <span className="h-[3px] w-[3px] rounded-full bg-white/60" />
-            <span className="text-[10px] font-extrabold tracking-wider text-[#E4D9FB]">
-              SERVICES, SORTED
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#E4D9FB]">
+              {t.auth.welcome.chip}
             </span>
           </span>
           <h1 className="mt-4 text-[56px] font-black leading-none tracking-[-2px] text-white">
             Sewa
           </h1>
           <p className="mt-2.5 max-w-[250px] text-[15.5px] leading-snug text-[#E4D9FB]">
-            Cleaners, repairs, movers &amp; more — booked in minutes, backed by escrow.
+            {t.auth.welcome.intro}
           </p>
           <div className="mt-5 flex items-center gap-2.5">
             <div className="flex">
@@ -41,7 +43,7 @@ export default function WelcomePage() {
               </span>
             </div>
             <span className="text-xs font-semibold text-[#E4D9FB]">
-              4,200+ pros across Colombo
+              {t.auth.welcome.prosCount}
             </span>
           </div>
         </div>
@@ -54,17 +56,14 @@ export default function WelcomePage() {
           href="/login"
           className="flex items-center justify-center rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_12px_28px_rgba(131,77,251,.3)] transition active:scale-[.98]"
         >
-          Continue with Email
+          {t.auth.welcome.continueEmail}
         </Link>
         <AuthDivider />
         <form action={signInWithGoogle}>
-          <GoogleButton>Continue with Google</GoogleButton>
+          <GoogleButton>{t.auth.shared.continueGoogle}</GoogleButton>
         </form>
         <p className="mt-5 text-center text-[11.5px] leading-relaxed text-muted-foreground">
-          By continuing you agree to Sewa&rsquo;s
-          <br />
-          <b className="text-foreground underline">Terms of Service</b> and{" "}
-          <b className="text-foreground underline">Privacy Policy</b>.
+          <AgreeLine />
         </p>
       </div>
     </main>

@@ -4,10 +4,12 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { sendPhoneCode, type AuthState } from "../(auth)/actions";
 import { Icon } from "@/components/ui/icon";
+import { useT } from "@/i18n/client";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "back"];
 
 export default function PhonePage() {
+  const t = useT();
   const [digits, setDigits] = useState("");
   const [state, action, pending] = useActionState<AuthState, FormData>(sendPhoneCode, {});
 
@@ -30,7 +32,7 @@ export default function PhonePage() {
       <div className="px-[22px] pt-3">
         <Link
           href="/login"
-          aria-label="Back"
+          aria-label={t.common.back}
           className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
         >
           <Icon name="arrow_back" />
@@ -38,9 +40,9 @@ export default function PhonePage() {
       </div>
 
       <div className="px-6 pt-5">
-        <h1 className="text-[27px] font-extrabold tracking-tight">What&rsquo;s your number?</h1>
+        <h1 className="text-[27px] font-extrabold tracking-tight">{t.auth.phone.title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          We&rsquo;ll text you a 6-digit code to verify it. No spam, ever.
+          {t.auth.phone.intro}
         </p>
 
         <div className="mt-6 flex items-center gap-3 border-b-2 border-brand pb-3.5">
@@ -57,7 +59,7 @@ export default function PhonePage() {
         {isValid ? (
           <p className="mt-3.5 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
             <Icon name="check_circle" filled className="text-base text-success" />
-            Looks like a valid Sri Lanka mobile
+            {t.auth.phone.valid}
           </p>
         ) : null}
 
@@ -95,7 +97,7 @@ export default function PhonePage() {
           disabled={!isValid || pending}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_10px_26px_rgba(131,77,251,.3)] transition active:scale-[.98] disabled:opacity-40"
         >
-          {pending ? "Sending" : "Send code"}
+          {pending ? t.auth.shared.sending : t.auth.phone.sendCode}
           <Icon name="arrow_forward" className="text-xl" />
         </button>
       </form>

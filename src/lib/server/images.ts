@@ -1,5 +1,6 @@
 import "server-only";
 import sharp from "sharp";
+import { getDictionary } from "@/i18n/server";
 
 /**
  * Every photo a person uploads passes through here before it is stored.
@@ -15,17 +16,18 @@ export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 export type ImageResult = { ok: true; data: Buffer } | { ok: false; error: string };
 
 export async function cleanImage(file: unknown, maxSide: number): Promise<ImageResult> {
+  const words = (await getDictionary()).common.photo;
   if (!(file instanceof File) || file.size === 0) {
-    return { ok: false, error: "Choose a photo." };
+    return { ok: false, error: words.choose };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    return { ok: false, error: "This photo is too large. Choose one under 8 MB." };
+    return { ok: false, error: words.tooLarge };
   }
   try {
     const input = Buffer.from(await file.arrayBuffer());
     const meta = await sharp(input, { limitInputPixels: 50_000_000 }).metadata();
     if (!meta.format || !ACCEPTED.has(meta.format)) {
-      return { ok: false, error: "Choose a JPEG or PNG photo." };
+      return { ok: false, error: words.wrongType };
     }
     const data = await sharp(input, { limitInputPixels: 50_000_000, animated: false })
       .rotate()
@@ -35,6 +37,6 @@ export async function cleanImage(file: unknown, maxSide: number): Promise<ImageR
       .toBuffer();
     return { ok: true, data };
   } catch {
-    return { ok: false, error: "This photo could not be read. Choose a JPEG or PNG photo." };
+    return { ok: false, error: words.unreadable };
   }
 }

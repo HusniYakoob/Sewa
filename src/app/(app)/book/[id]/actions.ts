@@ -4,10 +4,12 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { computeFees } from "@/lib/pricing";
-import { allow, TOO_MANY } from "@/lib/server/rate-limit";
+import { allow, tooMany } from "@/lib/server/rate-limit";
 import { blockedBy } from "@/lib/server/settings";
 import { isUuid } from "@/lib/server/guards";
 import { getMyCompany } from "@/lib/server/company";
+import { getDictionary } from "@/i18n/server";
+import { fill } from "@/i18n/format";
 
 export interface BookingState {
   error?: string;
@@ -33,6 +35,8 @@ export async function createBooking(
   const location = String(formData.get("location") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim();
   const forCompany = formData.get("for_company") === "on";
+  const t = await getDictionary();
+  const w = t.booking.create;
 
   if (
     !isUuid(serviceId) ||
@@ -41,18 +45,18 @@ export async function createBooking(
     !/^\d{2}:\d{2}$/.test(time) ||
     !location
   ) {
-    return { error: "Pick a date, time and address." };
+    return { error: w.pickDateTime };
   }
   if (location.length > 300 || notes.length > 1000) {
-    return { error: "Please shorten the address or notes." };
+    return { error: w.shorten };
   }
   const scheduledAt = new Date(`${date}T${time}:00+05:30`);
   const ms = scheduledAt.getTime();
   if (Number.isNaN(ms) || ms < Date.now() + 30 * 60_000) {
-    return { error: "Choose a time at least 30 minutes from now." };
+    return { error: w.tooSoon };
   }
   if (ms > Date.now() + MAX_DAYS_AHEAD * 24 * 3600_000) {
-    return { error: `Choose a date within the next ${MAX_DAYS_AHEAD} days.` };
+    return { error: fill(w.tooFar, { days: MAX_DAYS_AHEAD }) };
   }
 
   const paused = await blockedBy("bookings");
@@ -62,8 +66,8 @@ export async function createBooking(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "You are signed out." };
-  if (!(await allow(`booking:${user.id}`, 10, 3600))) return { error: TOO_MANY };
+  if (!user) return { error: t.common.signedOut };
+  if (!(await allow(`booking:${user.id}`, 10, 3600))) return { error: await tooMany() };
 
   const admin = createAdminClient();
   const { data: svc } = await admin
@@ -77,10 +81,10 @@ export async function createBooking(
     seller: { user_id: string; commission_rate: number; suspended: boolean; nic_verified: boolean } | null;
   } | null;
   if (!service || service.status !== "active" || !service.seller || service.seller.suspended) {
-    return { error: "This service is not available." };
+    return { error: w.notAvailable };
   }
   if (service.seller.user_id === user.id) {
-    return { error: "You cannot book your own service." };
+    return { error: w.ownService };
   }
 
   const { data: block } = await admin
@@ -91,7 +95,7 @@ export async function createBooking(
     )
     .limit(1)
     .maybeSingle();
-  if (block) return { error: "This service is not available." };
+  if (block) return { error: w.notAvailable };
 
   const { data: pkg } = await admin
     .from("service_packages")
@@ -99,16 +103,16 @@ export async function createBooking(
     .eq("id", packageId)
     .eq("service_id", serviceId)
     .maybeSingle();
-  if (!pkg) return { error: "Choose a package." };
+  if (!pkg) return { error: w.choosePackage };
 
   let companyId: string | null = null;
   if (forCompany) {
     const company = await getMyCompany();
     if (!company || company.status !== "approved") {
-      return { error: "Your company account is not active." };
+      return { error: w.companyInactive };
     }
     if ((await blockedBy("corporate")) !== null) {
-      return { error: "Company bookings are paused for now." };
+      return { error: w.companyPaused };
     }
     companyId = company.id;
   }
@@ -138,6 +142,6 @@ export async function createBooking(
     })
     .select("id")
     .single();
-  if (error || !booking) return { error: "The booking could not be created. Please try again." };
+  if (error || !booking) return { error: w.createFailed };
   redirect(`/pay/${(booking as { id: string }).id}`);
 }

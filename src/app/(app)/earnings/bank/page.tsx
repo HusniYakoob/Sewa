@@ -2,8 +2,10 @@ import { getCurrentSellerProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/nav/app-header";
 import { BankForm } from "./bank-form";
+import { getDictionary } from "@/i18n/server";
 
 export default async function BankDetailsPage() {
+  const t = await getDictionary();
   const seller = await getCurrentSellerProfile();
   const supabase = await createClient();
   const { data: account } = await supabase
@@ -13,7 +15,7 @@ export default async function BankDetailsPage() {
     .maybeSingle();
   return (
     <div>
-      <AppHeader title="Bank Details" backHref="/earnings" />
+      <AppHeader title={t.seller.bank.title} backHref="/earnings" />
       <BankForm
         defaults={{
           name: account?.account_name ?? "",

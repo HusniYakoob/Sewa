@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/client";
 import { sendMessage, sendPhotoMessage } from "./actions";
 import { shrinkPhoto } from "@/lib/client-images";
 import { cn } from "@/lib/utils";
+import { useLocale, useT } from "@/i18n/client";
+import { dateTag, fill } from "@/i18n/format";
 
 interface Msg {
   id: string;
@@ -19,7 +21,7 @@ interface Msg {
   created_at: string;
 }
 
-const QUICK_REPLIES = ["On my way", "Running 10 min late", "Thanks!"];
+const QUICK_REPLIES = ["quickOnWay", "quickLate", "quickThanks"] as const;
 
 export function ChatThread({
   conversationId,
@@ -34,6 +36,8 @@ export function ChatThread({
   bookingContext: { id: string; title: string; scheduled_at: string } | null;
   initialMessages: Msg[];
 }) {
+  const t = useT();
+  const locale = useLocale();
   const [messages, setMessages] = useState(initialMessages);
   const [draft, setDraft] = useState("");
   const [pending, startTransition] = useTransition();
@@ -111,7 +115,7 @@ export function ChatThread({
       <div className="flex items-center gap-2.5 px-4 pt-3">
         <Link
           href="/chats"
-          aria-label="Back"
+          aria-label={t.common.back}
           className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-full border border-border bg-surface"
         >
           <Icon name="arrow_back" />
@@ -128,7 +132,7 @@ export function ChatThread({
         </div>
         <Link
           href={`/chats/${conversationId}/options`}
-          aria-label="Options"
+          aria-label={t.account.chat.options}
           className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-full border border-border bg-surface"
         >
           <Icon name="more_vert" />
@@ -145,7 +149,7 @@ export function ChatThread({
           </span>
           <span className="flex-1 text-xs font-extrabold">
             {bookingContext.title} ·{" "}
-            {new Date(bookingContext.scheduled_at).toLocaleString("en-LK", {
+            {new Date(bookingContext.scheduled_at).toLocaleString(dateTag(locale), {
               weekday: "short",
               day: "numeric",
               month: "short",
@@ -160,7 +164,7 @@ export function ChatThread({
       <div className="flex-1 overflow-y-auto px-4 pb-3 pt-4">
         {messages.length === 0 ? (
           <p className="mt-8 text-center text-xs text-muted-foreground">
-            Say hello to start the conversation.
+            {t.account.chat.start}
           </p>
         ) : null}
         {messages.map((m, i) => {
@@ -171,20 +175,20 @@ export function ChatThread({
             <div key={m.id}>
               {showDay ? (
                 <p className="my-2.5 text-center text-[11px] font-bold text-muted-foreground/60">
-                  {new Date(m.created_at).toLocaleDateString("en-LK", { dateStyle: "medium" })}
+                  {new Date(m.created_at).toLocaleDateString(dateTag(locale), { dateStyle: "medium" })}
                 </p>
               ) : null}
               <div className={cn("flex flex-col", mine ? "items-end" : "items-start")}>
                 {m.type === "photo" && m.photo_url ? (
                   <img
                     src={`/chats/photo/${m.id}`}
-                    alt="Shared photo"
+                    alt={t.account.chat.sharedPhoto}
                     className="max-w-[70%] rounded-2xl object-cover"
                   />
                 ) : m.type === "location" ? (
                   <div className="flex items-center gap-1.5 rounded-2xl bg-surface px-3.5 py-2.5 shadow-sm">
                     <Icon name="location_on" className="text-base text-brand-text" />
-                    <span className="text-xs">{m.location_label ?? "Location shared"}</span>
+                    <span className="text-xs">{m.location_label ?? t.account.chat.location}</span>
                   </div>
                 ) : (
                   <div
@@ -198,8 +202,18 @@ export function ChatThread({
                     {m.body}
                   </div>
                 )}
+                {!mine && m.type === "text" && m.body ? (
+                  <a
+                    href={`https://translate.google.com/?sl=auto&tl=${locale}&text=${encodeURIComponent(m.body)}&op=translate`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 px-1 text-[11px] font-bold text-muted-foreground hover:underline"
+                  >
+                    {t.account.chat.translate}
+                  </a>
+                ) : null}
                 <span className="mt-1 px-1 text-[10.5px] text-muted-foreground/60">
-                  {new Date(m.created_at).toLocaleTimeString("en-LK", {
+                  {new Date(m.created_at).toLocaleTimeString(dateTag(locale), {
                     hour: "numeric",
                     minute: "2-digit",
                   })}
@@ -212,7 +226,7 @@ export function ChatThread({
       </div>
 
       <div className="flex gap-2 overflow-x-auto px-4">
-        {QUICK_REPLIES.map((q) => (
+        {QUICK_REPLIES.map((key) => t.account.chat[key]).map((q) => (
           <button
             key={q}
             type="button"
@@ -240,7 +254,7 @@ export function ChatThread({
           onKeyDown={(e) => {
             if (e.key === "Enter") submitText(draft);
           }}
-          placeholder={`Message ${otherName.split(" ")[0]}…`}
+          placeholder={fill(t.account.chat.placeholder, { name: otherName.split(" ")[0] })}
           className="h-[42px] flex-1 rounded-full border border-border bg-surface px-4 text-[13.5px] focus:border-brand focus:outline-none"
         />
         <button

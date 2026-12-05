@@ -3,6 +3,7 @@ import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ChatThread } from "./chat-thread";
 import { markConversationRead } from "./actions";
+import { getDictionary } from "@/i18n/server";
 
 export default async function ChatThreadPage({
   params,
@@ -10,6 +11,7 @@ export default async function ChatThreadPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const t = await getDictionary();
   const profile = await getCurrentProfile();
   if (!profile) redirect("/welcome");
 
@@ -45,7 +47,7 @@ export default async function ChatThreadPage({
     if (bk) {
       bookingContext = {
         id: bk.id,
-        title: (bk.service as unknown as { title: string } | null)?.title ?? "Booking",
+        title: (bk.service as unknown as { title: string } | null)?.title ?? t.account.chat.bookingFallback,
         scheduled_at: bk.scheduled_at,
       };
     }
@@ -57,7 +59,7 @@ export default async function ChatThreadPage({
     <ChatThread
       conversationId={id}
       currentUserId={profile.id}
-      otherName={otherName ?? "Sewa user"}
+      otherName={otherName ?? t.account.chat.otherFallback}
       bookingContext={bookingContext}
       initialMessages={(msgData ?? []) as unknown as {
         id: string;
