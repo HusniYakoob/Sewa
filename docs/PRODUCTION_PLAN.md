@@ -10,22 +10,26 @@ A checklist from today to a working launch in one Colombo suburb. Tick items as 
 - [x] **Decided:** launch with boosted listings, the Pro seller plan and a corporate section. Boosted listings and Pro stay behind console switches until each category has enough sellers.
 - [x] **Decided:** no AdSense.
 - [ ] Change the fee code from the old 5% / 12.5% to 5% / 10% (database comments, fee calculation, receipts).
+- [ ] Remove "Sewa Guarantee" from the app's copy until a funded Guarantee exists (choose-role and booking screens mention it today).
 - [ ] Per-seller commission rate stored as a setting (for Pro and repeat-booking rates later).
 - [ ] Repeat-booking rates: to be discussed.
-- [ ] Pricing model per category: fixed price, seller quote, or both.
-- [ ] Allowed and banned service categories (nothing haram, dangerous or illegal).
-- [ ] First category and first suburb chosen.
+- [x] **Decided:** sellers set their own price when posting. Buyers and sellers see a Low, Good or High guide (like Airtasker), from admin-set ranges per category at launch, then from real booking prices.
+- [ ] Category list: everyday, common services (owner to send the list).
+- [x] **Decided:** banned: anything haram, adult or massage services, weapons, medical treatment, anything illegal or dangerous.
+- [x] **Decided:** launch area Colombo and suburbs.
+- [x] **Decided:** English, Sinhala and Tamil from launch (fonts for all three; native speaker checks every translation).
 
 ## 2. Money Flow
 
 - [ ] **PayHere:** confirm they accept a services marketplace, settlement days, refunds, and whether authorise and capture is available (and for how many days).
 - [ ] **Bank:** transfer fee per payout, bulk payment file format, payments API (later), second account for seller money (later).
-- [ ] Flow built: buyer pays → PayHere → Half Motion account → seller paid on payout days (for example Monday and Thursday).
-- [ ] Hold period after the end PIN: 72 hours for new sellers, shorter for trusted sellers.
+- [ ] Flow built: buyer pays → PayHere → Half Motion account → seller paid on payout days.
+- [x] **Decided:** payout days Monday and Thursday, by bulk transfer file upload.
+- [x] **Decided:** hold period 72 hours after the end PIN for everyone at launch; 24 hours for trusted sellers later.
 - [ ] Seller balance in the app: Pending, Available, Paid, with payout reference.
 - [ ] Payouts only to an account in the name on the verified NIC.
-- [ ] Decide who pays the bank transfer fee and write it in the seller terms.
-- [ ] Guarantee reserve: 2% of each booking set aside.
+- [x] **Decided:** Sewa pays the bank transfer fee; write it in the seller terms.
+- [x] **Decided:** no Sewa Guarantee and no reserve at launch. Quality problems are settled in the 72-hour dispute window from the seller's held money; rare serious cases decided one by one. A real, funded Guarantee is launched publicly only after raising money.
 
 ## 3. Admin Console (Web)
 
@@ -58,6 +62,12 @@ A checklist from today to a working launch in one Colombo suburb. Tick items as 
 - [ ] Receipts for buyers, monthly invoices for corporate clients, payout statements for sellers.
 
 ## 6. Service Rules
+
+**Decided: requests and cancellations**
+- Seller does not respond within 24 hours: buyer refunded in full, and the request disappears from the seller's list automatically.
+- Seller accepts, then cancels: buyer refunded in full; the seller gets a strike and a lower ranking, and repeat strikes mean suspension.
+- Buyer cancels after acceptance: more than 24 hours before the job, full refund; 2 to 24 hours before, about 25% kept (most of it to the seller for the held slot, Sewa keeps its usual share); under 2 hours before or after the seller taps Arrived, a larger part goes to the seller and Sewa keeps its cut. Exact percentages to confirm.
+
 
 - [ ] Seller requirements to join; manual review of each new seller's first jobs.
 - [ ] Cancellation fees by timing, and the "Arrived" lock.
@@ -99,7 +109,7 @@ Kept from the original working plan so nothing decided is lost.
 3. Contact details stay hidden until a booking is paid; chat in the app only.
 4. Later: loyalty rates that a seller loses by leaving.
 
-**Cancellations:**
+**Cancellations (superseded by section 6 where they differ):**
 - More than 24 hours before: free. 2 to 24 hours before: about 25% fee. Under 2 hours, or after the seller taps Arrived: a heavy fee.
 - After Arrived, cancelling still charges Sewa's full cut, so cancelling to be paid in cash saves nothing.
 - The same buyer and seller cancelling repeatedly is flagged, warned, then banned.
@@ -109,14 +119,14 @@ Kept from the original working plan so nothing decided is lost.
 - Dispute window of 48 to 72 hours after the end PIN, before the seller can be paid.
 - Quality disputes need evidence: before and after photos and the chat.
 - Refund as in-app credit first; card or bank refund on request.
-- Within the window, refunds come from the seller's held balance; after it, the Guarantee covers the buyer and Sewa recovers from the seller's future earnings.
+- Within the window, refunds come from the seller's held balance. After it, serious cases are decided one by one (no Guarantee at launch).
 - Partial refunds allowed; serial refunders are flagged.
 
 **Safety layers:**
 1. Identity: NIC and selfie check, phone codes for both sides, permanent ban by NIC, who, where and when logged at every PIN.
 2. In the app: Share My Job, SOS (119 police, 1990 ambulance, then admin alerted), chat only, two-way ratings, report button.
 3. Policy: sellers 18+ and verified, code of conduct, review of each new seller's first jobs, incident steps (report, suspend, freeze balance, keep logs, cooperate with police).
-4. Sewa Guarantee: a goodwill fund from about 2% of each booking, capped (for example LKR 25,000 an incident), needs a police report and evidence, at Sewa's discretion. Never call it insurance.
+4. Sewa Guarantee (later, not at launch): a goodwill fund from about 2% of each booking, capped (for example LKR 25,000 an incident), needs a police report and evidence, at Sewa's discretion. Never call it insurance.
 5. Later: real insurance through a Sri Lankan insurer at volume.
 
 **NIC verification:** the Department for Registration of Persons offers an official NIC check for registered organisations. Ask about registration and cost; manual review is the fallback.

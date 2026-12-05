@@ -25,7 +25,7 @@ Sewa should feel **trustworthy, local and calm**: a service you let into your ho
 - [ ] Icon set (one line style) and 3D icons re-rendered in Sewa's colours (kit `tools/icons3d`)
 - [ ] Photography rules: real local workers and homes, respectful and modest, no stock smiles; label any generated image as illustrative
 - [ ] Voice and writing rules (kit house style: written English, Title Case labels, no dashes)
-- [ ] Trust visuals: Verified badge, Sewa Guarantee mark, PIN and payment-protected icons
+- [ ] Trust visuals: Verified badge, PIN and payment-protected icons (a Guarantee mark only once a funded Guarantee exists)
 
 ## 3. Design System
 
@@ -64,7 +64,7 @@ Sewa should feel **trustworthy, local and calm**: a service you let into your ho
 
 ## 5. Store and Website Assets (Later)
 
-- [ ] Website: home, how it works, safety and Guarantee, for sellers, for companies, FAQ, legal pages
+- [ ] Website: home, how it works, safety, for sellers, for companies, FAQ, legal pages
 - [ ] Store screenshots from the real app with made-up data (kit `tools/store-screenshots`)
 
 ## 6. Order
