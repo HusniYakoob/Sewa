@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sewa development handoff · Sewa</title><link rel="stylesheet" href="docs.css"></head>
+<body><nav class="doc-nav" aria-label="Handover"><a href="../index.html#handoff">Development handover</a><a href="SCREEN_INVENTORY.html">Screen inventory</a><a href="REFERENCE.html">Screen captures</a></nav><main class="doc-body"><h1 id="sewa-development-handoff">Sewa development handoff</h1>
+<p>The HTML demo is an interactive reference for layout, content
+hierarchy and UI states. It uses fictional marketplace records and
+simulated transitions. This handoff describes how to carry the design
+into Sewa's existing Next.js application. No production code or database
+changes are included in this handoff.</p>
+<p>The repo review used revision
+<code>283e90052b2dfd73bf7ff80923bf20c475789069</code>. Confirm the
+target revision before implementation, especially booking transitions,
+prices, permissions and rollout switches. <a
+href="https://github.com/HusniYakoob/Sewa/tree/283e90052b2dfd73bf7ff80923bf20c475789069">Reviewed
+GitHub revision</a></p>
+<h2 id="start-here">Start here</h2>
+<ul>
+<li>Read the repository's <code>AGENTS.md</code> and the relevant
+installed Next.js documentation under
+<code>node_modules/next/dist/docs/</code>. The reviewed repo uses Next
+16, React 19 and Tailwind 4. Follow the repo README and setup steps for
+a development or sandbox environment. <a
+href="https://github.com/HusniYakoob/Sewa/blob/main/AGENTS.md">Repository
+instructions</a> · <a
+href="https://github.com/HusniYakoob/Sewa/blob/main/docs/SETUP_STEPS.md">Setup
+steps</a></li>
+<li>Use the demo and the design-system guide to identify the UI intended
+for each journey. Use the <a href="SCREEN_INVENTORY.html">screen
+inventory</a> and <a href="JOURNEY_STATES.html">journey states</a> to
+trace role, data, primary action, and recovery. Use the application and
+existing server rules to determine which states and transitions are
+supported.</li>
+<li>Open <code>prototype/index.html#handoff</code> for the sample pilot.
+The standalone offline HTML is available as a separate download. See the
+<a href="DESIGN_SYSTEM.html">design system</a> for the mapping from visual
+patterns to existing components.</li>
+<li>Keep current Next routes, server actions, localization and
+authorization as the baseline. The demo's hash routes, seeded data,
+local switches, price arithmetic, and booking buttons are demonstration
+utilities. Build interactions on the existing server reads and actions.
+Any change to application behavior needs an explicit product and
+engineering decision.</li>
+<li>Review changes in small pull requests against a staging environment,
+with sample buyer, seller, company and admin accounts. Keep deployment
+and feature enablement as separate approvals.</li>
+</ul>
+<h2 id="implementation-sequence">Implementation sequence</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Order</th>
+<th>Area and repo entry points</th>
+<th>Implementation and exit criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><strong>Foundations</strong> · <code>src/app/globals.css</code>,
+<code>src/app/layout.tsx</code>,
+<code>src/components/theme-{provider,toggle}.tsx</code>,
+<code>src/components/ui/</code></td>
+<td>Map the handed-off colors to semantic application tokens. Keep the
+existing class-based theme provider and use shared primitives for
+action, text, surface, feedback, and focus. Audit hardcoded purple and
+white values before replacing them with the correct semantic token.
+Validate all three appearance options, first render, preference
+persistence, and both font fallback scripts.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><strong>Shell and identity</strong> ·
+<code>src/app/(app)/layout.tsx</code>,
+<code>src/app/admin/layout.tsx</code>, <code>src/components/nav/</code>,
+<code>src/app/(app)/account/</code>,
+<code>src/app/(app)/settings/</code>,
+<code>src/app/(app)/notifications/</code>, auth pages</td>
+<td>Restyle the existing floating navigation with server-resolved
+buyer/seller context. Test active item ownership on nested routes and
+when a user switches context. Keep admin in its separate authorized
+layout. Verify registration, phone code, account recovery, permission
+prompts, the notification inbox and maintenance, including interrupted
+and resumed flows.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><strong>Discovery and ads</strong> ·
+<code>src/app/(app)/{home,browse,categories,service,saved}/</code>,
+<code>src/components/save-button.tsx</code>,
+<code>src/app/(app)/services/new/ad-wizard.tsx</code></td>
+<td>Build cards, canonical details, quick view and package selection on
+the existing query data and save action. Show only actual availability,
+ratings and verification. Match the production Basic, Standard and
+Premium packages, subcategory/service area and category price guidance.
+Verify drafts or proposed draft support, image upload recovery,
+validation and listing visibility before counting ad creation
+complete.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><strong>Two-sided booking</strong> ·
+<code>src/app/(app)/book/</code>, <code>booking/</code>,
+<code>bookings/</code>, <code>pay/</code>, <code>chats/</code>,
+<code>src/lib/pricing.ts</code></td>
+<td>Build buyer and seller job views from a shared state mapping.
+Preserve server-computed fees, provider acceptance rules, contact
+visibility, PIN validation and end-PIN effects. Walk through sandbox
+PayHere checkout, late callback, decline/expiry,
+cancellation/rescheduling, both PINs, refund/dispute and receipt with
+both participants.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><strong>Seller operations and trust</strong> ·
+<code>src/app/(app)/{become-seller,verify-nic,seller-profile,services,earnings}/</code>
+and seller views under <code>booking/</code></td>
+<td>Give sellers an actionable request/job queue and connect approvals,
+blocked actions, verification recovery and support. Shape the dashboard
+around next job, payout eligibility and blockers. Connect chart/calendar
+filters to the approved ledger query, with visible period and currency.
+Check balances against the same ledger snapshots available to
+finance.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><strong>Owner operations and company</strong> ·
+<code>src/app/admin/</code>, <code>src/app/(app)/company/</code></td>
+<td>Design working queues for identity, refunds/disputes and payouts.
+Preserve admin authorization, typed confirmations and audit events.
+Verify pending/failed recovery, evidence access, external payment
+references and operator communication. Company design should reflect its
+actual application, membership and paid booking flows.</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td><strong>Campaigns and commercial features</strong> ·
+<code>src/app/(app)/{boost,plans}/</code> and related admin
+switches</td>
+<td>Use real campaign placement and eligibility, actual fixed boost
+terms and sponsored disclosure. Treat paid plans and boosts as gated
+releases. Validate the unavailable, interrupted checkout and already
+active variants before enabling them.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="data-and-behavior-contracts">Data and behavior contracts</h2>
+<ul>
+<li><strong>Fees and dates.</strong> Render service price, fees, net and
+refunds from existing calculations and booking snapshots such as
+<code>src/lib/pricing.ts</code>. Preserve LKR precision and use a
+consistent localized formatter. Use the approved Sri Lanka date and time
+convention for appointments, acceptance deadlines and payout periods.
+Confirm range endpoints and that dates render consistently in the Sri
+Lanka time zone with staging data.</li>
+<li><strong>Async outcomes.</strong> Separate submit pending, committed,
+failed, and waiting for external confirmation. A user can return from
+checkout before the server receives a verified payment confirmation.
+Keep the booking on the authoritative server state, reconcile subsequent
+events before offering a retry, and preserve user input where retry is
+safe. Give each queued or withheld money state a party, timestamp or
+reason and next action where known.</li>
+<li><strong>Role and access.</strong> Visibility rules originate at the
+existing server boundary. A hidden control alone provides no
+authorization. Keep the role/account context server-resolved. Show only
+the booking details, identity documents, bank details and chat data
+permitted for the signed-in actor. Verify both allowed and blocked cases
+with staging accounts.</li>
+<li><strong>Notifications.</strong> The current app has an inbox, a
+bell, localized booking notices and saved channel preferences. Use the
+existing event and read/unread model. Verify links to bookings, wallet
+entries and support destinations. Test reminders and externally sent
+notices in staging, with visible inbox status independent of email or
+text delivery. <a
+href="https://github.com/HusniYakoob/Sewa/blob/main/docs/SETUP_STEPS.md">Notification
+setup</a></li>
+<li><strong>Image and demand data.</strong> Keep curated brand
+illustration separate from actual seller photos, verified identity and
+job evidence. Reserve meaningful badge copy for corresponding source
+data. Omit unsupported availability, price ranges, ratings or operation
+promises in sparse states. Apply catalog/admin flags to promotional
+placement and paid features.</li>
+<li><strong>User-facing language.</strong> Put interface strings,
+accessible labels and system notices in the existing English, Sinhala
+and Tamil dictionaries. Reuse <code>src/i18n/format.ts</code> formatting
+helpers where they fit. Confirm how localized dates, LKR and numbers
+appear in summaries, alerts, statements and native UI. Demo copy is
+English and reviewable as design content.</li>
+</ul>
+<h2 id="decisions-to-close">Decisions to close</h2>
+<p>These are product decisions or handoff discrepancies to resolve
+before approving production UI. Existing server behavior needs to stay
+authoritative during implementation.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Topic</th>
+<th>Decision owner and output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Packages and listing lifecycle</td>
+<td>Product and marketplace ops confirm current package names,
+optionality and draft/review/pause states. The gallery shows Basic,
+Standard and Premium; the pilot uses the Standard package. Publish the
+literal fields, validation and user-facing price guide.</td>
+</tr>
+<tr class="even">
+<td>Payments, deadlines and refunds</td>
+<td>Product, finance and engineering confirm the displayed timeout
+calculation, refund due versus sent states and transaction reference
+rules. Obtain PayHere acceptance, settlement and refund operating
+details. Look up actual cancellation results from the booking rules for
+each branch.</td>
+</tr>
+<tr class="odd">
+<td>Seller verification and payout</td>
+<td>Trust ops and finance confirm reasons, document retry, bank-name
+matching, hold and dispute handling, outgoing references, transfer
+failure and the person responsible for follow-up. Confirm the existing
+minimum and schedule with operations before promising an exact payout
+date in UI.</td>
+</tr>
+<tr class="even">
+<td>Boost specs and availability</td>
+<td>Marketplace ops confirm allowed plan durations, amount and actual
+placement. The demo's budget control illustrates interaction. The
+published plan uses 7- or 14-day boosts with admin pricing and an
+activation switch.</td>
+</tr>
+<tr class="odd">
+<td>Company billing</td>
+<td>Product and finance confirm the rollout UI shows paid company
+bookings and monthly statements. Approve a distinct future
+credit-invoice design only when credit billing terms and support are
+agreed.</td>
+</tr>
+<tr class="even">
+<td>Safety and copy</td>
+<td>Support, legal and design approve controls for reports, disputed
+work, PIN recovery, privacy, cancellations and any safety promises. Use
+only verified product protections in public copy.</td>
+</tr>
+<tr class="odd">
+<td>Design and locales</td>
+<td>Design approves theme tokens, typography pairing, Figma or
+equivalent library ownership, and revised artwork. Native Sinhala and
+Tamil reviewers approve critical labels and localized error content with
+screenshots.</td>
+</tr>
+</tbody>
+</table></div>
+<p><a
+href="https://github.com/HusniYakoob/Sewa/blob/main/docs/PRODUCTION_PLAN.md">Production
+plan and built rules</a> · <a
+href="https://github.com/HusniYakoob/Sewa/blob/main/docs/SETUP_STEPS.md">Booking
+and payment setup</a></p>
+<h2 id="qa-and-approvals">QA and approvals</h2>
+<ul>
+<li><strong>Engineering</strong> runs the repo's lint and production
+build and verifies deployed staging routes with the relevant account
+roles. Add integration coverage where routes now share a new state
+mapper or money display and existing checks miss the risk. Use staging
+test payment instruments, synthetic identity records and a reviewed
+payout fixture.</li>
+<li><strong>Design and QA</strong> review phone viewports around 320,
+390 and 430 px, tablet, and desktop. Check 200% text zoom, keyboard-only
+navigation, VoiceOver and TalkBack for core flows, portal focus and
+return, floating bars with the keyboard open, safe-area inset handling,
+contrast and reduced motion in both themes. Check empty, error, loading,
+long localized strings and image fallback variants.</li>
+<li><strong>Product and local language reviewers</strong> accept the
+unassisted buyer and seller scripts. Make sure participants can explain
+the price, recognize when a booking is accepted, know which PIN to use,
+and tell when and why money is held. Have users review the essential
+copy in English, Sinhala and Tamil.</li>
+<li><strong>Trust and finance ops</strong> run a verification decision,
+dispute and refund, and payout batch through the staging views. Compare
+the amount and reference on each buyer, seller and operator record.
+Escalate any mismatch in a user-facing payment or state before
+launch.</li>
+<li><strong>Release owner</strong> keeps a record of owner, staging
+evidence, remaining issue, decision and date. Advance after product,
+design, engineering and operations accept the pilot journeys and the
+agreed legal, payments, translation and support requirements are ready.
+Keep later experiments behind existing switches while pilot feedback is
+reviewed.</li>
+</ul>
+<p>The standalone demo was checked against its own fixtures. Production
+roles, data integrity, live integrations and user testing still need
+validation in the application.</p>
+</main></body></html>

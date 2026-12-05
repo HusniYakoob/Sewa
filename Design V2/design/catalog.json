@@ -1,0 +1,653 @@
+[
+  {
+    "id": "pilot-buyer",
+    "title": "Buyer booking pilot",
+    "path": null,
+    "description": "Find a service, send a paid request and follow the booking or refund.",
+    "group": "Pilot"
+  },
+  {
+    "id": "pilot-seller",
+    "title": "Seller booking pilot",
+    "path": null,
+    "description": "Verify, publish, accept a booking and complete work using the buyer PINs.",
+    "group": "Pilot"
+  },
+  {
+    "id": "pilot-ops",
+    "title": "Operator booking pilot",
+    "path": null,
+    "description": "Review identity, handle disputes and record refunds and payouts.",
+    "group": "Pilot"
+  },
+  {
+    "id": "home",
+    "title": "Home",
+    "path": "/home",
+    "description": "Browse local services, sample promotions and featured sellers.",
+    "group": "Buyer"
+  },
+  {
+    "id": "categories",
+    "title": "Service categories",
+    "path": "/categories",
+    "description": "Explore all service types.",
+    "group": "Buyer"
+  },
+  {
+    "id": "category",
+    "title": "Category detail",
+    "path": "/categories/[slug]",
+    "description": "Read about a category and compare available services.",
+    "group": "Buyer"
+  },
+  {
+    "id": "browse",
+    "title": "Search and results",
+    "path": "/browse",
+    "description": "Search by service or seller and filter the results.",
+    "group": "Buyer"
+  },
+  {
+    "id": "service",
+    "title": "Service detail",
+    "path": "/service/[id]",
+    "description": "Review the service, scope, price and seller.",
+    "group": "Buyer"
+  },
+  {
+    "id": "provider",
+    "title": "Seller profile",
+    "path": null,
+    "description": "A public profile with the seller’s services and sample reviews.",
+    "group": "Buyer"
+  },
+  {
+    "id": "saved",
+    "title": "Saved services",
+    "path": "/saved",
+    "description": "Return to saved sellers and services.",
+    "group": "Buyer"
+  },
+  {
+    "id": "offer",
+    "title": "Campaign detail",
+    "path": null,
+    "description": "An editorial landing page for a fictional ad.",
+    "group": "Buyer"
+  },
+  {
+    "id": "book-schedule",
+    "title": "Schedule a service",
+    "path": "/book/[id]",
+    "description": "Choose a package, date and arrival time before review.",
+    "group": "Buyer"
+  },
+  {
+    "id": "book",
+    "title": "Booking review",
+    "path": "/book/[id]",
+    "description": "Set the time and address and confirm the total.",
+    "group": "Buyer"
+  },
+  {
+    "id": "pay",
+    "title": "Payment",
+    "path": "/pay/[id]",
+    "description": "Preview payment before submitting the request.",
+    "group": "Buyer"
+  },
+  {
+    "id": "payment-pending",
+    "title": "Payment confirming",
+    "path": "/booking/[id]/requested",
+    "description": "A payment has returned and is waiting on confirmation.",
+    "group": "Buyer"
+  },
+  {
+    "id": "payment-failed",
+    "title": "Payment failed",
+    "path": "/booking/[id]/requested",
+    "description": "Retry after a failed payment.",
+    "group": "Buyer"
+  },
+  {
+    "id": "requested",
+    "title": "Request sent",
+    "path": "/booking/[id]/requested",
+    "description": "Payment accepted, seller response pending.",
+    "group": "Buyer"
+  },
+  {
+    "id": "confirmed",
+    "title": "Booking confirmed",
+    "path": "/booking/[id]",
+    "description": "The seller accepted the request.",
+    "group": "Buyer"
+  },
+  {
+    "id": "arrived",
+    "title": "Seller arrived",
+    "path": "/booking/[id]",
+    "description": "Share the start PIN when ready.",
+    "group": "Buyer"
+  },
+  {
+    "id": "job",
+    "title": "Job in progress",
+    "path": "/booking/[id]",
+    "description": "Check the work before sharing the end PIN.",
+    "group": "Buyer"
+  },
+  {
+    "id": "complete",
+    "title": "Job complete",
+    "path": "/booking/[id]",
+    "description": "Review the seller and view the receipt.",
+    "group": "Buyer"
+  },
+  {
+    "id": "expired",
+    "title": "Booking expired",
+    "path": "/booking/[id]/requested",
+    "description": "The seller did not respond within 24 hours.",
+    "group": "Buyer"
+  },
+  {
+    "id": "declined",
+    "title": "Seller declined",
+    "path": "/booking/[id]",
+    "description": "Show the refund after a seller declines a paid request.",
+    "group": "Buyer"
+  },
+  {
+    "id": "cancel",
+    "title": "Cancel booking",
+    "path": "/booking/[id]",
+    "description": "Review the cancellation terms before confirming.",
+    "group": "Buyer"
+  },
+  {
+    "id": "refund",
+    "title": "Request a refund",
+    "path": "/booking/[id]",
+    "description": "Report a problem with the completed work.",
+    "group": "Buyer"
+  },
+  {
+    "id": "review",
+    "title": "Rate the service",
+    "path": "/booking/[id]",
+    "description": "Leave a rating and review.",
+    "group": "Buyer"
+  },
+  {
+    "id": "bookings",
+    "title": "Booking history",
+    "path": "/bookings",
+    "description": "See upcoming and past bookings.",
+    "group": "Buyer"
+  },
+  {
+    "id": "receipt",
+    "title": "Receipt",
+    "path": "/bookings/[id]/receipt",
+    "description": "See the paid amount and fee breakdown.",
+    "group": "Buyer"
+  },
+  {
+    "id": "reschedule",
+    "title": "Reschedule booking",
+    "path": "/bookings/[id]/reschedule",
+    "description": "Propose a different date and time.",
+    "group": "Buyer"
+  },
+  {
+    "id": "dashboard",
+    "title": "Seller dashboard",
+    "path": "/home",
+    "description": "Weekly and monthly earnings, job activity and payouts.",
+    "group": "Seller"
+  },
+  {
+    "id": "become",
+    "title": "Become a seller",
+    "path": "/become-seller",
+    "description": "See how selling on Sewa works.",
+    "group": "Seller"
+  },
+  {
+    "id": "nic",
+    "title": "Verify identity",
+    "path": "/verify-nic",
+    "description": "Preview NIC and selfie submission.",
+    "group": "Seller"
+  },
+  {
+    "id": "seller-profile",
+    "title": "Edit seller profile",
+    "path": "/seller-profile",
+    "description": "Set the public bio and service area.",
+    "group": "Seller"
+  },
+  {
+    "id": "services",
+    "title": "My services",
+    "path": "/services",
+    "description": "Manage listings and view seller requests.",
+    "group": "Seller"
+  },
+  {
+    "id": "new-service",
+    "title": "Create a service",
+    "path": "/services/new",
+    "description": "Start the ad wizard with the service title and category.",
+    "group": "Seller"
+  },
+  {
+    "id": "ad-photos",
+    "title": "Ad photos",
+    "path": "/services/new",
+    "description": "Preview or add a cover image.",
+    "group": "Seller"
+  },
+  {
+    "id": "ad-pricing",
+    "title": "Ad pricing",
+    "path": "/services/new",
+    "description": "Set prices for Basic, Standard and Premium packages.",
+    "group": "Seller"
+  },
+  {
+    "id": "ad-review",
+    "title": "Preview and publish ad",
+    "path": "/services/new",
+    "description": "Review the title, cover and pricing before publishing.",
+    "group": "Seller"
+  },
+  {
+    "id": "wallet-activity",
+    "title": "Wallet activity",
+    "path": "/earnings",
+    "description": "Review a sample ledger entry and payout status.",
+    "group": "Seller"
+  },
+  {
+    "id": "seller-request",
+    "title": "Review a request",
+    "path": "/booking/[id]",
+    "description": "See the schedule and estimated payout before responding.",
+    "group": "Seller"
+  },
+  {
+    "id": "seller-job",
+    "title": "Manage a job",
+    "path": "/booking/[id]",
+    "description": "Mark arrival and enter the buyer’s PINs.",
+    "group": "Seller"
+  },
+  {
+    "id": "earnings",
+    "title": "Earnings",
+    "path": "/earnings",
+    "description": "View pending, available and paid earnings.",
+    "group": "Seller"
+  },
+  {
+    "id": "bank",
+    "title": "Bank account",
+    "path": "/earnings/bank",
+    "description": "Preview the payout account form.",
+    "group": "Seller"
+  },
+  {
+    "id": "boost",
+    "title": "Boost a listing",
+    "path": "/boost/[serviceId]",
+    "description": "Preview placement and boost options.",
+    "group": "Seller"
+  },
+  {
+    "id": "boost-pay",
+    "title": "Boost checkout",
+    "path": "/boost/pay/[boostId]",
+    "description": "Review the cost for sponsored placement.",
+    "group": "Seller"
+  },
+  {
+    "id": "plans",
+    "title": "Seller plans",
+    "path": "/plans",
+    "description": "Compare the available plans.",
+    "group": "Seller"
+  },
+  {
+    "id": "plan-pay",
+    "title": "Plan checkout",
+    "path": "/plans/checkout/[purchaseId]",
+    "description": "Review the sample Pro subscription.",
+    "group": "Seller"
+  },
+  {
+    "id": "account",
+    "title": "Account",
+    "path": "/account",
+    "description": "Manage account, role, and support.",
+    "group": "Account & support"
+  },
+  {
+    "id": "edit-account",
+    "title": "Edit account",
+    "path": "/account/edit",
+    "description": "Change display name and email.",
+    "group": "Account & support"
+  },
+  {
+    "id": "delete-account",
+    "title": "Delete account",
+    "path": "/account/delete",
+    "description": "Review and confirm a sample deletion.",
+    "group": "Account & support"
+  },
+  {
+    "id": "chats",
+    "title": "Messages",
+    "path": "/chats",
+    "description": "See booking conversation threads.",
+    "group": "Account & support"
+  },
+  {
+    "id": "chat",
+    "title": "Conversation",
+    "path": "/chats/[id]",
+    "description": "Send a sample booking message.",
+    "group": "Account & support"
+  },
+  {
+    "id": "chat-options",
+    "title": "Chat options",
+    "path": "/chats/[id]/options",
+    "description": "Mute or report a conversation.",
+    "group": "Account & support"
+  },
+  {
+    "id": "notifications-inbox",
+    "title": "Notification inbox",
+    "path": "/notifications",
+    "description": "Booking updates, wallet notices and links to the related work.",
+    "group": "Account & support"
+  },
+  {
+    "id": "settings",
+    "title": "Settings",
+    "path": "/settings",
+    "description": "Find language, security and notification preferences.",
+    "group": "Account & support"
+  },
+  {
+    "id": "notification-settings",
+    "title": "Notification preferences",
+    "path": "/settings",
+    "description": "Choose booking, message and promotion alerts.",
+    "group": "Account & support"
+  },
+  {
+    "id": "language",
+    "title": "Language",
+    "path": "/settings/language",
+    "description": "Preview the language preference selector.",
+    "group": "Account & support"
+  },
+  {
+    "id": "password",
+    "title": "Change password",
+    "path": "/settings/password",
+    "description": "Preview password controls.",
+    "group": "Account & support"
+  },
+  {
+    "id": "help",
+    "title": "Help centre",
+    "path": "/help",
+    "description": "Find common booking and payment answers.",
+    "group": "Account & support"
+  },
+  {
+    "id": "report",
+    "title": "Report an issue",
+    "path": "/help/report",
+    "description": "Send a sample support report.",
+    "group": "Account & support"
+  },
+  {
+    "id": "report-sent",
+    "title": "Report sent",
+    "path": "/help/report/sent",
+    "description": "Review the support confirmation.",
+    "group": "Account & support"
+  },
+  {
+    "id": "splash",
+    "title": "App splash",
+    "path": null,
+    "description": "The opening state before the welcome screen.",
+    "group": "Sign-in & onboarding"
+  },
+  {
+    "id": "landing",
+    "title": "Landing",
+    "path": "/",
+    "description": "The public entry to Sewa.",
+    "group": "Sign-in & onboarding"
+  },
+  {
+    "id": "welcome",
+    "title": "Welcome",
+    "path": "/welcome",
+    "description": "Choose how to get started.",
+    "group": "Sign-in & onboarding"
+  },
+  {
+    "id": "login",
+    "title": "Sign in",
+    "path": "/login",
+    "description": "Preview the email sign-in form.",
+    "group": "Sign-in & onboarding"
+  },
+  {
+    "id": "signup",
+    "title": "Create an account",
+    "path": "/signup",
+    "description": "Preview account registration.",
+    "group": "Sign-in & onboarding"
+  },
+  {
+    "id": "phone",
+    "title": "Phone number",
+    "path": "/phone",
+    "description": "Enter a sample Sri Lankan mobile number.",
+    "group": "Sign-in & onboarding"
+  },
+  {
+    "id": "verify-phone",
+    "title": "Verify phone",
+    "path": "/verify-phone",
+    "description": "Enter a six-digit demo code.",
+    "group": "Sign-in & onboarding"
+  },
+  {
+    "id": "choose-role",
+    "title": "Choose a role",
+    "path": "/choose-role",
+    "description": "Choose between buying and selling services.",
+    "group": "Sign-in & onboarding"
+  },
+  {
+    "id": "notifications",
+    "title": "Notification permission",
+    "path": "/notifications-permission",
+    "description": "Preview the permission prompt.",
+    "group": "Sign-in & onboarding"
+  },
+  {
+    "id": "forgot",
+    "title": "Forgot password",
+    "path": "/forgot-password",
+    "description": "Preview the password reset request.",
+    "group": "Sign-in & onboarding"
+  },
+  {
+    "id": "forgot-sent",
+    "title": "Reset email sent",
+    "path": "/forgot-password/sent",
+    "description": "See the reset email confirmation.",
+    "group": "Sign-in & onboarding"
+  },
+  {
+    "id": "reset",
+    "title": "Reset password",
+    "path": "/reset-password",
+    "description": "Preview the reset form.",
+    "group": "Sign-in & onboarding"
+  },
+  {
+    "id": "company",
+    "title": "Company account",
+    "path": "/company",
+    "description": "Manage company services, the team and billing.",
+    "group": "Company"
+  },
+  {
+    "id": "company-team",
+    "title": "Company team",
+    "path": null,
+    "description": "Preview team members and invitations.",
+    "group": "Company"
+  },
+  {
+    "id": "company-invoice",
+    "title": "Company statement",
+    "path": null,
+    "description": "Review a sample statement of card-paid bookings.",
+    "group": "Company"
+  },
+  {
+    "id": "admin",
+    "title": "Admin overview",
+    "path": "/admin",
+    "description": "Monitor the marketplace queues and money summary.",
+    "group": "Admin"
+  },
+  {
+    "id": "admin-nic",
+    "title": "Identity review",
+    "path": "/admin/nic",
+    "description": "Review sample identity checks.",
+    "group": "Admin"
+  },
+  {
+    "id": "admin-refunds",
+    "title": "Refund queue",
+    "path": "/admin/refunds",
+    "description": "Review a sample refund or dispute.",
+    "group": "Admin"
+  },
+  {
+    "id": "admin-payouts",
+    "title": "Payout runs",
+    "path": "/admin/payouts",
+    "description": "Review available and previous batches.",
+    "group": "Admin"
+  },
+  {
+    "id": "admin-run",
+    "title": "Payout run detail",
+    "path": "/admin/payouts/[runId]",
+    "description": "Review the providers in a sample batch.",
+    "group": "Admin"
+  },
+  {
+    "id": "admin-sellers",
+    "title": "Sellers",
+    "path": "/admin/sellers",
+    "description": "Review seller status and reports.",
+    "group": "Admin"
+  },
+  {
+    "id": "admin-companies",
+    "title": "Companies",
+    "path": "/admin/companies",
+    "description": "Review company account applications.",
+    "group": "Admin"
+  },
+  {
+    "id": "admin-prices",
+    "title": "Price guidance",
+    "path": "/admin/prices",
+    "description": "Adjust example category price bands.",
+    "group": "Admin"
+  },
+  {
+    "id": "admin-boosts",
+    "title": "Boosts",
+    "path": "/admin/boosts",
+    "description": "Check paid listing placement.",
+    "group": "Admin"
+  },
+  {
+    "id": "admin-settings",
+    "title": "Marketplace switches",
+    "path": "/admin/settings",
+    "description": "Preview feature switches using demo state.",
+    "group": "Admin"
+  },
+  {
+    "id": "admin-audit",
+    "title": "Audit log",
+    "path": "/admin/audit",
+    "description": "Read example admin events.",
+    "group": "Admin"
+  },
+  {
+    "id": "guide",
+    "title": "Brand and UI library",
+    "path": "/style-guide",
+    "description": "Explore the visual rules and try reusable components.",
+    "group": "Design"
+  },
+  {
+    "id": "patterns",
+    "title": "Components and states",
+    "path": null,
+    "description": "Try floating navigation, cards, fields, badges and system states.",
+    "group": "Design"
+  },
+  {
+    "id": "overlays",
+    "title": "Sheets, modals and motion",
+    "path": null,
+    "description": "Open overlays, trigger feedback and replay motion.",
+    "group": "Design"
+  },
+  {
+    "id": "icons",
+    "title": "Icon library",
+    "path": null,
+    "description": "Search and inspect the line icon set.",
+    "group": "Design"
+  },
+  {
+    "id": "coverage",
+    "title": "Screen coverage",
+    "path": null,
+    "description": "See the repo routes and additional UI states included in the prototype.",
+    "group": "Design"
+  },
+  {
+    "id": "handoff",
+    "title": "Development handover",
+    "path": null,
+    "description": "Download the reviewed prototype, assets and development specifications.",
+    "group": "Design"
+  }
+]

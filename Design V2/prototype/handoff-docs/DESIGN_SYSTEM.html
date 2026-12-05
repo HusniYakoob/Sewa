@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sewa design system handoff · Sewa</title><link rel="stylesheet" href="docs.css"></head>
+<body><nav class="doc-nav" aria-label="Handover"><a href="../index.html#handoff">Development handover</a><a href="SCREEN_INVENTORY.html">Screen inventory</a><a href="REFERENCE.html">Screen captures</a></nav><main class="doc-body"><h1 id="sewa-design-system-handoff">Sewa design system handoff</h1>
+<p>This guide defines design intent and component behavior for Sewa's
+marketplace. The HTML reference includes live component demonstrations,
+sample data and two appearance modes. The packaged tokens and icons
+provide implementation inputs and require integration into the current
+app's semantic styles and accessible controls.</p>
+<h2 id="open-the-working-examples">Open the working examples</h2>
+<p>Open <code>prototype/index.html</code> from the development handoff
+and select <strong>Design</strong> in the catalog, or append a route
+below. If local file execution is restricted by your browser, serve the
+extracted archive root and open <code>/prototype/#handoff</code>. The
+separate offline download contains a standalone HTML file.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Route</th>
+<th>Use it to review</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>#handoff</code></td>
+<td>Pilot walkthrough and developer handoff entry</td>
+</tr>
+<tr class="even">
+<td><code>#guide</code></td>
+<td>Foundations, palette, appearance, type, spacing and artwork</td>
+</tr>
+<tr class="odd">
+<td><code>#patterns</code></td>
+<td>Buttons, chips, fields, switches, listing cards, navigation, payment
+and loading/empty states</td>
+</tr>
+<tr class="even">
+<td><code>#overlays</code></td>
+<td>Quick view and filters, confirmation dialog, success/error/info,
+reduced motion and confetti</td>
+</tr>
+<tr class="odd">
+<td><code>#icons</code></td>
+<td>Searchable line icons and SVG inspection</td>
+</tr>
+<tr class="even">
+<td><code>#coverage</code></td>
+<td>Existing application routes and prototype variants</td>
+</tr>
+</tbody>
+</table></div>
+<p>The archive uses <code>docs/</code> for handoff notes,
+<code>design/</code> for token and icon exports, <code>prototype/</code>
+for the implementation reference, and <code>reference/screens/</code>
+for screenshots. Inspect actual UI and interaction in the running demo,
+including responsive and theme variants.</p>
+<h2 id="foundations">Foundations</h2>
+<h3 id="color-and-appearance">Color and appearance</h3>
+<p>Use neutral surfaces to make the next action and the subject of an
+illustration easy to find. Reserve the moss accent for high-value
+highlights such as the selected package or indicative available balance.
+Use semantic status colors for a defined meaning and include text or an
+icon with each color cue.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>Light</th>
+<th>Dark</th>
+<th>Prototype reference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Primary text and action</td>
+<td><code>#161814</code></td>
+<td><code>#F2F3EF</code></td>
+<td><code>--ink</code></td>
+</tr>
+<tr class="even">
+<td>Secondary text</td>
+<td><code>#52594F</code></td>
+<td><code>#B8C0B4</code></td>
+<td><code>--muted</code></td>
+</tr>
+<tr class="odd">
+<td>Card and dialog surface</td>
+<td><code>#FFFFFF</code></td>
+<td><code>#1B1E1A</code></td>
+<td><code>--paper</code></td>
+</tr>
+<tr class="even">
+<td>Muted surface</td>
+<td><code>#F2F3EF</code></td>
+<td><code>#242823</code></td>
+<td><code>--surface</code></td>
+</tr>
+<tr class="odd">
+<td>Page canvas</td>
+<td><code>#F3F4EF</code></td>
+<td><code>#141713</code></td>
+<td><code>--canvas</code></td>
+</tr>
+<tr class="even">
+<td>Moss highlight and its ink</td>
+<td><code>#DDEA9F</code> / <code>#25311B</code></td>
+<td><code>#DDEA9F</code> / <code>#25311B</code></td>
+<td><code>--brand</code>, <code>--brand-ink</code></td>
+</tr>
+<tr class="odd">
+<td>Success</td>
+<td><code>#176342</code> on <code>#E8F4E8</code></td>
+<td><code>#A2E3B7</code> on <code>#22382A</code></td>
+<td><code>--success-ink</code>, <code>--success-bg</code></td>
+</tr>
+<tr class="even">
+<td>Info</td>
+<td><code>#2C4E82</code> on <code>#EBF1FD</code></td>
+<td><code>#B6D2FF</code> on <code>#253348</code></td>
+<td><code>--info-ink</code>, <code>--info-bg</code></td>
+</tr>
+<tr class="odd">
+<td>Warning</td>
+<td><code>#795019</code> on <code>#FFF0D6</code></td>
+<td><code>#F6C274</code> on <code>#3B3023</code></td>
+<td><code>--warning-ink</code>, <code>--warning-bg</code></td>
+</tr>
+<tr class="even">
+<td>Error and danger</td>
+<td><code>#9B302E</code> on <code>#FBECE8</code></td>
+<td><code>#FFA9A2</code> on <code>#432B27</code></td>
+<td><code>--error-ink</code>, <code>--error-bg</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Use the exported token values and app implementation to verify text,
+icons, focus and separation on actual surfaces. The existing app uses
+Tailwind semantic slots and a <code>.dark</code> class, so port by role.
+For example, <code>--canvas</code> maps to app background,
+<code>--paper</code> to app surface, and <code>--ink</code> to app
+foreground. Map the prototype's neutral primary action to a paired
+action and foreground token and its moss highlight to the app's accent.
+The prototype's use of <code>--brand</code> for moss and
+<code>--muted</code> for secondary text differs from current app usage.
+Migrate generic brand and muted classes with their original intent
+visible in each component. Apply semantic foreground and background as a
+pair. The listed solid text combinations compute to at least 6.3:1.
+Check actual component contrast, keyboard focus, borders, illustration
+overlays and interaction states separately. Keep Light, Dark and System
+in the existing theme provider. <a
+href="https://github.com/HusniYakoob/Sewa/blob/main/src/app/globals.css">Application
+stylesheet</a> · <a
+href="https://github.com/HusniYakoob/Sewa/blob/main/src/components/theme-provider.tsx">Theme
+provider</a></p>
+<h3 id="type-layout-and-touch">Type, layout and touch</h3>
+<ul>
+<li>The prototype uses Manrope and includes the font license. The repo
+uses Schibsted Grotesk with Noto Sans Sinhala and Noto Sans Tamil.
+Design should approve the Latin font before changing production assets.
+Test native script line height, wrapping and mixed-script numbers
+without applying Latin letter spacing to Sinhala or Tamil.</li>
+<li>The reference typography uses approximately 31–42 px headlines, 25
+px sections, 17 px card titles, and 14 px body copy. Treat these as
+visual starting values. Increase small metadata where the content is
+necessary for booking, money or identity. Use consistent currency
+grouping and a numeral style that stays aligned in price and ledger
+rows.</li>
+<li>Start with 8, 16, 24 and 32 px spacing. Use closer spacing for a
+heading and its metadata, then use larger gaps between cards or steps.
+Reference containers use about 8–14 px small/control corners, 12–16 px
+card corners and 20–25 px floating/overlay corners. Reuse semantic
+radius and elevation rather than styling individual routes by hand.</li>
+<li>Use 44 px minimum targets for primary touch controls, including
+icon-only save and close buttons. Preserve a visible focus indication on
+both themes. Reserve safe-area and bottom-dock space around forms and
+controls. Let long localized buttons wrap or reflow instead of hiding a
+price, status or primary action.</li>
+</ul>
+<h3 id="wordmark-icons-and-illustration">Wordmark, icons and
+illustration</h3>
+<ul>
+<li>Use the Sewa wordmark and mark in the brand guide for layout review.
+Keep logo and icons accessible with existing app patterns. Establish
+approved lockups, clear space, minimum size and external usage before
+publishing permanent brand assets.</li>
+<li>Use one consistent line icon family and size on a screen. Map
+exported icon names to the app's existing Material Symbols wrapper or
+adopt the provided set as a library after design approval. Use text
+labels for navigation, status and risk. Mark decorative icons hidden
+from accessibility tools. Provide an accessible name for each icon-only
+control. <a
+href="https://github.com/HusniYakoob/Sewa/blob/main/src/components/ui/icon.tsx">Existing
+icon primitive</a></li>
+<li>Keep the earlier editorial scenes, protagonists and story beats.
+Rebalance background color and contrast to make the person, tool or
+service action read first. Lower competing background saturation and
+value contrast, reduce detail around the subject, and use a clear edge
+and selective accent near the focal point. Test the edit at marketplace
+card, category thumbnail and wide hero crops. Keep the face, working
+hands and tool legible at their intended size. Review the image in both
+appearance modes.</li>
+<li>Use illustrations for category and campaign storytelling. Use
+genuine, authorized photos for production seller identities and work.
+Keep artwork, avatar and evidence assets in their appropriate contexts.
+Check the reference media identities and crops before moving any asset
+into a production repository.</li>
+</ul>
+<h2 id="components-and-states">Components and states</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Pattern</th>
+<th>Design and interaction specification</th>
+<th>App integration point</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Buttons and links</td>
+<td>Use a clearly named primary action, quieter secondary or outline,
+and a distinct destructive style. Cover focus, hover, press, pending and
+disabled. Preserve the label or a descriptive pending label during
+submit. Use links for destinations and buttons for actions.</td>
+<td>Shared <code>ui/button.tsx</code>, existing Next links and form
+actions</td>
+</tr>
+<tr class="even">
+<td>Fields, switches and selectors</td>
+<td>Keep persistent label, helper text, inline error and correct input
+type. Bind errors to fields and preserve entered values where possible.
+Mark on/off state on switches. Prefer radio semantics for exclusive
+package selection and checked/pressed semantics for toggles.</td>
+<td><code>ui/input.tsx</code>, <code>ui/password-input.tsx</code>,
+shared form patterns and localization</td>
+</tr>
+<tr class="odd">
+<td>Mobile bottom navigation</td>
+<td>Maintain buyer and seller destinations with a clearly selected tab
+and readable label. Preserve active nested routes and correct back
+navigation. Avoid keyboard and safe-area overlap. Use the desktop admin
+layout for admin.</td>
+<td><code>nav/bottom-nav.tsx</code> and authorized app shell</td>
+</tr>
+<tr class="even">
+<td>Service card, quick view and saved state</td>
+<td>Present real image or category fallback, service, provider, price,
+rating if available, and verified/sponsored disclosure. Keep card,
+quick-view and save controls individually reachable. Quick view
+preserves browsing context and links to canonical details. A failed save
+leaves a recoverable action.</td>
+<td>Browse/category/Home/service routes and
+<code>save-button.tsx</code></td>
+</tr>
+<tr class="odd">
+<td>Package and price summary</td>
+<td>Use actual package ID and inclusions. Display selected price and fee
+breakdown before payment. Keep pending payment separate from seller
+acceptance. Use the server quote wherever money changes.</td>
+<td>Service package picker, booking schedule and review,
+<code>src/lib/pricing.ts</code></td>
+</tr>
+<tr class="even">
+<td>Status, empty, loading and errors</td>
+<td>Use concise status labels and action-focused messages. Distinguish
+empty, loading, unavailable and failed. Provide retry or a route out
+where applicable. Keep money and safety failures visible inline even
+when also announced in a toast.</td>
+<td><code>ui/badge.tsx</code>, <code>ui/empty-state.tsx</code>, booking
+and payment state views</td>
+</tr>
+<tr class="odd">
+<td>Sheet and modal</td>
+<td>Use a sheet for filters, picker or quick view, and a confirmation
+dialog for a consequential choice. Give both a name, sensible initial
+focus, a close path, scroll containment and focus restoration. Verify
+Escape and safe-area behavior. Use an appropriate trigger label and keep
+long sheets navigable with the soft keyboard.</td>
+<td>Shared overlay primitive over current flows and forms</td>
+</tr>
+<tr class="even">
+<td>Notification inbox</td>
+<td>Keep unread, read and empty states visually distinct. The bell
+conveys unread state without relying on color. Titles should identify
+the event and links should take the user to the associated record or a
+useful recovery state.</td>
+<td><code>src/app/(app)/notifications/page.tsx</code>,
+<code>components/notification-bell.tsx</code>, translated
+notifications</td>
+</tr>
+<tr class="odd">
+<td>Toast and motion</td>
+<td>Use toast for short confirmation or recoverable information and keep
+essential state in the page. Announce success and info politely. Reserve
+urgent announcements for errors that require attention. Use small
+transitions and one optional celebration after confirmed completion.
+Respect reduced motion without removing content or creating a repeated
+announcement.</td>
+<td>Shared feedback and existing route transitions</td>
+</tr>
+<tr class="even">
+<td>Ledger and calendar</td>
+<td>Put available amount, next action, hold reason and payout timing
+first. Provide numeric chart labels and a readable data view for values
+and status. Keep period, currency and selected date visible. Include no
+earnings, blocked payout, dispute hold, payout failed and changed bank
+details.</td>
+<td>Seller <code>earnings/</code>, finance data and existing payout
+states</td>
+</tr>
+<tr class="odd">
+<td>Admin review and batch work</td>
+<td>Show queue filters and ownership, inspect evidence using authorized
+views, display effects before committing, and show audit results. Keep
+retry, failure and external reference entry distinct.</td>
+<td>Existing admin queues and typed confirmations</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pilot-pattern-mapping">Pilot pattern mapping</h2>
+<ul>
+<li>Start the joined walkthrough from <code>#handoff</code> as directed
+in the prototype. Use <code>pilot.js</code> for the linked view and
+control reference and <code>pilot-state.js</code> for the demo
+transition model. Use story cases from the handoff to verify the correct
+role, visible state, primary action and next actor at each step.</li>
+<li>Reuse visual patterns across buyer, seller and operator
+presentations of the same underlying booking. Keep one recognizable
+booking and payment reference throughout. Design should approve how the
+status, amount and last action read on each side.</li>
+<li>Build the production read model on current app states and server
+queries. Prototype flags, role selection and transition buttons serve
+inspection. Validate the presentation of actual expected and recovery
+states in staging before shipping.</li>
+</ul>
+<h2 id="accessibility-review">Accessibility review</h2>
+<p>Target WCAG 2.2 AA for web. Check contrast and focus in light and
+dark, legibility at 200% zoom, keyboard and screen-reader access to
+every control, clear label spelling in all scripts, and a usable path
+through overlays and the mobile dock. In addition, test card reflow,
+meaningful chart text, field errors and announced async feedback with
+long Sinhala and Tamil content. Design review can confirm interaction
+intent. QA records test evidence and exceptions against the running
+application.</p>
+</main></body></html>

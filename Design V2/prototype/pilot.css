@@ -1,0 +1,56 @@
+.catalog-filters a[data-group=Pilot]{grid-column:1/-1;font-weight:800}
+.catalog-foot{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding-block:7px}
+.catalog-foot>a{min-height:34px;grid-column:1;line-height:1.2}
+.catalog-foot #catalog-theme{grid-column:2;grid-row:1/3;align-self:center}
+.stage-content:has(.pilot-shell){grid-template-columns:minmax(0,1fr)}
+.pilot-shell{grid-column:1/-1;max-width:100%}
+.pilot-shell .app-body{min-height:0}
+.pilot-header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:3px 0 15px}
+.pilot-header h1{margin:3px 0 0}
+.pilot-header .kicker{color:var(--muted)}
+.pilot-reset{position:relative}
+.pilot-reset summary{font-size:12px;cursor:pointer;padding:10px;background:var(--surface);border-radius:7px;white-space:nowrap}
+.pilot-reset[open] .actions{position:absolute;top:calc(100% + 5px);right:0;min-width:202px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);z-index:3}
+.pilot-reset[open] .actions .button{width:100%;min-height:40px;padding-inline:10px}
+.pilot-nav{display:flex;gap:6px;border-block:1px solid var(--line);padding:9px 0;margin-bottom:13px}
+.pilot-nav a{display:flex;align-items:center;gap:7px;padding:7px 12px;min-height:44px;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:13px}
+.pilot-nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--reverse);font-weight:800}
+.pilot-nav svg{width:16px;height:16px}
+.pilot-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:13px}
+.pilot-work,.pilot-aside{display:grid;gap:11px;align-content:start;min-width:0}
+.pilot-panel{padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--paper);min-width:0}
+.pilot-panel h2{font-size:23px;letter-spacing:-.04em;margin-bottom:9px}
+.pilot-panel p{max-width:61ch}
+.pilot-panel>.fields{margin-top:9px}
+.pilot-panel .list{margin-top:6px}
+.pilot-panel .row:last-child{border-bottom:0}
+.pilot-panel .pin{max-width:340px}
+.pilot-service{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0 13px}
+.pilot-service-art{width:100%;height:183px;object-position:54% 27%}
+.pilot-service>div{padding:11px}
+.pilot-service p{font-size:12px;color:var(--muted);margin:7px 0}
+.pilot-service>div>strong{font-size:17px}
+.pilot-service>div>strong small{font-size:10px;color:var(--muted)}
+.pilot-slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pilot-slots .button{font-size:12px}
+.pilot-disclosure{border-top:1px solid var(--line);padding-top:8px;margin-top:13px}
+.pilot-disclosure summary{min-height:36px;padding:6px 0;font-size:13px}
+.pilot-disclosure .fields{margin-top:7px}
+.pilot-events{list-style:none;margin:0;padding:0}
+.pilot-events li{position:relative;padding:8px 0 9px 14px;border-bottom:1px solid var(--line);font-size:12px}
+.pilot-events li:before{content:"";position:absolute;top:13px;left:1px;width:6px;height:6px;border-radius:99px;background:var(--paid)}
+.pilot-events li:last-child{border-bottom:0}
+.pilot-events small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.pilot-warning{padding:7px 11px;background:var(--error-bg);border-radius:7px;margin-bottom:9px}
+.money-line{font-size:22px;font-weight:800;letter-spacing:-.025em;margin:8px 0}
+.handoff-intro{padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.handoff-intro p{margin:7px 0 9px;color:var(--muted);font-size:12px}
+.handoff-docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px}
+.handoff-doc{display:flex;gap:9px;align-items:center;padding:9px 10px;border-radius:9px;border:1px solid var(--line);min-height:64px}
+.handoff-doc:hover{background:var(--surface)}
+.handoff-doc>span:nth-child(2){flex:1}
+.handoff-doc small{display:block;color:var(--muted);font-size:11px}
+.handoff-doc svg{width:17px;height:17px}
+.hero img{object-position:68% 50%}
+@media(max-width:1020px){.pilot-layout{grid-template-columns:1fr}}
+@media(max-width:690px){.handoff-docs{grid-template-columns:1fr}}

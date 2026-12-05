@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sewa journey states and acceptance criteria · Sewa</title><link rel="stylesheet" href="docs.css"></head>
+<body><nav class="doc-nav" aria-label="Handover"><a href="../index.html#handoff">Development handover</a><a href="SCREEN_INVENTORY.html">Screen inventory</a><a href="REFERENCE.html">Screen captures</a></nav><main class="doc-body"><h1 id="sewa-journey-states-and-acceptance-criteria">Sewa journey states
+and acceptance criteria</h1>
+<p>Use the shared pilot to walk one local booking across
+<code>#pilot-buyer</code>, <code>#pilot-seller</code> and
+<code>#pilot-ops</code>. Each view has its own actions and projects the
+same booking, payment, refund and seller ledger. Its controls simulate
+actions that real users, PayHere, a scheduled job or Sewa staff perform
+in production.</p>
+<p>The existing gallery gives examples for the remaining screens. Use
+the <a href="SCREEN_INVENTORY.html">screen inventory</a> for route
+coverage and the acceptance criteria below for production readiness.</p>
+<h2 id="shared-pilot-walkthroughs">Shared pilot walkthroughs</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>Walk across the three views</th>
+<th>Expected outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Complete a booking</td>
+<td>Buyer schedules and pays. Seller accepts, arrives and verifies the
+two PINs. Operator advances the hold and records the payout.</td>
+<td>The same booking is complete for both parties. The seller balance
+moves from held to available, then to paid after a recorded
+transfer.</td>
+</tr>
+<tr class="even">
+<td>Decline, expire or withdraw</td>
+<td>Start with a paid request. Decline it as seller, simulate the cutoff
+as operator, or withdraw as buyer.</td>
+<td>The booking closes for the specific reason. The refund appears as
+owed until the operator records the send. The buyer sees the original
+method and correct amount.</td>
+</tr>
+<tr class="odd">
+<td>Propose another time</td>
+<td>Buyer proposes a new time on a confirmed booking. Seller decides on
+the proposal.</td>
+<td>The original appointment stays confirmed during review. The accepted
+case uses the new slot. The declined case preserves the original.</td>
+</tr>
+<tr class="even">
+<td>Open a dispute</td>
+<td>Complete a job, then submit a dispute as buyer. Operator records an
+approval or rejection.</td>
+<td>The amount and decision agree across roles. The seller stays held
+while the case is open. A refund approval creates an amount owed, and a
+separate send action records the transfer.</td>
+</tr>
+<tr class="odd">
+<td>Cancel after acceptance</td>
+<td>Select an eligible cancellation timing or arrived state, then review
+and confirm.</td>
+<td>The UI explains the retained fee and refund before confirmation.
+Once cancelled, both roles see the same booking outcome.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reset the sample case before starting a separate scenario. Keep the
+same browser session when you move between roles.</p>
+<h2 id="state-model">State model</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Record</th>
+<th>Source and meaning</th>
+<th>UX rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Booking</td>
+<td>Server status for the service commitment, plus <code>paid_at</code>
+and <code>request_expires_at</code></td>
+<td>A pending unpaid record differs from a paid request awaiting a
+seller. Payment success alone does not confirm the appointment.</td>
+</tr>
+<tr class="even">
+<td>Payment</td>
+<td>Provider result associated with the booking and original charge</td>
+<td>A browser return, timeout or missing callback has an uncertain
+result. Check the existing attempt before offering payment again.</td>
+</tr>
+<tr class="odd">
+<td>Refund</td>
+<td>Own record with type, amount, decision, payment reference and send
+status</td>
+<td>Show amount and the next action that remains. Approved, sent and
+credited to the buyer are distinct moments.</td>
+</tr>
+<tr class="even">
+<td>Reschedule proposal</td>
+<td>Proposed date, time and note stored alongside the existing
+booking</td>
+<td>Preserve the confirmed appointment until an authorised seller
+accepts a proposal. Seller response and proposal expiry require
+production confirmation.</td>
+</tr>
+<tr class="odd">
+<td>Seller balance</td>
+<td>Ledger entries, availability timestamp and withdrawal or batch
+status</td>
+<td>Show estimated net before service, then held, available, queued and
+paid as separate labels where evidence supports them.</td>
+</tr>
+<tr class="even">
+<td>Notification</td>
+<td>Own unread state and link to a record</td>
+<td>Copy describes the event when it happened. Opening it reads the
+current record and uses the viewer’s current permissions.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use existing source statuses as implementation inputs. The UI state
+names below express what users need to know. Derive expiry from the
+close reason and dates when using the current booking status type.</p>
+<h2 id="seller-setup-and-service-discovery">Seller setup and service
+discovery</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>State</th>
+<th>Owner and available action</th>
+<th>Conditions and copy intent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Seller setup incomplete</td>
+<td>Seller submits identity details and can return to the setup
+checklist</td>
+<td>Explain what is collected and why. Use only sample identity
+information in the prototype. Confirm document requirements and
+publishing rules with policy and engineering.</td>
+</tr>
+<tr class="even">
+<td>Identity submitted</td>
+<td>Operator reviews the permitted evidence and approves or rejects with
+a reason</td>
+<td>“Verification under review.” Prevent duplicate submissions from
+creating two active reviews. Keep uploaded identity material and
+rejection details restricted to authorised views.</td>
+</tr>
+<tr class="odd">
+<td>Approved, rejected or resubmission</td>
+<td>Approved seller continues to a listing. Rejected seller sees the
+reason and next step if eligible to resubmit</td>
+<td>Keep identity review, listing approval and payout account
+verification separate. Show what is actionable when one of them blocks
+progress.</td>
+</tr>
+<tr class="even">
+<td>Service discovery</td>
+<td>Buyer sets service area, compares seller facts, checks times and
+selects package</td>
+<td>Align search results to service coverage. Show scope, duration,
+price unit, package inclusions, ratings and next available time. Label
+fixture ads as examples and sponsored placements as sponsored.</td>
+</tr>
+<tr class="odd">
+<td>No match or no time</td>
+<td>Buyer changes area, category, date or chosen listing</td>
+<td>Differentiate service unavailable in the area, no open slot,
+filtered-out results and connection failure. Preserve the buyer’s
+context.</td>
+</tr>
+<tr class="even">
+<td>Schedule and review</td>
+<td>Buyer confirms the job address, time and package price</td>
+<td>Confirm slot eligibility on the server before committing a charge.
+Keep package, quantity, time zone, service amount, fee and total
+consistent throughout checkout. Give a recovery option if quote or slot
+changed.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="from-checkout-to-job-completion">From checkout to job
+completion</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>UI state</th>
+<th>Owner and eligible next action</th>
+<th>Condition and user-facing label</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Checkout ready</td>
+<td>Buyer reviews and starts the payment</td>
+<td>The package, date and address are valid. “Pay LKR {total}.” Explain
+that the seller still needs to accept.</td>
+</tr>
+<tr class="even">
+<td>Payment pending or uncertain</td>
+<td>System verifies the current attempt. Buyer can check status, leave
+and return or contact support</td>
+<td>“Checking your payment.” Keep one booking reference and avoid
+encouraging a second payment while the outcome is uncertain. This is
+separate from the seller response state.</td>
+</tr>
+<tr class="odd">
+<td>Payment failed or cancelled</td>
+<td>Buyer retries from the same review or abandons</td>
+<td>Only label failure when the provider result confirms it. Retain the
+package, time and address. If a charge later appears on a closed
+request, route to late-payment recovery and a full refund.</td>
+</tr>
+<tr class="even">
+<td>Paid request awaiting seller</td>
+<td>Seller accepts or declines. Buyer may withdraw</td>
+<td>“Payment received. Waiting for {seller}.” Show the server cutoff as
+the earlier of 24 hours after payment and the scheduled start. Sellers
+receive the request only after confirmed payment.</td>
+</tr>
+<tr class="odd">
+<td>Accepted or appointment confirmed</td>
+<td>Buyer and seller prepare for the same scheduled slot and can use
+eligible contact options</td>
+<td>“Booking confirmed for {date, time}.” Show the location and relevant
+job context within the booking’s access rules. Keep buyer verification
+PINs out of operator and notification copy.</td>
+</tr>
+<tr class="even">
+<td>Reschedule proposed</td>
+<td>Buyer makes a proposal where the current route allows it. Seller
+accepts or declines in the proposed pilot behavior</td>
+<td>“New time proposed. Your current time is still {original}.” The repo
+stores a proposal and its dedicated page permits accepted bookings.
+Verify who may decide, expiry, slot validation and notification behavior
+before wiring the simulated response.</td>
+</tr>
+<tr class="odd">
+<td>Seller arrived</td>
+<td>Seller marks arrival. Buyer starts only when willing to proceed</td>
+<td>“Your seller has arrived.” Show the start PIN with instructions to
+share it in person. Use the arrived cancellation rules. Keep reschedule
+out of arrived and in-progress actions.</td>
+</tr>
+<tr class="even">
+<td>In progress</td>
+<td>Buyer checks the work and decides when to share the end PIN. Seller
+enters it</td>
+<td>“Job in progress.” Keep the two PINs distinct, allow retry on a
+wrong code, and show support options when work cannot proceed. Prompt
+the buyer to check the work before sharing the end PIN.</td>
+</tr>
+<tr class="odd">
+<td>Completed</td>
+<td>Seller submits a valid end PIN. Buyer can see the receipt, eligible
+review and any dispute deadline</td>
+<td>“Job complete.” Show the booking and completion time. Earnings enter
+the seller’s hold at completion. A completed job does not imply a paid
+bank payout.</td>
+</tr>
+<tr class="even">
+<td>Declined</td>
+<td>Seller declines a paid request before acceptance. Buyer can track
+the refund and choose another seller</td>
+<td>“Seller declined. A full refund is due.” Remove the request from the
+actionable seller queue.</td>
+</tr>
+<tr class="odd">
+<td>Expired</td>
+<td>Scheduled system work closes a request once the server cutoff
+passes. Buyer sees next steps</td>
+<td>“The request expired. A full refund is due” for a paid request. If
+no payment succeeded, show closure and a route back to booking. A later
+captured payment follows the separate refund recovery path.</td>
+</tr>
+<tr class="even">
+<td>Withdrawn before acceptance</td>
+<td>Buyer withdraws an unanswered paid request</td>
+<td>Display the full refund owed and where to see its progress. Keep the
+outcome distinct from declining and expiry.</td>
+</tr>
+<tr class="odd">
+<td>Cancelled after acceptance or arrival</td>
+<td>Buyer or seller confirms a cancellation with the correct policy for
+role and time</td>
+<td>Show the estimated refund and fee before committing. Then show the
+cancelled job and live refund state. Once service is in progress, offer
+help for a service issue under the current rules.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The PayHere webhook sets the deadline using server time and creates
+an approved full refund if payment arrives after a booking closes. The
+reviewed webhook returns early on non-success notifications and
+separately logs chargebacks. Confirm where a definitive payment failure,
+cancellation or retry decision comes from before promoting the simulated
+failure screen. The repo’s dedicated reschedule route requires an
+accepted booking, while its submission action checks pending or accepted
+and records a proposal. Treat the route/action mismatch and seller
+response as integration questions. <a
+href="https://github.com/HusniYakoob/Sewa/blob/283e90052b2dfd73bf7ff80923bf20c475789069/src/app/api/payments/payhere/webhook/route.ts">Payment
+webhook</a> · <a
+href="https://github.com/HusniYakoob/Sewa/blob/283e90052b2dfd73bf7ff80923bf20c475789069/src/app/%28app%29/bookings/%5Bid%5D/reschedule/page.tsx">Reschedule
+page</a> · <a
+href="https://github.com/HusniYakoob/Sewa/blob/283e90052b2dfd73bf7ff80923bf20c475789069/src/app/%28app%29/bookings/%5Bid%5D/reschedule/actions.ts">Reschedule
+action</a></p>
+<h2 id="cancellation-amounts">Cancellation amounts</h2>
+<p>Use the server-authorised amount. The examples use a service subtotal
+of LKR 4,800, service fee of LKR 240 and original charge of LKR
+5,040.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Case</th>
+<th>Current code</th>
+<th style="text-align: right;">Estimated refund on the example
+charge</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Buyer withdraws before seller accepts, or seller declines or
+cancels</td>
+<td>Full refund of successful charge</td>
+<td style="text-align: right;">LKR 5,040.00</td>
+</tr>
+<tr class="even">
+<td>Buyer cancels an accepted booking at least 24 hours before start,
+before arrival</td>
+<td>0% retained</td>
+<td style="text-align: right;">LKR 5,040.00</td>
+</tr>
+<tr class="odd">
+<td>Buyer cancels an accepted booking from 2 hours inclusive to under 24
+hours, before arrival</td>
+<td>25% retained</td>
+<td style="text-align: right;">LKR 3,780.00</td>
+</tr>
+<tr class="even">
+<td>Buyer cancels less than 2 hours before the start or after
+arrival</td>
+<td>50% retained</td>
+<td style="text-align: right;">LKR 2,520.00</td>
+</tr>
+</tbody>
+</table></div>
+<p>Current pricing computes amounts to two decimals. The production plan
+still calls the precise cancellation rates a decision to confirm. Align
+the policy, translations and tests with product and support before
+release. Seller late-cancellation earnings follow their server-recorded
+share of the retained fee. <a
+href="https://github.com/HusniYakoob/Sewa/blob/283e90052b2dfd73bf7ff80923bf20c475789069/src/lib/pricing.ts">Pricing
+rules</a> · <a
+href="https://github.com/HusniYakoob/Sewa/blob/283e90052b2dfd73bf7ff80923bf20c475789069/src/app/%28app%29/booking/%5Bid%5D/booking-actions.ts">Cancellation
+action</a> · <a
+href="https://github.com/HusniYakoob/Sewa/blob/283e90052b2dfd73bf7ff80923bf20c475789069/docs/PRODUCTION_PLAN.md">Production
+plan</a></p>
+<h2 id="disputes-refund-progress-and-payout">Disputes, refund progress
+and payout</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>UI state</th>
+<th>Owner and action</th>
+<th>Conditions and copy intent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Earnings held</td>
+<td>Seller sees expected net and the hold end. Buyer may request a
+refund while eligible</td>
+<td>Hold starts at completion and lasts 72 hours. “Available after
+{date, time}, subject to any dispute.” Show separate payout timing.</td>
+</tr>
+<tr class="even">
+<td>Dispute under review</td>
+<td>Buyer submits reason and explanation. Operator reviews. Seller can
+see the hold and the case status they may access</td>
+<td>A qualifying request is linked to the booking and payment. Preserve
+the record and avoid duplicate requests. Show a case reference and next
+step. Evidence UX and response time require policy confirmation.</td>
+</tr>
+<tr class="odd">
+<td>No refund approved</td>
+<td>Operator records decision and an internal reason</td>
+<td>Close the dispute. Show the buyer the published decision and any
+applicable support path. Seller earnings follow their ordinary release
+rules.</td>
+</tr>
+<tr class="even">
+<td>Full or partial refund approved and owed</td>
+<td>Operator decides amount and records a reason, or a policy rule
+approves the refund automatically</td>
+<td>“Refund approved” or “Refund due.” Give the exact LKR amount and
+original method. Seller ledger exposes any adjustment separately. Refund
+owed and money sent remain separate.</td>
+</tr>
+<tr class="odd">
+<td>Refund in process</td>
+<td>Operator sends the approved amount using PayHere</td>
+<td>Show the expected next update according to the agreed support
+policy. Preserve the PayHere reference for reconciliation. Avoid
+promising buyer bank timing without evidence.</td>
+</tr>
+<tr class="even">
+<td>Refund sent</td>
+<td>Operator records a valid PayHere reference once the refund has been
+sent</td>
+<td>The repo marks the refund record completed. Buyer copy can say
+“Refund sent to your original payment method” with amount and send time.
+Account credit may take longer.</td>
+</tr>
+<tr class="odd">
+<td>Earnings available</td>
+<td>Hold elapsed with no unresolved dispute and funds satisfy ledger
+rules</td>
+<td>“Available for payout.” Show balance, payout-account eligibility and
+next eligible batch. Keep it separate from pending earnings or a
+completed transfer.</td>
+</tr>
+<tr class="even">
+<td>Payout queued or bank file prepared</td>
+<td>Operator reviews an eligible batch and verifies totals before using
+the authorised bank workflow</td>
+<td>Payout-run state is separate from a confirmed bank transfer. Minimum
+payout in current pricing is LKR 1,000. The plan schedules payouts on
+Mondays and Thursdays.</td>
+</tr>
+<tr class="odd">
+<td>Payout paid</td>
+<td>Operator marks the bank transfer with a valid reference, then audit
+and seller history reflect it</td>
+<td>“Paid” means the payout has been confirmed by the authorised
+operator. Include amount, date and reference.</td>
+</tr>
+<tr class="even">
+<td>Payout failed or unresolved</td>
+<td>Operator reviews the failure and agrees the next release or retry
+with Finance</td>
+<td>Show affected entries, masked bank details where permitted, and the
+safe next action. Seller copy explains how to verify or update the
+payout account without losing the original ledger history.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The repo records a dispute as pending, a decision to refund as
+approved, and a separate send confirmation with a PayHere reference. A
+partial approved refund withdraws the proportional seller share. For
+example, LKR 2,520 of a LKR 5,040 charge is half the original charge, so
+an original net of LKR 4,320 has a LKR 2,160 adjustment. Confirm
+evidence, communication and account credit timing separately. <a
+href="https://github.com/HusniYakoob/Sewa/blob/283e90052b2dfd73bf7ff80923bf20c475789069/src/app/admin/actions.ts">Refund
+and payout actions</a> · <a
+href="https://github.com/HusniYakoob/Sewa/blob/283e90052b2dfd73bf7ff80923bf20c475789069/src/app/admin/refunds/page.tsx">Refund
+queue</a> · <a
+href="https://github.com/HusniYakoob/Sewa/blob/283e90052b2dfd73bf7ff80923bf20c475789069/supabase/migrations/0013_operations.sql">Operations
+migration</a></p>
+<h2 id="walkthrough-and-release-acceptance">Walkthrough and release
+acceptance</h2>
+<p>The shared pilot targets sample scenarios and role handoffs. The
+following production criteria are test instructions for staging. Cases
+outside the pilot remain design and integration work.</p>
+<h3 id="buyer">Buyer</h3>
+<ul>
+<li>Select an area and compare two valid options in the same category.
+Verify an unavailable time or changed price preserves the rest of the
+booking, identifies what changed and offers a valid next action.</li>
+<li>Choose a package, enter an address and review. Verify the same
+quoted amount, service fee, total, seller, address and time on checkout,
+history and receipt.</li>
+<li>Return from a pending payment, refresh, then follow a success or
+failure outcome. Verify the same booking survives and that reopening
+checkout cannot duplicate the charge or the seller request. Simulate
+late success after closure and verify the refund path.</li>
+<li>See a pending request with its exact cutoff. Repeat with a booking
+less than 24 hours away. Make sure seller view and notification show the
+same shorter cutoff. Switch to seller, decline or let it expire, then
+return to buyer and verify the reason, amount, original method, status
+and next step. “Sent” appears only after an authorised send update.</li>
+<li>Create a reschedule proposal from an eligible booking. The confirmed
+date persists while the proposal is pending and after rejection. The
+appointment changes only after an authorised acceptance and valid slot
+check. Accepting this does not reopen checkout unless product policy
+explicitly requires it.</li>
+<li>Verify the two PINs in sequence and report a job issue. Confirm one
+review and one eligible dispute per booking. After the dispute window,
+show a clear support option without promising eligibility.</li>
+</ul>
+<h3 id="seller">Seller</h3>
+<ul>
+<li>From identity submission and a rejected case, verify the visible
+status and retry path. Sensitive documents and payout account numbers
+remain restricted to authorised staff and owner views.</li>
+<li>Verify an unpaid request is absent from the active queue. After
+payment succeeds, the job appears once with response cutoff, schedule,
+scope, estimated net and clear accept and decline actions. When the
+cutoff passes, accepting is unavailable even from a previously open
+tab.</li>
+<li>Mark arrival, then test wrong and valid start PINs and a repeated
+end PIN submission. A wrong code leaves the job state intact. A valid
+end PIN creates one completion and one held earning. The seller sees
+release time and what to do if a dispute opens.</li>
+<li>Verify that the wallet statement, calendar entry and job agree on
+amount and state. Check the 72-hour boundary, the minimum eligibility
+threshold, an open dispute and a partial adjustment. Paid status comes
+from a confirmed payout reference.</li>
+</ul>
+<h3 id="operator-and-support">Operator and support</h3>
+<ul>
+<li>Find one case by booking reference. Match the buyer’s charge and
+refund records and the seller’s ledger. Staff can see why an action is
+available and who owns the next step.</li>
+<li>Test denial of a refund, full approval and partial approval. The
+adjustment uses an amount no greater than the original charge. A refund
+decision and a PayHere send each create a separate durable record with
+actor, timestamp and link to the case. A repeated submit does not credit
+or claw back twice.</li>
+<li>Open a payout batch, verify eligibility and totals, enter the
+transfer reference and confirm the seller’s view. Simulate a failed line
+and verify that paid lines retain their status and failed ones have a
+separate safe follow-up path.</li>
+<li>Cross-check the inbox and linked records for request, acceptance,
+expiry, arrival, dispute, refund sent and payout. A stale deep link
+resolves to the current state or a permission-safe recovery message.
+Notification delivery failure leaves durable booking state intact.</li>
+</ul>
+<h3 id="across-all-roles">Across all roles</h3>
+<ul>
+<li>Keep one booking reference and timestamps consistent across role
+switching, history, deep links and refresh. Another account cannot read
+the booking, private media or staff-only case notes.</li>
+<li>Check English, Sinhala and Tamil copy and date/price formatting on a
+narrow phone, with text scaling. Repeat the core task with keyboard,
+screen reader, light and dark themes, reduced motion, interrupted
+connection and delayed server response.</li>
+<li>Before the pilot uses real money, confirm PayHere capture and
+settlement behavior, refund handling and timings, Finance ownership, the
+cancellation bands, support escalation and evidence handling. Run
+provider-sandbox and reconciliation tests on the existing app. The
+standalone pilot uses sample money and identities.</li>
+</ul>
+<p><a
+href="https://github.com/HusniYakoob/Sewa/blob/283e90052b2dfd73bf7ff80923bf20c475789069/src/app/%28app%29/notifications/page.tsx">Notification
+inbox</a> · <a
+href="https://github.com/HusniYakoob/Sewa/blob/283e90052b2dfd73bf7ff80923bf20c475789069/supabase/migrations/0014_notifications.sql">Notification
+rules</a> · <a
+href="https://github.com/HusniYakoob/Sewa/blob/283e90052b2dfd73bf7ff80923bf20c475789069/src/lib/supabase/types.ts">Database
+state types</a></p>
+</main></body></html>

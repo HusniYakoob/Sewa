@@ -1,0 +1,143 @@
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { readFileSync } = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+
+const appRoot = process.argv[2] || process.cwd();
+const base = process.env.SEWA_TEST_URL || 'http://127.0.0.1:3000/';
+const catalog = readFileSync(path.join(appRoot,'catalog.js'),'utf8');
+const entries = vm.runInNewContext(catalog + '\nObject.values(screens)');
+require(path.join(appRoot,'pilot-state.js'));
+const rules = globalThis.SewaPilot;
+const advance = (session,...steps) => steps.reduce((current,args) => rules.reduce(current,...args),session);
+const paid = slot => advance(rules.fixture(),['buyer','select',{slot}],['buyer','pay'],['buyer','payment-ok']);
+assert.equal(paid('morning').deadline,rules.SLOTS.morning);
+assert.equal(paid('tomorrow').deadline,rules.fixture().now+86400000);
+assert.throws(() => rules.reduce(paid('morning'),'buyer','accept'));
+const accepted = slot => advance(paid(slot),['seller','accept']);
+assert.equal(rules.cancelQuote(accepted('tomorrow')).fee,0);
+assert.equal(rules.cancelQuote(accepted('morning')).fee,1260);
+assert.equal(rules.cancelQuote(advance(accepted('morning'),['ops','advance-late'])).fee,2520);
+assert.equal(rules.cancelQuote(advance(accepted('morning'),['seller','arrive'])).fee,2520);
+assert.equal(advance(accepted('morning'),['buyer','reschedule']).slot,rules.SLOTS.morning);
+assert.equal(advance(accepted('morning'),['buyer','reschedule'],['seller','reschedule-decline']).slot,rules.SLOTS.morning);
+assert.equal(advance(accepted('morning'),['buyer','reschedule'],['seller','reschedule-accept']).slot,rules.SLOTS.tomorrow);
+assert.equal(advance(paid('morning'),['ops','expire']).refundAmount,5040);
+assert.equal(advance(paid('morning'),['seller','decline']).refundAmount,5040);
+assert.equal(advance(paid('morning'),['buyer','cancel']).refundAmount,5040);
+const disputed = advance(accepted('morning'),['seller','arrive'],['seller','start',{pin:'428607'}],['seller','finish',{pin:'795126'}],['buyer','dispute',{reason:'Sample issue'}]);
+assert.throws(() => rules.reduce(disputed,'ops','release'));
+assert.equal(advance(disputed,['ops','decision',{amount:5040,note:'Full'}]).sellerNet,0);
+assert.equal(advance(disputed,['ops','decision',{amount:0,note:'Rejected'}]).refund,'rejected');
+
+(async () => {
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
+  const page = await browser.newPage({viewport:{width:1440,height:980},colorScheme:'light'});
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('response',response=>{if(response.status()>=400) errors.push(response.status() + ' ' + response.url());});
+  page.setDefaultTimeout(5000);
+  const main = page.locator('main');
+  const show = async id => {
+    await page.goto(base + '#' + id);
+    await page.waitForFunction(title=>document.title===title + ' · Sewa prototype',entries.find(entry=>entry.id===id).title);
+  };
+  const role = (name) => main.getByRole('navigation',{name:'Pilot roles'}).getByRole('link',{name,exact:true}).click();
+  const button = (name) => main.getByRole('button',{name}).click();
+  const reset = async name => {
+    await main.getByText('Reset demo',{exact:true}).click();
+    await button(name);
+  };
+  await show('pilot-buyer');
+  await reset('Start with seller setup');
+  await main.getByRole('heading',{name:'Seller workspace'}).waitFor();
+  await button('Submit sample identity check');
+  await role('Operator');
+  await button('Request resubmission');
+  await role('Seller');
+  await main.getByText('Resubmission needed').waitFor();
+  await button('Submit sample identity check');
+  await role('Operator');
+  await button('Approve identity');
+  await role('Seller');
+  await button('Publish sample listing');
+  await role('Buyer');
+  await button('Colombo 07');
+  await main.getByText('No sample sellers in Colombo 07').waitFor();
+  await main.getByLabel('Service area').getByRole('button',{name:'Colombo 05',exact:true}).click();
+  await button(/Dec 12, 10:00 AM/);
+  await button('Pay LKR 5,040');
+  await button('Simulate failed payment');
+  await button('Retry payment');
+  await button('Simulate confirmed payment');
+  await role('Seller');
+  await button('Accept booking');
+  await role('Buyer');
+  await button(/Request .*Dec 13/);
+  await main.getByText('Change requested').waitFor();
+  await role('Seller');
+  await button('Keep original time');
+  await button('Mark arrived');
+  await main.getByLabel('Start PIN').fill('000000');
+  await button('Verify start PIN');
+  await main.getByRole('alert').waitFor();
+  await role('Buyer');
+  await main.getByText('PIN 4 2 8 6 0 7').waitFor({state:'attached'});
+  await role('Seller');
+  await main.getByLabel('Start PIN').fill('428607');
+  await button('Verify start PIN');
+  await main.getByLabel('End PIN').fill('795126');
+  await button('Verify end PIN');
+  await role('Operator');
+  await button('Advance to hold release');
+  await button('Add to payout batch');
+  await button('Confirm transfer paid');
+  await role('Seller');
+  await main.getByText('Bank reference DEMO-BANK-1042').waitFor();
+  await reset('Start fresh booking');
+  await button(/Dec 12, 10:00 AM/);
+  await button('Pay LKR 5,040');
+  await button('Simulate confirmed payment');
+  await role('Seller');
+  await button('Accept booking');
+  await button('Mark arrived');
+  await main.getByLabel('Start PIN').fill('428607');
+  await button('Verify start PIN');
+  await main.getByLabel('End PIN').fill('795126');
+  await button('Verify end PIN');
+  await role('Buyer');
+  await main.getByText('Report a problem',{exact:true}).click();
+  await main.getByLabel('Describe the issue').fill('Sample issue with a missed room');
+  await button('Open dispute');
+  await role('Operator');
+  assert.equal(await main.getByRole('button',{name:'Advance to hold release'}).count(),0);
+  await main.getByLabel('Decision note').fill('Demo partial refund for missed room.');
+  await button('Record decision');
+  await role('Buyer');
+  await main.getByText(/LKR 1,200 is due/).waitFor();
+  await role('Operator');
+  await button('Mark refund sent');
+  await role('Buyer');
+  await main.getByText(/PayHere reference DEMO-PH-1042/).waitFor();
+  await page.reload();
+  await main.getByText(/PayHere reference DEMO-PH-1042/).waitFor();
+  for (const mode of ['light','dark']) {
+    await page.emulateMedia({colorScheme:mode});
+    for (const entry of entries) {
+      await show(entry.id);
+      assert.equal(await main.locator('h1').count(),1,entry.id + ' ' + mode);
+      await main.locator('img').evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
+    }
+  }
+  for (const width of [320,390,768,1440]) {
+    await page.setViewportSize({width,height:900});
+    for (const route of ['pilot-buyer','pilot-seller','pilot-ops','handoff','home','service','guide','notifications-inbox']) {
+      await show(route);
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),'Overflow: ' + route + ' at ' + width);
+    }
+  }
+  assert.deepEqual(errors,[]);
+  await browser.close();
+  console.log(entries.length + ' views rendered and decoded in both themes; tested role permissions, onboarding, payment failure, reschedule, PIN validation, payout, partial refund, and four viewport widths.');
+})().catch(error=>{console.error(error);process.exit(1);});

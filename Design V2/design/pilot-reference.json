@@ -1,0 +1,37 @@
+[
+  {
+    "id": "pilot-review",
+    "title": "Buyer · Review payment",
+    "route": "pilot-buyer"
+  },
+  {
+    "id": "pilot-seller-request",
+    "title": "Seller · Respond to paid request",
+    "route": "pilot-seller"
+  },
+  {
+    "id": "pilot-arrival-pin",
+    "title": "Buyer · Share the start PIN",
+    "route": "pilot-buyer"
+  },
+  {
+    "id": "pilot-disputed",
+    "title": "Operator · Decide a dispute",
+    "route": "pilot-ops"
+  },
+  {
+    "id": "pilot-refund-owed",
+    "title": "Operator · Refund owed",
+    "route": "pilot-ops"
+  },
+  {
+    "id": "pilot-refund-sent",
+    "title": "Buyer · Refund sent",
+    "route": "pilot-buyer"
+  },
+  {
+    "id": "pilot-paid",
+    "title": "Seller · Payout paid",
+    "route": "pilot-seller"
+  }
+]

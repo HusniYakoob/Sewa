@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Sewa — App prototype</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="pilot.css">
+<script src="catalog.js" defer></script>
+<script src="app.js" defer></script>
+<script src="studio.js" defer></script>
+<script src="pilot-state.js" defer></script>
+<script src="pilot.js" defer></script>
+<script>window.SEWA_PACKAGED=true</script>
+</head>
+<body>
+<a class="skip" href="#screen">Skip to app screen</a>
+<aside id="catalog" aria-label="Screen library"></aside>
+<div class="stage">
+  <header class="stage-head"><div id="breadcrumb"></div><div class="stage-actions"><div id="stage-theme"></div><span class="demo"><i></i> Demo data</span></div></header>
+  <div class="stage-content">
+    <main id="screen" class="shell" tabindex="-1" aria-label="App screen"></main>
+    <aside id="journey" aria-label="Related screens"></aside>
+  </div>
+</div>
+<dialog id="modal" aria-labelledby="modal-title"></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="celebration" aria-hidden="true"></div>
+</body>
+</html>
