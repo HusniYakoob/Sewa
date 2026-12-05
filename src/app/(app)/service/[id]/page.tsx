@@ -28,7 +28,6 @@ const INCLUDED = [
   "Vetted, NIC-verified providers",
   "Payment held safely until you confirm",
   "Free cancellation up to 24h before",
-  "Covered by the Sewa Guarantee",
 ];
 
 export default async function ServiceDetailPage({

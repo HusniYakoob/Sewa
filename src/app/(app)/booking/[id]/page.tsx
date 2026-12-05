@@ -93,7 +93,7 @@ export default async function BookingPage({
     }
 
     const seller = await getCurrentSellerProfile();
-    let planLabel = "Starter plan · 12.5%";
+    let planLabel = "Starter plan · 10%";
     if (seller?.plan_id) {
       const { data: plan } = await supabase
         .from("plans")
@@ -101,7 +101,7 @@ export default async function BookingPage({
         .eq("id", seller.plan_id)
         .maybeSingle();
       if (plan) {
-        planLabel = `${plan.name} plan · ${(Number(plan.commission_rate) * 100 + 2.5).toFixed(1)}%`;
+        planLabel = `${plan.name} plan · ${Number((Number(plan.commission_rate) * 100).toFixed(1))}%`;
       }
     }
 

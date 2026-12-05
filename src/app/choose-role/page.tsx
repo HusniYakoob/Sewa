@@ -95,8 +95,7 @@ export default function ChooseRolePage() {
         <div className="mt-5 flex items-start gap-2.5 px-1">
           <Icon name="shield" filled className="mt-0.5 text-[17px] text-brand-text" />
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Pros complete a quick NIC verification. Every booking is covered by the{" "}
-            <b className="text-foreground">Sewa Guarantee</b>.
+            Pros complete a quick NIC verification, and every payment is held safely until the job is done.
           </p>
         </div>
       </div>

@@ -2,8 +2,9 @@
  * Sewa fee model — the single source of truth for money math.
  * Locked decisions:
  *   Buyer pays  +5% service fee on top of the listing price.
- *   Seller pays -12.5% (10% platform commission + 2.5% to cover PayHere).
- *   ~2% of the listing price is set aside into the Sewa Guarantee reserve.
+ *   Seller pays -10% platform commission (per seller; Pro and loyalty rates lower it).
+ *   Sewa pays the PayHere fee out of its share.
+ *   No Guarantee reserve at launch (docs/PRODUCTION_PLAN.md): the reserve stays 0.
  * The 10% commission is per-seller (Pro/loyalty tiers lower it later); the
  * 2.5% gateway share and the 5% buyer fee are fixed.
  * All amounts are LKR, rounded to 2 decimals.
@@ -11,8 +12,8 @@
 
 export const BUYER_FEE_RATE = 0.05;
 export const DEFAULT_COMMISSION_RATE = 0.1; // platform commission, per-seller
-export const GATEWAY_RATE = 0.025; // PayHere share, passed to the seller
-export const GUARANTEE_RESERVE_RATE = 0.02;
+export const GATEWAY_RATE = 0.025; // estimated PayHere cost, paid by Sewa
+export const GUARANTEE_RESERVE_RATE = 0; // no Guarantee at launch
 
 /** Hold window before completed earnings become withdrawable (hours). */
 export const HOLD_WINDOW_HOURS = 72;
@@ -33,7 +34,7 @@ export interface FeeBreakdown {
   serviceAmount: number; // listing price * quantity
   buyerFee: number; // 5% of serviceAmount
   totalCharged: number; // what the buyer pays
-  sellerCommission: number; // total deducted from the seller (commission + gateway)
+  sellerCommission: number; // deducted from the seller (commission only)
   sellerNet: number; // what the seller keeps
   guaranteeReserve: number; // set aside into the Guarantee pool
   gatewayFee: number; // estimated PayHere cost
@@ -51,7 +52,7 @@ export function computeFees(
 ): FeeBreakdown {
   const buyerFee = round2(serviceAmount * BUYER_FEE_RATE);
   const totalCharged = round2(serviceAmount + buyerFee);
-  const sellerCommission = round2(serviceAmount * (commissionRate + GATEWAY_RATE));
+  const sellerCommission = round2(serviceAmount * commissionRate);
   const sellerNet = round2(serviceAmount - sellerCommission);
   const guaranteeReserve = round2(serviceAmount * GUARANTEE_RESERVE_RATE);
   const gatewayFee = round2(totalCharged * GATEWAY_RATE);

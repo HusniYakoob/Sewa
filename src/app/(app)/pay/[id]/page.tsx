@@ -10,7 +10,6 @@ import { formatLKR } from "@/lib/pricing";
 const INCLUDED = [
   "Vetted, NIC-verified providers",
   "Payment held safely until you confirm",
-  "Covered by the Sewa Guarantee",
 ];
 
 export default async function PayPage({

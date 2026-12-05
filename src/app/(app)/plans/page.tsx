@@ -41,8 +41,7 @@ export default async function PlansPage() {
         <div className="mt-5 flex flex-col gap-3">
           {plans.map((p) => {
             const isCurrent = p.id === seller.plan_id;
-            const gatewayShare = 0.025;
-            const totalFee = Number(p.commission_rate) + gatewayShare;
+            const totalFee = Number(p.commission_rate);
             return (
               <form key={p.id} action={purchasePlan} className="relative">
                 <input type="hidden" name="plan_id" value={p.id} />

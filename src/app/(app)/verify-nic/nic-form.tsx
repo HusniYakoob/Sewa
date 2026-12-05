@@ -183,8 +183,7 @@ export function NicForm({ userId }: { userId: string }) {
       <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-brand-tint p-3.5">
         <Icon name="shield" filled className="mt-0.5 text-lg text-brand-text" />
         <span className="text-xs leading-relaxed">
-          Documents are encrypted end-to-end and used only for verification.{" "}
-          <b>Sewa Guarantee</b> backs every booking.
+          Your documents are stored privately, and seen only by our verification team.
         </span>
       </div>
 
