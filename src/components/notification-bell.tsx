@@ -13,16 +13,16 @@ export async function NotificationBell({ size = "md" }: { size?: "sm" | "md" }) 
     getDictionary(),
   ]);
   const unread = count ?? 0;
-  const box = size === "sm" ? "h-9 w-9" : "h-10 w-10";
+  const box = "h-11 w-11";
   return (
     <Link
       href="/notifications"
       aria-label={unread ? `${t.notify.ui.bell}, ${fill(t.notify.ui.unread, { count: unread })}` : t.notify.ui.bell}
-      className={cn("relative flex items-center justify-center rounded-full border border-border bg-surface", box)}
+      className={cn("relative flex items-center justify-center rounded-[9px] bg-surface-muted hover:bg-hover", box)}
     >
-      <Icon name="notifications" className={size === "sm" ? "text-[18px]" : "text-[19px]"} />
+      <Icon name="notifications" className="text-lg" />
       {unread ? (
-        <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-surface bg-danger px-1 text-[10px] font-extrabold leading-none text-white">
+        <span className="absolute -right-1 -top-1 flex h-[19px] min-w-[19px] items-center justify-center rounded-full border-2 border-background bg-brand px-1 text-[10px] font-extrabold leading-none text-brand-foreground">
           {unread > 9 ? "9+" : unread}
         </span>
       ) : null}

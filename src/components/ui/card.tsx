@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-/** Card — the base surface container. 16px padding per the spacing system. */
+/** Card (Design V2): white surface, hairline border, 14px corners, no shadow. */
 export function Card({
   className,
   ...props
@@ -9,7 +9,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border bg-surface p-4 shadow-[0_6px_20px_-12px_rgba(131,77,251,.18)]",
+        "rounded-xl border border-border bg-surface p-3.5",
         className,
       )}
       {...props}

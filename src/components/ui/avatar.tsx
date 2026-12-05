@@ -50,7 +50,7 @@ export function Avatar({
   return (
     <span
       className={cn(
-        "flex flex-none items-center justify-center rounded-full bg-brand-tint font-extrabold text-brand-text",
+        "flex flex-none items-center justify-center rounded-full bg-accent font-extrabold text-accent-foreground",
         SIZES[size],
         className,
       )}

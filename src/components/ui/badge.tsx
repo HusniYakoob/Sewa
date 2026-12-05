@@ -8,17 +8,17 @@ import { cn } from "@/lib/utils";
  * so meaning never relies on colour alone (accessibility).
  */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold [&_.material-symbols-rounded]:text-[0.95rem]",
+  "inline-flex items-center gap-1 rounded-[5px] px-[7px] py-[3px] text-[11px] font-extrabold leading-tight [&_.material-symbols-rounded]:text-[0.9rem]",
   {
     variants: {
       variant: {
-        neutral: "bg-surface-muted text-muted-foreground",
+        neutral: "bg-surface-muted text-foreground",
         solid: "bg-brand text-brand-foreground",
-        brand: "bg-brand-tint text-brand-text",
-        success: "bg-success/15 text-success",
-        warning: "bg-warning/15 text-warning",
-        danger: "bg-danger/15 text-danger",
-        info: "bg-brand-tint text-brand-text",
+        brand: "bg-accent text-accent-foreground",
+        success: "bg-success-bg text-success",
+        warning: "bg-warning-bg text-warning",
+        danger: "bg-danger-bg text-danger",
+        info: "bg-info-bg text-info",
       },
     },
     defaultVariants: {

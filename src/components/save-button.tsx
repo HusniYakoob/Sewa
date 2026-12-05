@@ -36,25 +36,16 @@ export function SaveButton({
         });
       }}
       className={cn(
-        "flex h-[34px] w-[34px] flex-none items-center justify-center rounded-full transition active:scale-90",
-        variant === "overlay" && "bg-white/25 backdrop-blur-sm",
-        variant === "hero" && "h-[38px] w-[38px] bg-white/85 backdrop-blur-sm dark:bg-[#26273A]/85",
-        variant === "solid" && (saved ? "bg-danger/10" : "bg-surface-muted"),
+        "flex h-11 w-11 flex-none items-center justify-center rounded-full transition active:scale-90 disabled:opacity-100",
+        variant === "solid"
+          ? "bg-surface-muted hover:bg-hover"
+          : "bg-dock text-foreground shadow-[0_3px_10px_rgb(0_0_0/0.07)] backdrop-blur-sm",
       )}
     >
       <Icon
-        name={saved ? "favorite" : "favorite_border"}
+        name="favorite"
         filled={saved}
-        className={cn(
-          "text-[18px]",
-          saved
-            ? "text-danger"
-            : variant === "overlay"
-              ? "text-white"
-              : variant === "hero"
-                ? "text-foreground"
-                : "text-muted-foreground",
-        )}
+        className={cn("text-[19px]", saved ? "text-[#b94653]" : "text-foreground")}
       />
     </button>
   );

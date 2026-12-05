@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
 import { BottomNav } from "@/components/nav/bottom-nav";
+import { TopBar } from "@/components/nav/top-bar";
 import { PageTransition } from "@/components/nav/page-transition";
 import { Icon } from "@/components/ui/icon";
 import { maintenanceMessage } from "@/lib/server/settings";
@@ -21,8 +22,8 @@ export default async function AppLayout({
   if (paused) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center px-8 text-center">
-        <Icon name="construction" className="text-5xl text-brand-text" />
-        <h1 className="mt-4 text-[22px] font-extrabold tracking-tight">{t.maintenance.title}</h1>
+        <Icon name="construction" className="text-4xl text-foreground" />
+        <h1 className="mt-4 text-[28px]">{t.maintenance.title}</h1>
         <p className="mt-2 max-w-[300px] text-sm leading-relaxed text-muted-foreground">
           {t.maintenance.body}
         </p>
@@ -31,8 +32,9 @@ export default async function AppLayout({
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <div className="mx-auto w-full max-w-md flex-1 pb-[calc(4rem+env(safe-area-inset-bottom)+1rem)]">
+    <div className="flex min-h-dvh flex-col bg-background">
+      <TopBar context={profile.active_context} />
+      <div className="mx-auto w-full max-w-md flex-1 pb-[calc(76px+max(10px,env(safe-area-inset-bottom))+20px)] sm:max-w-xl">
         <PageTransition>{children}</PageTransition>
       </div>
       <BottomNav context={profile.active_context} words={t.nav} />

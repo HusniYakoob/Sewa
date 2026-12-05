@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
 
 /**
- * Input — text/number/email field. 48px tall to match buttons and stay
- * thumb-friendly on mobile.
+ * Input (Design V2): a quiet filled field, 46px tall, that turns white with an
+ * ink border when focused.
  */
 export type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 
@@ -13,7 +13,7 @@ export function Input({ className, type = "text", ...props }: InputProps) {
     <input
       type={type}
       className={cn(
-        "h-12 w-full rounded-md border-[1.5px] border-border bg-surface px-4 text-sm font-semibold text-foreground placeholder:font-normal placeholder:text-muted-foreground transition-colors focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50",
+        "min-h-[46px] w-full rounded-lg border border-border bg-surface-muted px-3 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 aria-[invalid=true]:border-danger disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}
       {...props}

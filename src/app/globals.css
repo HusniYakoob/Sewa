@@ -4,88 +4,133 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   SEWA DESIGN TOKENS — single source of truth for the whole brand.
-   Based on the Claude Design handoff: purple #834DFB on lavender, Schibsted
-   Grotesk, rounded bold cards. App, admin, emails and marketing read from here.
+   SEWA DESIGN TOKENS (Design V2): calm neutrals, ink actions, moss highlight.
+   Source: "Design V2/design/tokens.json" and docs/DESIGN_SYSTEM.md.
 
-   RE-BRAND: change the values in `:root` (light) and `.dark` (dark).
-   --brand recolours every primary action across the product.
-
-   STATUS colours (success / warning / danger / info) are FUNCTIONAL, not brand.
+   Names keep their old roles so every screen follows automatically:
+     brand            the primary action: ink (black in light, near-white in dark)
+     brand-foreground text on a primary action
+     brand-text       links and emphasis (ink)
+     brand-tint       a quiet filled area (the muted surface)
+     accent           the moss highlight (selected package, available money)
+   New names from the handover: canvas, paper, line, border-strong, hover,
+   formula, and paired status colours (success, info, warning, danger, each
+   with a -bg for its tinted background).
    ========================================================================== */
 
 :root {
-  /* Brand */
-  --brand: #834dfb;
-  --brand-hover: #6b2fe0;
+  --ink: #161814;
+  --reverse: #ffffff;
+
+  --brand: #161814;
+  --brand-hover: #3a3d36;
   --brand-foreground: #ffffff;
-  --brand-text: #6b2fe0; /* purple text/links/icons on light surfaces */
-  --brand-tint: #ede7fe; /* soft purple fill for icon chips */
+  --brand-text: #161814;
+  --brand-tint: #f2f3ef;
 
-  /* Accent (Sewa yellow) */
-  --accent: #f0e100;
-  --accent-foreground: #1b1c2b;
+  --accent: #ddea9f;
+  --accent-foreground: #25311b;
 
-  /* Neutrals */
-  --background: #f5f3ff;
-  --foreground: #1b1c2b;
+  --background: #ffffff;
+  --canvas: #f3f4ef;
+  --foreground: #161814;
   --surface: #ffffff;
-  --surface-muted: #ede7fe;
-  --muted: #f0ecfa;
-  --muted-foreground: #6e6a7c;
-  --border: #ece9f5;
-  --ring: #834dfb;
+  --surface-muted: #f2f3ef;
+  --muted: #f2f3ef;
+  --muted-foreground: #52594f;
+  --border: #e2e5de;
+  --border-strong: #d1d7ca;
+  --hover: #e9ece4;
+  --formula: #f8f9f6;
+  --dock: rgba(255, 255, 255, 0.91);
+  --ring: #466235;
 
-  /* Functional status */
-  --success: #2fbf71;
+  --success: #176342;
+  --success-bg: #e8f4e8;
   --success-foreground: #ffffff;
-  --warning: #e0a400;
-  --warning-foreground: #1b1c2b;
-  --danger: #ef4d5b;
-  --danger-foreground: #ffffff;
-  --info: #834dfb;
+  --info: #2c4e82;
+  --info-bg: #ebf1fd;
   --info-foreground: #ffffff;
+  --warning: #795019;
+  --warning-bg: #fff0d6;
+  --warning-foreground: #ffffff;
+  --danger: #9b302e;
+  --danger-bg: #fbece8;
+  --danger-foreground: #ffffff;
 
-  --radius: 1rem; /* 16px base */
+  --paid: #48765b;
+  --available: #89a94e;
+  --pending: #c78d56;
+
+  --shadow-card: 0 5px 14px rgb(17 17 17 / 0.07);
+  --shadow-float: 0 14px 38px rgb(36 43 24 / 0.13);
+
+  --radius: 12px;
 }
 
 .dark {
-  --brand: #834dfb;
-  --brand-hover: #7a42f0;
-  --brand-foreground: #ffffff;
-  --brand-text: #b69bff; /* lighter purple for text/icons on dark surfaces */
-  --brand-tint: #302a47;
+  --ink: #f2f3ef;
+  --reverse: #151814;
 
-  --accent: #f0e100;
-  --accent-foreground: #1b1c2b;
+  --brand: #f2f3ef;
+  --brand-hover: #d9dcd3;
+  --brand-foreground: #151814;
+  --brand-text: #f2f3ef;
+  --brand-tint: #242823;
 
-  --background: #1b1c2b;
-  --foreground: #f5f3ff;
-  --surface: #26273a;
-  --surface-muted: #302a47;
-  --muted: #302a47;
-  --muted-foreground: #9a96ab;
-  --border: #34354b;
-  --ring: #b69bff;
+  --accent: #ddea9f;
+  --accent-foreground: #25311b;
 
-  --success: #34d399;
-  --success-foreground: #052e1f;
-  --warning: #fbbf24;
-  --warning-foreground: #211603;
-  --danger: #f87171;
-  --danger-foreground: #2a0a0a;
-  --info: #b69bff;
-  --info-foreground: #1b1c2b;
+  --background: #1b1e1a;
+  --canvas: #141713;
+  --foreground: #f2f3ef;
+  --surface: #1b1e1a;
+  --surface-muted: #242823;
+  --muted: #242823;
+  --muted-foreground: #b8c0b4;
+  --border: #343a31;
+  --border-strong: #495346;
+  --hover: #2c332b;
+  --formula: #20251e;
+  --dock: rgba(31, 36, 30, 0.92);
+  --ring: #ddea9f;
+
+  --success: #a2e3b7;
+  --success-bg: #22382a;
+  --success-foreground: #151814;
+  --info: #b6d2ff;
+  --info-bg: #253348;
+  --info-foreground: #151814;
+  --warning: #f6c274;
+  --warning-bg: #3b3023;
+  --warning-foreground: #151814;
+  --danger: #ffa9a2;
+  --danger-bg: #432b27;
+  --danger-foreground: #151814;
+
+  --paid: #91be9e;
+  --available: #d3e58a;
+  --pending: #f6c274;
+
+  --shadow-card: 0 5px 14px rgb(0 0 0 / 0.3);
+  --shadow-float: 0 14px 38px rgb(0 0 0 / 0.45);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-canvas: var(--canvas);
   --color-foreground: var(--foreground);
+  --color-ink: var(--ink);
+  --color-reverse: var(--reverse);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-hover: var(--hover);
+  --color-formula: var(--formula);
+  --color-dock: var(--dock);
   --color-ring: var(--ring);
 
   --color-brand: var(--brand);
@@ -97,29 +142,74 @@
   --color-accent-foreground: var(--accent-foreground);
 
   --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
   --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-info-foreground: var(--info-foreground);
   --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
   --color-warning-foreground: var(--warning-foreground);
   --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
   --color-danger-foreground: var(--danger-foreground);
-  --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
 
-  --radius-sm: calc(var(--radius) - 6px); /* 10 */
-  --radius-md: calc(var(--radius) - 2px); /* 14 */
-  --radius-lg: var(--radius); /* 16 */
-  --radius-xl: calc(var(--radius) + 4px); /* 20 */
-  --radius-2xl: calc(var(--radius) + 8px); /* 24 */
+  --color-paid: var(--paid);
+  --color-available: var(--available);
+  --color-pending: var(--pending);
 
-  --font-sans: var(--font-schibsted), var(--font-sinhala), var(--font-tamil);
-  --font-mono: var(--font-schibsted);
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+
+  --font-sans: var(--font-manrope), var(--font-sinhala), var(--font-tamil);
+  --font-mono: var(--font-manrope);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Latin headings are tight and heavy; Sinhala and Tamil keep normal spacing. */
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  line-height: 1.12;
+}
+html[lang="en"] h1,
+html[lang="en"] h2 {
+  letter-spacing: -0.05em;
+}
+html[lang="en"] h3 {
+  letter-spacing: -0.028em;
+}
+html:not([lang="en"]) h1,
+html:not([lang="en"]) h2,
+html:not([lang="en"]) h3 {
+  line-height: 1.35;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
 }
 
 /* Splash logo reveal */
@@ -218,19 +308,34 @@ body {
   }
 }
 
-/* Signature purple gradient (hero headers, balance cards). */
+/* Former purple gradient: now the moss highlight panel (balances, key totals). */
 .bg-brand-gradient {
-  background: linear-gradient(135deg, #834dfb, #6b2fe0);
+  background: var(--accent);
+  color: var(--accent-foreground);
 }
-.dark .bg-brand-gradient {
-  background: linear-gradient(135deg, #834dfb, #5b27c9);
+
+/* Shimmer for loading placeholders. */
+@keyframes sewa-shimmer {
+  to {
+    background-position: -140% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(100deg, var(--surface-muted) 20%, var(--hover) 48%, var(--surface-muted) 77%);
+  background-size: 240% 100%;
+  animation: sewa-shimmer 1.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
 }
 
 /* Material Symbols Rounded to match the design handoff. */
 .material-symbols-rounded {
   font-variation-settings:
     "FILL" 0,
-    "wght" 400,
+    "wght" 350,
     "GRAD" 0,
     "opsz" 24;
   line-height: 1;

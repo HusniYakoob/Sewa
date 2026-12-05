@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Sinhala, Noto_Sans_Tamil, Schibsted_Grotesk } from "next/font/google";
+import { Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
+import localFont from "next/font/local";
 import { getLocale } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
 import { DICTIONARIES } from "@/i18n/dictionaries";
@@ -7,11 +8,12 @@ import "material-symbols/rounded.css";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 
-// Brand typeface from the Claude Design handoff.
-const sans = Schibsted_Grotesk({
-  variable: "--font-schibsted",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+// Brand typeface (Design V2): Manrope, variable weight 400 to 800, SIL Open Font
+// License (src/app/fonts/Manrope-OFL.txt).
+const sans = localFont({
+  src: "./fonts/manrope.woff2",
+  variable: "--font-manrope",
+  weight: "400 800",
   display: "swap",
 });
 
@@ -32,7 +34,7 @@ const tamil = Noto_Sans_Tamil({
 });
 
 export const metadata: Metadata = {
-  title: "Sewa — Trusted local services in Sri Lanka",
+  title: "Sewa: Trusted Local Services in Sri Lanka",
   description:
     "Book trusted, NIC-verified local service providers across Sri Lanka. Secure payment, every job protected.",
 };
