@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { requestPasswordReset, type AuthState } from "@/app/(auth)/actions";
 import { AuthShell, AuthHeader, FieldLabel, FormError } from "@/app/(auth)/parts";
+import { HERO_COOLING } from "@/app/(auth)/heroes";
 import { Button } from "@/components/ui/button";
 import { IconInput } from "@/components/ui/input";
 import { useT } from "@/i18n/client";
@@ -15,8 +16,8 @@ export default function ForgotPasswordPage() {
   );
 
   return (
-    <AuthShell>
-      <AuthHeader backHref="/login" title={t.auth.shared.forgotPassword} subtitle={t.auth.forgot.intro} />
+    <AuthShell hero={HERO_COOLING} backHref="/login">
+      <AuthHeader title={t.auth.shared.forgotPassword} subtitle={t.auth.forgot.intro} />
 
       <form action={action} className="flex flex-col gap-3 px-5 pt-5">
         <div>

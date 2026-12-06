@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { buttonVariants } from "@/components/ui/button";
 import { AuthShell, AuthHeader, Rich } from "@/app/(auth)/parts";
+import { HERO_COOLING } from "@/app/(auth)/heroes";
 import { getDictionary } from "@/i18n/server";
 
 export default async function ResetLinkSentPage({
@@ -13,8 +14,8 @@ export default async function ResetLinkSentPage({
   const t = await getDictionary();
 
   return (
-    <AuthShell>
-      <AuthHeader backHref="/forgot-password" title={t.auth.sent.title} />
+    <AuthShell hero={HERO_COOLING} backHref="/forgot-password">
+      <AuthHeader title={t.auth.sent.title} />
 
       <div className="px-5 pt-5">
         <div className="flex items-start gap-3 rounded-xl border border-border bg-surface-muted p-3.5">

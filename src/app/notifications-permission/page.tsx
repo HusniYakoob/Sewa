@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import { AuthShell, AuthHeader } from "@/app/(auth)/parts";
+import { HERO_HOME } from "@/app/(auth)/heroes";
 import { useT } from "@/i18n/client";
 
 /**
@@ -15,7 +16,7 @@ export default function NotificationsPermissionPage() {
   const t = useT();
 
   return (
-    <AuthShell>
+    <AuthShell hero={HERO_HOME}>
       <AuthHeader title={t.auth.notify.title} />
 
       <div className="px-5 pt-5">

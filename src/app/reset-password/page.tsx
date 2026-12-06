@@ -3,6 +3,7 @@
 import { useActionState, useMemo, useState } from "react";
 import { updatePassword, type AuthState } from "@/app/(auth)/actions";
 import { AuthShell, AuthHeader, FieldLabel, FormError } from "@/app/(auth)/parts";
+import { HERO_COOLING } from "@/app/(auth)/heroes";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -41,7 +42,7 @@ export default function ResetPasswordPage() {
   const mismatch = confirm.length > 0 && password !== confirm;
 
   return (
-    <AuthShell>
+    <AuthShell hero={HERO_COOLING}>
       <AuthHeader title={t.auth.reset.title} subtitle={t.auth.reset.intro} />
 
       <form action={action} className="flex flex-col px-5 pt-5">

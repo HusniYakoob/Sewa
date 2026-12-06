@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import { AuthShell, AuthHeader, FormError, Rich } from "@/app/(auth)/parts";
+import { HERO_ELECTRICAL } from "@/app/(auth)/heroes";
 import { useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
 
@@ -76,9 +77,8 @@ function VerifyPhoneForm() {
   }
 
   return (
-    <AuthShell>
+    <AuthShell hero={HERO_ELECTRICAL} backHref="/phone">
       <AuthHeader
-        backHref="/phone"
         title={t.auth.verify.title}
         subtitle={
           <>

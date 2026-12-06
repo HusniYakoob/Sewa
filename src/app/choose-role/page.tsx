@@ -4,6 +4,7 @@ import { useFormStatus } from "react-dom";
 import { completeRoleChoice } from "../(auth)/actions";
 import { Icon } from "@/components/ui/icon";
 import { AuthShell, AuthHeader } from "@/app/(auth)/parts";
+import { HERO_HOME } from "@/app/(auth)/heroes";
 import { useT } from "@/i18n/client";
 
 /** Each row submits the form with its own role, so one tap picks and continues. */
@@ -54,9 +55,8 @@ export default function ChooseRolePage() {
   const t = useT();
 
   return (
-    <AuthShell>
+    <AuthShell hero={HERO_HOME} backHref="/verify-phone">
       <AuthHeader
-        backHref="/verify-phone"
         kicker={t.auth.role.welcome}
         title={t.auth.role.title}
         subtitle={t.auth.role.intro}
