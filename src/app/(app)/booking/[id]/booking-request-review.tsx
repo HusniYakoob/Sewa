@@ -1,9 +1,19 @@
 "use client";
 
 import { useActionState } from "react";
-import Link from "next/link";
 import { approveBookingRequest, declineBookingRequest, type JobState } from "./seller-actions";
-import { Icon } from "@/components/ui/icon";
+import { AppHeader } from "@/components/nav/app-header";
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DetailRow,
+  ErrorLine,
+  Notice,
+  Panel,
+  PriceRow,
+  PriceTotal,
+  RowList,
+} from "./booking-ui";
 import { formatLKR } from "@/lib/pricing";
 import { useT, useLocale } from "@/i18n/client";
 import { dateTag, fill } from "@/i18n/format";
@@ -56,138 +66,82 @@ export function BookingRequestReview({
   const area = location?.split(",").pop()?.trim() || location;
 
   return (
-    <div className="flex min-h-dvh flex-col px-[22px] pt-3">
-      <div className="flex items-center gap-3.5">
-        <Link
-          href="/bookings"
-          aria-label={t.common.back}
-          className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
-        >
-          <Icon name="arrow_back" />
-        </Link>
-        <p className="text-[17px] font-extrabold">{r.title}</p>
-      </div>
+    <div className="pb-24">
+      <AppHeader title={r.title} backHref="/bookings" />
 
-      <div className="mt-4.5 flex-1 overflow-y-auto">
-        <div className="rounded-2xl border-[1.5px] border-border bg-surface p-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-[46px] w-[46px] flex-none items-center justify-center rounded-full bg-[linear-gradient(135deg,#834DFB,#6B2FE0)] text-[15px] font-extrabold text-white">
-              {buyerName
-                .split(" ")
-                .map((w) => w[0])
-                .slice(0, 2)
-                .join("")}
-            </span>
-            <div className="flex-1">
-              <p className="text-[14.5px] font-extrabold">{buyerName}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+      <div className="mt-4 flex flex-col gap-[11px] px-5">
+        <Panel>
+          <div className="flex items-center gap-[11px]">
+            <Avatar name={buyerName} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-extrabold tracking-tight">{buyerName}</p>
+              <p className="text-xs text-muted-foreground">
                 {t.booking.detail.newCustomer}
                 {joinedLabel ? ` · ${fill(r.joined, { date: joinedLabel })}` : ""}
               </p>
             </div>
           </div>
-          <div className="mt-3.5 flex items-center gap-2 rounded-xl bg-brand-tint p-2.5">
-            <Icon name="lock" className="text-base text-brand-text" />
-            <span className="text-[11.5px] text-muted-foreground">
-              {r.contactLocked}
-            </span>
-          </div>
-        </div>
+          <Notice icon="lock" className="mt-3">
+            {r.contactLocked}
+          </Notice>
+        </Panel>
 
-        <p className="mb-2.5 mt-4.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
-          {r.requestedService}
-        </p>
-        <div className="rounded-2xl border-[1.5px] border-border bg-surface p-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 flex-none items-center justify-center rounded-[13px] bg-brand-tint">
-              <Icon name="cleaning_services" className="text-[22px] text-brand-text" />
-            </span>
-            <div className="flex-1">
-              <p className="text-[14.5px] font-extrabold">{serviceTitle}</p>
-              {packageName ? (
-                <p className="mt-0.5 text-xs text-muted-foreground">{fill(t.booking.form.packageLine, { name: packageName })}</p>
-              ) : null}
-            </div>
-          </div>
-          <div className="my-3.5 h-px bg-border" />
-          <div className="flex flex-col gap-2">
-            <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Icon name="calendar_month" className="text-base" />
-              {start.toLocaleDateString(tag, { weekday: "long", day: "numeric", month: "short", year: "numeric" })}
-              {" · "}
-              {fill(r.timeRange, {
+        <Panel title={r.requestedService}>
+          <RowList className="mt-2.5">
+            <DetailRow
+              icon="home_repair_service"
+              label={serviceTitle}
+              sub={packageName ? fill(t.booking.form.packageLine, { name: packageName }) : undefined}
+            />
+            <DetailRow
+              icon="calendar_month"
+              label={t.booking.ui.scheduledTime}
+              sub={`${start.toLocaleDateString(tag, { weekday: "long", day: "numeric", month: "short", year: "numeric" })} · ${fill(r.timeRange, {
                 start: start.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" }),
                 end: end.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" }),
-              })}
-            </p>
-            <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Icon name="location_on" className="text-base" />
-              {area ?? r.location} · {r.addressLater}
-            </p>
+              })}`}
+            />
+            <DetailRow
+              icon="location_on"
+              label={r.location}
+              sub={`${area ?? r.location} · ${r.addressLater}`}
+            />
+          </RowList>
+        </Panel>
+
+        <Panel title={r.youWillEarn}>
+          <div className="mt-1.5">
+            <PriceRow label={r.customerPays} value={formatLKR(totalCharged)} />
+            <PriceRow label={fill(r.sewaFee, { plan: planLabel })} value={`− ${formatLKR(sellerCommission)}`} />
+            <PriceTotal label={r.yourPayout} value={formatLKR(sellerNet)} />
           </div>
+        </Panel>
+
+        <Notice icon="info">{fill(r.paidNote, { name: buyerFirstName })}</Notice>
+
+        {approveState.error ? <ErrorLine text={approveState.error} /> : null}
+        {declineState.error ? <ErrorLine text={declineState.error} /> : null}
+
+        <div className="mt-1 flex flex-wrap gap-2">
+          <form action={approveAction} className="flex-[2]">
+            <input type="hidden" name="booking_id" value={bookingId} />
+            <Button type="submit" block disabled={approving || declining}>
+              {approving ? r.confirming : r.confirm}
+            </Button>
+          </form>
+          <form action={declineAction} className="flex-1">
+            <input type="hidden" name="booking_id" value={bookingId} />
+            <Button
+              type="submit"
+              variant="outline"
+              block
+              className="text-danger"
+              disabled={approving || declining}
+            >
+              {declining ? r.declining : r.decline}
+            </Button>
+          </form>
         </div>
-
-        <p className="mb-2.5 mt-4.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
-          {r.youWillEarn}
-        </p>
-        <div className="rounded-2xl border-[1.5px] border-border bg-surface p-4">
-          <div className="flex justify-between py-1 text-[13px]">
-            <span className="text-muted-foreground">{r.customerPays}</span>
-            <span className="font-bold">{formatLKR(totalCharged)}</span>
-          </div>
-          <div className="flex justify-between py-1 text-[13px]">
-            <span className="text-muted-foreground">{fill(r.sewaFee, { plan: planLabel })}</span>
-            <span className="font-bold text-danger">− {formatLKR(sellerCommission)}</span>
-          </div>
-          <div className="my-2.5 h-px bg-border" />
-          <div className="flex items-center justify-between">
-            <span className="text-[15px] font-extrabold">{r.yourPayout}</span>
-            <span className="text-[17px] font-extrabold text-brand-text">{formatLKR(sellerNet)}</span>
-          </div>
-        </div>
-
-        <div className="mt-4 flex items-start gap-2 rounded-2xl bg-brand-tint p-3.5">
-          <Icon name="info" filled className="mt-0.5 text-base text-brand-text" />
-          <span className="text-xs leading-relaxed">
-            {fill(r.paidNote, { name: buyerFirstName })}
-          </span>
-        </div>
-
-        {approveState.error ? (
-          <p className="mt-3 flex items-center gap-1.5 text-sm text-danger">
-            <Icon name="error" className="text-base" />
-            {approveState.error}
-          </p>
-        ) : null}
-        {declineState.error ? (
-          <p className="mt-3 flex items-center gap-1.5 text-sm text-danger">
-            <Icon name="error" className="text-base" />
-            {declineState.error}
-          </p>
-        ) : null}
-      </div>
-
-      <div className="flex gap-2.5 pb-[30px] pt-3.5">
-        <form action={declineAction} className="flex-1">
-          <input type="hidden" name="booking_id" value={bookingId} />
-          <button
-            type="submit"
-            disabled={approving || declining}
-            className="w-full rounded-2xl border-[1.5px] border-danger/30 py-4 text-[14.5px] font-extrabold text-danger disabled:opacity-60"
-          >
-            {declining ? r.declining : r.decline}
-          </button>
-        </form>
-        <form action={approveAction} className="flex-[2]">
-          <input type="hidden" name="booking_id" value={bookingId} />
-          <button
-            type="submit"
-            disabled={approving || declining}
-            className="w-full rounded-2xl bg-brand py-4 text-[14.5px] font-extrabold text-white shadow-[0_10px_26px_rgba(131,77,251,.3)] disabled:opacity-60"
-          >
-            {approving ? r.confirming : r.confirm}
-          </button>
-        </form>
       </div>
     </div>
   );

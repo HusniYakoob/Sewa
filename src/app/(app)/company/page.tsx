@@ -4,6 +4,8 @@ import { isOn } from "@/lib/server/settings";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { dateTag, fill } from "@/i18n/format";
 import { AppHeader } from "@/components/nav/app-header";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -34,16 +36,20 @@ export default async function CompanyPage({
 
   if (!company) {
     return (
-      <div className="pb-24">
-        <AppHeader title={t.account.company.title} backHref="/account" />
-        <div className="px-[22px] pt-2">
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {t.account.company.intro}
-          </p>
+      <div>
+        <AppHeader
+          title={t.account.company.title}
+          subtitle={t.account.company.intro}
+          backHref="/account"
+          backLabel={t.nav.account}
+        />
+        <div className="px-5 pt-2">
           {enabled ? (
             <CompanyApplyForm />
           ) : (
-            <p className="mt-4 text-sm font-semibold">{t.common.paused.corporate}</p>
+            <p className="mt-4 rounded-xl bg-surface-muted p-3.5 text-sm font-semibold">
+              {t.common.paused.corporate}
+            </p>
           )}
         </div>
       </div>
@@ -86,38 +92,73 @@ export default async function CompanyPage({
   const billable = bookings.filter((b) => ["accepted", "arrived", "in_progress", "completed", "disputed"].includes(b.status));
   const total = billable.reduce((t, b) => t + Number(b.total_charged), 0);
 
-  return (
-    <div className="pb-24">
-      <AppHeader title={company.name} backHref="/account" />
-      <div className="px-[22px] pt-2">
-        {company.status !== "approved" ? (
-          <p className="flex items-center gap-2 rounded-xl bg-brand-tint px-3.5 py-3 text-sm">
-            <Icon name="hourglass_top" className="text-brand-text" />
-            {company.status === "pending"
-              ? t.account.company.pending
-              : `${company.status === "suspended" ? t.account.company.suspended : t.account.company.rejected}${company.rejection_reason ? ` ${company.rejection_reason}` : ""}`}
-          </p>
-        ) : (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Icon name="verified" filled className="text-brand-text" />{" "}
-            {fill(t.account.company.active, { company: company.name })}
-          </p>
-        )}
+  const statusBadge = {
+    approved: { variant: "success", label: t.account.company.badgeApproved },
+    pending: { variant: "warning", label: t.account.company.badgePending },
+    rejected: { variant: "danger", label: t.account.company.badgeRejected },
+    suspended: { variant: "danger", label: t.account.company.badgeSuspended },
+  } as const;
+  const badge = statusBadge[company.status as keyof typeof statusBadge];
+  const monthLabel = start.toLocaleDateString(dateTag(locale), {
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Colombo",
+  });
+  const roleLabel = (role: string) =>
+    role === "owner" || role === "admin" || role === "staff" ? t.account.company[role] : role;
 
-        <h2 className="mt-6 text-[15px] font-extrabold">{t.account.company.people}</h2>
-        <ul className="mt-2 flex flex-col">
+  return (
+    <div>
+      <AppHeader title={t.account.company.title} backHref="/account" backLabel={t.nav.account} />
+      <div className="px-5 pt-4">
+        <section className="rounded-xl border border-border bg-surface p-3.5">
+          <h2 className="text-[19px]">{company.name}</h2>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+            {company.status === "approved"
+              ? fill(t.account.company.active, { company: company.name })
+              : company.status === "pending"
+                ? t.account.company.pending
+                : `${company.status === "suspended" ? t.account.company.suspended : t.account.company.rejected}${company.rejection_reason ? ` ${company.rejection_reason}` : ""}`}
+          </p>
+          {badge ? (
+            <Badge variant={badge.variant} className="mt-2.5">
+              {badge.label}
+            </Badge>
+          ) : null}
+        </section>
+
+        <div className={isAdmin ? "mt-3 grid grid-cols-2 gap-2" : "mt-3 grid grid-cols-1 gap-2"}>
+          <div className="rounded-[9px] bg-surface-muted p-3">
+            <p className="text-[11px] text-muted-foreground">{t.account.company.people}</p>
+            <p className="mt-0.5 text-[22px] font-extrabold tracking-tight">{members.length}</p>
+          </div>
+          {isAdmin ? (
+            <div className="rounded-[9px] bg-surface-muted p-3">
+              <p className="text-[11px] text-muted-foreground">{monthLabel}</p>
+              <p className="mt-0.5 text-[22px] font-extrabold tracking-tight">{formatLKR(total)}</p>
+            </div>
+          ) : null}
+        </div>
+
+        <h2 className="mt-7 text-[23px]">{t.account.company.people}</h2>
+        <ul className="mt-3 border-t border-border">
           {members.map((m) => (
-            <li key={m.user_id} className="flex items-center justify-between border-b border-border py-3 text-sm">
-              <span>
-                {nameOf.get(m.user_id) || t.account.company.member}{" "}
-                <span className="capitalize text-muted-foreground">
-                  · {m.role === "owner" || m.role === "admin" || m.role === "staff" ? t.account.company[m.role] : m.role}
+            <li key={m.user_id} className="flex min-h-[55px] items-center gap-[11px] border-b border-border py-[11px]">
+              <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                <Icon name="person" className="text-[17px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-extrabold leading-snug">
+                  {nameOf.get(m.user_id) || t.account.company.member}
                 </span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{roleLabel(m.role)}</span>
               </span>
               {isAdmin && m.role !== "owner" ? (
                 <form action={removeCompanyMember}>
                   <input type="hidden" name="user_id" value={m.user_id} />
-                  <button type="submit" className="text-xs font-extrabold text-danger">{t.account.company.remove}</button>
+                  <Button type="submit" variant="ghost" size="sm" className="min-h-11 text-danger">
+                    {t.account.company.remove}
+                  </Button>
                 </form>
               ) : null}
             </li>
@@ -127,39 +168,56 @@ export default async function CompanyPage({
 
         {isAdmin ? (
           <>
-            <div className="mt-6 flex items-center justify-between">
-              <h2 className="text-[15px] font-extrabold">{t.account.company.statement}</h2>
-              <form className="flex items-center gap-2">
+            <h2 className="mt-7 text-[23px]">{t.account.company.statement}</h2>
+            <form className="mt-3 flex items-end gap-2">
+              <div className="min-w-0 flex-1">
+                <label htmlFor="company-month" className="mb-1.5 block text-xs font-extrabold">
+                  {t.account.company.month}
+                </label>
                 <input
+                  id="company-month"
                   type="month"
                   name="month"
                   defaultValue={month}
-                  aria-label={t.account.company.month}
-                  className="h-9 rounded-lg border border-border bg-surface px-2 text-sm"
+                  className="min-h-[46px] w-full rounded-lg border border-border bg-surface-muted px-3 text-sm font-semibold text-foreground focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
                 />
-                <button type="submit" className="text-xs font-extrabold text-brand-text">{t.account.company.show}</button>
-              </form>
-            </div>
-            <ul className="mt-2 flex flex-col">
+              </div>
+              <Button type="submit" variant="secondary">
+                {t.account.company.show}
+              </Button>
+            </form>
+
+            <ul className="mt-4 border-t border-border">
               {billable.length === 0 ? (
-                <li className="py-3 text-sm text-muted-foreground">{t.account.company.noBookings}</li>
+                <li className="border-b border-border py-3.5 text-sm text-muted-foreground">
+                  {t.account.company.noBookings}
+                </li>
               ) : (
                 billable.map((b) => (
-                  <li key={b.id} className="flex justify-between gap-3 border-b border-border py-3 text-sm">
-                    <span>
-                      {formatDay(b.scheduled_at)} · {b.service?.title ?? t.account.company.service}
-                      <span className="block text-xs text-muted-foreground">
-                        {fill(t.account.company.bookedBy, { name: nameOf.get(b.buyer_id) || t.account.company.aMember })} · #SW-{b.id.slice(0, 5).toUpperCase()}
+                  <li key={b.id} className="flex min-h-[55px] items-center gap-[11px] border-b border-border py-[11px]">
+                    <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                      <Icon name="work" className="text-[17px]" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-extrabold leading-snug">
+                        {b.service?.title ?? t.account.company.service}
+                      </span>
+                      <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                        {formatDay(b.scheduled_at)} ·{" "}
+                        {fill(t.account.company.bookedBy, { name: nameOf.get(b.buyer_id) || t.account.company.aMember })} · #SW-
+                        {b.id.slice(0, 5).toUpperCase()}
                       </span>
                     </span>
-                    <span className="font-bold tabular-nums">{formatLKR(Number(b.total_charged))}</span>
+                    <span className="flex-none text-right text-xs font-extrabold tabular-nums">
+                      {formatLKR(Number(b.total_charged))}
+                    </span>
                   </li>
                 ))
               )}
             </ul>
-            <p className="mt-3 flex justify-between text-sm font-extrabold">
-              <span>{t.account.company.total}</span>
-              <span className="tabular-nums">{formatLKR(total)}</span>
+            <p className="mt-3 flex items-baseline justify-between gap-3">
+              <span className="text-[16px] font-extrabold">{t.account.company.total}</span>
+              <span className="text-[23px] font-extrabold tracking-tight tabular-nums">{formatLKR(total)}</span>
             </p>
           </>
         ) : null}

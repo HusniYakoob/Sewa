@@ -1,5 +1,20 @@
 /** Words for the booking screens. Every key in en must exist in si and ta. */
 const en = {
+  ui: {
+    scheduledTime: "Scheduled Time",
+    serviceAddress: "Service Address",
+    progress: "Booking Progress",
+    stepRequested: "Request Sent",
+    stepConfirmed: "Booking Confirmed",
+    stepArrived: "Seller Arrived",
+    stepInProgress: "Job in Progress",
+    stepComplete: "Job Complete",
+    prevMonth: "Previous Month",
+    nextMonth: "Next Month",
+    rescheduleSub: "Propose a different time",
+    receiptSub: "Payment summary and transaction ID",
+    selected: "Selected",
+  },
   form: {
     included1: "Checked providers with a verified NIC",
     included2: "Payment held safely until you confirm",
@@ -268,6 +283,21 @@ const en = {
 };
 
 const si: typeof en = {
+  ui: {
+    scheduledTime: "නියමිත වේලාව",
+    serviceAddress: "සේවා ලිපිනය",
+    progress: "වෙන්කිරීමේ ප්‍රගතිය",
+    stepRequested: "ඉල්ලීම යවා ඇත",
+    stepConfirmed: "වෙන්කිරීම තහවුරුයි",
+    stepArrived: "සේවා සපයන්නා පැමිණියා",
+    stepInProgress: "වැඩ සිදු වෙමින්",
+    stepComplete: "වැඩ අවසන්",
+    prevMonth: "පෙර මාසය",
+    nextMonth: "ඊළඟ මාසය",
+    rescheduleSub: "වෙනත් වේලාවක් යෝජනා කරන්න",
+    receiptSub: "ගෙවීම් සාරාංශය සහ ගනුදෙනු අංකය",
+    selected: "තෝරා ඇත",
+  },
   form: {
     included1: "NIC තහවුරු කළ, පරීක්ෂා කළ සේවා සපයන්නන්",
     included2: "ඔබ තහවුරු කරන තුරු ගෙවීම ආරක්ෂිතව රඳවා තබයි",
@@ -536,6 +566,21 @@ const si: typeof en = {
 };
 
 const ta: typeof en = {
+  ui: {
+    scheduledTime: "திட்டமிட்ட நேரம்",
+    serviceAddress: "சேவை முகவரி",
+    progress: "முன்பதிவு முன்னேற்றம்",
+    stepRequested: "கோரிக்கை அனுப்பப்பட்டது",
+    stepConfirmed: "முன்பதிவு உறுதிசெய்யப்பட்டது",
+    stepArrived: "சேவையாளர் வந்துவிட்டார்",
+    stepInProgress: "வேலை நடைபெறுகிறது",
+    stepComplete: "வேலை முடிந்தது",
+    prevMonth: "முந்தைய மாதம்",
+    nextMonth: "அடுத்த மாதம்",
+    rescheduleSub: "வேறு நேரத்தை முன்மொழியுங்கள்",
+    receiptSub: "கட்டண சுருக்கம் மற்றும் பரிவர்த்தனை எண்",
+    selected: "தேர்ந்தெடுக்கப்பட்டது",
+  },
   form: {
     included1: "NIC சரிபார்க்கப்பட்ட, பரிசோதிக்கப்பட்ட வழங்குநர்கள்",
     included2: "நீங்கள் உறுதிசெய்யும் வரை கட்டணம் பாதுகாப்பாக வைக்கப்படும்",

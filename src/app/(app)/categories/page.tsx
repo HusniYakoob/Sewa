@@ -1,6 +1,9 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/ui/icon";
+import { AppHeader } from "@/components/nav/app-header";
+import { categoryArt } from "@/lib/category-art";
 import { getDictionary } from "@/i18n/server";
 import { fill } from "@/i18n/format";
 
@@ -24,39 +27,51 @@ export default async function CategoriesPage() {
 
   return (
     <div>
-      <h1 className="px-[22px] pt-3 text-[28px] font-extrabold tracking-tight">{t.nav.services}</h1>
-      <div className="px-[22px] pt-3.5">
-        <div className="flex items-center gap-2.5 rounded-2xl border-[1.5px] border-border bg-surface px-4 py-3">
-          <Icon name="search" className="text-muted-foreground" />
-          <span className="text-[13.5px] text-muted-foreground">{tc.searchAll}</span>
-        </div>
-      </div>
-      <div className="px-[22px] pb-24 pt-4.5">
-        <p className="mb-3 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
-          {tc.mainCategories}
-        </p>
-        <div className="grid grid-cols-2 gap-3">
-          {categories.map((c) => (
-            <Link
-              key={c.id}
-              href={c.subcategories.length > 0 ? `/categories/${c.slug}` : `/browse?category=${c.slug}`}
-              className="flex flex-col gap-2.5 rounded-[18px] border-[1.5px] border-border bg-surface p-4 shadow-[0_6px_20px_-14px_rgba(131,77,251,.4)] transition active:scale-[.97]"
-            >
-              <span className="flex h-[46px] w-[46px] items-center justify-center rounded-2xl bg-brand-tint">
-                <Icon name={c.icon ?? "category"} filled className="text-[23px] text-brand-text" />
-              </span>
-              <div>
-                <p className="text-[13.5px] font-extrabold">{c.name}</p>
-                <p className="mt-0.5 text-[10.5px] text-muted-foreground">
+      <AppHeader title={tc.title} subtitle={tc.subtitle} backHref="/home" backLabel={t.nav.home} />
+      <div className="px-5 pb-6 pt-[18px]">
+        <Link
+          href="/browse"
+          className="mb-[18px] flex min-h-[49px] items-center gap-[9px] rounded-[9px] border border-border bg-surface-muted pl-3 pr-1 hover:bg-hover"
+        >
+          <Icon name="search" className="text-lg" />
+          <span className="flex-1 text-sm text-muted-foreground">{tc.searchAll}</span>
+          <span className="flex h-11 w-11 items-center justify-center">
+            <Icon name="arrow_forward" className="text-lg" />
+          </span>
+        </Link>
+
+        <h2 className="sr-only">{tc.mainCategories}</h2>
+        <div className="grid grid-cols-2 gap-[13px]">
+          {categories.map((c) => {
+            const art = categoryArt(c.slug, c.name);
+            return (
+              <Link
+                key={c.id}
+                href={c.subcategories.length > 0 ? `/categories/${c.slug}` : `/browse?category=${c.slug}`}
+                className="group min-w-0 rounded-[9px] text-left"
+              >
+                {art ? (
+                  <img
+                    src={art}
+                    alt=""
+                    className="mb-[7px] h-[108px] w-full rounded-lg bg-surface-muted object-cover group-hover:brightness-[.92]"
+                  />
+                ) : (
+                  <span className="mb-[7px] flex h-[108px] w-full items-center justify-center rounded-lg bg-surface-muted group-hover:bg-hover">
+                    <Icon name={c.icon ?? "category"} className="text-[30px]" />
+                  </span>
+                )}
+                <span className="block break-words text-[15px] font-extrabold leading-[1.3]">{c.name}</span>
+                <span className="block text-[11px] text-muted-foreground">
                   {c.subcategories.length > 0
                     ? c.subcategories.length === 1
                       ? tc.subOne
                       : fill(tc.subMany, { count: c.subcategories.length })
                     : tc.browseGigs}
-                </p>
-              </div>
-            </Link>
-          ))}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </div>

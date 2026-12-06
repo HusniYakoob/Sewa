@@ -1,8 +1,18 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
 import { Icon } from "@/components/ui/icon";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { AppHeader } from "@/components/nav/app-header";
+import {
+  DetailRow,
+  Notice,
+  Panel,
+  PriceRow,
+  PriceTotal,
+  RowList,
+} from "@/app/(app)/booking/[id]/booking-ui";
 import { PayForm } from "./pay-form";
 import { payhereEnv, formatAmount, generateCheckoutHash } from "@/lib/payhere";
 import { formatLKR } from "@/lib/pricing";
@@ -22,6 +32,7 @@ export default async function PayPage({
   const tag = dateTag(await getLocale());
   const f = t.booking.form;
   const p = t.booking.pay;
+  const u = t.booking.ui;
   const included = [f.included1, f.included2];
 
   const { data } = await supabase
@@ -83,164 +94,101 @@ export default async function PayPage({
     hash: generateCheckoutHash(id, amount),
   };
 
-  return (
-    <div className="flex min-h-dvh flex-col pb-24">
-      <div className="flex items-center gap-3 px-[22px] pt-3">
-        <Link
-          href="/bookings"
-          aria-label={t.common.back}
-          className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
-        >
-          <Icon name="arrow_back" />
-        </Link>
-        <span className="flex-1 text-[17px] font-extrabold">{f.reviewTitle}</span>
-        <span className="text-xs font-extrabold text-brand-text">3 / 3</span>
-      </div>
+  const sellerName = booking.seller?.profile?.full_name ?? f.sewaPro;
+  const reviews = booking.seller?.total_bookings ?? 0;
 
-      <div className="flex-1 overflow-y-auto px-[22px] pt-4">
-        <div className="rounded-[18px] border-[1.5px] border-border bg-surface p-4 shadow-[0_6px_20px_-12px_rgba(131,77,251,.4)]">
-          <div className="flex items-center gap-3">
-            <span className="flex h-[46px] w-[46px] flex-none items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#834dfb,#6b2fe0)] text-[15px] font-extrabold text-white">
-              {(booking.seller?.profile?.full_name ?? "S")
-                .split(" ")
-                .map((w) => w[0])
-                .slice(0, 2)
-                .join("")}
-            </span>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[14.5px] font-extrabold">
-                  {booking.seller?.profile?.full_name}
-                </span>
-                <Icon name="verified" filled className="text-sm text-brand-text" />
-              </div>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {booking.service?.title} · {(booking.seller?.rating ?? 0).toFixed(1)}{" "}
-                <Icon name="star" filled className="align-middle text-sm text-[#EAB308]" />{" "}
-                {(booking.seller?.total_reviews ?? 0) === 1
-                  ? p.jobsOne
-                  : fill(p.jobsMany, { count: booking.seller?.total_reviews ?? 0 })}
+  return (
+    <div className="pb-24">
+      <AppHeader title={f.reviewTitle} backHref="/bookings" />
+
+      <div className="mt-4 flex flex-col gap-[11px] px-5">
+        <Panel title={booking.service?.title ?? f.service}>
+          <div className="mt-2.5 flex items-center gap-[11px]">
+            <Avatar name={sellerName} />
+            <div className="min-w-0">
+              <p className="flex items-center gap-1.5 text-[15px] font-extrabold tracking-tight">
+                {sellerName}
+                <Icon name="verified" className="text-sm" />
+              </p>
+              <p className="text-xs text-muted-foreground">
+                <Icon name="star" filled className="inline align-[-2px] text-xs" />{" "}
+                {(booking.seller?.rating ?? 0).toFixed(1)}{" "}
+                {reviews === 1 ? p.jobsOne : fill(p.jobsMany, { count: reviews })}
               </p>
             </div>
           </div>
-          <div className="my-3 h-px bg-border" />
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2.5">
-              <Icon name="calendar_month" className="text-base text-muted-foreground" />
-              <span className="text-[12.5px]">
-                {scheduled.toLocaleDateString(tag, {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                })}{" "}
-                ·{" "}
-                {scheduled.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" })}
-              </span>
-            </div>
+          <RowList className="mt-3">
+            <DetailRow
+              icon="calendar_month"
+              label={u.scheduledTime}
+              sub={`${scheduled.toLocaleDateString(tag, {
+                weekday: "long",
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })} · ${scheduled.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" })}`}
+            />
             {booking.location ? (
-              <div className="flex items-center gap-2.5">
-                <Icon name="location_on" className="text-base text-muted-foreground" />
-                <span className="text-[12.5px]">{booking.location}</span>
-              </div>
+              <DetailRow icon="location_on" label={u.serviceAddress} sub={booking.location} />
             ) : null}
-          </div>
-        </div>
+          </RowList>
+        </Panel>
 
-        <div className="mt-3 rounded-[18px] border-[1.5px] border-border bg-surface p-4 shadow-[0_6px_20px_-12px_rgba(131,77,251,.4)]">
-          <p className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
-            {f.whatIsIncluded}
-          </p>
-          <div className="flex flex-col gap-2">
+        <Panel title={f.whatIsIncluded}>
+          <ul className="mt-2 flex flex-col gap-2">
             {included.map((item) => (
-              <div key={item} className="flex items-start gap-2">
-                <Icon name="check_circle" filled className="mt-0.5 text-base text-success" />
-                <span className="text-xs leading-snug text-muted-foreground">{item}</span>
-              </div>
+              <li key={item} className="flex items-start gap-2 text-xs leading-relaxed">
+                <Icon name="check_circle" className="mt-px flex-none text-base text-success" />
+                <span>{item}</span>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </Panel>
 
-        <div className="mt-3 rounded-[18px] border-[1.5px] border-border bg-surface p-4 shadow-[0_6px_20px_-12px_rgba(131,77,251,.4)]">
-          <Row label={p.jobAmount} value={formatLKR(booking.service_amount)} />
-          <Row label={f.serviceFee} value={formatLKR(booking.buyer_fee)} />
-          <div className="my-2.5 h-px bg-border" />
-          <div className="flex items-center justify-between">
-            <span className="text-[15px] font-extrabold">{f.total}</span>
-            <span className="text-lg font-extrabold text-brand-text">
-              {formatLKR(amount)}
-            </span>
+        <Panel title={f.priceBreakdown}>
+          <div className="mt-1.5">
+            <PriceRow label={p.jobAmount} value={formatLKR(booking.service_amount)} />
+            <PriceRow label={f.serviceFee} value={formatLKR(booking.buyer_fee)} />
+            <PriceTotal label={f.total} value={formatLKR(amount)} />
           </div>
-          <div className="mt-3 flex items-start gap-2 rounded-xl bg-brand-tint px-3.5 py-3">
-            <Icon name="lock" filled className="text-base text-brand-text" />
-            <span className="text-xs leading-relaxed">
-              {p.heldNote}
-            </span>
-          </div>
-        </div>
+          <Notice icon="lock" className="mt-3">
+            {p.heldNote}
+          </Notice>
+        </Panel>
 
-        <div className="mt-3 rounded-[18px] border-[1.5px] border-border bg-surface p-4 shadow-[0_6px_20px_-12px_rgba(131,77,251,.4)]">
-          <div className="flex items-center gap-2">
-            <Icon name="event_busy" className="text-[17px] text-muted-foreground" />
-            <span className="text-[13px] font-extrabold">{f.cancelPolicy}</span>
+        <Panel title={f.cancelPolicy}>
+          <div className="mt-1.5">
+            <PriceRow label={p.moreThan24} value={<Badge variant="success">{f.free}</Badge>} />
+            <PriceRow label={p.within24} value={<Badge variant="warning">{f.fee25}</Badge>} />
+            <PriceRow label={p.afterProArrives} value={<Badge variant="danger">{f.fee50}</Badge>} />
           </div>
-          <div className="mt-2.5 flex flex-col gap-1.5">
-            <div className="flex justify-between text-xs">
-              <span className="text-muted-foreground">{p.moreThan24}</span>
-              <span className="font-extrabold text-success">{f.free}</span>
-            </div>
-            <div className="flex justify-between text-xs">
-              <span className="text-muted-foreground">{p.within24}</span>
-              <span className="font-extrabold text-warning">{f.fee25}</span>
-            </div>
-            <div className="flex justify-between text-xs">
-              <span className="text-muted-foreground">{p.afterProArrives}</span>
-              <span className="font-extrabold text-danger">{f.fee50}</span>
-            </div>
-          </div>
-        </div>
+        </Panel>
 
-        <h2 className="mt-5 text-[15px] font-extrabold">{p.payWith}</h2>
-        <div className="mt-2.5 flex items-center gap-3 rounded-2xl border-[1.5px] border-border bg-surface p-4 shadow-[0_6px_20px_-12px_rgba(131,77,251,.4)]">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-tint">
-            <Icon name="account_balance_wallet" className="text-brand-text" />
-          </span>
-          <div className="flex-1">
-            <p className="text-[13.5px] font-bold">PayHere</p>
-            <p className="text-[11px] text-muted-foreground">
-              {p.methods}
-            </p>
-          </div>
-          <Icon name="check_circle" filled className="text-brand-text" />
-        </div>
-      </div>
+        <section className="mt-2">
+          <h2 className="text-[23px]">{p.payWith}</h2>
+          <RowList>
+            <DetailRow
+              icon="account_balance_wallet"
+              label="PayHere"
+              sub={p.methods}
+              end={<Badge>{u.selected}</Badge>}
+            />
+          </RowList>
+        </section>
 
-      <div className="px-[22px] pt-3.5">
-        {configured ? (
-          <PayForm checkoutUrl={checkoutUrl} fields={fields} label={fill(p.payAmount, { amount: formatLKR(amount) })} />
-        ) : (
-          <div className="rounded-2xl border border-warning/40 bg-surface p-4">
-            <p className="flex items-center gap-2 text-sm font-bold">
-              <Icon name="info" className="text-warning" /> {p.unavailableTitle}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
+        <div className="mt-2">
+          {configured ? (
+            <PayForm checkoutUrl={checkoutUrl} fields={fields} label={fill(p.payAmount, { amount: formatLKR(amount) })} />
+          ) : (
+            <Notice tone="warning" icon="info" title={p.unavailableTitle}>
               {paused ?? p.notSetUp}
-            </p>
-          </div>
-        )}
+            </Notice>
+          )}
+        </div>
+        <p className="px-3 text-center text-xs leading-relaxed text-muted-foreground">
+          {p.footer}
+        </p>
       </div>
-      <p className="px-8 pb-8 pt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
-        {p.footer}
-      </p>
-    </div>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between py-1">
-      <span className="text-[13.5px] text-muted-foreground">{label}</span>
-      <span className="text-[13.5px] font-bold tabular-nums">{value}</span>
     </div>
   );
 }

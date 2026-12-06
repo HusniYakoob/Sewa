@@ -3,6 +3,11 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/ui/icon";
+import { AppHeader } from "@/components/nav/app-header";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { DetailRow, Notice, Panel, RowList, Timeline } from "../booking-ui";
 import { formatLKR } from "@/lib/pricing";
 import { WithdrawButton } from "./withdraw-button";
 import { getDictionary, getLocale } from "@/i18n/server";
@@ -48,16 +53,17 @@ export default async function BookingRequestedPage({
     if (!returned) redirect(`/pay/${id}`);
     // Back from PayHere before its confirmation reached us: check again shortly.
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center px-[22px] text-center">
+      <div className="pb-24">
         <meta httpEquiv="refresh" content="4" />
-        <Icon name="hourglass_top" className="text-4xl text-brand-text" />
-        <h1 className="mt-4 text-[20px] font-extrabold tracking-tight">{w.confirmingTitle}</h1>
-        <p className="mt-2 max-w-[280px] text-sm leading-relaxed text-muted-foreground">
-          {w.confirmingBody}
-        </p>
-        <Link href={`/pay/${id}`} className="mt-6 text-[13px] font-extrabold text-brand-text">
-          {w.didNotGoThrough}
-        </Link>
+        <AppHeader title={w.confirmingTitle} backHref={`/pay/${id}`} />
+        <div className="mt-4 flex flex-col gap-[11px] px-5">
+          <Notice tone="warning" icon="hourglass_top">
+            {w.confirmingBody}
+          </Notice>
+          <Link href={`/pay/${id}`} className={buttonVariants({ variant: "outline", block: true })}>
+            {w.didNotGoThrough}
+          </Link>
+        </div>
       </div>
     );
   }
@@ -66,63 +72,66 @@ export default async function BookingRequestedPage({
   const sellerName = fullName ?? w.yourPro;
   const firstName = fullName ? fullName.split(" ")[0] : w.yourPro;
 
-  return (
-    <div className="flex min-h-dvh flex-col px-[22px] pt-3">
-      <div className="flex flex-1 flex-col items-center justify-center text-center">
-        <span className="relative flex h-24 w-24 items-center justify-center">
-          <span className="absolute inset-0 animate-pulse rounded-full bg-brand-tint" />
-          <span className="relative flex h-[74px] w-[74px] items-center justify-center rounded-full bg-brand">
-            <Icon name="schedule_send" className="text-4xl text-white" />
-          </span>
-        </span>
-        <h1 className="mt-5.5 text-[22px] font-extrabold tracking-tight">
-          {fill(w.sentTo, { name: firstName })}
-        </h1>
-        <p className="mt-2 max-w-[280px] text-sm leading-relaxed text-muted-foreground">
-          {fill(w.body, { name: firstName })}
-        </p>
+  const u = t.booking.ui;
+  const scheduled = new Date(booking.scheduled_at);
 
-        <div className="mt-5.5 flex w-full max-w-[290px] items-center gap-3 rounded-2xl border-[1.5px] border-border bg-surface p-4 text-left">
-          <span className="h-11 w-11 flex-none rounded-2xl bg-brand-tint" />
-          <div className="flex-1">
-            <p className="text-[13.5px] font-extrabold">
-              {booking.service?.title ?? t.booking.form.service} · {sellerName}
-            </p>
-            <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-              {new Date(booking.scheduled_at).toLocaleDateString(tag, {
+  return (
+    <div className="pb-24">
+      <AppHeader
+        title={fill(w.sentTo, { name: firstName })}
+        subtitle={fill(w.body, { name: firstName })}
+        backHref="/bookings"
+      />
+
+      <div className="mt-4 flex flex-col gap-[11px] px-5">
+        <Panel
+          title={booking.service?.title ?? t.booking.form.service}
+          action={<Badge variant="info">{t.booking.list.chipAwaiting}</Badge>}
+        >
+          <div className="mt-2.5 flex items-center gap-[11px]">
+            <Avatar name={sellerName} />
+            <p className="min-w-0 text-[15px] font-extrabold tracking-tight">{sellerName}</p>
+          </div>
+          <RowList className="mt-3">
+            <DetailRow
+              icon="calendar_month"
+              label={u.scheduledTime}
+              sub={`${scheduled.toLocaleDateString(tag, {
                 weekday: "short",
                 day: "numeric",
                 month: "short",
-              })}
-              ,{" "}
-              {new Date(booking.scheduled_at).toLocaleTimeString(tag, {
-                hour: "numeric",
-                minute: "2-digit",
-              })}{" "}
-              · {formatLKR(booking.total_charged)}
-            </p>
-          </div>
-        </div>
+              })}, ${scheduled.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" })}`}
+            />
+            <DetailRow
+              icon="payments"
+              label={t.booking.detail.paid}
+              sub={formatLKR(booking.total_charged)}
+            />
+          </RowList>
+        </Panel>
 
-        {booking.seller ? (
-          <Link
-            href={`/chats/start?seller=${booking.seller.id}`}
-            className="mt-4.5 flex items-center gap-1.5 text-brand-text"
-          >
-            <Icon name="chat_bubble" className="text-lg" />
-            <span className="text-[13px] font-extrabold">{fill(w.message, { name: firstName })}</span>
+        <Panel title={u.progress}>
+          <Timeline
+            steps={[u.stepRequested, u.stepConfirmed, u.stepArrived, u.stepInProgress, u.stepComplete]}
+            current={0}
+          />
+        </Panel>
+
+        <div className="mt-1 flex flex-col gap-2">
+          {booking.seller ? (
+            <Link
+              href={`/chats/start?seller=${booking.seller.id}`}
+              className={buttonVariants({ variant: "outline", block: true })}
+            >
+              <Icon name="chat_bubble" />
+              {fill(w.message, { name: firstName })}
+            </Link>
+          ) : null}
+          <Link href="/bookings" className={buttonVariants({ variant: "secondary", block: true })}>
+            {w.viewInBookings}
           </Link>
-        ) : null}
-      </div>
-
-      <div className="pb-[30px]">
-        <Link
-          href="/bookings"
-          className="mb-2.5 block rounded-2xl border-[1.5px] border-border bg-surface py-4 text-center text-[14.5px] font-extrabold"
-        >
-          {w.viewInBookings}
-        </Link>
-        <WithdrawButton bookingId={booking.id} />
+          <WithdrawButton bookingId={booking.id} />
+        </div>
       </div>
     </div>
   );

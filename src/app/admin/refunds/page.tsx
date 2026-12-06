@@ -7,7 +7,18 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatLKR } from "@/lib/pricing";
 import { decideDispute, markRefundSent } from "../actions";
-import { Notice, PageTitle, field } from "../ui";
+import {
+  ADMIN_HOME,
+  Labelled,
+  Notice,
+  PageTitle,
+  SectionTitle,
+  Table,
+  field,
+  rowButton,
+  td,
+  th,
+} from "../ui";
 
 const KIND: Record<string, string> = {
   decline: "Provider declined",
@@ -50,69 +61,108 @@ export default async function AdminRefundsPage({
   return (
     <div>
       <Notice msg={msg} />
-      <PageTitle sub="Refunds Sewa owes by its rules go straight to the list to send. Disputes need your decision first.">
+      <PageTitle
+        back={ADMIN_HOME}
+        sub="Refunds Sewa owes by its rules go straight to the list to send. Disputes need your decision first."
+      >
         Refunds
       </PageTitle>
 
-      <h2 className="mb-2 text-sm font-bold text-muted-foreground">To Send in PayHere</h2>
+      <SectionTitle first>To Send in PayHere</SectionTitle>
       {send.length === 0 ? (
         <EmptyState icon="task_alt" title="Nothing to send" />
       ) : (
-        <ul className="flex flex-col gap-2">
-          {send.map((r) => (
-            <li key={r.id}>
-              <Card className="text-sm">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-semibold">{KIND[r.kind] ?? r.kind}</p>
-                    <p className="text-muted-foreground">
-                      {formatDay(r.created_at)} · PayHere payment {r.payment?.payhere_payment_id ?? "unknown"}
-                    </p>
-                    {r.explanation ? <p className="mt-1 text-muted-foreground">{r.explanation}</p> : null}
-                  </div>
-                  <span className="font-mono font-bold tabular-nums">{formatLKR(Number(r.amount))}</span>
-                </div>
-                <form action={markRefundSent} className="mt-3 flex flex-wrap items-center gap-2">
-                  <input type="hidden" name="refund_id" value={r.id} />
-                  <input name="reference" required placeholder="PayHere refund reference" className={field} />
-                  <Button size="sm" type="submit">Mark Sent</Button>
-                </form>
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <Table>
+          <thead>
+            <tr>
+              <th className={th}>Reason</th>
+              <th className={th}>Date</th>
+              <th className={th}>PayHere Payment</th>
+              <th className={`${th} text-right`}>Amount</th>
+              <th className={th}>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {send.map((r) => (
+              <tr key={r.id}>
+                <td className={td}>
+                  <p className="font-bold">{KIND[r.kind] ?? r.kind}</p>
+                  {r.explanation ? <p className="mt-0.5 max-w-xs text-muted-foreground">{r.explanation}</p> : null}
+                </td>
+                <td className={`${td} whitespace-nowrap`}>{formatDay(r.created_at)}</td>
+                <td className={`${td} tabular-nums`}>{r.payment?.payhere_payment_id ?? "unknown"}</td>
+                <td className={`${td} whitespace-nowrap text-right font-extrabold tabular-nums`}>
+                  {formatLKR(Number(r.amount))}
+                </td>
+                <td className={td}>
+                  <form action={markRefundSent} className="flex items-center gap-1.5">
+                    <input type="hidden" name="refund_id" value={r.id} />
+                    <input
+                      name="reference"
+                      required
+                      placeholder="PayHere refund reference"
+                      aria-label="PayHere refund reference"
+                      className={`${field} w-52`}
+                    />
+                    <Button size="sm" type="submit" className={`${rowButton} whitespace-nowrap`}>
+                      Mark Sent
+                    </Button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
       )}
 
-      <h2 className="mb-2 mt-6 text-sm font-bold text-muted-foreground">Disputes</h2>
+      <SectionTitle>Disputes</SectionTitle>
       {open.length === 0 ? (
         <EmptyState icon="gavel" title="No open disputes" />
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-3">
           {open.map((r) => (
             <li key={r.id}>
-              <Card className="text-sm">
+              <Card className="p-[15px]">
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-semibold">
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-2 text-base font-extrabold">
                       Booking {r.booking_id.slice(0, 8).toUpperCase()} <Badge variant="warning">{r.reason}</Badge>
                     </p>
-                    <p className="text-muted-foreground">Reported {formatDay(r.created_at)}</p>
-                    {r.explanation ? <p className="mt-1">{r.explanation}</p> : null}
+                    <p className="mt-0.5 text-xs text-muted-foreground">Reported {formatDay(r.created_at)}</p>
+                    {r.explanation ? <p className="mt-2 text-[13px]">{r.explanation}</p> : null}
                   </div>
-                  <span className="font-mono font-bold tabular-nums">{formatLKR(Number(r.amount))}</span>
+                  <span className="whitespace-nowrap text-[17px] font-extrabold tabular-nums">
+                    {formatLKR(Number(r.amount))}
+                  </span>
                 </div>
-                <form action={decideDispute} className="mt-3 flex flex-wrap items-center gap-2">
+                <form
+                  action={decideDispute}
+                  className="mt-4 flex flex-wrap items-end gap-[9px] border-t border-border pt-4"
+                >
                   <input type="hidden" name="refund_id" value={r.id} />
-                  <input
-                    name="amount"
-                    inputMode="decimal"
-                    defaultValue={Number(r.amount).toFixed(2)}
-                    aria-label="Refund amount"
-                    className={`${field} w-32`}
-                  />
-                  <input name="note" placeholder="Note for the record" className={field} />
-                  <Button size="sm" type="submit" name="decision" value="refund">Refund</Button>
-                  <Button size="sm" variant="secondary" type="submit" name="decision" value="reject">
+                  <Labelled label="Refund Amount">
+                    <input
+                      name="amount"
+                      inputMode="decimal"
+                      defaultValue={Number(r.amount).toFixed(2)}
+                      aria-label="Refund amount"
+                      className={`${field} w-36`}
+                    />
+                  </Labelled>
+                  <Labelled label="Note" className="min-w-48 flex-1">
+                    <input name="note" placeholder="Note for the record" className={`${field} w-full`} />
+                  </Labelled>
+                  <Button size="sm" type="submit" name="decision" value="refund" className={rowButton}>
+                    Refund
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    type="submit"
+                    name="decision"
+                    value="reject"
+                    className={rowButton}
+                  >
                     No Refund
                   </Button>
                 </form>

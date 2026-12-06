@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatLKR } from "@/lib/pricing";
 import { saveBoostOption } from "../actions";
-import { Notice, PageTitle, field } from "../ui";
+import { ADMIN_HOME, Notice, PageTitle, SectionTitle, Table, field, rowButton, td, th } from "../ui";
 
 export default async function AdminBoostsPage({
   searchParams,
@@ -29,50 +29,70 @@ export default async function AdminBoostsPage({
   return (
     <div>
       <Notice msg={msg} />
-      <PageTitle sub="Boosted ads show first, marked Sponsored. Turn the feature on in Switches.">
+      <PageTitle back={ADMIN_HOME} sub="Boosted ads show first, marked Sponsored. Turn the feature on in Switches.">
         Boosted Listings
       </PageTitle>
-      <Card>
-        <p className="mb-2 font-semibold">Prices</p>
-        <ul className="flex flex-col gap-2">
+      <Card className="px-[15px] pb-1.5 pt-[15px]">
+        <h2 className="text-[17px]">Prices</h2>
+        <div
+          aria-hidden
+          className="mt-3 hidden gap-[9px] border-b border-border pb-2.5 text-xs font-bold text-muted-foreground sm:flex"
+        >
+          <span className="w-24">Days</span>
+          <span className="w-32">Price (LKR)</span>
+          <span className="w-32">Shown to Sellers</span>
+        </div>
+        <ul>
           {[...(options ?? []), { id: "", days: "", price_lkr: "", active: true }].map((o) => (
-            <li key={o.id || "new"}>
-              <form action={saveBoostOption} className="flex flex-wrap items-center gap-2 text-sm">
+            <li key={o.id || "new"} className="border-b border-border py-2.5 last:border-b-0">
+              <form action={saveBoostOption} className="flex flex-wrap items-center gap-[9px] text-sm">
                 <input type="hidden" name="id" value={o.id} />
-                <input name="days" defaultValue={o.days} placeholder="Days" aria-label="Days" className={`${field} w-20`} />
+                <input name="days" defaultValue={o.days} placeholder="Days" aria-label="Days" className={`${field} w-24`} />
                 <input
                   name="price_lkr"
                   defaultValue={o.price_lkr === "" ? "" : Number(o.price_lkr)}
                   placeholder="Price (LKR)"
                   aria-label="Price"
-                  className={`${field} w-28`}
+                  className={`${field} w-32`}
                 />
-                <select name="active" defaultValue={o.active ? "1" : "0"} className={field} aria-label="Offered">
+                <select name="active" defaultValue={o.active ? "1" : "0"} className={`${field} w-32`} aria-label="Offered">
                   <option value="1">Offered</option>
                   <option value="0">Hidden</option>
                 </select>
-                <Button size="sm" variant="secondary" type="submit">{o.id ? "Save" : "Add"}</Button>
+                <Button size="sm" variant={o.id ? "secondary" : "primary"} type="submit" className={rowButton}>
+                  {o.id ? "Save" : "Add"}
+                </Button>
               </form>
             </li>
           ))}
         </ul>
       </Card>
-      <h2 className="mb-2 mt-6 text-sm font-bold text-muted-foreground">Running Now</h2>
+      <SectionTitle>Running Now</SectionTitle>
       {(live ?? []).length === 0 ? (
         <EmptyState icon="campaign" title="No boosted ads right now" />
       ) : (
-        <ul className="flex flex-col gap-2">
-          {(live ?? []).map((b) => (
-            <li key={b.id}>
-              <Card className="flex justify-between gap-3 text-sm">
-                <span>{(b.service as unknown as { title: string } | null)?.title ?? "Ad"}</span>
-                <span className="text-muted-foreground">
-                  until {formatDay(b.ends_at)} · {formatLKR(Number(b.amount))}
-                </span>
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <Table>
+          <thead>
+            <tr>
+              <th className={th}>Service</th>
+              <th className={th}>Until</th>
+              <th className={`${th} text-right`}>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(live ?? []).map((b) => (
+              <tr key={b.id}>
+                <td className={`${td} font-bold`}>
+                  {(b.service as unknown as { title: string } | null)?.title ?? "Ad"}
+                </td>
+                <td className={`${td} whitespace-nowrap`}>{formatDay(b.ends_at)}</td>
+                <td className={`${td} whitespace-nowrap text-right font-extrabold tabular-nums`}>
+                  {formatLKR(Number(b.amount))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
       )}
     </div>
   );

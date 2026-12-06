@@ -2,6 +2,8 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { updatePassword, type AuthState } from "@/app/(auth)/actions";
+import { AuthShell, AuthHeader, FieldLabel, FormError } from "@/app/(auth)/parts";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { PasswordInput } from "@/components/ui/password-input";
 import { cn } from "@/lib/utils";
@@ -39,102 +41,85 @@ export default function ResetPasswordPage() {
   const mismatch = confirm.length > 0 && password !== confirm;
 
   return (
-    <div className="flex min-h-dvh flex-col px-[22px] pt-3">
-      <form action={action} className="flex flex-1 flex-col px-1">
-        <div className="mt-6 flex-1">
-          <h1 className="text-[26px] font-extrabold tracking-tight">{t.auth.reset.title}</h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            {t.auth.reset.intro}
-          </p>
+    <AuthShell>
+      <AuthHeader title={t.auth.reset.title} subtitle={t.auth.reset.intro} />
 
-          <div className="mt-5">
-            <label className="mb-1.5 block text-[12.5px] font-bold text-muted-foreground">
-              {t.auth.reset.newPassword}
-            </label>
-            <PasswordInput
-              name="password"
-              autoComplete="new-password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-          {password ? (
-            <>
-              <div className="mt-2.5 flex gap-1.5">
-                {[0, 1, 2, 3].map((i) => (
-                  <div
-                    key={i}
-                    className={cn(
-                      "h-[5px] flex-1 rounded-full",
-                      i < score ? color : "bg-border",
-                    )}
-                  />
-                ))}
-              </div>
-              <p
-                className={cn(
-                  "mt-1.5 text-[11.5px] font-bold",
-                  score >= 3 ? "text-success" : score === 2 ? "text-warning" : "text-danger",
-                )}
-              >
-                {label}
-              </p>
-            </>
-          ) : null}
-
-          <div className="mt-4">
-            <label className="mb-1.5 block text-[12.5px] font-bold text-muted-foreground">
-              {t.auth.reset.confirm}
-            </label>
-            <PasswordInput
-              name="confirm_password"
-              autoComplete="new-password"
-              required
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-            />
-            {mismatch ? (
-              <p className="mt-1.5 text-xs text-danger">{t.auth.errors.passwordMismatch}</p>
-            ) : null}
-          </div>
-
-          <div className="mt-4.5 flex flex-col gap-1.5">
-            <div className="flex items-center gap-2">
-              <Icon
-                name="check_circle"
-                filled
-                className={cn("text-base", hasMinLength ? "text-success" : "text-muted-foreground/40")}
-              />
-              <span className="text-xs text-muted-foreground">{t.auth.reset.ruleLength}</span>
+      <form action={action} className="flex flex-col px-5 pt-5">
+        <div>
+          <FieldLabel htmlFor="reset-password">{t.auth.reset.newPassword}</FieldLabel>
+          <PasswordInput
+            id="reset-password"
+            name="password"
+            autoComplete="new-password"
+            required
+            minLength={8}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+        {password ? (
+          <>
+            <div className="mt-2 flex gap-1.5" aria-hidden>
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className={cn("h-[5px] flex-1 rounded-full", i < score ? color : "bg-surface-muted")}
+                />
+              ))}
             </div>
-            <div className="flex items-center gap-2">
-              <Icon
-                name="check_circle"
-                filled
-                className={cn("text-base", hasNumberOrSymbol ? "text-success" : "text-muted-foreground/40")}
-              />
-              <span className="text-xs text-muted-foreground">{t.auth.reset.ruleSymbol}</span>
-            </div>
-          </div>
-
-          {state.error ? (
-            <p className="mt-3 flex items-center gap-1.5 text-sm text-danger">
-              <Icon name="error" className="text-base" />
-              {state.error}
+            <p
+              aria-live="polite"
+              className={cn(
+                "mt-1 text-[11px] font-extrabold",
+                score >= 3 ? "text-success" : score === 2 ? "text-warning" : "text-danger",
+              )}
+            >
+              {label}
             </p>
+          </>
+        ) : null}
+
+        <div className="mt-3">
+          <FieldLabel htmlFor="reset-confirm">{t.auth.reset.confirm}</FieldLabel>
+          <PasswordInput
+            id="reset-confirm"
+            name="confirm_password"
+            autoComplete="new-password"
+            required
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            aria-invalid={mismatch || undefined}
+          />
+          {mismatch ? (
+            <p className="mt-1 text-[11px] font-bold text-danger">{t.auth.errors.passwordMismatch}</p>
           ) : null}
         </div>
 
-        <button
-          type="submit"
-          disabled={pending || mismatch || password.length < 8}
-          className="mb-[30px] w-full rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_10px_26px_rgba(131,77,251,.3)] disabled:opacity-60"
-        >
+        <ul className="mt-3 flex flex-col gap-1">
+          <li className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Icon
+              name="check_circle"
+              className={cn("text-base", hasMinLength ? "text-success" : "text-border-strong")}
+            />
+            {t.auth.reset.ruleLength}
+          </li>
+          <li className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Icon
+              name="check_circle"
+              className={cn("text-base", hasNumberOrSymbol ? "text-success" : "text-border-strong")}
+            />
+            {t.auth.reset.ruleSymbol}
+          </li>
+        </ul>
+
+        <div className="mt-3">
+          <FormError message={state.error} />
+        </div>
+
+        <Button type="submit" block className="mt-3" disabled={pending || mismatch || password.length < 8}>
           {pending ? t.auth.reset.saving : t.auth.reset.submit}
-        </button>
+        </Button>
       </form>
-    </div>
+    </AuthShell>
   );
 }

@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { AdminNav } from "./admin-nav";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
 import { signOut } from "@/app/(auth)/actions";
 import { Icon } from "@/components/ui/icon";
+import { Logo } from "@/components/brand/logo";
 
 export default async function AdminLayout({
   children,
@@ -14,38 +16,30 @@ export default async function AdminLayout({
   if (profile.role !== "admin") redirect("/home");
 
   return (
-    <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-surface px-4">
-        <span className="font-bold tracking-tight">Sewa Admin</span>
-        <nav className="flex items-center gap-4 overflow-x-auto text-sm">
-          {[
-            ["/admin", "Money"],
-            ["/admin/payouts", "Payouts"],
-            ["/admin/refunds", "Refunds"],
-            ["/admin/nic", "NIC"],
-            ["/admin/sellers", "Sellers"],
-            ["/admin/companies", "Companies"],
-            ["/admin/prices", "Prices"],
-            ["/admin/boosts", "Boosts"],
-            ["/admin/settings", "Switches"],
-            ["/admin/audit", "Log"],
-          ].map(([href, label]) => (
-            <Link key={href} href={href} className="whitespace-nowrap text-muted-foreground hover:text-foreground">
-              {label}
-            </Link>
-          ))}
+    <div className="min-h-dvh bg-background">
+      <header className="sticky top-0 z-30 border-b border-border bg-background">
+        <div className="mx-auto flex min-h-[68px] max-w-[1000px] items-center gap-3 px-5 sm:px-6">
+          <Link href="/admin" aria-label="Sewa Admin Home" className="inline-flex min-h-11 items-center">
+            <Logo size={26} />
+          </Link>
+          <span className="rounded-[5px] bg-surface-muted px-[7px] py-[3px] text-[11px] font-extrabold uppercase">
+            Admin
+          </span>
+          <form action={signOut} className="ml-auto">
+            <button
+              type="submit"
+              aria-label="Sign out"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] bg-surface-muted hover:bg-hover"
+            >
+              <Icon name="logout" className="text-lg" />
+            </button>
+          </form>
+        </div>
+        <nav aria-label="Admin" className="mx-auto max-w-[1000px] px-5 pb-3 sm:px-6">
+          <AdminNav />
         </nav>
-        <form action={signOut} className="ml-auto">
-          <button
-            type="submit"
-            aria-label="Sign out"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-surface-muted"
-          >
-            <Icon name="logout" />
-          </button>
-        </form>
       </header>
-      <main className="mx-auto max-w-4xl p-4">{children}</main>
+      <main className="mx-auto max-w-[1000px] px-5 pb-16 pt-6 sm:px-6 sm:pt-8">{children}</main>
     </div>
   );
 }

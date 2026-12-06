@@ -12,12 +12,14 @@ export default async function SellerProfilePage() {
   const t = await getDictionary();
 
   return (
-    <div>
-      <AppHeader title={t.seller.profile.title} backHref="/account" />
-      <div className="p-4">
-        <p className="mb-5 text-sm text-muted-foreground">
-          {t.seller.profile.intro}
-        </p>
+    <div className="pb-24">
+      <AppHeader
+        title={t.seller.profile.title}
+        subtitle={t.seller.profile.intro}
+        backHref="/account"
+        backLabel={t.nav.account}
+      />
+      <div className="px-5 pt-4">
         <SellerDetailsForm
           description={seller?.description ?? ""}
           serviceAreas={seller?.service_areas ?? []}

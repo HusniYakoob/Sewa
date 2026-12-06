@@ -1,6 +1,8 @@
 /** Words for the account screens. Every key in en must exist in si and ta. */
 const en = {
   menu: {
+    messages: "Messages",
+    notifications: "Notifications",
     myBookings: "My Bookings",
     saved: "Saved and Favourites",
     company: "Company Account",
@@ -12,7 +14,24 @@ const en = {
     verification: "Verification",
     settings: "Settings",
   },
+  menuNote: {
+    myBookings: "Your requests and past bookings",
+    saved: "Your shortlist of services",
+    company: "Book and pay for your workplace",
+    language: "Choose the app language",
+    help: "Find answers or report a problem",
+    businessProfile: "How customers see your business",
+    serviceAds: "Create and manage your ads",
+    bankDetails: "Where your payouts are sent",
+    verification: "Verify your NIC",
+    settings: "Appearance, notifications and security",
+    messages: "Conversations about your bookings",
+    notifications: "Booking, payout and account updates",
+  },
   home: {
+    title: "Your Account",
+    switchToSelling: "Switch to Selling",
+    switchToBuying: "Switch to Buying",
     buying: "Buying",
     selling: "Selling",
     you: "You",
@@ -27,6 +46,7 @@ const en = {
     signOut: "Sign Out",
   },
   edit: {
+    intro: "Update your name, email and photo.",
     title: "Edit Profile",
     fullName: "Full Name",
     phone: "Phone",
@@ -60,6 +80,7 @@ const en = {
     failed: "Your account could not be deleted. Please contact support.",
   },
   settings: {
+    themeSystem: "System",
     title: "Settings",
     appearance: "Appearance",
     notifications: "Notifications",
@@ -82,6 +103,7 @@ const en = {
     promoDesc: "Occasional offers from Sewa",
   },
   password: {
+    hint: "8 characters or more.",
     title: "Password and Security",
     current: "Current Password",
     new: "New Password",
@@ -97,6 +119,7 @@ const en = {
     failed: "Your password could not be changed. Please try again.",
   },
   chats: {
+    intro: "Conversations about your bookings.",
     title: "Chats",
     search: "Search Chats",
     empty: "No conversations yet",
@@ -105,6 +128,8 @@ const en = {
     sayHello: "Say hello",
   },
   chat: {
+    send: "Send",
+    addPhoto: "Send a Photo",
     options: "Options",
     start: "Say hello to start the conversation.",
     sharedPhoto: "Shared photo",
@@ -128,6 +153,7 @@ const en = {
     photoFailed: "The photo could not be sent. Please try again.",
   },
   help: {
+    intro: "Find answers or get help with a booking.",
     title: "Help and Support",
     search: "Search Help Articles",
     whatsapp: "WhatsApp Support",
@@ -167,6 +193,10 @@ const en = {
     backToHelp: "Back to Help",
   },
   company: {
+    badgeApproved: "Approved",
+    badgePending: "Pending",
+    badgeRejected: "Rejected",
+    badgeSuspended: "Suspended",
     title: "Company Account",
     intro:
       "Book trusted help for your office or staff, see every booking in one place, and get a monthly statement for your accounts.",
@@ -217,6 +247,8 @@ const en = {
 
 const si: typeof en = {
   menu: {
+    messages: "පණිවිඩ",
+    notifications: "දැනුම්දීම්",
     myBookings: "මගේ වෙන්කිරීම්",
     saved: "සුරැකි සහ ප්‍රියතම",
     company: "සමාගම් ගිණුම",
@@ -228,7 +260,24 @@ const si: typeof en = {
     verification: "තහවුරු කිරීම",
     settings: "සැකසුම්",
   },
+  menuNote: {
+    myBookings: "ඔබේ ඉල්ලීම් සහ පසුගිය වෙන්කිරීම්",
+    saved: "ඔබ සුරැකූ සේවා",
+    company: "ඔබේ කාර්යාලය සඳහා වෙන් කර ගෙවන්න",
+    language: "යෙදුමේ භාෂාව තෝරන්න",
+    help: "පිළිතුරු සොයන්න හෝ ගැටලුවක් වාර්තා කරන්න",
+    businessProfile: "පාරිභෝගිකයින් ඔබේ ව්‍යාපාරය දකින ආකාරය",
+    serviceAds: "ඔබේ දැන්වීම් සාදා කළමනාකරණය කරන්න",
+    bankDetails: "ඔබේ ගෙවීම් ලැබෙන ගිණුම",
+    verification: "ඔබේ NIC තහවුරු කරන්න",
+    settings: "පෙනුම, දැනුම්දීම් සහ ආරක්ෂාව",
+    messages: "ඔබේ වෙන්කිරීම් ගැන සංවාද",
+    notifications: "වෙන්කිරීම්, ගෙවීම් සහ ගිණුම් යාවත්කාලීන",
+  },
   home: {
+    title: "ඔබේ ගිණුම",
+    switchToSelling: "විකිණීමට මාරු වන්න",
+    switchToBuying: "මිලදී ගැනීමට මාරු වන්න",
     buying: "මිලදී ගැනීම",
     selling: "විකිණීම",
     you: "ඔබ",
@@ -243,6 +292,7 @@ const si: typeof en = {
     signOut: "ඉවත් වන්න",
   },
   edit: {
+    intro: "ඔබේ නම, ඊමේල් සහ ඡායාරූපය යාවත්කාලීන කරන්න.",
     title: "පැතිකඩ සංස්කරණය",
     fullName: "සම්පූර්ණ නම",
     phone: "දුරකථනය",
@@ -276,6 +326,7 @@ const si: typeof en = {
     failed: "ඔබේ ගිණුම මකා දැමිය නොහැකි විය. කරුණාකර සහාය කණ්ඩායම අමතන්න.",
   },
   settings: {
+    themeSystem: "පද්ධතිය",
     title: "සැකසුම්",
     appearance: "පෙනුම",
     notifications: "දැනුම්දීම්",
@@ -298,6 +349,7 @@ const si: typeof en = {
     promoDesc: "Sewa වෙතින් ඉඳහිට දීමනා",
   },
   password: {
+    hint: "අක්ෂර 8ක් හෝ වැඩි.",
     title: "මුරපදය සහ ආරක්ෂාව",
     current: "වත්මන් මුරපදය",
     new: "නව මුරපදය",
@@ -313,6 +365,7 @@ const si: typeof en = {
     failed: "ඔබේ මුරපදය වෙනස් කළ නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.",
   },
   chats: {
+    intro: "ඔබේ වෙන්කිරීම් ගැන සංවාද.",
     title: "කතාබහ",
     search: "කතාබහ සොයන්න",
     empty: "තවම සංවාද නැත",
@@ -321,6 +374,8 @@ const si: typeof en = {
     sayHello: "ආයුබෝවන් කියන්න",
   },
   chat: {
+    send: "යවන්න",
+    addPhoto: "ඡායාරූපයක් යවන්න",
     options: "විකල්ප",
     start: "සංවාදය ආරම්භ කිරීමට ආයුබෝවන් කියන්න.",
     sharedPhoto: "බෙදාගත් ඡායාරූපය",
@@ -344,6 +399,7 @@ const si: typeof en = {
     photoFailed: "ඡායාරූපය යැවිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.",
   },
   help: {
+    intro: "පිළිතුරු සොයන්න හෝ වෙන්කිරීමක් සඳහා උදව් ලබා ගන්න.",
     title: "උදව් සහ සහාය",
     search: "උදව් ලිපි සොයන්න",
     whatsapp: "WhatsApp සහාය",
@@ -383,6 +439,10 @@ const si: typeof en = {
     backToHelp: "උදව් වෙත ආපසු",
   },
   company: {
+    badgeApproved: "අනුමතයි",
+    badgePending: "පරීක්ෂා කරමින්",
+    badgeRejected: "ප්‍රතික්ෂේපිතයි",
+    badgeSuspended: "අත්හිටුවා ඇත",
     title: "සමාගම් ගිණුම",
     intro:
       "ඔබේ කාර්යාලයට හෝ කාර්ය මණ්ඩලයට විශ්වාසදායී සේවා වෙන්කරන්න, සියලු වෙන්කිරීම් එක තැනකින් බලන්න, සහ ඔබේ ගිණුම් සඳහා මාසික ප්‍රකාශයක් ලබා ගන්න.",
@@ -433,6 +493,8 @@ const si: typeof en = {
 
 const ta: typeof en = {
   menu: {
+    messages: "செய்திகள்",
+    notifications: "அறிவிப்புகள்",
     myBookings: "எனது முன்பதிவுகள்",
     saved: "சேமித்தவை மற்றும் விருப்பங்கள்",
     company: "நிறுவனக் கணக்கு",
@@ -444,7 +506,24 @@ const ta: typeof en = {
     verification: "சரிபார்ப்பு",
     settings: "அமைப்புகள்",
   },
+  menuNote: {
+    myBookings: "உங்கள் கோரிக்கைகளும் முந்தைய முன்பதிவுகளும்",
+    saved: "நீங்கள் சேமித்த சேவைகள்",
+    company: "உங்கள் அலுவலகத்திற்காக முன்பதிவு செய்து செலுத்துங்கள்",
+    language: "செயலியின் மொழியைத் தேர்வுசெய்யுங்கள்",
+    help: "பதில்களைக் கண்டறியுங்கள் அல்லது சிக்கலைப் புகாரளியுங்கள்",
+    businessProfile: "வாடிக்கையாளர்கள் உங்கள் வணிகத்தைப் பார்க்கும் விதம்",
+    serviceAds: "உங்கள் விளம்பரங்களை உருவாக்கி நிர்வகியுங்கள்",
+    bankDetails: "உங்கள் கொடுப்பனவுகள் அனுப்பப்படும் கணக்கு",
+    verification: "உங்கள் NIC ஐச் சரிபார்க்கவும்",
+    settings: "தோற்றம், அறிவிப்புகள் மற்றும் பாதுகாப்பு",
+    messages: "உங்கள் முன்பதிவுகள் பற்றிய உரையாடல்கள்",
+    notifications: "முன்பதிவு, கொடுப்பனவு மற்றும் கணக்கு புதுப்பிப்புகள்",
+  },
   home: {
+    title: "உங்கள் கணக்கு",
+    switchToSelling: "விற்பனைக்கு மாறுங்கள்",
+    switchToBuying: "வாங்குவதற்கு மாறுங்கள்",
     buying: "வாங்குதல்",
     selling: "விற்பனை",
     you: "நீங்கள்",
@@ -459,6 +538,7 @@ const ta: typeof en = {
     signOut: "வெளியேறு",
   },
   edit: {
+    intro: "உங்கள் பெயர், மின்னஞ்சல் மற்றும் புகைப்படத்தைப் புதுப்பிக்கவும்.",
     title: "சுயவிவரத்தைத் திருத்து",
     fullName: "முழுப் பெயர்",
     phone: "தொலைபேசி",
@@ -492,6 +572,7 @@ const ta: typeof en = {
     failed: "உங்கள் கணக்கை நீக்க முடியவில்லை. ஆதரவுக் குழுவைத் தொடர்பு கொள்ளவும்.",
   },
   settings: {
+    themeSystem: "கணினி",
     title: "அமைப்புகள்",
     appearance: "தோற்றம்",
     notifications: "அறிவிப்புகள்",
@@ -514,6 +595,7 @@ const ta: typeof en = {
     promoDesc: "Sewa இலிருந்து அவ்வப்போது சலுகைகள்",
   },
   password: {
+    hint: "8 எழுத்துகள் அல்லது அதற்கு மேல்.",
     title: "கடவுச்சொல் மற்றும் பாதுகாப்பு",
     current: "தற்போதைய கடவுச்சொல்",
     new: "புதிய கடவுச்சொல்",
@@ -529,6 +611,7 @@ const ta: typeof en = {
     failed: "உங்கள் கடவுச்சொல்லை மாற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
   },
   chats: {
+    intro: "உங்கள் முன்பதிவுகள் பற்றிய உரையாடல்கள்.",
     title: "அரட்டைகள்",
     search: "அரட்டைகளைத் தேடு",
     empty: "இன்னும் உரையாடல்கள் இல்லை",
@@ -537,6 +620,8 @@ const ta: typeof en = {
     sayHello: "வணக்கம் சொல்லுங்கள்",
   },
   chat: {
+    send: "அனுப்பு",
+    addPhoto: "புகைப்படம் அனுப்பு",
     options: "விருப்பங்கள்",
     start: "உரையாடலைத் தொடங்க வணக்கம் சொல்லுங்கள்.",
     sharedPhoto: "பகிரப்பட்ட படம்",
@@ -560,6 +645,7 @@ const ta: typeof en = {
     photoFailed: "படத்தை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
   },
   help: {
+    intro: "பதில்களைக் கண்டறியுங்கள் அல்லது முன்பதிவுக்கு உதவி பெறுங்கள்.",
     title: "உதவி மற்றும் ஆதரவு",
     search: "உதவிக் கட்டுரைகளைத் தேடு",
     whatsapp: "WhatsApp ஆதரவு",
@@ -599,6 +685,10 @@ const ta: typeof en = {
     backToHelp: "உதவிக்குத் திரும்பு",
   },
   company: {
+    badgeApproved: "அங்கீகரிக்கப்பட்டது",
+    badgePending: "சரிபார்க்கப்படுகிறது",
+    badgeRejected: "நிராகரிக்கப்பட்டது",
+    badgeSuspended: "இடைநிறுத்தப்பட்டது",
     title: "நிறுவனக் கணக்கு",
     intro:
       "உங்கள் அலுவலகம் அல்லது ஊழியர்களுக்கு நம்பகமான உதவியை முன்பதிவு செய்யுங்கள், எல்லா முன்பதிவுகளையும் ஒரே இடத்தில் பாருங்கள், உங்கள் கணக்குகளுக்கு மாதாந்திர அறிக்கையைப் பெறுங்கள்.",

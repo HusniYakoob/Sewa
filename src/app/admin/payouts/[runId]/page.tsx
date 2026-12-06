@@ -3,10 +3,23 @@ import { requireAdmin, isUuid } from "@/lib/server/guards";
 import { formatDay } from "@/lib/server/money";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
 import { markPayoutFailed, markRunPaid } from "../../actions";
-import { Notice, PageTitle, TypedConfirm, field } from "../../ui";
+import {
+  CardHeading,
+  Labelled,
+  Metric,
+  Notice,
+  PageTitle,
+  Table,
+  TypedConfirm,
+  field,
+  rowButton,
+  td,
+  th,
+} from "../../ui";
 
 export default async function PayoutRunPage({
   params,
@@ -34,72 +47,107 @@ export default async function PayoutRunPage({
   return (
     <div>
       <Notice msg={msg} />
-      <PageTitle sub={`${run.payout_count} payouts · ${formatLKR(Number(run.total_amount))}`}>
+      <PageTitle
+        back={{ href: "/admin/payouts", label: "Payouts" }}
+        sub={`${run.payout_count} payouts · ${formatLKR(Number(run.total_amount))}`}
+      >
         Payout Run, {formatDay(run.run_date)}
       </PageTitle>
 
+      <div className="grid grid-cols-2 gap-[9px]">
+        <Metric label="Payouts" value={run.payout_count} />
+        <Metric label="Run total" value={formatLKR(Number(run.total_amount))} />
+      </div>
+
       {open ? (
-        <Card>
-          <p className="font-semibold">1. Download the Bank File</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Upload it in your bank&rsquo;s bulk transfer page. If your bank needs its own
-            template, copy the columns across.
-          </p>
+        <Card className="mt-4 p-[15px]">
+          <CardHeading
+            sub={
+              <>
+                Upload it in your bank&rsquo;s bulk transfer page. If your bank needs its own
+                template, copy the columns across.
+              </>
+            }
+          >
+            1. Download the Bank File
+          </CardHeading>
           <a
             href={`/admin/payouts/${runId}/file`}
-            className="mt-3 inline-flex h-9 items-center rounded-lg border border-border px-3.5 text-sm font-bold"
+            className={buttonVariants({ variant: "outline", size: "sm", className: "mt-4 min-h-11" })}
           >
-            Download File
+            <Icon name="download" /> Download File
           </a>
-          <p className="mt-5 font-semibold">2. Mark the Run Paid</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            After the bank confirms the transfers, enter its reference.
-          </p>
-          <form action={markRunPaid} className="mt-3 flex flex-wrap items-center gap-2">
-            <input type="hidden" name="run_id" value={runId} />
-            <input name="bank_reference" required placeholder="Bank reference" className={field} />
-            <TypedConfirm word="PAID" />
-            <Button size="sm" type="submit">Mark Paid</Button>
-          </form>
+          <div className="mt-5 border-t border-border pt-5">
+            <CardHeading sub="After the bank confirms the transfers, enter its reference.">
+              2. Mark the Run Paid
+            </CardHeading>
+            <form action={markRunPaid} className="mt-4 flex flex-wrap items-end gap-[9px]">
+              <input type="hidden" name="run_id" value={runId} />
+              <Labelled label="Bank Reference">
+                <input name="bank_reference" required placeholder="Bank reference" className={`${field} w-56`} />
+              </Labelled>
+              <Labelled label="Confirm">
+                <TypedConfirm word="PAID" />
+              </Labelled>
+              <Button size="sm" type="submit" className={rowButton}>Mark Paid</Button>
+            </form>
+          </div>
         </Card>
       ) : (
-        <Card>
-          <p className="text-sm">
+        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface-muted px-[15px] py-3.5 text-[13px]">
+          <Badge variant="success">Paid</Badge>
+          <p>
             Paid on {run.paid_at ? formatDay(run.paid_at) : ""}. Bank reference{" "}
-            <b>{run.bank_reference}</b>.
+            <b className="font-extrabold">{run.bank_reference}</b>.
           </p>
-        </Card>
+        </div>
       )}
 
-      <ul className="mt-4 flex flex-col gap-2">
-        {(payouts ?? []).map((p) => (
-          <li key={p.id}>
-            <Card className="flex flex-wrap items-center justify-between gap-3 text-sm">
-              <div>
-                <p className="font-semibold">{p.bank_account_name}</p>
-                <p className="text-muted-foreground">
+      <div className="mt-6">
+        <Table>
+          <thead>
+            <tr>
+              <th className={th}>Account Name</th>
+              <th className={th}>Bank</th>
+              <th className={th}>Account Number</th>
+              <th className={`${th} text-right`}>Amount</th>
+              <th className={th}>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(payouts ?? []).map((p) => (
+              <tr key={p.id}>
+                <td className={td}>
+                  <p className="font-bold">{p.bank_account_name}</p>
+                  {p.failure_reason ? <p className="mt-0.5 text-danger">{p.failure_reason}</p> : null}
+                </td>
+                <td className={`${td} text-muted-foreground`}>
                   {p.bank_name}
-                  {p.bank_branch ? `, ${p.bank_branch}` : ""} · {p.bank_account_number}
-                </p>
-                {p.failure_reason ? <p className="text-danger">{p.failure_reason}</p> : null}
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="font-mono font-bold tabular-nums">{formatLKR(Number(p.amount))}</span>
-                {p.status === "failed" ? (
-                  <Badge variant="danger">Failed</Badge>
-                ) : (
-                  <form action={markPayoutFailed} className="flex items-center gap-1.5">
-                    <input type="hidden" name="payout_id" value={p.id} />
-                    <input type="hidden" name="run_id" value={runId} />
-                    <input name="reason" placeholder="Reason" className={`${field} w-28`} />
-                    <Button size="sm" variant="secondary" type="submit">Failed</Button>
-                  </form>
-                )}
-              </div>
-            </Card>
-          </li>
-        ))}
-      </ul>
+                  {p.bank_branch ? `, ${p.bank_branch}` : ""}
+                </td>
+                <td className={`${td} tabular-nums`}>{p.bank_account_number}</td>
+                <td className={`${td} whitespace-nowrap text-right font-extrabold tabular-nums`}>
+                  {formatLKR(Number(p.amount))}
+                </td>
+                <td className={td}>
+                  {p.status === "failed" ? (
+                    <Badge variant="danger">Failed</Badge>
+                  ) : (
+                    <form action={markPayoutFailed} className="flex items-center gap-1.5">
+                      <input type="hidden" name="payout_id" value={p.id} />
+                      <input type="hidden" name="run_id" value={runId} />
+                      <input name="reason" placeholder="Reason" aria-label="Reason" className={`${field} w-32`} />
+                      <Button size="sm" variant="secondary" type="submit" className={rowButton}>
+                        Failed
+                      </Button>
+                    </form>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </div>
     </div>
   );
 }

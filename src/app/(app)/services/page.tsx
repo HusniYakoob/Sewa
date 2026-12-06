@@ -2,11 +2,13 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isOn } from "@/lib/server/settings";
 import { getCurrentSellerProfile } from "@/lib/auth";
+import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatLKR, serviceLimitFor } from "@/lib/pricing";
 import type { ServiceStatus } from "@/lib/supabase/types";
-import { cn } from "@/lib/utils";
 import { getDictionary } from "@/i18n/server";
 import { fill } from "@/i18n/format";
 
@@ -18,12 +20,19 @@ type Row = {
   total_bookings: number;
 };
 
+const STATUS_BADGE: Record<ServiceStatus, "success" | "neutral" | "warning"> = {
+  active: "success",
+  draft: "neutral",
+  paused: "warning",
+};
+
 export default async function ServicesPage() {
   const t = await getDictionary();
+  const s = t.seller.services;
   const STATUS_LABEL: Record<ServiceStatus, string> = {
-    active: t.seller.services.statusActive,
-    draft: t.seller.services.statusDraft,
-    paused: t.seller.services.statusPaused,
+    active: s.statusActive,
+    draft: s.statusDraft,
+    paused: s.statusPaused,
   };
   const seller = await getCurrentSellerProfile();
   const supabase = await createClient();
@@ -43,102 +52,123 @@ export default async function ServicesPage() {
   const limit = planData?.ad_limit ?? serviceLimitFor(false);
   const isFree = !planData?.key || planData.key === "starter";
   const atLimit = services.length >= limit;
+  const used = fill(s.adsUsed, { used: services.length, limit });
 
   return (
-    <div>
-      <div className="flex items-center justify-between px-[22px] pt-3">
-        <h1 className="text-[28px] font-extrabold tracking-tight">{t.seller.services.title}</h1>
-        {!atLimit ? (
-          <Link
-            href="/services/new"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white"
-          >
-            <Icon name="add" />
-          </Link>
-        ) : null}
-      </div>
+    <div className="pb-24">
+      <AppHeader title={s.title} subtitle={s.subtitle} />
 
-      <div className="relative mx-[22px] mt-3.5 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#834dfb,#6b2fe0)] px-4 py-4">
-        <div className="pointer-events-none absolute -right-5 -top-5 h-[90px] w-[90px] rounded-full bg-white/10" />
-        <div className="relative flex items-center justify-between">
-          <span className="text-[13.5px] font-extrabold text-white">
-            {fill(t.seller.services.adsUsed, { used: services.length, limit })}
-          </span>
-          <span className="rounded-full bg-black/20 px-2.5 py-1 text-[10px] font-extrabold text-accent">
-            {isFree ? t.seller.services.freePlan : (planData?.key ?? "Pro")}
-          </span>
-        </div>
-        <div className="relative mt-2.5 h-[7px] overflow-hidden rounded-full bg-white/25">
-          <div
-            className="h-full rounded-full bg-accent"
-            style={{ width: `${Math.min(100, (services.length / limit) * 100)}%` }}
-          />
-        </div>
-        {isFree ? (
-          <Link
-            href="/plans"
-            className="relative mt-2.5 inline-block text-xs font-extrabold text-white underline"
-          >
-            {t.seller.services.upgrade} →
+      <div className="px-5">
+        <div className="mt-4 flex flex-wrap gap-2">
+          {!atLimit ? (
+            <Link href="/services/new" className={buttonVariants({ variant: "primary" })}>
+              <Icon name="add" /> {s.createAd}
+            </Link>
+          ) : null}
+          <Link href="/seller-profile" className={buttonVariants({ variant: "outline" })}>
+            {s.editProfile}
           </Link>
-        ) : null}
-      </div>
+        </div>
 
-      <div className="flex flex-col gap-3 px-[22px] pb-24 pt-4">
-        {services.length === 0 ? (
-          <EmptyState
-            icon="campaign"
-            title={t.seller.services.emptyTitle}
-            description={t.seller.services.emptyBody}
-            action={
-              <Link
-                href="/services/new"
-                className="rounded-xl bg-brand px-4 py-2.5 text-sm font-extrabold text-white"
-              >
-                {t.seller.services.createAd}
-              </Link>
-            }
-          />
-        ) : (
-          services.map((s) => (
-            <div
-              key={s.id}
-              className="flex items-center gap-3 rounded-[20px] border-[1.5px] border-border bg-surface p-3.5 shadow-[0_6px_20px_-14px_rgba(131,77,251,.5)]"
-            >
-              <span className="h-[52px] w-[52px] flex-none rounded-2xl bg-[linear-gradient(135deg,#834dfb,#6b2fe0)]" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] font-extrabold">{s.title}</p>
-                <p className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
-                  <span
-                    className={cn(
-                      "rounded-full px-2 py-0.5 font-bold",
-                      s.status === "active"
-                        ? "bg-success/15 text-success"
-                        : "bg-surface-muted text-muted-foreground",
-                    )}
-                  >
-                    {STATUS_LABEL[s.status]}
-                  </span>
-                  <span>
-                    {s.total_bookings === 1
-                      ? t.seller.services.bookingOne
-                      : fill(t.seller.services.bookingMany, { count: s.total_bookings })}
-                  </span>
-                </p>
-              </div>
-              <div className="flex flex-col items-end gap-1.5">
-                <span className="text-xs font-extrabold text-brand-text">
-                  {fill(t.seller.services.fromPrice, { price: formatLKR(s.price) })}
-                </span>
-                {boostsOn && s.status === "active" ? (
-                  <Link href={`/boost/${s.id}`} className="text-[11px] font-extrabold text-brand-text underline">
-                    {t.seller.services.boost}
-                  </Link>
-                ) : null}
-              </div>
+        {/* Plan usage */}
+        <section className="mt-5 rounded-xl border border-border bg-surface p-3.5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-extrabold uppercase text-muted-foreground">{s.yourPlan}</p>
+              <h2 className="mt-1 text-[17px]">{used}</h2>
             </div>
-          ))
-        )}
+            <Badge variant={isFree ? "neutral" : "brand"} className="flex-none capitalize">
+              {isFree ? s.freePlan : (planData?.key ?? "Pro")}
+            </Badge>
+          </div>
+          <div
+            className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-muted"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={limit}
+            aria-valuenow={services.length}
+            aria-label={used}
+          >
+            <div
+              className="h-full rounded-full bg-brand"
+              style={{ width: `${Math.min(100, (services.length / limit) * 100)}%` }}
+            />
+          </div>
+          {isFree ? (
+            <Link
+              href="/plans"
+              className="mt-1.5 inline-flex min-h-11 items-center gap-1 text-[13px] font-extrabold underline-offset-2 hover:underline"
+            >
+              {s.upgrade}
+              <Icon name="chevron_right" className="text-[15px]" />
+            </Link>
+          ) : null}
+        </section>
+
+        {/* Listings */}
+        <section className="mt-6">
+          <h2 className="text-[23px]">{s.yourAds}</h2>
+          {services.length === 0 ? (
+            <EmptyState
+              icon="campaign"
+              title={s.emptyTitle}
+              description={s.emptyBody}
+              action={
+                <Link href="/services/new" className={buttonVariants({ variant: "primary" })}>
+                  {s.createAd}
+                </Link>
+              }
+            />
+          ) : null}
+          <ul className="mt-2 border-t border-border">
+            {services.map((svc) => (
+              <li
+                key={svc.id}
+                className="flex min-h-[55px] items-center gap-[11px] border-b border-border py-[11px]"
+              >
+                <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                  <Icon name="work" className="text-[17px]" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="break-words font-extrabold leading-snug">{svc.title}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {fill(s.fromPrice, { price: formatLKR(svc.price) })} ·{" "}
+                    {svc.total_bookings === 1
+                      ? s.bookingOne
+                      : fill(s.bookingMany, { count: svc.total_bookings })}
+                  </p>
+                </div>
+                <div className="flex flex-none flex-col items-end">
+                  <Badge variant={STATUS_BADGE[svc.status]}>{STATUS_LABEL[svc.status]}</Badge>
+                  {boostsOn && svc.status === "active" ? (
+                    <Link
+                      href={`/boost/${svc.id}`}
+                      className="-mb-2 inline-flex min-h-11 items-center gap-1 text-xs font-extrabold underline-offset-2 hover:underline"
+                    >
+                      <Icon name="bolt" className="text-[14px]" />
+                      {s.boost}
+                    </Link>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+            <li>
+              <Link
+                href="/plans"
+                className="flex min-h-[55px] items-center gap-[11px] border-b border-border py-[11px] hover:bg-formula"
+              >
+                <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                  <Icon name="layers" className="text-[17px]" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <b className="block font-extrabold leading-snug">{s.sellerPlans}</b>
+                  <small className="mt-0.5 block text-xs text-muted-foreground">{s.sellerPlansSub}</small>
+                </span>
+                <Icon name="chevron_right" className="text-[15px]" />
+              </Link>
+            </li>
+          </ul>
+        </section>
       </div>
     </div>
   );

@@ -1,10 +1,13 @@
+/* eslint-disable @next/next/no-img-element */
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentSellerProfile } from "@/lib/auth";
 import { isOn } from "@/lib/server/settings";
 import { AppHeader } from "@/components/nav/app-header";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
+import { categoryArt } from "@/lib/category-art";
 import { startBoost } from "../actions";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { dateTag, fill } from "@/i18n/format";
@@ -15,7 +18,11 @@ export default async function BoostPage({ params }: { params: Promise<{ serviceI
   const seller = await getCurrentSellerProfile();
   const supabase = await createClient();
   const [{ data: service }, { data: options }, { data: live }] = await Promise.all([
-    supabase.from("services").select("id, title, seller_id, status").eq("id", serviceId).maybeSingle(),
+    supabase
+      .from("services")
+      .select("id, title, seller_id, status, category:categories(name)")
+      .eq("id", serviceId)
+      .maybeSingle(),
     supabase.from("boost_options").select("id, days, price_lkr").eq("active", true).order("days"),
     supabase
       .from("boosts")
@@ -29,6 +36,7 @@ export default async function BoostPage({ params }: { params: Promise<{ serviceI
   ]);
   if (!service || service.seller_id !== seller?.id) notFound();
   const t = await getDictionary();
+  const b = t.seller.boost;
   const locale = await getLocale();
   const formatDay = (d: string) =>
     new Date(d).toLocaleDateString(dateTag(locale), {
@@ -37,39 +45,84 @@ export default async function BoostPage({ params }: { params: Promise<{ serviceI
       year: "numeric",
       timeZone: "Asia/Colombo",
     });
+  const categoryName = (service.category as unknown as { name: string } | null)?.name;
+  const cover = categoryArt(categoryName, service.title);
+  const active = service.status === "active";
+  const list = options ?? [];
 
   return (
     <div className="pb-24">
-      <AppHeader title={t.seller.boost.title} backHref="/services" />
-      <div className="px-[22px] pt-2">
-        <p className="text-[15px] font-extrabold">{service.title}</p>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          {t.seller.boost.intro}
-        </p>
+      <AppHeader
+        title={b.title}
+        subtitle={service.title}
+        backHref="/services"
+        backLabel={t.seller.services.title}
+      />
+      <div className="px-5 pt-4">
+        <div className="h-[210px] overflow-hidden rounded-xl bg-surface-muted">
+          {cover ? (
+            <img src={cover} alt="" className="h-full w-full object-cover" style={{ objectPosition: "center 35%" }} />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center">
+              <Icon name="campaign" className="text-[30px] text-muted-foreground" />
+            </span>
+          )}
+        </div>
+
+        <section className="mt-2.5 rounded-xl border border-border bg-surface-muted p-3.5">
+          <h3 className="text-[17px]">{b.howItAppears}</h3>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{b.intro}</p>
+        </section>
+
         {live?.ends_at ? (
-          <p className="mt-3 flex items-center gap-2 rounded-xl bg-brand-tint px-3.5 py-3 text-xs">
-            <Icon name="campaign" className="text-base text-brand-text" />
-            {fill(t.seller.boost.boostedUntil, { date: formatDay(live.ends_at) })}
+          <p className="mt-2.5 flex items-start gap-2 rounded-xl bg-info-bg p-3.5 text-xs font-bold text-info">
+            <Icon name="campaign" className="mt-px text-base" />
+            {fill(b.boostedUntil, { date: formatDay(live.ends_at) })}
           </p>
         ) : null}
-        <div className="mt-4 flex flex-col gap-2.5">
-          {(options ?? []).map((o) => (
-            <form key={o.id} action={startBoost}>
-              <input type="hidden" name="service_id" value={service.id} />
-              <input type="hidden" name="option_id" value={o.id} />
-              <button
-                type="submit"
-                disabled={service.status !== "active"}
-                className="flex w-full items-center justify-between rounded-2xl border-[1.5px] border-border bg-surface p-4 text-left disabled:opacity-50"
-              >
-                <span className="text-[14px] font-extrabold">
-                  {o.days === 1 ? t.seller.boost.dayOne : fill(t.seller.boost.dayMany, { count: o.days })}
-                </span>
-                <span className="text-sm font-extrabold text-brand-text">{formatLKR(Number(o.price_lkr))}</span>
-              </button>
-            </form>
-          ))}
-        </div>
+
+        {!active ? (
+          <p className="mt-2.5 flex items-start gap-2 rounded-xl bg-warning-bg p-3.5 text-xs font-bold text-warning">
+            <Icon name="info" className="mt-px text-base" />
+            {b.notActive}
+          </p>
+        ) : null}
+
+        {list.length === 0 ? (
+          <p className="mt-4 text-sm text-muted-foreground">{b.noOptions}</p>
+        ) : (
+          <form action={startBoost} className="mt-4">
+            <input type="hidden" name="service_id" value={service.id} />
+            <fieldset disabled={!active}>
+              <legend className="mb-1.5 text-xs font-extrabold">{b.duration}</legend>
+              <div className="flex flex-col gap-2">
+                {list.map((o, i) => (
+                  <label
+                    key={o.id}
+                    className="flex min-h-[55px] cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-3.5 py-2.5 transition-colors hover:bg-formula has-[:checked]:border-accent has-[:checked]:bg-accent has-[:checked]:text-accent-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60"
+                  >
+                    <input
+                      type="radio"
+                      name="option_id"
+                      value={o.id}
+                      defaultChecked={i === 0}
+                      className="h-[18px] w-[18px] flex-none accent-current focus-visible:outline-none"
+                    />
+                    <span className="min-w-0 flex-1 font-extrabold">
+                      {o.days === 1 ? b.dayOne : fill(b.dayMany, { count: o.days })}
+                    </span>
+                    <span className="whitespace-nowrap text-sm font-extrabold">
+                      {formatLKR(Number(o.price_lkr))}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <Button type="submit" block className="mt-4">
+                {b.continuePayment}
+              </Button>
+            </fieldset>
+          </form>
+        )}
       </div>
     </div>
   );

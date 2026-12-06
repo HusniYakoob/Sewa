@@ -2,12 +2,13 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/guards";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { approveNic, rejectNic } from "../actions";
-import { Notice, PageTitle } from "../ui";
+import { ADMIN_HOME, Notice, PageTitle, rowButton } from "../ui";
 
 /**
  * NIC review queue. Photos are shown through links that work for two minutes
@@ -50,7 +51,10 @@ export default async function AdminNicPage({
   return (
     <div>
       <Notice msg={msg} />
-      <PageTitle sub="Check that the name, NIC photo and selfie match. Photos are deleted once you decide.">
+      <PageTitle
+        back={ADMIN_HOME}
+        sub="Check that the name, NIC photo and selfie match. Photos are deleted once you decide."
+      >
         NIC Verification
       </PageTitle>
       {items.length === 0 ? (
@@ -59,42 +63,69 @@ export default async function AdminNicPage({
         <ul className="flex flex-col gap-4">
           {items.map((r) => (
             <li key={r.user_id}>
-              <Card>
-                <p className="font-semibold">{r.full_name}</p>
-                <p className="text-sm text-muted-foreground">
-                  NIC ending {r.nic_last4 ?? "unknown"}
-                  {r.date_of_birth ? ` · Born ${r.date_of_birth}` : ""}
-                </p>
-                <div className="mt-3 grid grid-cols-2 gap-2">
+              <Card className="p-[15px]">
+                <div className="flex items-start gap-[11px]">
+                  <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                    <Icon name="person" className="text-[17px]" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[17px] font-extrabold">{r.full_name}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      NIC ending {r.nic_last4 ?? "unknown"}
+                      {r.date_of_birth ? ` · Born ${r.date_of_birth}` : ""}
+                    </p>
+                  </div>
+                  <Badge variant="warning">Awaiting Review</Badge>
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-[9px] sm:grid-cols-2">
                   {[
                     { url: r.docUrl, alt: "NIC photo" },
                     { url: r.selfieUrl, alt: "Selfie with NIC" },
                   ].map((p) =>
                     p.url ? (
-                      <a key={p.alt} href={p.url} target="_blank" rel="noreferrer noopener">
+                      <a
+                        key={p.alt}
+                        href={p.url}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="block overflow-hidden rounded-xl border border-border"
+                      >
                         <img
                           src={p.url}
                           alt={p.alt}
                           referrerPolicy="no-referrer"
-                          className="h-40 w-full rounded-lg border border-border object-cover"
+                          className="h-56 w-full bg-surface-muted object-cover"
                         />
+                        <span className="block border-t border-border px-3 py-2 text-xs font-bold">{p.alt}</span>
                       </a>
                     ) : (
-                      <p key={p.alt} className="text-sm text-muted-foreground">{p.alt} missing</p>
+                      <p
+                        key={p.alt}
+                        className="flex h-56 items-center justify-center rounded-xl border border-border bg-surface-muted text-[13px] text-muted-foreground"
+                      >
+                        {p.alt} missing
+                      </p>
                     ),
                   )}
                 </div>
-                <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
+                <div className="mt-4 flex flex-col gap-[9px] border-t border-border pt-4 sm:flex-row sm:items-center">
                   <form action={approveNic}>
                     <input type="hidden" name="user_id" value={r.user_id} />
-                    <Button size="sm" type="submit">
+                    <Button size="sm" type="submit" className={rowButton}>
                       <Icon name="verified" filled /> Approve
                     </Button>
                   </form>
-                  <form action={rejectNic} className="flex gap-2">
+                  <form action={rejectNic} className="flex flex-1 gap-[9px]">
                     <input type="hidden" name="user_id" value={r.user_id} />
-                    <Input name="reason" placeholder="Reason shown to the seller" className="h-9" />
-                    <Button size="sm" variant="destructive" type="submit">Reject</Button>
+                    <Input
+                      name="reason"
+                      placeholder="Reason shown to the seller"
+                      aria-label="Reason shown to the seller"
+                      className="min-h-11"
+                    />
+                    <Button size="sm" variant="destructive" type="submit" className={rowButton}>
+                      Reject
+                    </Button>
                   </form>
                 </div>
               </Card>

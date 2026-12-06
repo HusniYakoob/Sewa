@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatLKR } from "@/lib/pricing";
 import { savePriceGuide } from "../actions";
-import { Notice, PageTitle, field } from "../ui";
+import { ADMIN_HOME, Notice, PageTitle, field, rowButton } from "../ui";
 
 /**
  * Price guide: the usual range per category (and optionally per
@@ -30,10 +30,13 @@ export default async function AdminPricesPage({
   return (
     <div>
       <Notice msg={msg} />
-      <PageTitle sub="Set the usual price range (LKR per job). A subcategory range wins over its category.">
+      <PageTitle
+        back={ADMIN_HOME}
+        sub="Set the usual price range (LKR per job). A subcategory range wins over its category."
+      >
         Price Guide
       </PageTitle>
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-4">
         {(cats ?? []).map((c) => {
           const rows = [
             { id: null as string | null, name: `${c.name} (whole category)` },
@@ -41,24 +44,32 @@ export default async function AdminPricesPage({
           ];
           return (
             <li key={c.id}>
-              <Card>
-                <p className="mb-2 font-semibold">{c.name}</p>
-                <ul className="flex flex-col gap-2">
+              <Card className="px-[15px] pb-1.5 pt-[15px]">
+                <h2 className="text-[17px]">{c.name}</h2>
+                <div
+                  aria-hidden
+                  className="mt-3 hidden gap-[9px] border-b border-border pb-2.5 text-xs font-bold text-muted-foreground sm:flex"
+                >
+                  <span className="w-56 px-[7px]">Range</span>
+                  <span className="w-28">Low (LKR)</span>
+                  <span className="w-28">High (LKR)</span>
+                </div>
+                <ul>
                   {rows.map((r) => {
                     const g = guideFor(c.id, r.id);
                     return (
-                      <li key={r.id ?? "all"}>
-                        <form action={savePriceGuide} className="flex flex-wrap items-center gap-2 text-sm">
+                      <li key={r.id ?? "all"} className="border-b border-border py-2.5 last:border-b-0">
+                        <form action={savePriceGuide} className="flex flex-wrap items-center gap-[9px] text-xs">
                           <input type="hidden" name="category_id" value={c.id} />
                           <input type="hidden" name="subcategory_id" value={r.id ?? ""} />
-                          <span className="w-48 truncate text-muted-foreground">{r.name}</span>
+                          <span className="w-full truncate px-[7px] font-bold sm:w-56">{r.name}</span>
                           <input
                             name="low"
                             inputMode="decimal"
                             defaultValue={g ? Number(g.low) : ""}
                             placeholder="Low"
                             aria-label={`${r.name} low`}
-                            className={`${field} w-24`}
+                            className={`${field} w-28`}
                           />
                           <input
                             name="high"
@@ -66,9 +77,9 @@ export default async function AdminPricesPage({
                             defaultValue={g ? Number(g.high) : ""}
                             placeholder="High"
                             aria-label={`${r.name} high`}
-                            className={`${field} w-24`}
+                            className={`${field} w-28`}
                           />
-                          <Button size="sm" variant="secondary" type="submit">Save</Button>
+                          <Button size="sm" variant="secondary" type="submit" className={rowButton}>Save</Button>
                           {g ? (
                             <span className="text-xs text-muted-foreground">
                               Good: {formatLKR(Number(g.low))} to {formatLKR(Number(g.high))}

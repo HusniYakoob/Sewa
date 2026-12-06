@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import Link from "next/link";
 import { sendPhoneCode, type AuthState } from "../(auth)/actions";
 import { Icon } from "@/components/ui/icon";
+import { Button } from "@/components/ui/button";
+import { AuthShell, AuthHeader, FormError } from "../(auth)/parts";
 import { useT } from "@/i18n/client";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "back"];
@@ -28,52 +29,40 @@ export default function PhonePage() {
   }
 
   return (
-    <main className="flex min-h-dvh flex-col bg-background">
-      <div className="px-[22px] pt-3">
-        <Link
-          href="/login"
-          aria-label={t.common.back}
-          className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
-        >
-          <Icon name="arrow_back" />
-        </Link>
-      </div>
+    <AuthShell>
+      <AuthHeader backHref="/login" title={t.auth.phone.title} subtitle={t.auth.phone.intro} />
 
-      <div className="px-6 pt-5">
-        <h1 className="text-[27px] font-extrabold tracking-tight">{t.auth.phone.title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          {t.auth.phone.intro}
+      <div className="px-5 pt-5">
+        <p id="phone-label" className="mb-1 text-xs font-extrabold text-foreground">
+          {t.auth.phone.label}
         </p>
-
-        <div className="mt-6 flex items-center gap-3 border-b-2 border-brand pb-3.5">
-          <div className="flex items-center gap-2">
-            <span className="h-[22px] w-[30px] flex-none rounded-[5px] bg-[linear-gradient(#8d1b3d_0_60%,#f0e100_60%_100%)]" />
-            <span className="text-[17px] font-extrabold">+94</span>
-          </div>
-          <div className="h-6 w-px bg-border" />
-          <div className="flex flex-1 items-center text-[22px] font-extrabold tracking-wide">
-            {formatted || <span className="text-muted-foreground/40">71 234 5678</span>}
-            <span className="ml-0.5 h-6 w-0.5 animate-pulse bg-brand" />
-          </div>
+        <div
+          aria-labelledby="phone-label"
+          aria-live="polite"
+          className="flex min-h-[46px] items-center gap-3 rounded-lg border border-border bg-surface-muted px-3"
+        >
+          <span className="text-[15px] font-extrabold">+94</span>
+          <span className="h-5 w-px bg-border" />
+          <span className="flex flex-1 items-center text-[17px] font-extrabold">
+            {formatted || <span className="font-semibold text-muted-foreground">71 234 5678</span>}
+            <span className="ml-0.5 h-5 w-0.5 bg-foreground motion-safe:animate-pulse" />
+          </span>
         </div>
         {isValid ? (
-          <p className="mt-3.5 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-            <Icon name="check_circle" filled className="text-base text-success" />
+          <p className="mt-2 flex items-center gap-1.5 text-xs font-bold text-success">
+            <Icon name="check_circle" className="text-base" />
             {t.auth.phone.valid}
           </p>
         ) : null}
 
-        {state.error ? (
-          <p className="mt-3.5 flex items-center gap-1.5 text-sm text-danger">
-            <Icon name="error" className="text-base" />
-            {state.error}
-          </p>
-        ) : null}
+        <div className="mt-3">
+          <FormError message={state.error} />
+        </div>
       </div>
 
       <div className="flex-1" />
 
-      <div className="grid grid-cols-3 gap-2.5 px-5">
+      <div className="grid grid-cols-3 gap-2 px-5 pt-6">
         {KEYS.map((k, i) =>
           k === "" ? (
             <div key={i} />
@@ -82,7 +71,8 @@ export default function PhonePage() {
               key={i}
               type="button"
               onClick={() => press(k)}
-              className="flex h-14 items-center justify-center rounded-2xl border border-border bg-surface text-[23px] font-bold transition active:scale-[.94] active:bg-surface-muted"
+              aria-label={k === "back" ? t.auth.phone.deleteDigit : undefined}
+              className="flex h-14 items-center justify-center rounded-[9px] bg-surface-muted text-[22px] font-extrabold transition-colors hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[.97]"
             >
               {k === "back" ? <Icon name="backspace" className="text-2xl" /> : k}
             </button>
@@ -90,17 +80,13 @@ export default function PhonePage() {
         )}
       </div>
 
-      <form action={action} className="px-6 pb-8 pt-4">
+      <form action={action} className="px-5 pt-4">
         <input type="hidden" name="phone" value={`+94${digits}`} />
-        <button
-          type="submit"
-          disabled={!isValid || pending}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_10px_26px_rgba(131,77,251,.3)] transition active:scale-[.98] disabled:opacity-40"
-        >
+        <Button type="submit" block disabled={!isValid || pending}>
           {pending ? t.auth.shared.sending : t.auth.phone.sendCode}
-          <Icon name="arrow_forward" className="text-xl" />
-        </button>
+          <Icon name="arrow_forward" />
+        </Button>
       </form>
-    </main>
+    </AuthShell>
   );
 }

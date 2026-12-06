@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { AppHeader } from "@/components/nav/app-header";
+import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getDictionary } from "@/i18n/server";
+import { cn } from "@/lib/utils";
 
 type ConversationRow = {
   id: string;
@@ -45,62 +48,68 @@ export default async function ChatsPage() {
 
   return (
     <div>
-      <h1 className="px-[22px] pt-3 text-[28px] font-extrabold tracking-tight">{t.account.chats.title}</h1>
-      <div className="px-[22px] pt-3.5">
-        <div className="flex items-center gap-2.5 rounded-2xl border-[1.5px] border-border bg-surface px-4 py-3">
-          <Icon name="search" className="text-muted-foreground" />
-          <span className="text-[13.5px] text-muted-foreground">{t.account.chats.search}</span>
-        </div>
-      </div>
+      <AppHeader
+        title={t.account.chats.title}
+        subtitle={t.account.chats.intro}
+        backHref="/account"
+        backLabel={t.nav.account}
+      />
 
-      <div className="flex flex-col px-[22px] pb-24 pt-3">
+      <div className="px-5 pt-4">
         {withLastMessage.length === 0 ? (
           <EmptyState icon="chat_bubble" title={t.account.chats.empty} />
         ) : (
-          withLastMessage.map((c) => {
-            const buyerSide = isBuyer(c);
-            const otherName = buyerSide
-              ? c.seller?.profile?.full_name
-              : c.buyer?.full_name;
-            const unread = buyerSide
-              ? !c.buyer_last_read_at || new Date(c.buyer_last_read_at) < new Date(c.updated_at)
-              : !c.seller_last_read_at || new Date(c.seller_last_read_at) < new Date(c.updated_at);
-            const preview =
-              c.last?.type === "photo"
-                ? `📷 ${t.account.chats.photo}`
-                : c.last?.type === "location"
-                  ? `📍 ${t.account.chats.location}`
-                  : c.last?.body ?? t.account.chats.sayHello;
+          <ul className="border-t border-border">
+            {withLastMessage.map((c) => {
+              const buyerSide = isBuyer(c);
+              const other = buyerSide ? c.seller?.profile : c.buyer;
+              const otherName = other?.full_name;
+              const unread = buyerSide
+                ? !c.buyer_last_read_at || new Date(c.buyer_last_read_at) < new Date(c.updated_at)
+                : !c.seller_last_read_at || new Date(c.seller_last_read_at) < new Date(c.updated_at);
+              const previewIcon =
+                c.last?.type === "photo" ? "photo_camera" : c.last?.type === "location" ? "location_on" : null;
+              const preview =
+                c.last?.type === "photo"
+                  ? t.account.chats.photo
+                  : c.last?.type === "location"
+                    ? t.account.chats.location
+                    : c.last?.body ?? t.account.chats.sayHello;
 
-            return (
-              <Link
-                key={c.id}
-                href={`/chats/${c.id}`}
-                className="flex items-center gap-3 border-b border-border py-3.5"
-              >
-                <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-[linear-gradient(135deg,#834dfb,#6b2fe0)] text-sm font-extrabold text-white">
-                  {(otherName ?? "?")
-                    .split(" ")
-                    .map((w) => w[0])
-                    .slice(0, 2)
-                    .join("")}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14.5px] font-extrabold">{otherName}</p>
-                  <p
-                    className={
-                      unread
-                        ? "truncate text-xs font-bold text-foreground"
-                        : "truncate text-xs text-muted-foreground"
-                    }
+              return (
+                <li key={c.id}>
+                  <Link
+                    href={`/chats/${c.id}`}
+                    className="flex min-h-[64px] items-center gap-[11px] border-b border-border py-[11px] transition-colors hover:bg-formula"
                   >
-                    {preview}
-                  </p>
-                </div>
-                {unread ? <span className="h-2.5 w-2.5 flex-none rounded-full bg-brand" /> : null}
-              </Link>
-            );
-          })
+                    <Avatar avatarUrl={other?.avatar_url} name={otherName} size="sm" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-extrabold leading-snug">
+                        {otherName ?? t.account.chat.otherFallback}
+                      </span>
+                      <span
+                        className={cn(
+                          "mt-0.5 flex items-center gap-1 text-xs leading-snug",
+                          unread ? "font-extrabold text-foreground" : "text-muted-foreground",
+                        )}
+                      >
+                        {previewIcon ? <Icon name={previewIcon} className="text-[13px]" /> : null}
+                        <span className="truncate">{preview}</span>
+                      </span>
+                    </span>
+                    {unread ? (
+                      <span className="flex flex-none items-center gap-1.5">
+                        <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-info" />
+                        <span className="sr-only">{t.notify.ui.new}</span>
+                      </span>
+                    ) : (
+                      <Icon name="chevron_right" className="text-[15px]" />
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
     </div>

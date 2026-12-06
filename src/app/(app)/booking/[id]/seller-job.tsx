@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import Link from "next/link";
 import {
   markArrived,
   verifyStartPin,
@@ -10,6 +9,22 @@ import {
 } from "./seller-actions";
 import { CancelForm } from "./cancel-form";
 import { Icon } from "@/components/ui/icon";
+import { AppHeader } from "@/components/nav/app-header";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import {
+  DetailRow,
+  ErrorLine,
+  Notice,
+  Panel,
+  PriceRow,
+  PriceTotal,
+  RowIcon,
+  RowList,
+} from "./booking-ui";
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { useT, useLocale } from "@/i18n/client";
@@ -72,133 +87,104 @@ export function SellerJob({
   }
 
   return (
-    <div className="flex min-h-dvh flex-col px-[22px] pt-3">
-      <div className="flex items-center gap-3.5">
-        <Link
-          href="/bookings"
-          aria-label={t.common.back}
-          className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
-        >
-          <Icon name="arrow_back" />
-        </Link>
-        <p className="flex-1 text-[16px] font-extrabold">
-          {status === "in_progress" || status === "arrived" ? j.activeJob : j.job}
-        </p>
-        {buyerPhone ? (
-          <Link
-            href={`/chats`}
-            aria-label={j.messageCustomer}
-            className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
-          >
-            <Icon name="chat_bubble" className="text-brand-text" />
-          </Link>
-        ) : null}
-      </div>
+    <div className="pb-24">
+      <AppHeader
+        title={status === "in_progress" || status === "arrived" ? j.activeJob : j.job}
+        subtitle={status === "pending" ? undefined : t.status[status]}
+        backHref="/bookings"
+        action={buyerPhone ? { href: "/chats", icon: "chat_bubble", label: j.messageCustomer } : undefined}
+      />
 
-      {showBuyerCard ? (
-        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[#1B1C2B] p-4">
-          <span className="h-11 w-11 flex-none rounded-2xl bg-[#3A3352]" />
-          <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1.5 truncate text-[14.5px] font-extrabold text-white">
-              {buyerName}
-            </p>
-            <p className="mt-0.5 truncate text-xs text-[#9A96AB]">
-              {title}
-              {location ? ` · ${location}` : ""}
-            </p>
-          </div>
-          {buyerPhone ? (
-            <a
-              href={`tel:${buyerPhone}`}
-              className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-[#302A47]"
-            >
-              <Icon name="call" className="text-[#B69BFF]" />
-            </a>
-          ) : null}
-        </div>
-      ) : (
-        <div className="mt-4 rounded-2xl border-[1.5px] border-border bg-surface p-4">
-          <p className="font-extrabold">{title}</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {new Date(scheduledAt).toLocaleString(tag, { dateStyle: "medium", timeStyle: "short" })}
-            {location ? ` · ${location}` : ""}
-          </p>
-          {notes ? <p className="mt-2 text-sm">{notes}</p> : null}
-          <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
-            <span className="text-sm text-muted-foreground">{j.youEarn}</span>
-            <span className="font-mono font-semibold tabular-nums">{formatLKR(sellerNet)}</span>
-          </div>
-        </div>
-      )}
+      <div className="mt-4 flex flex-col gap-[11px] px-5">
+        {showBuyerCard ? (
+          <Panel>
+            <div className="flex items-center gap-[11px]">
+              <Avatar name={buyerName} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[15px] font-extrabold tracking-tight">{buyerName}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {title}
+                  {location ? ` · ${location}` : ""}
+                </p>
+              </div>
+              {buyerPhone ? (
+                <a
+                  href={`tel:${buyerPhone}`}
+                  aria-label={buyerPhone}
+                  className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-[9px] bg-surface-muted hover:bg-hover"
+                >
+                  <Icon name="call" className="text-lg" />
+                </a>
+              ) : null}
+            </div>
+          </Panel>
+        ) : (
+          <Panel title={title}>
+            <RowList className="mt-2.5">
+              <DetailRow
+                icon="calendar_month"
+                label={t.booking.ui.scheduledTime}
+                sub={new Date(scheduledAt).toLocaleString(tag, { dateStyle: "medium", timeStyle: "short" })}
+              />
+              {location ? (
+                <DetailRow icon="location_on" label={t.booking.ui.serviceAddress} sub={location} />
+              ) : null}
+            </RowList>
+            {notes ? <p className="mt-3 text-sm">{notes}</p> : null}
+            <PriceTotal label={j.youEarn} value={formatLKR(sellerNet)} />
+          </Panel>
+        )}
 
-      <div className="flex-1">
-        {status === "pending" && sellerApprovedAt ? (
-          <div className="mt-4">
-            <Info icon="schedule" text={j.waitingPay} />
-          </div>
-        ) : null}
+        {status === "pending" && sellerApprovedAt ? <Notice icon="schedule">{j.waitingPay}</Notice> : null}
 
-        {status === "accepted" ? (
-          <div className="mt-4">
-            <ArrivedForm bookingId={bookingId} />
-          </div>
-        ) : null}
+        {status === "accepted" ? <ArrivedForm bookingId={bookingId} /> : null}
 
         {status === "arrived" ? (
-          <div className="mt-4">
-            <PinForm
-              bookingId={bookingId}
-              action={verifyStartPin}
-              label={j.startPinLabel}
-              cta={j.startCta}
-            />
-          </div>
+          <PinForm
+            bookingId={bookingId}
+            action={verifyStartPin}
+            label={j.startPinLabel}
+            cta={j.startCta}
+          />
         ) : null}
 
         {status === "in_progress" ? (
           <>
             <LiveTimer startedAt={startedAt} />
-            <div className="mt-3.5 flex items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-brand/40 bg-surface p-4">
-              <span className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl bg-brand-tint">
-                <Icon name="lock" filled className="text-[23px] text-brand-text" />
-              </span>
-              <div className="flex-1">
-                <p className="text-[13.5px] font-extrabold">
-                  {fill(j.protected, { amount: formatLKR(sellerNet) })}
-                </p>
-                <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-                  {fill(j.enterEndPin, { name: buyerFirstName })}
-                </p>
+            <Panel>
+              <div className="flex items-center gap-[11px]">
+                <RowIcon icon="lock" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-extrabold tracking-tight">
+                    {fill(j.protected, { amount: formatLKR(sellerNet) })}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {fill(j.enterEndPin, { name: buyerFirstName })}
+                  </p>
+                </div>
               </div>
-            </div>
-            <div className="mt-4">
-              <PinForm
-                bookingId={bookingId}
-                action={verifyEndPin}
-                label={j.endPinLabel}
-                cta={j.endCta}
-              />
-            </div>
+            </Panel>
+            <PinForm
+              bookingId={bookingId}
+              action={verifyEndPin}
+              label={j.endPinLabel}
+              cta={j.endCta}
+            />
           </>
         ) : null}
 
         {status === "cancelled" || status === "declined" ? (
-          <div className="mt-4">
-            <Info icon="cancel" text={j.closed} />
+          <Notice tone="danger" icon="cancel">
+            {j.closed}
+          </Notice>
+        ) : null}
+
+        {status === "accepted" || status === "arrived" ? (
+          <div className="mt-2">
+            <CancelForm bookingId={bookingId} note={j.sellerCancelNote} />
           </div>
         ) : null}
       </div>
-
-      {status === "accepted" || status === "arrived" ? (
-        <div className="pb-[30px] pt-4">
-          <CancelForm
-            bookingId={bookingId}
-            note={j.sellerCancelNote}
-          />
-        </div>
-      ) : (
-        <div className="pb-6" />
-      )}
     </div>
   );
 }
@@ -220,44 +206,34 @@ function LiveTimer({ startedAt }: { startedAt: string | null }) {
   const label = `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 
   return (
-    <div className="relative mt-4 overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#834dfb,#6b2fe0)] p-5">
-      <div className="pointer-events-none absolute -right-6 -top-6 h-[110px] w-[110px] rounded-full bg-white/10" />
-      <div className="relative flex items-center justify-between">
+    <Panel>
+      <div className="flex items-start justify-between gap-3">
         <div>
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-[#3DDC84]" />
-            <span className="text-[11px] font-extrabold uppercase tracking-wide text-[#E4D9FB]">
+            <span className="h-2 w-2 rounded-full bg-success motion-safe:animate-pulse" />
+            <span className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground">
               {t.status.in_progress}
             </span>
           </span>
-          <p className="mt-1.5 font-mono text-[34px] font-extrabold tracking-tight text-white tabular-nums">
+          <p className="mt-1 text-[34px] font-extrabold leading-none tracking-tight tabular-nums">
             {label}
           </p>
         </div>
         {startedAt ? (
-          <div className="text-right">
-            <p className="text-[11px] text-[#D9C9FF]">
+          <div className="flex flex-col items-end gap-1.5 text-right">
+            <p className="text-xs text-muted-foreground">
               {fill(t.booking.job.started, {
                 time: new Date(startedAt).toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" }),
               })}
             </p>
-            <p className="mt-1 flex items-center justify-end gap-1 text-[11px] font-bold text-accent">
-              <Icon name="lock_open" filled className="text-sm" />
+            <Badge variant="success">
+              <Icon name="lock_open" />
               {t.booking.job.startVerified}
-            </p>
+            </Badge>
           </div>
         ) : null}
       </div>
-    </div>
-  );
-}
-
-function Info({ icon, text }: { icon: string; text: string }) {
-  return (
-    <div className="flex items-center gap-2.5 rounded-2xl border-[1.5px] border-border bg-surface p-4">
-      <Icon name={icon} className="text-muted-foreground" />
-      <p className="text-sm text-muted-foreground">{text}</p>
-    </div>
+    </Panel>
   );
 }
 
@@ -268,17 +244,13 @@ function ArrivedForm({ bookingId }: { bookingId: string }) {
     {},
   );
   return (
-    <form action={action}>
+    <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="booking_id" value={bookingId} />
       {state.error ? <ErrorLine text={state.error} /> : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand py-4 text-[15px] font-extrabold text-white shadow-[0_10px_26px_rgba(131,77,251,.3)] disabled:opacity-60"
-      >
-        <Icon name="location_on" className="text-lg" />
+      <Button type="submit" block disabled={pending}>
+        <Icon name="location_on" />
         {pending ? t.booking.form.pleaseWait : t.booking.job.arrived}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -300,39 +272,27 @@ function PinForm({
     {},
   );
   return (
-    <form action={formAction} className="flex flex-col gap-3">
-      <label htmlFor="pin" className="text-[13px] font-bold text-foreground">
+    <form action={formAction} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3.5">
+      <label htmlFor="pin" className="text-xs font-extrabold">
         {label}
       </label>
       <input type="hidden" name="booking_id" value={bookingId} />
-      <input
+      <Input
         id="pin"
         name="pin"
         inputMode="numeric"
         pattern="[0-9]*"
         maxLength={6}
+        autoComplete="one-time-code"
         placeholder={t.booking.job.pinPlaceholder}
         required
-        className="h-14 w-full rounded-2xl border-[1.5px] border-border bg-surface text-center font-mono text-lg tracking-[0.3em] focus-visible:border-brand focus-visible:outline-none"
+        className="min-h-[52px] text-center text-xl font-extrabold tracking-[0.3em] tabular-nums placeholder:text-sm placeholder:tracking-normal"
       />
       {state.error ? <ErrorLine text={state.error} /> : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-2xl bg-brand py-4 text-[15px] font-extrabold text-white shadow-[0_10px_26px_rgba(131,77,251,.3)] disabled:opacity-60"
-      >
+      <Button type="submit" block disabled={pending}>
         {pending ? t.booking.job.verifying : cta}
-      </button>
+      </Button>
     </form>
-  );
-}
-
-function ErrorLine({ text }: { text: string }) {
-  return (
-    <p className="flex items-center gap-1.5 text-sm text-danger">
-      <Icon name="error" className="text-base" />
-      {text}
-    </p>
   );
 }
 
@@ -365,101 +325,76 @@ function CompletedJob({
   const ref = `SW-${bookingId.slice(0, 5).toUpperCase()}`;
   const badge =
     walletStatus === "withdrawn"
-      ? { label: j.paidOut, sub: j.paidOutSub }
+      ? { label: j.paidOut, sub: j.paidOutSub, variant: "success" as const }
       : walletStatus === "available"
-        ? { label: j.available, sub: j.availableSub }
-        : { label: j.onHold, sub: j.onHoldSub };
+        ? { label: j.available, sub: j.availableSub, variant: "solid" as const }
+        : { label: j.onHold, sub: j.onHoldSub, variant: "warning" as const };
 
   return (
     <div className="pb-24">
-      <div className="flex items-center gap-3.5 px-[22px] pt-3">
-        <Link
-          href="/bookings"
-          aria-label={t.common.back}
-          className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
+      <AppHeader title={j.jobDetails} backHref="/bookings" />
+
+      <div className="mt-4 flex flex-col gap-[11px] px-5">
+        <section
+          className={cn(
+            "rounded-xl border p-3.5",
+            walletStatus === "available" ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface",
+          )}
         >
-          <Icon name="arrow_back" />
-        </Link>
-        <p className="flex-1 text-[17px] font-extrabold">{j.jobDetails}</p>
-        <span className="flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1.5">
-          <Icon name="check_circle" filled className="text-sm text-success" />
-          <span className="text-[11px] font-extrabold uppercase text-success">{badge.label}</span>
-        </span>
-      </div>
-
-      <div className="px-[22px] pt-5 text-center">
-        <p className="text-xs font-bold text-muted-foreground">{j.youEarned}</p>
-        <p className="mt-0.5 text-[36px] font-extrabold leading-none tracking-tight">
-          {formatLKR(sellerNet)}
-        </p>
-        <p className="mt-1.5 text-[11.5px] text-muted-foreground">{badge.sub}</p>
-      </div>
-
-      <div className="mx-[22px] mt-5 rounded-[20px] border-[1.5px] border-border bg-surface p-4">
-        <div className="flex items-center gap-3">
-          <span className="h-[46px] w-[46px] flex-none rounded-2xl bg-brand-tint" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-extrabold">{title}</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {buyerName} · #{ref}
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-xs font-extrabold">{j.youEarned}</p>
+            <Badge variant={badge.variant}>{badge.label}</Badge>
           </div>
-        </div>
-        <div className="my-3.5 h-px bg-border" />
-        <div className="flex flex-col gap-2">
-          <p className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Icon name="calendar_month" className="text-base" />
-            {new Date(scheduledAt).toLocaleString(tag, { dateStyle: "medium", timeStyle: "short" })}
+          <p className="mt-1.5 text-[31px] font-extrabold leading-none tracking-tight tabular-nums">
+            {formatLKR(sellerNet)}
           </p>
-          {location ? (
-            <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Icon name="location_on" className="text-base" />
-              {location}
-            </p>
-          ) : null}
-        </div>
-      </div>
+          <p className={cn("mt-1.5 text-xs", walletStatus === "available" ? "" : "text-muted-foreground")}>
+            {badge.sub}
+          </p>
+        </section>
 
-      {review ? (
-        <div className="mx-[22px] mt-3 flex items-center gap-3 rounded-2xl bg-brand-tint p-4">
-          <div className="flex gap-0.5">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <Icon
-                key={n}
-                name="star"
-                filled={n <= review.rating}
-                className={n <= review.rating ? "text-lg text-accent" : "text-lg text-accent/30"}
-              />
-            ))}
-          </div>
-          <div className="flex-1">
-            {review.comment ? (
-              <p className="text-xs italic">&ldquo;{review.comment}&rdquo;</p>
+        <Panel title={title}>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {buyerName} · #{ref}
+          </p>
+          <RowList className="mt-2.5">
+            <DetailRow
+              icon="calendar_month"
+              label={t.booking.ui.scheduledTime}
+              sub={new Date(scheduledAt).toLocaleString(tag, { dateStyle: "medium", timeStyle: "short" })}
+            />
+            {location ? (
+              <DetailRow icon="location_on" label={t.booking.ui.serviceAddress} sub={location} />
             ) : null}
-            <p className="mt-0.5 text-[10.5px] font-bold text-brand-text">
-              — {buyerName.split(" ")[0]}
-            </p>
-          </div>
-        </div>
-      ) : null}
+          </RowList>
+        </Panel>
 
-      <p className="mb-2.5 mt-5 px-[22px] text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
-        {j.payoutBreakdown}
-      </p>
-      <div className="mx-[22px] rounded-[20px] border-[1.5px] border-border bg-surface p-4">
-        <div className="flex justify-between py-1 text-[13px]">
-          <span className="text-muted-foreground">{j.jobTotal}</span>
-          <span className="font-bold">{formatLKR(totalCharged)}</span>
-        </div>
-        <div className="flex justify-between py-1 text-[13px]">
-          <span className="text-muted-foreground">{j.sewaFee}</span>
-          <span className="font-bold text-danger">− {formatLKR(sellerCommission)}</span>
-        </div>
-        <div className="my-2.5 h-px bg-border" />
-        <div className="flex items-center justify-between">
-          <span className="text-[15px] font-extrabold">{t.booking.request.yourPayout}</span>
-          <span className="text-[17px] font-extrabold text-brand-text">{formatLKR(sellerNet)}</span>
-        </div>
+        {review ? (
+          <Notice>
+            <span className="flex gap-0.5" aria-label={`${review.rating} / 5`}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <Icon
+                  key={n}
+                  name="star"
+                  filled={n <= review.rating}
+                  className={n <= review.rating ? "text-lg text-foreground" : "text-lg text-border-strong"}
+                />
+              ))}
+            </span>
+            {review.comment ? (
+              <span className="mt-1.5 block text-sm text-foreground">&ldquo;{review.comment}&rdquo;</span>
+            ) : null}
+            <span className="mt-0.5 block font-extrabold">{buyerName.split(" ")[0]}</span>
+          </Notice>
+        ) : null}
+
+        <Panel title={j.payoutBreakdown}>
+          <div className="mt-1.5">
+            <PriceRow label={j.jobTotal} value={formatLKR(totalCharged)} />
+            <PriceRow label={j.sewaFee} value={`− ${formatLKR(sellerCommission)}`} />
+            <PriceTotal label={t.booking.request.yourPayout} value={formatLKR(sellerNet)} />
+          </div>
+        </Panel>
       </div>
     </div>
   );

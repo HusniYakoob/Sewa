@@ -1,8 +1,11 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
+import { Badge } from "@/components/ui/badge";
+import { Kicker, Notice, Panel, PinBoxes, RowIcon, RowList, DetailRow, Timeline } from "./booking-ui";
 import { getCurrentSellerProfile } from "@/lib/auth";
 import { RevealPin } from "./reveal-pin";
 import { SellerJob } from "./seller-job";
@@ -214,161 +217,145 @@ export default async function BookingPage({
   });
   const ref = `SW-${id.slice(0, 5).toUpperCase()}`;
 
+  const u = t.booking.ui;
+  const steps = [u.stepRequested, u.stepConfirmed, u.stepArrived, u.stepInProgress, u.stepComplete];
+  const stepIndex: Partial<Record<BookingStatus, number>> = {
+    accepted: 1,
+    arrived: 2,
+    in_progress: 3,
+    completed: 4,
+  };
+  const currentStep = isPaid ? stepIndex[booking.status] : undefined;
+  const statusVariant: Record<BookingStatus, "neutral" | "success" | "warning" | "danger" | "info"> = {
+    pending: "warning",
+    accepted: "success",
+    declined: "danger",
+    arrived: "info",
+    in_progress: "info",
+    completed: "success",
+    cancelled: "danger",
+    disputed: "warning",
+  };
+  const [fundsBefore, fundsAfter] = w.fundsRelease.split("{pin}");
+
   return (
     <div className="pb-24">
-      <AppHeader title={w.title} backHref="/bookings" />
+      <AppHeader
+        title={paid || isPaid ? w.confirmed : w.almostThere}
+        subtitle={isPaid ? w.paidHeld : w.completePayment}
+        backHref="/bookings"
+      />
 
-      <div className="flex flex-col items-center px-6 pt-4">
-        <span className="flex h-[70px] w-[70px] items-center justify-center rounded-full bg-brand">
-          <Icon name={isPaid ? "check" : "schedule"} className="text-[32px] text-white" />
-        </span>
-        <h1 className="mt-4 text-[25px] font-extrabold tracking-tight">
-          {paid || isPaid ? w.confirmed : w.almostThere}
-        </h1>
-        <p className="mt-1.5 text-center text-[13.5px] text-muted-foreground">
-          {isPaid ? w.paidHeld : w.completePayment}
-        </p>
-      </div>
+      <div className="mt-4 flex flex-col gap-[11px] px-5">
+        {cancelled ? (
+          <Notice tone="warning" icon="info">
+            {w.paymentCancelled}
+          </Notice>
+        ) : null}
 
-      {isPaid && booking.status !== "completed" ? (
-        <div className="mx-[22px] mt-5 flex items-center justify-between rounded-2xl border-[1.5px] border-border bg-surface p-4">
-          {[w.stepConfirmed, w.stepToday, w.stepComplete].map((step, i) => {
-            const stepIndex = ["accepted", "arrived", "in_progress"].includes(booking.status)
-              ? booking.status === "accepted"
-                ? 0
-                : 1
-              : 2;
-            const done = i <= stepIndex;
-            return (
-              <div key={step} className="flex flex-1 flex-col items-center gap-1.5">
-                <span
-                  className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold ${
-                    done ? "bg-brand text-white" : "bg-surface-muted text-muted-foreground"
-                  }`}
-                >
-                  {done ? <Icon name="check" className="text-base" /> : i + 1}
-                </span>
-                <span className="text-center text-[10.5px] font-bold text-muted-foreground">
-                  {step}
-                </span>
+        {/* Ticket: booking summary and PINs in one flat card. */}
+        <section className="rounded-xl border border-border bg-surface">
+          <div className="p-3.5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <Kicker>{w.sewaBooking}</Kicker>
+                <p className="mt-0.5 text-[15px] font-extrabold tabular-nums">#{ref}</p>
               </div>
-            );
-          })}
-        </div>
-      ) : null}
-
-      {cancelled ? (
-        <div className="mx-[22px] mt-4 flex items-center gap-2 rounded-2xl border border-warning/40 bg-surface p-3.5">
-          <Icon name="info" className="text-warning" />
-          <p className="text-sm font-semibold">{w.paymentCancelled}</p>
-        </div>
-      ) : null}
-
-      {/* Ticket */}
-      <div className="mx-[22px] mt-5">
-        <div className="overflow-hidden rounded-t-[24px] bg-[linear-gradient(135deg,#834dfb,#6b2fe0)] dark:bg-[linear-gradient(135deg,#834dfb,#5b27c9)] relative p-5 text-white">
-          <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
-          <div className="relative flex items-start justify-between">
-            <div>
-              <p className="text-[10.5px] font-extrabold uppercase tracking-widest text-[#D9C9FF]">
-                {w.sewaBooking}
-              </p>
-              <p className="mt-1 text-[17px] font-extrabold">#{ref}</p>
+              <Badge variant={statusVariant[booking.status]}>{t.status[booking.status]}</Badge>
             </div>
-            <span className="rounded-full bg-accent px-2.5 py-1 text-[10.5px] font-extrabold tracking-wide text-accent-foreground">
-              {t.status[booking.status].toUpperCase()}
-            </span>
-          </div>
-          <div className="relative mt-4 flex items-center gap-3">
-            <span className="h-[50px] w-[50px] flex-none rounded-[15px] bg-white/25" />
-            <div>
-              <p className="text-[17px] font-extrabold tracking-tight">
-                {booking.service?.title ?? t.booking.form.service}
-              </p>
-              <p className="mt-0.5 text-xs text-[#D9C9FF]">{w.nicVerified}</p>
+            <div className="mt-3 flex items-center gap-[11px]">
+              <RowIcon icon="home_repair_service" />
+              <div className="min-w-0">
+                <h2 className="text-[17px] tracking-tight">
+                  {booking.service?.title ?? t.booking.form.service}
+                </h2>
+                <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                  <Icon name="verified" className="text-sm" />
+                  {w.nicVerified}
+                </p>
+              </div>
             </div>
-          </div>
-        </div>
 
-        <div className="bg-surface px-5 pb-2 pt-4">
-          <div className="flex gap-2.5">
-            <TicketField label={w.date} value={dateStr} />
-            <TicketField label={w.time} value={timeStr} />
-            <TicketField label={w.paid} value={formatLKR(booking.total_charged)} />
-          </div>
-          {booking.location ? (
-            <div className="mt-3.5 flex items-center gap-2">
-              <Icon name="location_on" filled className="text-[17px] text-brand-text" />
-              <span className="text-[12.5px] font-semibold text-muted-foreground">
+            <dl className="mt-3.5 grid grid-cols-3 gap-2.5 border-t border-border pt-3">
+              <TicketField label={w.date} value={dateStr} />
+              <TicketField label={w.time} value={timeStr} />
+              <TicketField label={w.paid} value={formatLKR(booking.total_charged)} />
+            </dl>
+            {booking.location ? (
+              <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+                <Icon name="location_on" className="flex-none text-base" />
                 {booking.location}
-              </span>
-            </div>
-          ) : null}
-          <div className="mt-3 flex items-center gap-2 rounded-xl bg-brand-tint px-3.5 py-3">
-            <Icon name="lock" filled className="text-[17px] text-brand-text" />
-            <span className="text-xs leading-snug">
-              {w.fundsRelease.split("{pin}")[0]}
-              <b>{w.endPinWord}</b>
-              {w.fundsRelease.split("{pin}")[1]}
-            </span>
+              </p>
+            ) : null}
+            <Notice icon="lock" className="mt-3">
+              {fundsBefore}
+              <b className="text-foreground">{w.endPinWord}</b>
+              {fundsAfter}
+            </Notice>
           </div>
-        </div>
 
-        {/* Perforation */}
-        <div className="relative h-7 bg-surface">
-          <div className="absolute inset-x-4 top-1/2 border-t-2 border-dashed border-border" />
-          <div className="absolute -left-[14px] top-0 h-7 w-7 rounded-full bg-background" />
-          <div className="absolute -right-[14px] top-0 h-7 w-7 rounded-full bg-background" />
-        </div>
+          <div className="border-t border-dashed border-border-strong p-3.5">
+            {isPaid && pins ? (
+              <>
+                <Kicker>{w.startPin}</Kicker>
+                <PinBoxes pin={pins.start_pin} className="mt-2.5" />
+                <div className="mt-3.5">
+                  <RevealPin label={w.endPin} pin={pins.end_pin} />
+                </div>
+              </>
+            ) : (
+              <p className="py-1 text-center text-[13px] text-muted-foreground">{w.pinsLater}</p>
+            )}
+          </div>
+        </section>
 
-        {/* PIN */}
-        <div className="rounded-b-[24px] bg-surface px-5 pb-5 pt-1.5 shadow-[0_24px_40px_-24px_rgba(131,77,251,.5)]">
-          {isPaid && pins ? (
-            <>
-              <div className="flex items-center gap-1.5">
-                <Icon name="pin" filled className="text-[15px] text-brand-text" />
-                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-brand-text">
-                  {w.startPin}
-                </span>
-              </div>
-              <div className="mt-3 flex gap-2.5">
-                {pins.start_pin.slice(0, 6).split("").map((d, i) => (
-                  <span
-                    key={i}
-                    className="flex h-[52px] flex-1 items-center justify-center rounded-[14px] bg-muted text-2xl font-extrabold"
-                  >
-                    {d}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-4">
-                <RevealPin label={w.endPin} pin={pins.end_pin} />
-              </div>
-            </>
-          ) : (
-            <p className="py-2 text-center text-[13px] text-muted-foreground">
-              {w.pinsLater}
-            </p>
-          )}
-        </div>
-      </div>
+        {currentStep !== undefined ? (
+          <Panel title={u.progress}>
+            <Timeline steps={steps} current={currentStep} />
+          </Panel>
+        ) : null}
 
-      {/* Actions */}
-      <div className="mt-5 flex flex-col gap-2.5 px-[22px]">
+        {booking.status === "accepted" || booking.status === "completed" ? (
+          <RowList className="mt-1">
+            {booking.status === "accepted" ? (
+              <Link href={`/bookings/${booking.id}/reschedule`} className="block hover:bg-formula">
+                <DetailRow
+                  icon="calendar_month"
+                  label={t.booking.list.reschedule}
+                  sub={u.rescheduleSub}
+                  end={<Icon name="chevron_right" className="text-[15px]" />}
+                />
+              </Link>
+            ) : (
+              <Link href={`/bookings/${booking.id}/receipt`} className="block hover:bg-formula">
+                <DetailRow
+                  icon="receipt_long"
+                  label={t.booking.receipt.title}
+                  sub={u.receiptSub}
+                  end={<Icon name="chevron_right" className="text-[15px]" />}
+                />
+              </Link>
+            )}
+          </RowList>
+        ) : null}
 
         {cancellable ? <CancelForm bookingId={booking.id} note={cancelNote} /> : null}
 
         {booking.status === "completed" ? (
           refund ? (
-            <div className="flex items-center gap-2 rounded-2xl bg-surface p-4 shadow-[0_6px_20px_-12px_rgba(131,77,251,.3)]">
-              <Icon name="receipt_long" className="text-muted-foreground" />
-              <p className="text-sm">
-                {fill(w.refundLine, {
-                  status: w.refundStatus[refund.status as keyof typeof w.refundStatus] ?? refund.status,
-                })}{" "}
-                · {formatLKR(refund.amount)}
-              </p>
-            </div>
+            <Panel>
+              <div className="flex items-center gap-[11px]">
+                <RowIcon icon="receipt_long" />
+                <p className="min-w-0 flex-1 text-sm font-extrabold">
+                  {fill(w.refundLine, {
+                    status: w.refundStatus[refund.status as keyof typeof w.refundStatus] ?? refund.status,
+                  })}
+                </p>
+                <span className="flex-none text-sm font-extrabold tabular-nums">
+                  {formatLKR(refund.amount)}
+                </span>
+              </div>
+            </Panel>
           ) : (
             <RefundForm bookingId={booking.id} />
           )
@@ -376,22 +363,21 @@ export default async function BookingPage({
 
         {booking.status === "completed" ? (
           review ? (
-            <div className="rounded-2xl bg-surface p-4 shadow-[0_6px_20px_-12px_rgba(131,77,251,.3)]">
-              <p className="text-sm font-extrabold">{w.yourReview}</p>
-              <div className="mt-1 flex gap-0.5">
+            <Panel title={w.yourReview}>
+              <div className="mt-1.5 flex gap-0.5" aria-label={`${review.rating} / 5`}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <Icon
                     key={n}
                     name="star"
                     filled={n <= review.rating}
-                    className={n <= review.rating ? "text-[#EAB308]" : "text-muted-foreground"}
+                    className={n <= review.rating ? "text-foreground" : "text-border-strong"}
                   />
                 ))}
               </div>
               {review.comment ? (
                 <p className="mt-2 text-sm text-muted-foreground">{review.comment}</p>
               ) : null}
-            </div>
+            </Panel>
           ) : (
             <ReviewForm
               bookingId={booking.id}
@@ -407,11 +393,11 @@ export default async function BookingPage({
 
 function TicketField({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex-1">
-      <p className="text-[10.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
+    <div className="min-w-0">
+      <dt className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground">
         {label}
-      </p>
-      <p className="mt-0.5 text-sm font-extrabold tabular-nums">{value}</p>
+      </dt>
+      <dd className="mt-0.5 text-sm font-extrabold tabular-nums">{value}</dd>
     </div>
   );
 }

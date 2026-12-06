@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
+import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
 import { PayForm } from "@/app/(app)/pay/[id]/pay-form";
 import { payhereEnv, formatAmount, generateCheckoutHash } from "@/lib/payhere";
@@ -60,30 +61,32 @@ export default async function PlanCheckoutPage({
     hash: generateCheckoutHash(orderId, amount),
   };
 
+  const planName = purchase.plan?.name ?? "";
+
   return (
-    <div className="flex min-h-dvh flex-col px-[22px] pb-24 pt-3">
-      <p className="text-[17px] font-extrabold">
-        {fill(t.seller.plans.upgradeTo, { plan: purchase.plan?.name ?? "" })}
-      </p>
-      <div className="mt-5 rounded-2xl border-[1.5px] border-border bg-surface p-4">
-        <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">
-            {fill(t.seller.plans.monthly, { plan: purchase.plan?.name ?? "" })}
-          </span>
-          <span className="font-extrabold">{formatLKR(amount)}</span>
-        </div>
-      </div>
-      <div className="flex-1" />
-      <div className="pb-8">
-        {configured ? (
-          <PayForm checkoutUrl={checkoutUrl} fields={fields} label={fill(t.seller.shared.pay, { amount: formatLKR(amount) })} />
-        ) : (
-          <div className="rounded-2xl border border-warning/40 bg-surface p-4">
-            <p className="flex items-center gap-2 text-sm font-bold">
-              <Icon name="info" className="text-warning" /> {t.seller.shared.paymentsNotSetUp}
+    <div className="pb-24">
+      <AppHeader
+        title={fill(t.seller.plans.upgradeTo, { plan: planName })}
+        subtitle={t.seller.plans.checkoutIntro}
+        backHref="/plans"
+        backLabel={t.seller.plans.title}
+      />
+      <div className="px-5 pt-4">
+        <section className="rounded-xl border border-border bg-surface p-3.5">
+          <h3 className="text-[17px]">{fill(t.seller.plans.monthly, { plan: planName })}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">{t.seller.plans.monthlyPrice}</p>
+          <p className="mt-2 text-[36px] font-extrabold leading-none tracking-tight">{formatLKR(amount)}</p>
+        </section>
+        <div className="mt-4">
+          {configured ? (
+            <PayForm checkoutUrl={checkoutUrl} fields={fields} label={fill(t.seller.shared.pay, { amount: formatLKR(amount) })} />
+          ) : (
+            <p className="flex items-start gap-2 rounded-xl bg-warning-bg p-3.5 text-sm font-bold text-warning">
+              <Icon name="info" className="mt-px text-base" />
+              {t.seller.shared.paymentsNotSetUp}
             </p>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

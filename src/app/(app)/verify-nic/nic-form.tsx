@@ -5,6 +5,9 @@ import { useFormStatus } from "react-dom";
 import { shrinkPhoto } from "@/lib/client-images";
 import { submitNic } from "./nic-actions";
 import { Icon } from "@/components/ui/icon";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Field, Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 
@@ -12,13 +15,9 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   const t = useT();
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="w-full rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_10px_26px_rgba(131,77,251,.3)] disabled:opacity-60"
-    >
+    <Button type="submit" block disabled={pending}>
       {pending ? t.seller.nic.submitting : t.seller.shared.continue}
-    </button>
+    </Button>
   );
 }
 
@@ -38,29 +37,26 @@ function DocCard({
     <button
       type="button"
       onClick={onPick}
-      className={cn(
-        "flex flex-col gap-2.5 rounded-2xl border-[1.5px] p-3.5 text-left",
-        file ? "border-success/40" : "border-border",
-      )}
+      className="flex min-h-[112px] flex-col gap-2.5 rounded-xl border border-border bg-surface p-3.5 text-left transition-colors hover:bg-formula"
     >
       <span
         className={cn(
-          "flex h-10 w-10 items-center justify-center rounded-xl",
-          file ? "bg-success/10" : "bg-brand-tint",
+          "flex h-[37px] w-[37px] items-center justify-center rounded-lg",
+          file ? "bg-success-bg text-success" : "bg-surface-muted text-foreground",
         )}
       >
-        <Icon
-          name={file ? "check" : icon}
-          filled={Boolean(file)}
-          className={cn("text-[21px]", file ? "text-success" : "text-brand-text")}
-        />
+        <Icon name={file ? "check" : icon} className="text-[18px]" />
       </span>
-      <div>
-        <p className="text-[13.5px] font-extrabold">{label}</p>
-        <p className={cn("mt-0.5 text-[11.5px] font-bold", file ? "text-success" : "text-muted-foreground")}>
-          {file ? t.seller.nic.added : t.seller.nic.tapToAdd}
-        </p>
-      </div>
+      <span className="block">
+        <b className="block text-sm font-extrabold leading-snug">{label}</b>
+        {file ? (
+          <Badge variant="success" className="mt-1">
+            {t.seller.nic.added}
+          </Badge>
+        ) : (
+          <small className="mt-0.5 block text-xs text-muted-foreground">{t.seller.nic.tapToAdd}</small>
+        )}
+      </span>
     </button>
   );
 }
@@ -102,55 +98,43 @@ export function NicForm() {
 
   if (done) {
     return (
-      <div className="mx-[22px] mt-4 flex items-center gap-3 rounded-2xl border-[1.5px] border-success/30 bg-success/5 p-4">
-        <Icon name="check_circle" filled className="text-2xl text-success" />
+      <div role="status" className="mx-5 mt-4 flex items-center gap-3 rounded-xl bg-success-bg p-3.5 text-success">
+        <Icon name="check_circle" className="text-[22px]" />
         <p className="text-sm font-bold">{n.submitted}</p>
       </div>
     );
   }
 
   return (
-    <form action={handle} className="px-[22px] pt-5">
-      <h1 className="text-[26px] font-extrabold tracking-tight">{n.formTitle}</h1>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        {n.formIntro}
-      </p>
+    <form action={handle} className="flex flex-col gap-3 px-5 pt-4">
+      <Field label={n.fullName} htmlFor="nic-full-name">
+        <Input
+          id="nic-full-name"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          placeholder={n.fullNamePlaceholder}
+          autoComplete="name"
+          required
+        />
+      </Field>
 
-      <label className="mb-1.5 mt-5 block text-[12.5px] font-bold text-muted-foreground">
-        {n.fullName}
-      </label>
-      <input
-        value={fullName}
-        onChange={(e) => setFullName(e.target.value)}
-        placeholder={n.fullNamePlaceholder}
-        className="h-12 w-full rounded-2xl border-[1.5px] border-border bg-surface px-4 text-sm font-semibold placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-brand focus-visible:outline-none"
-        required
-      />
+      <Field label={n.nicNumber} htmlFor="nic-number">
+        <Input
+          id="nic-number"
+          value={nicNumber}
+          onChange={(e) => setNicNumber(e.target.value)}
+          placeholder="200012345678"
+          autoComplete="off"
+          className="tracking-wide"
+          required
+        />
+      </Field>
 
-      <label className="mb-1.5 mt-3.5 block text-[12.5px] font-bold text-muted-foreground">
-        {n.nicNumber}
-      </label>
-      <input
-        value={nicNumber}
-        onChange={(e) => setNicNumber(e.target.value)}
-        placeholder="200012345678"
-        className="h-12 w-full rounded-2xl border-[1.5px] border-border bg-surface px-4 text-sm font-semibold tracking-wide placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-brand focus-visible:outline-none"
-        required
-      />
+      <Field label={n.dob} htmlFor="nic-dob">
+        <Input id="nic-dob" type="date" value={dob} onChange={(e) => setDob(e.target.value)} />
+      </Field>
 
-      <label className="mb-1.5 mt-3.5 block text-[12.5px] font-bold text-muted-foreground">
-        {n.dob}
-      </label>
-      <input
-        type="date"
-        value={dob}
-        onChange={(e) => setDob(e.target.value)}
-        className="h-12 w-full rounded-2xl border-[1.5px] border-border bg-surface px-4 text-sm font-semibold focus-visible:border-brand focus-visible:outline-none"
-      />
-
-      <p className="mb-2.5 mt-5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
-        {n.documents}
-      </p>
+      <p className="mt-2 text-[11px] font-extrabold uppercase text-muted-foreground">{n.documents}</p>
       <div className="grid grid-cols-2 gap-2.5">
         <DocCard icon="badge" label={n.nicPhoto} file={nicFile} onPick={() => nicInputRef.current?.click()} />
         <DocCard icon="face" label={n.selfie} file={selfieFile} onPick={() => selfieInputRef.current?.click()} />
@@ -172,21 +156,19 @@ export function NicForm() {
         onChange={(e) => setSelfieFile(e.target.files?.[0] ?? null)}
       />
 
-      <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-brand-tint p-3.5">
-        <Icon name="shield" filled className="mt-0.5 text-lg text-brand-text" />
-        <span className="text-xs leading-relaxed">
-          {n.privacy}
-        </span>
+      <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface-muted p-3.5">
+        <Icon name="shield" className="mt-0.5 text-[18px]" />
+        <span className="text-xs leading-relaxed text-muted-foreground">{n.privacy}</span>
       </div>
 
       {error ? (
-        <p className="mt-3 flex items-center gap-1.5 text-sm text-danger">
+        <p role="alert" className="flex items-center gap-1.5 text-sm text-danger">
           <Icon name="error" className="text-base" />
           {error}
         </p>
       ) : null}
 
-      <div className="pb-8 pt-6">
+      <div className="pt-1">
         <SubmitButton />
       </div>
     </form>

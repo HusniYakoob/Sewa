@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { cancelBooking, type ActionState } from "./booking-actions";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { ErrorLine, Notice, fieldClass } from "./booking-ui";
 import { useT } from "@/i18n/client";
 
 export function CancelForm({
@@ -26,38 +27,36 @@ export function CancelForm({
     return (
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         block
         className="text-danger"
         onClick={() => setOpen(true)}
       >
+        <Icon name="flag" />
         {w.cancelBooking}
       </Button>
     );
   }
 
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form action={action} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3.5">
       <input type="hidden" name="booking_id" value={bookingId} />
-      <p className="text-sm text-muted-foreground">{note}</p>
+      <h3 className="text-[17px] tracking-tight">{w.cancelBooking}</h3>
+      <Notice icon="info">{note}</Notice>
       <textarea
         name="reason"
         rows={2}
         placeholder={w.reasonPlaceholder}
-        className="w-full rounded-lg border border-border bg-surface p-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        aria-label={w.reasonPlaceholder}
+        className={fieldClass}
       />
-      {state.error ? (
-        <p className="flex items-center gap-1.5 text-sm text-danger">
-          <Icon name="error" className="text-base" />
-          {state.error}
-        </p>
-      ) : null}
-      <div className="flex gap-2">
-        <Button type="button" variant="secondary" block onClick={() => setOpen(false)}>
-          {w.keep}
-        </Button>
-        <Button type="submit" variant="destructive" block disabled={pending}>
+      {state.error ? <ErrorLine text={state.error} /> : null}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" variant="destructive" className="flex-1" disabled={pending}>
           {pending ? w.cancelling : w.confirm}
+        </Button>
+        <Button type="button" variant="outline" className="flex-1" onClick={() => setOpen(false)}>
+          {w.keep}
         </Button>
       </div>
     </form>

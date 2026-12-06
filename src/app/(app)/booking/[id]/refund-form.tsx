@@ -4,7 +4,8 @@ import { useActionState, useState } from "react";
 import { requestRefund, type ActionState } from "./booking-actions";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { ErrorLine, Notice, fieldClass } from "./booking-ui";
 import { useT } from "@/i18n/client";
 
 const REASONS = ["quality", "incomplete", "no_show", "other"] as const;
@@ -19,28 +20,30 @@ export function RefundForm({ bookingId }: { bookingId: string }) {
 
   if (state.ok) {
     return (
-      <Card className="flex items-center gap-2 border-warning/40">
-        <Icon name="hourglass_top" className="text-warning" />
-        <p className="text-sm font-medium">{w.requested}</p>
-      </Card>
+      <Notice tone="warning" icon="hourglass_top">
+        {w.requested}
+      </Notice>
     );
   }
 
   if (!open) {
     return (
-      <Button type="button" variant="ghost" block onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" block onClick={() => setOpen(true)}>
+        <Icon name="help" />
         {w.request}
       </Button>
     );
   }
 
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form action={action} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3.5">
       <input type="hidden" name="booking_id" value={bookingId} />
+      <h3 className="text-[17px] tracking-tight">{w.request}</h3>
       <select
         name="reason"
         defaultValue="quality"
-        className="h-12 w-full rounded-lg border border-border bg-surface px-4 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        aria-label={w.request}
+        className={cn(fieldClass, "min-h-[46px]")}
       >
         {REASONS.map((r) => (
           <option key={r} value={r}>
@@ -52,20 +55,16 @@ export function RefundForm({ bookingId }: { bookingId: string }) {
         name="explanation"
         rows={3}
         placeholder={w.explainPlaceholder}
-        className="w-full rounded-lg border border-border bg-surface p-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        aria-label={w.explainPlaceholder}
+        className={cn(fieldClass, "min-h-[85px]")}
       />
-      {state.error ? (
-        <p className="flex items-center gap-1.5 text-sm text-danger">
-          <Icon name="error" className="text-base" />
-          {state.error}
-        </p>
-      ) : null}
-      <div className="flex gap-2">
-        <Button type="button" variant="secondary" block onClick={() => setOpen(false)}>
-          {w.cancel}
-        </Button>
-        <Button type="submit" block disabled={pending}>
+      {state.error ? <ErrorLine text={state.error} /> : null}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" className="flex-1" disabled={pending}>
           {pending ? w.submitting : w.submit}
+        </Button>
+        <Button type="button" variant="outline" className="flex-1" onClick={() => setOpen(false)}>
+          {w.cancel}
         </Button>
       </div>
     </form>

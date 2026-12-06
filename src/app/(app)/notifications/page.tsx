@@ -6,6 +6,7 @@ import { getDictionary, getLocale } from "@/i18n/server";
 import { dateTag } from "@/i18n/format";
 import { renderNotice } from "@/lib/server/notify";
 import { AppHeader } from "@/components/nav/app-header";
+import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/utils";
@@ -72,50 +73,81 @@ export default async function NotificationsPage() {
   }
 
   return (
-    <div className="pb-24">
-      <AppHeader title={t.notify.ui.title} backHref="/home" />
-      {rows.length === 0 ? (
-        <EmptyState icon="notifications" title={t.notify.ui.empty} />
-      ) : (
-        <ul className="flex flex-col px-[22px]">
-          {rows.map((r) => {
-            const words = renderNotice(locale, r.kind, r.data);
-            if (!words) return null;
-            const when = new Date(r.created_at).toLocaleString(dateTag(locale), {
-              day: "numeric",
-              month: "short",
-              hour: "numeric",
-              minute: "2-digit",
-              timeZone: "Asia/Colombo",
-            });
-            return (
-              <li key={r.id} className="border-b border-border last:border-b-0">
-                <Link href={r.link ?? "/home"} className="flex items-start gap-3 py-3.5">
-                  <span
-                    className={cn(
-                      "flex h-10 w-10 flex-none items-center justify-center rounded-xl",
-                      r.read_at ? "bg-surface-muted" : "bg-brand-tint",
-                    )}
+    <div>
+      <AppHeader
+        title={t.notify.ui.title}
+        subtitle={t.notify.ui.intro}
+        backHref="/home"
+        backLabel={t.nav.home}
+      />
+      <div className="px-5 pt-4">
+        {rows.length === 0 ? (
+          <EmptyState icon="notifications" title={t.notify.ui.empty} />
+        ) : (
+          <ul className="border-t border-border">
+            {rows.map((r) => {
+              const words = renderNotice(locale, r.kind, r.data);
+              if (!words) return null;
+              const unread = !r.read_at;
+              const when = new Date(r.created_at).toLocaleString(dateTag(locale), {
+                day: "numeric",
+                month: "short",
+                hour: "numeric",
+                minute: "2-digit",
+                timeZone: "Asia/Colombo",
+              });
+              return (
+                <li key={r.id}>
+                  <Link
+                    href={r.link ?? "/home"}
+                    className="flex min-h-[55px] items-start gap-[11px] border-b border-border py-[11px] transition-colors hover:bg-formula"
                   >
-                    <Icon
-                      name={ICON[r.kind] ?? "notifications"}
-                      className={cn("text-[19px]", r.read_at ? "text-muted-foreground" : "text-brand-text")}
-                    />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2">
-                      <span className="text-[13.5px] font-extrabold">{words.title}</span>
-                      {!r.read_at ? <span className="h-2 w-2 flex-none rounded-full bg-brand" /> : null}
+                    <span
+                      className={cn(
+                        "flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg",
+                        unread ? "bg-info-bg text-info" : "bg-surface-muted text-muted-foreground",
+                      )}
+                    >
+                      <Icon name={ICON[r.kind] ?? "notifications"} className="text-[17px]" />
                     </span>
-                    <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{words.body}</span>
-                    <span className="mt-1 block text-[11px] text-muted-foreground/80">{when}</span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-start gap-2">
+                        <span
+                          className={cn(
+                            "min-w-0 flex-1 leading-snug",
+                            unread ? "font-extrabold text-foreground" : "font-semibold text-muted-foreground",
+                          )}
+                        >
+                          {words.title}
+                        </span>
+                        {unread ? (
+                          <span className="flex flex-none items-center gap-1.5 pt-1">
+                            <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-info" />
+                            <span className="sr-only">{t.notify.ui.new}</span>
+                          </span>
+                        ) : null}
+                      </span>
+                      <span
+                        className={cn(
+                          "mt-0.5 block text-xs leading-relaxed",
+                          unread ? "text-foreground" : "text-muted-foreground",
+                        )}
+                      >
+                        {words.body}
+                      </span>
+                      <span className="mt-1 block text-[11px] text-muted-foreground">{when}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <Link href="/settings" className={buttonVariants({ variant: "outline", className: "mt-4" })}>
+          <Icon name="tune" />
+          {t.notify.ui.manage}
+        </Link>
+      </div>
     </div>
   );
 }

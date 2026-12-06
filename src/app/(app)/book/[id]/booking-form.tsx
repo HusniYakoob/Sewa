@@ -4,9 +4,23 @@ import { useActionState, useMemo, useState } from "react";
 import Link from "next/link";
 import { createBooking, type BookingState } from "./actions";
 import { Icon } from "@/components/ui/icon";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { formatLKR } from "@/lib/pricing";
 import { computeFees } from "@/lib/pricing";
-import { cn } from "@/lib/utils";
+import {
+  CalendarCard,
+  DetailRow,
+  ErrorLine,
+  Notice,
+  Panel,
+  PriceRow,
+  PriceTotal,
+  RowList,
+  SlotChips,
+} from "@/app/(app)/booking/[id]/booking-ui";
 import { useT, useLocale } from "@/i18n/client";
 import { dateTag, fill } from "@/i18n/format";
 
@@ -116,9 +130,11 @@ export function BookingForm({
     return d;
   }, [scheduledAt]);
 
+  const sched = t.booking.ui;
+
   if (step === "review" && scheduledAt) {
     return (
-      <form action={action} className="flex min-h-dvh flex-col px-[22px] pb-24 pt-3">
+      <form action={action} className="px-5 pb-24 pt-4">
         <input type="hidden" name="service_id" value={serviceId} />
         <input type="hidden" name="package_id" value={packageId ?? ""} />
         <input type="hidden" name="date" value={isoDate} />
@@ -126,136 +142,100 @@ export function BookingForm({
         <input type="hidden" name="location" value={location} />
         {companyName ? <input type="hidden" name="for_company" value={forCompany ? "on" : ""} /> : null}
 
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setStep("schedule")}
-            aria-label={t.common.back}
-            className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full border border-border bg-surface"
-          >
-            <Icon name="arrow_back" />
-          </button>
-          <p className="flex-1 text-[17px] font-extrabold">{w.reviewTitle}</p>
-          <span className="text-xs font-extrabold text-brand-text">3 / 3</span>
-        </div>
+        <header>
+          <div className="mb-1 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setStep("schedule")}
+              className="-ml-px inline-flex min-h-11 items-center gap-1.5 font-extrabold"
+            >
+              <Icon name="arrow_back" className="text-[17px]" />
+              {t.common.back}
+            </button>
+            <span className="text-xs font-extrabold text-muted-foreground">3 / 3</span>
+          </div>
+          <h1 className="text-[31px] sm:text-[36px]">{w.reviewTitle}</h1>
+        </header>
 
-        <div className="mt-4 flex-1 overflow-y-auto">
-          <div className="rounded-2xl border-[1.5px] border-border bg-surface p-4">
-            <div className="flex items-center gap-3">
-              <span className="h-[46px] w-[46px] flex-none rounded-2xl bg-brand-tint" />
-              <div className="flex-1">
-                <p className="flex items-center gap-1.5 text-sm font-extrabold">
+        <div className="mt-4 flex flex-col gap-[11px]">
+          <Panel title={title}>
+            <div className="mt-2.5 flex items-center gap-[11px]">
+              <Avatar name={sellerName} />
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 text-[15px] font-extrabold tracking-tight">
                   {sellerName}
-                  {sellerVerified ? (
-                    <Icon name="verified" filled className="text-sm text-brand-text" />
-                  ) : null}
+                  {sellerVerified ? <Icon name="verified" className="text-sm" /> : null}
                 </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {title}
-                  {packageName ? ` · ${packageName}` : ""} · {sellerRating.toFixed(1)}{" "}
-                  <Icon name="star" filled className="inline text-xs text-[#EAB308]" /> (
-                  {sellerReviews})
+                <p className="text-xs text-muted-foreground">
+                  {packageName ? `${packageName} · ` : ""}
+                  <Icon name="star" filled className="inline align-[-2px] text-xs" />{" "}
+                  {sellerRating.toFixed(1)} ({sellerReviews})
                 </p>
               </div>
             </div>
-            <div className="my-3.5 h-px bg-border" />
-            <div className="flex flex-col gap-2">
-              <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Icon name="calendar_month" className="text-base" />
-                {scheduledAt.toLocaleDateString(tag, {
+            <RowList className="mt-3">
+              <DetailRow
+                icon="calendar_month"
+                label={sched.scheduledTime}
+                sub={`${scheduledAt.toLocaleDateString(tag, {
                   weekday: "long",
                   day: "numeric",
                   month: "short",
                   year: "numeric",
-                })}{" "}
-                ·{" "}
-                {scheduledAt.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" })}
-              </p>
-              <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Icon name="location_on" className="text-base" />
-                {location}
-              </p>
-            </div>
-          </div>
+                })} · ${scheduledAt.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" })}`}
+              />
+              <DetailRow icon="location_on" label={sched.serviceAddress} sub={location} />
+            </RowList>
+          </Panel>
 
-          <div className="mt-3 rounded-2xl border-[1.5px] border-border bg-surface p-4">
-            <p className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
-              {w.whatIsIncluded}
-            </p>
-            <div className="flex flex-col gap-2">
+          <Panel title={w.whatIsIncluded}>
+            <ul className="mt-2 flex flex-col gap-2">
               {included.map((it) => (
-                <div key={it} className="flex items-start gap-2">
-                  <Icon name="check_circle" filled className="mt-0.5 text-base text-success" />
-                  <span className="text-xs leading-relaxed">{it}</span>
-                </div>
+                <li key={it} className="flex items-start gap-2 text-xs leading-relaxed">
+                  <Icon name="check_circle" className="mt-px flex-none text-base text-success" />
+                  <span>{it}</span>
+                </li>
               ))}
-            </div>
-          </div>
+            </ul>
+          </Panel>
 
-          <div className="mt-3 rounded-2xl border-[1.5px] border-border bg-surface p-4">
-            <p className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
-              {w.priceBreakdown}
-            </p>
-            <div className="flex justify-between py-1 text-[13.5px]">
-              <span className="text-muted-foreground">
-                {packageName ?? w.service}
-              </span>
-              <span className="font-bold">{formatLKR(fees.serviceAmount)}</span>
+          <Panel title={w.priceBreakdown}>
+            <div className="mt-1.5">
+              <PriceRow label={packageName ?? w.service} value={formatLKR(fees.serviceAmount)} />
+              <PriceRow label={w.serviceFee} value={formatLKR(fees.buyerFee)} />
+              <PriceTotal label={w.total} value={formatLKR(fees.totalCharged)} />
             </div>
-            <div className="flex justify-between py-1 text-[13.5px]">
-              <span className="text-muted-foreground">{w.serviceFee}</span>
-              <span className="font-bold">{formatLKR(fees.buyerFee)}</span>
-            </div>
-            <div className="my-2.5 h-px bg-border" />
-            <div className="flex items-center justify-between">
-              <span className="text-[15px] font-extrabold">{w.total}</span>
-              <span className="text-lg font-extrabold text-brand-text">
-                {formatLKR(fees.totalCharged)}
-              </span>
-            </div>
-            <div className="mt-3 flex items-start gap-2 rounded-xl bg-brand-tint p-3">
-              <Icon name="info" filled className="mt-0.5 text-base text-brand-text" />
-              <span className="text-xs leading-relaxed">
-                {fill(w.holdNote, { name: firstName })}
-              </span>
-            </div>
-          </div>
+            <Notice icon="info" className="mt-3">
+              {fill(w.holdNote, { name: firstName })}
+            </Notice>
+          </Panel>
 
           {cancelDeadline ? (
-            <div className="mt-3 rounded-2xl border-[1.5px] border-border bg-surface p-4">
-              <p className="flex items-center gap-2 text-[13px] font-extrabold">
-                <Icon name="event_busy" className="text-base text-muted-foreground" />
-                {w.cancelPolicy}
-              </p>
-              <div className="mt-2.5 flex flex-col gap-1.5">
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">
-                    {fill(w.before, {
-                      date: cancelDeadline.toLocaleDateString(tag, { weekday: "short", day: "numeric", month: "short" }),
-                      time: cancelDeadline.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" }),
-                    })}
-                  </span>
-                  <span className="font-extrabold text-success">{w.free}</span>
-                </div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">{w.within24}</span>
-                  <span className="font-extrabold text-warning">{w.fee25}</span>
-                </div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">{fill(w.afterArrives, { name: firstName })}</span>
-                  <span className="font-extrabold text-danger">{w.fee50}</span>
-                </div>
+            <Panel title={w.cancelPolicy}>
+              <div className="mt-1.5 flex flex-col">
+                <PriceRow
+                  label={fill(w.before, {
+                    date: cancelDeadline.toLocaleDateString(tag, { weekday: "short", day: "numeric", month: "short" }),
+                    time: cancelDeadline.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" }),
+                  })}
+                  value={<Badge variant="success">{w.free}</Badge>}
+                />
+                <PriceRow label={w.within24} value={<Badge variant="warning">{w.fee25}</Badge>} />
+                <PriceRow
+                  label={fill(w.afterArrives, { name: firstName })}
+                  value={<Badge variant="danger">{w.fee50}</Badge>}
+                />
               </div>
-            </div>
+            </Panel>
           ) : null}
 
           {companyName ? (
-            <label className="mt-3 flex cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] border-border bg-surface p-4">
+            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface p-3.5">
               <input
                 type="checkbox"
                 checked={forCompany}
                 onChange={(e) => setForCompany(e.target.checked)}
-                className="h-5 w-5 accent-[var(--brand)]"
+                className="h-5 w-5 flex-none accent-[var(--brand)]"
               />
               <span className="flex-1 text-[13px]">
                 <span className="block font-extrabold">{fill(w.bookFor, { company: companyName })}</span>
@@ -264,24 +244,13 @@ export function BookingForm({
             </label>
           ) : null}
 
-          {state.error ? (
-            <p className="mt-3 flex items-center gap-1.5 text-sm text-danger">
-              <Icon name="error" className="text-base" />
-              {state.error}
-            </p>
-          ) : null}
-        </div>
+          {state.error ? <ErrorLine text={state.error} /> : null}
 
-        <div className="pt-3">
-          <button
-            type="submit"
-            disabled={pending}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_12px_26px_rgba(131,77,251,.35)] transition active:scale-[.97] disabled:opacity-60"
-          >
-            <Icon name="lock" className="text-lg" />
+          <Button type="submit" block disabled={pending} className="mt-1">
+            <Icon name="lock" />
             {pending ? w.pleaseWait : fill(w.continueToPay, { amount: formatLKR(fees.totalCharged) })}
-          </button>
-          <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
+          </Button>
+          <p className="text-center text-xs leading-relaxed text-muted-foreground">
             {fill(w.terms, { name: firstName })}
           </p>
         </div>
@@ -290,142 +259,76 @@ export function BookingForm({
   }
 
   return (
-    <div className="flex min-h-dvh flex-col px-[22px] pb-24 pt-3">
-      <div className="flex items-center gap-3">
-        <Link
-          href={`/service/${serviceId}`}
-          aria-label={t.common.back}
-          className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full border border-border bg-surface"
-        >
-          <Icon name="arrow_back" />
-        </Link>
-        <p className="flex-1 text-[17px] font-extrabold">{w.pickTitle}</p>
-        <span className="text-xs font-extrabold text-brand-text">2 / 3</span>
-      </div>
-      <div className="mt-3.5 flex gap-1.5">
-        <span className="h-1 flex-1 rounded-full bg-brand" />
-        <span className="h-1 flex-1 rounded-full bg-brand" />
-        <span className="h-1 flex-1 rounded-full bg-border" />
-      </div>
-
-      <p className="mt-4 text-xs text-muted-foreground">
-        {title}
-        {packageName ? ` · ${fill(w.packageLine, { name: packageName })}` : ""}
-      </p>
-
-      <div className="mt-3 rounded-[22px] border-[1.5px] border-border bg-surface p-4.5 shadow-[0_6px_20px_-14px_rgba(131,77,251,.5)]">
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => setMonthOffset((m) => m - 1)}
-            className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-surface-muted"
+    <div className="px-5 pb-24 pt-4">
+      <header>
+        <div className="mb-1 flex items-center justify-between gap-3">
+          <Link
+            href={`/service/${serviceId}`}
+            className="-ml-px inline-flex min-h-11 items-center gap-1.5 font-extrabold"
           >
-            <Icon name="chevron_left" />
-          </button>
-          <span className="text-[15px] font-extrabold">{label}</span>
-          <button
-            type="button"
-            onClick={() => setMonthOffset((m) => m + 1)}
-            className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-surface-muted"
-          >
-            <Icon name="chevron_right" />
-          </button>
+            <Icon name="arrow_back" className="text-[17px]" />
+            {t.common.back}
+          </Link>
+          <span className="text-xs font-extrabold text-muted-foreground">2 / 3</span>
         </div>
-        <div className="mt-3.5 grid grid-cols-7 gap-0.5">
-          {dow.map((d, i) => (
-            <div key={i} className="py-1 text-center text-[11px] font-extrabold text-muted-foreground/60">
-              {d}
-            </div>
-          ))}
-          {days.map((d, i) => {
-            const disabled = !d || d < today;
-            const selected = d && date && d.getTime() === date.getTime();
-            return (
-              <div key={i} className="flex items-center justify-center py-0.5">
-                {d ? (
-                  <button
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => setDate(d)}
-                    className={cn(
-                      "flex h-[38px] w-[38px] items-center justify-center rounded-full text-[13.5px] font-bold",
-                      selected
-                        ? "bg-brand text-white"
-                        : disabled
-                          ? "text-muted-foreground/30"
-                          : "text-foreground hover:bg-brand-tint",
-                    )}
-                  >
-                    {d.getDate()}
-                  </button>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
-      </div>
+        <h1 className="text-[31px] sm:text-[36px]">{w.pickTitle}</h1>
+        <p className="mt-2 text-muted-foreground">
+          {title}
+          {packageName ? ` · ${fill(w.packageLine, { name: packageName })}` : ""}
+        </p>
+      </header>
 
-      <h2 className="mt-5 text-[15px] font-extrabold">{w.morning}</h2>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {AM_SLOTS.map((slot) => (
-          <button
-            key={slot}
-            type="button"
-            onClick={() => setTime(slot)}
-            className={cn(
-              "rounded-xl border-[1.5px] px-4 py-2.5 text-[13.5px] font-extrabold transition active:scale-95",
-              time === slot
-                ? "border-brand bg-brand text-white"
-                : "border-border bg-surface text-foreground",
-            )}
-          >
-            {slotLabel(slot, tag)}
-          </button>
-        ))}
-      </div>
-      <h2 className="mt-4 text-[15px] font-extrabold">{w.afternoon}</h2>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {PM_SLOTS.map((slot) => (
-          <button
-            key={slot}
-            type="button"
-            onClick={() => setTime(slot)}
-            className={cn(
-              "rounded-xl border-[1.5px] px-4 py-2.5 text-[13.5px] font-extrabold transition active:scale-95",
-              time === slot
-                ? "border-brand bg-brand text-white"
-                : "border-border bg-surface text-foreground",
-            )}
-          >
-            {slotLabel(slot, tag)}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-5">
-        <label htmlFor="location" className="text-[13px] font-bold text-foreground">
-          {w.address}
-        </label>
-        <input
-          id="location"
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          placeholder={w.addressPlaceholder}
-          className="mt-1.5 h-12 w-full rounded-xl border-[1.5px] border-border bg-surface px-4 text-sm font-semibold placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-brand focus-visible:outline-none"
+      <div className="mt-4 flex flex-col gap-4">
+        <CalendarCard
+          label={label}
+          weekdays={dow}
+          days={days}
+          today={today}
+          selected={date}
+          onPick={setDate}
+          onPrev={() => setMonthOffset((m) => m - 1)}
+          onNext={() => setMonthOffset((m) => m + 1)}
+          prevLabel={sched.prevMonth}
+          nextLabel={sched.nextMonth}
         />
-      </div>
 
-      <div className="flex-1" />
-      <div className="py-6">
-        <button
+        <SlotChips
+          label={w.morning}
+          slots={AM_SLOTS}
+          value={time}
+          onPick={setTime}
+          format={(slot) => slotLabel(slot, tag)}
+        />
+        <SlotChips
+          label={w.afternoon}
+          slots={PM_SLOTS}
+          value={time}
+          onPick={setTime}
+          format={(slot) => slotLabel(slot, tag)}
+        />
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="location" className="text-xs font-extrabold">
+            {w.address}
+          </label>
+          <Input
+            id="location"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            placeholder={w.addressPlaceholder}
+          />
+        </div>
+
+        <Button
           type="button"
+          block
           disabled={!canContinue}
           onClick={() => setStep("review")}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_12px_26px_rgba(131,77,251,.35)] transition active:scale-[.97] disabled:opacity-40"
+          className="mt-1"
         >
           {w.continue}
-          <Icon name="arrow_forward" className="text-xl" />
-        </button>
+          <Icon name="arrow_forward" />
+        </Button>
       </div>
     </div>
   );

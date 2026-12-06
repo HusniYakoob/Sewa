@@ -16,8 +16,10 @@ const en = {
   splash: {
     tagline: "Book it. Done.",
     company: "Half Motion Ltd · Colombo",
+    continue: "Continue",
   },
   welcome: {
+    title: "Welcome to Sewa",
     chip: "Services Made Simple",
     intro:
       "Cleaners, repairs, movers and more. Book in minutes, with your payment held safely until the job is done.",
@@ -44,12 +46,15 @@ const en = {
   },
   phone: {
     title: "What Is Your Number?",
+    label: "Mobile Number",
+    deleteDigit: "Delete Digit",
     intro: "We will send you a 6-digit code by SMS to verify it. We will never send you spam.",
     valid: "This looks like a valid Sri Lankan mobile number.",
     sendCode: "Send Code",
   },
   verify: {
     title: "Enter the Code",
+    label: "Verification Code",
     sentTo: "6-digit code sent to {phone}",
     edit: "Edit",
     digit: "Digit {n}",
@@ -106,7 +111,7 @@ const en = {
   },
   becomeSeller: {
     badge: "Sewa Pro",
-    title: "Earn on Your{br}Own Schedule",
+    title: "Earn on Your Own Schedule",
     intro: "Join NIC-verified pros across Colombo who earn real money for real work.",
     avgLabel: "You Keep",
     perMonth: " of every job",
@@ -157,8 +162,10 @@ const si: typeof en = {
   splash: {
     tagline: "වෙන් කරන්න. එච්චරයි.",
     company: "Half Motion Ltd · කොළඹ",
+    continue: "ඉදිරියට",
   },
   welcome: {
+    title: "Sewa වෙත සාදරයෙන් පිළිගනිමු",
     chip: "සේවා පහසුවෙන්",
     intro:
       "පිරිසිදු කිරීම්, අලුත්වැඩියා, බඩු ප්‍රවාහනය සහ තවත් දේ. මිනිත්තු කිහිපයකින් වෙන් කරන්න. වැඩය අවසන් වන තුරු ඔබේ ගෙවීම ආරක්ෂිතව තබා ගනී.",
@@ -185,6 +192,8 @@ const si: typeof en = {
   },
   phone: {
     title: "ඔබේ දුරකථන අංකය කුමක්ද?",
+    label: "ජංගම දුරකථන අංකය",
+    deleteDigit: "ඉලක්කම මකන්න",
     intro:
       "එය තහවුරු කිරීමට අපි ඔබට ඉලක්කම් 6ක කේතයක් SMS මගින් එවන්නෙමු. අපි කිසි විටෙකත් ඔබට අනවශ්‍ය පණිවිඩ නොඑවන්නෙමු.",
     valid: "මෙය වලංගු ශ්‍රී ලංකා ජංගම දුරකථන අංකයක් ලෙස පෙනේ.",
@@ -192,6 +201,7 @@ const si: typeof en = {
   },
   verify: {
     title: "කේතය ඇතුළත් කරන්න",
+    label: "තහවුරු කිරීමේ කේතය",
     sentTo: "{phone} වෙත ඉලක්කම් 6ක කේතයක් යවන ලදී",
     edit: "වෙනස් කරන්න",
     digit: "ඉලක්කම {n}",
@@ -248,7 +258,7 @@ const si: typeof en = {
   },
   becomeSeller: {
     badge: "Sewa Pro",
-    title: "ඔබේම කාලසටහනට{br}මුදල් උපයන්න",
+    title: "ඔබේම කාලසටහනට මුදල් උපයන්න",
     intro: "සැබෑ වැඩට සැබෑ මුදල් උපයන, කොළඹ පුරා NIC තහවුරු කළ වෘත්තිකයන් හා එක්වන්න.",
     avgLabel: "ඔබට ලැබෙන්නේ",
     perMonth: " සෑම කාර්යයකින්ම",
@@ -299,8 +309,10 @@ const ta: typeof en = {
   splash: {
     tagline: "முன்பதிவு செய்யுங்கள். அவ்வளவுதான்.",
     company: "Half Motion Ltd · கொழும்பு",
+    continue: "தொடரவும்",
   },
   welcome: {
+    title: "Sewa-வுக்கு வரவேற்கிறோம்",
     chip: "சேவைகள் எளிதாக",
     intro:
       "சுத்தம் செய்தல், பழுதுபார்ப்பு, பொருட்கள் இடமாற்றம் மற்றும் பல. சில நிமிடங்களில் முன்பதிவு செய்யுங்கள். வேலை முடியும் வரை உங்கள் கட்டணம் பாதுகாப்பாக வைக்கப்படும்.",
@@ -327,6 +339,8 @@ const ta: typeof en = {
   },
   phone: {
     title: "உங்கள் தொலைபேசி எண் என்ன?",
+    label: "கைபேசி எண்",
+    deleteDigit: "இலக்கத்தை நீக்கு",
     intro:
       "அதைச் சரிபார்க்க 6 இலக்கக் குறியீட்டை SMS மூலம் அனுப்புவோம். தேவையற்ற செய்திகளை ஒருபோதும் அனுப்ப மாட்டோம்.",
     valid: "இது சரியான இலங்கை மொபைல் எண் போல் தெரிகிறது.",
@@ -334,6 +348,7 @@ const ta: typeof en = {
   },
   verify: {
     title: "குறியீட்டை உள்ளிடவும்",
+    label: "சரிபார்ப்புக் குறியீடு",
     sentTo: "{phone} எண்ணுக்கு 6 இலக்கக் குறியீடு அனுப்பப்பட்டது",
     edit: "மாற்று",
     digit: "இலக்கம் {n}",
@@ -390,7 +405,7 @@ const ta: typeof en = {
   },
   becomeSeller: {
     badge: "Sewa Pro",
-    title: "உங்கள் சொந்த நேரத்தில்{br}சம்பாதியுங்கள்",
+    title: "உங்கள் சொந்த நேரத்தில் சம்பாதியுங்கள்",
     intro:
       "உண்மையான வேலைக்கு உண்மையான பணம் சம்பாதிக்கும், கொழும்பு முழுவதும் உள்ள NIC சரிபார்க்கப்பட்ட நிபுணர்களுடன் இணையுங்கள்.",
     avgLabel: "நீங்கள் பெறுவது",

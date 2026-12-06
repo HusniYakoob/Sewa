@@ -1,9 +1,12 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import Link from "next/link";
 import { fileReport, type ReportState } from "./actions";
+import { AppHeader } from "@/components/nav/app-header";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 
 const CATEGORIES = [
@@ -20,77 +23,73 @@ export function ReportForm({ bookingId }: { bookingId: string | null }) {
   const [category, setCategory] = useState<string>("");
 
   return (
-    <form action={action} className="px-[22px] pt-3 pb-24">
-      <input type="hidden" name="booking_id" value={bookingId ?? ""} />
-      <Link
-        href="/help"
-        aria-label={t.common.back}
-        className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
-      >
-        <Icon name="arrow_back" />
-      </Link>
-
-      <h1 className="mt-4 text-[20px] font-extrabold tracking-tight">{t.account.report.title}</h1>
-      <p className="mt-1.5 text-[13px] text-muted-foreground">
-        {bookingId
-          ? t.account.report.introBooking
-          : t.account.report.intro}
-      </p>
-
-      <p className="mb-2 mt-5 text-[11.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
-        {t.account.report.category}
-      </p>
-      <div className="flex flex-col gap-2">
-        {CATEGORIES.map((c) => (
-          <label
-            key={c.value}
-            className={`flex items-center gap-3 rounded-2xl border-[1.5px] p-3.5 ${
-              category === c.value ? "border-brand bg-brand-tint" : "border-border bg-surface"
-            }`}
-          >
-            <input
-              type="radio"
-              name="category"
-              value={c.value}
-              checked={category === c.value}
-              onChange={() => setCategory(c.value)}
-              className="sr-only"
-            />
-            <Icon name={c.icon} className="text-brand-text" />
-            <span className="text-sm font-bold">{t.account.report[c.value]}</span>
-          </label>
-        ))}
-      </div>
-
-      <label className="mb-1.5 mt-5 block text-[13px] font-bold">{t.account.report.subject}</label>
-      <input
-        name="subject"
-        placeholder={t.account.report.subjectPlaceholder}
-        className="w-full rounded-2xl border-[1.5px] border-border bg-surface px-4 py-3.5 text-sm focus:border-brand focus:outline-none"
+    <div>
+      <AppHeader
+        title={t.account.report.title}
+        subtitle={bookingId ? t.account.report.introBooking : t.account.report.intro}
+        backHref="/help"
+        backLabel={t.account.help.title}
       />
 
-      <label className="mb-1.5 mt-4 block text-[13px] font-bold">{t.account.report.details}</label>
-      <textarea
-        name="details"
-        rows={4}
-        placeholder={t.account.report.detailsPlaceholder}
-        className="w-full rounded-2xl border-[1.5px] border-border bg-surface px-4 py-3.5 text-sm focus:border-brand focus:outline-none"
-      />
+      <form action={action} className="px-5 pt-5">
+        <input type="hidden" name="booking_id" value={bookingId ?? ""} />
 
-      {state.error ? (
-        <p className="mt-3 flex items-center gap-1.5 text-sm text-danger">
-          <Icon name="error" className="text-base" />
-          {state.error}
-        </p>
-      ) : null}
+        <fieldset>
+          <legend className="mb-2 text-xs font-extrabold">{t.account.report.category}</legend>
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((c) => {
+              const selected = category === c.value;
+              return (
+                <label
+                  key={c.value}
+                  className={cn(
+                    "inline-flex min-h-[41px] cursor-pointer items-center gap-1.5 rounded-full px-4 text-[13px] font-extrabold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
+                    selected ? "bg-brand text-brand-foreground" : "bg-surface-muted text-foreground hover:bg-hover",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="category"
+                    value={c.value}
+                    checked={selected}
+                    onChange={() => setCategory(c.value)}
+                    className="sr-only"
+                  />
+                  <Icon name={c.icon} className="text-base" />
+                  {t.account.report[c.value]}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="mt-6 flex w-full items-center justify-center rounded-2xl bg-brand py-4 text-[15px] font-extrabold text-white disabled:opacity-60"
-      >
-        {pending ? t.account.report.sending : t.account.report.submit}
-      </button>
-    </form>
+        <label htmlFor="report-subject" className="mb-1.5 mt-5 block text-xs font-extrabold">
+          {t.account.report.subject}
+        </label>
+        <Input id="report-subject" name="subject" placeholder={t.account.report.subjectPlaceholder} />
+
+        <label htmlFor="report-details" className="mb-1.5 mt-3.5 block text-xs font-extrabold">
+          {t.account.report.details}
+        </label>
+        <textarea
+          id="report-details"
+          name="details"
+          rows={4}
+          placeholder={t.account.report.detailsPlaceholder}
+          className="w-full rounded-lg border border-border bg-surface-muted px-3 py-2.5 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+        />
+
+        {state.error ? (
+          <p role="alert" className="mt-3 flex items-center gap-1.5 text-sm text-danger">
+            <Icon name="error" className="text-base" />
+            {state.error}
+          </p>
+        ) : null}
+
+        <Button type="submit" block disabled={pending} className="mt-5">
+          {pending ? t.account.report.sending : t.account.report.submit}
+        </Button>
+      </form>
+    </div>
   );
 }

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentSellerProfile } from "@/lib/auth";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
 import { serviceLimitFor } from "@/lib/pricing";
 import { AdWizard } from "./ad-wizard";
@@ -36,28 +37,20 @@ export default async function NewServicePage() {
 
   if (atLimit) {
     return (
-      <div>
-        <div className="flex items-center gap-3.5 px-[22px] pt-3">
-          <Link
-            href="/services"
-            aria-label={t.common.back}
-            className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
-          >
-            <Icon name="arrow_back" />
-          </Link>
-        </div>
-        <EmptyState
-          icon="block"
-          title={fill(t.seller.services.limitTitle, { limit })}
-          description={t.seller.services.limitBody}
-          action={
-            <Link href="/plans">
-              <Button size="sm">
+      <div className="pb-24">
+        <AppHeader title={t.seller.wizard.title} backHref="/services" backLabel={t.seller.services.title} />
+        <div className="px-5 pt-2">
+          <EmptyState
+            icon="block"
+            title={fill(t.seller.services.limitTitle, { limit })}
+            description={t.seller.services.limitBody}
+            action={
+              <Link href="/plans" className={buttonVariants({ variant: "primary" })}>
                 <Icon name="bolt" /> {t.seller.services.upgradePlan}
-              </Button>
-            </Link>
-          }
-        />
+              </Link>
+            }
+          />
+        </div>
       </div>
     );
   }

@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import Link from "next/link";
 import { changePassword, type ChangePasswordState } from "./actions";
+import { AppHeader } from "@/components/nav/app-header";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useT } from "@/i18n/client";
@@ -15,62 +16,66 @@ export default function ChangePasswordPage() {
   );
 
   return (
-    <div className="flex min-h-dvh flex-col px-[22px] pt-3">
-      <div className="flex items-center gap-3.5">
-        <Link
-          href="/settings"
-          aria-label={t.common.back}
-          className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
-        >
-          <Icon name="arrow_back" />
-        </Link>
-        <p className="text-[16px] font-extrabold">{t.account.password.title}</p>
-      </div>
+    <div>
+      <AppHeader
+        title={t.account.password.title}
+        subtitle={t.account.password.note}
+        backHref="/settings"
+        backLabel={t.account.settings.title}
+      />
 
-      <form action={action} className="flex flex-1 flex-col">
-        <div className="mt-5.5 flex-1">
-          <label className="mb-1.5 block text-[12.5px] font-bold text-muted-foreground">
+      <form action={action} className="flex flex-col gap-3.5 px-5 pt-5">
+        <div>
+          <label htmlFor="current-password" className="mb-1.5 block text-xs font-extrabold">
             {t.account.password.current}
           </label>
-          <PasswordInput name="current_password" autoComplete="current-password" required />
+          <PasswordInput
+            id="current-password"
+            name="current_password"
+            autoComplete="current-password"
+            required
+          />
+        </div>
 
-          <label className="mb-1.5 mt-4 block text-[12.5px] font-bold text-muted-foreground">
+        <div>
+          <label htmlFor="new-password" className="mb-1.5 block text-xs font-extrabold">
             {t.account.password.new}
           </label>
           <PasswordInput
+            id="new-password"
             name="new_password"
             autoComplete="new-password"
             minLength={8}
             required
+            aria-describedby="new-password-hint"
           />
-
-          <label className="mb-1.5 mt-4 block text-[12.5px] font-bold text-muted-foreground">
-            {t.account.password.confirm}
-          </label>
-          <PasswordInput name="confirm_password" autoComplete="new-password" required />
-
-          <div className="mt-4 flex items-start gap-2 rounded-xl bg-brand-tint p-3.5">
-            <Icon name="info" filled className="mt-0.5 text-base text-brand-text" />
-            <span className="text-xs leading-relaxed">
-              {t.account.password.note}
-            </span>
-          </div>
-
-          {state.error ? (
-            <p className="mt-3 flex items-center gap-1.5 text-sm text-danger">
-              <Icon name="error" className="text-base" />
-              {state.error}
-            </p>
-          ) : null}
+          <p id="new-password-hint" className="mt-1.5 text-[11px] text-muted-foreground">
+            {t.account.password.hint}
+          </p>
         </div>
 
-        <button
-          type="submit"
-          disabled={pending}
-          className="mb-[30px] w-full rounded-2xl bg-brand py-4 text-[15.5px] font-extrabold text-white shadow-[0_10px_26px_rgba(131,77,251,.3)] disabled:opacity-60"
-        >
+        <div>
+          <label htmlFor="confirm-password" className="mb-1.5 block text-xs font-extrabold">
+            {t.account.password.confirm}
+          </label>
+          <PasswordInput
+            id="confirm-password"
+            name="confirm_password"
+            autoComplete="new-password"
+            required
+          />
+        </div>
+
+        {state.error ? (
+          <p role="alert" className="flex items-center gap-1.5 text-sm text-danger">
+            <Icon name="error" className="text-base" />
+            {state.error}
+          </p>
+        ) : null}
+
+        <Button type="submit" block disabled={pending} className="mt-1.5">
           {pending ? t.account.password.updating : t.account.password.submit}
-        </button>
+        </Button>
       </form>
     </div>
   );

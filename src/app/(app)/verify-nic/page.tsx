@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
+import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
 import { NicForm } from "./nic-form";
 import type { NicStatus } from "@/lib/supabase/types";
@@ -18,52 +19,46 @@ export default async function VerifyNicPage() {
     .maybeSingle();
   const nic = data as { status: NicStatus; rejection_reason: string | null } | null;
 
+  const showForm = nic?.status !== "approved" && nic?.status !== "pending";
+
   return (
     <div className="pb-24">
-      <div className="flex items-center gap-3.5 px-[22px] pt-3">
-        <Link
-          href="/account"
-          aria-label={t.common.back}
-          className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
-        >
-          <Icon name="arrow_back" />
-        </Link>
-        <p className="text-[16px] font-extrabold">{n.identity}</p>
-      </div>
+      <AppHeader
+        title={showForm ? n.formTitle : n.identity}
+        subtitle={showForm ? n.formIntro : undefined}
+        backHref="/account"
+        backLabel={t.nav.account}
+      />
 
       {nic?.status === "approved" ? (
-        <div className="mx-[22px] mt-5 flex items-center gap-3 rounded-2xl border-[1.5px] border-success/30 bg-success/5 p-4">
-          <Icon name="verified_user" filled className="text-2xl text-success" />
+        <div className="mx-5 mt-4 flex items-center gap-3 rounded-xl bg-success-bg p-3.5 text-success">
+          <Icon name="verified_user" className="text-[22px]" />
           <p className="text-sm font-bold">{n.verified}</p>
         </div>
       ) : nic?.status === "pending" ? (
-        <div className="mx-[22px] mt-5 flex items-center gap-3 rounded-2xl border-[1.5px] border-warning/30 bg-warning/5 p-4">
-          <Icon name="hourglass_top" className="text-2xl text-warning" />
-          <p className="text-sm font-bold">
-            {n.inProgress}
-          </p>
+        <div className="mx-5 mt-4 flex items-center gap-3 rounded-xl bg-warning-bg p-3.5 text-warning">
+          <Icon name="hourglass_top" className="text-[22px]" />
+          <p className="text-sm font-bold">{n.inProgress}</p>
         </div>
       ) : (
         <>
           {nic?.status === "rejected" ? (
-            <div className="mx-[22px] mt-5 px-1">
-              <span className="flex h-16 w-16 items-center justify-center rounded-[20px] bg-danger/10">
-                <Icon name="gpp_bad" filled className="text-[32px] text-danger" />
-              </span>
-              <h1 className="mt-4.5 text-[22px] font-extrabold tracking-tight">
+            <section className="mx-5 mt-4 rounded-xl bg-danger-bg p-3.5 text-danger">
+              <h2 className="flex items-center gap-2 text-[17px]">
+                <Icon name="gpp_bad" className="text-[20px]" />
                 {n.rejectedTitle}
-              </h1>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              </h2>
+              <p className="mt-1.5 text-[13px] leading-relaxed">
                 {nic.rejection_reason || n.rejectedDefault} {n.fixAndResubmit}
               </p>
-              <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+              <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs">
                 <Icon name="support_agent" className="text-base" />
-                {n.mistake}{" "}
-                <Link href="/help" className="font-bold text-brand-text">
+                {n.mistake}
+                <Link href="/help" className="inline-flex min-h-11 items-center font-extrabold underline underline-offset-2">
                   {n.contactSupport}
                 </Link>
               </p>
-            </div>
+            </section>
           ) : null}
           <NicForm />
         </>

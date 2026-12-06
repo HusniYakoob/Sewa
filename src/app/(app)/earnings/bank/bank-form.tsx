@@ -25,16 +25,19 @@ export function BankForm({
   );
 
   return (
-    <form action={action} className="flex flex-col gap-4 p-4">
-      <Field label={b.holder} htmlFor="bank_account_name">
+    <form action={action} className="flex flex-col gap-3 px-5 pt-4">
+      <Field label={b.holder} htmlFor="bank_account_name" hint={b.numberHint}>
         <Input id="bank_account_name" name="bank_account_name" defaultValue={defaults.name} required />
       </Field>
-      <Field
-        label={b.number}
-        htmlFor="bank_account_number"
-        hint={b.numberHint}
-      >
-        <Input id="bank_account_number" name="bank_account_number" defaultValue={defaults.number} required />
+      <Field label={b.number} htmlFor="bank_account_number">
+        <Input
+          id="bank_account_number"
+          name="bank_account_number"
+          inputMode="numeric"
+          autoComplete="off"
+          defaultValue={defaults.number}
+          required
+        />
       </Field>
       <Field label={b.bank} htmlFor="bank_name">
         <Input id="bank_name" name="bank_name" placeholder={b.bankPlaceholder} defaultValue={defaults.bank} required />
@@ -44,13 +47,13 @@ export function BankForm({
       </Field>
 
       {state.error ? (
-        <p className="flex items-center gap-1.5 text-sm text-danger">
+        <p role="alert" className="flex items-center gap-1.5 text-sm text-danger">
           <Icon name="error" className="text-base" />
           {state.error}
         </p>
       ) : null}
 
-      <Button type="submit" block disabled={pending}>
+      <Button type="submit" block disabled={pending} className="mt-1">
         {pending ? t.seller.shared.saving : b.save}
       </Button>
     </form>

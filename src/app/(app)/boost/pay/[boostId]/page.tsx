@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
 import { AppHeader } from "@/components/nav/app-header";
+import { Icon } from "@/components/ui/icon";
 import { PayForm } from "@/app/(app)/pay/[id]/pay-form";
 import { payhereEnv, formatAmount, generateCheckoutHash } from "@/lib/payhere";
 import { formatLKR } from "@/lib/pricing";
@@ -50,19 +51,30 @@ export default async function BoostPayPage({ params }: { params: Promise<{ boost
 
   return (
     <div className="pb-24">
-      <AppHeader title={t.seller.boost.payTitle} backHref="/services" />
-      <div className="px-[22px] pt-2">
-        <p className="text-[15px] font-extrabold">{title}</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {boost.days === 1
-            ? fill(t.seller.boost.boostedForOne, { price: formatLKR(amount) })
-            : fill(t.seller.boost.boostedForMany, { days: boost.days, price: formatLKR(amount) })}
-        </p>
-        <div className="mt-5">
+      <AppHeader
+        title={t.seller.boost.payTitle}
+        subtitle={title}
+        backHref="/services"
+        backLabel={t.seller.services.title}
+      />
+      <div className="px-5 pt-4">
+        <section className="rounded-xl border border-border bg-surface p-3.5">
+          <h3 className="text-[17px]">{t.seller.boost.durationPrice}</h3>
+          <p className="mt-1 text-xs font-bold text-muted-foreground">
+            {boost.days === 1
+              ? fill(t.seller.boost.boostedForOne, { price: formatLKR(amount) })
+              : fill(t.seller.boost.boostedForMany, { days: boost.days, price: formatLKR(amount) })}
+          </p>
+          <p className="mt-3 text-[36px] font-extrabold leading-none tracking-tight">{formatLKR(amount)}</p>
+        </section>
+        <div className="mt-4">
           {configured ? (
             <PayForm checkoutUrl={checkoutUrl} fields={fields} label={fill(t.seller.shared.pay, { amount: formatLKR(amount) })} />
           ) : (
-            <p className="text-sm text-muted-foreground">{t.seller.shared.paymentsNotSetUp}</p>
+            <p className="flex items-start gap-2 rounded-xl bg-warning-bg p-3.5 text-sm font-bold text-warning">
+              <Icon name="info" className="mt-px text-base" />
+              {t.seller.shared.paymentsNotSetUp}
+            </p>
           )}
         </div>
       </div>

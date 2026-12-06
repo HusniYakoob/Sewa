@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { cancelBooking, type ActionState } from "../booking-actions";
+import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 
 export function WithdrawButton({ bookingId }: { bookingId: string }) {
@@ -26,13 +27,9 @@ export function WithdrawButton({ bookingId }: { bookingId: string }) {
       }}
     >
       <input type="hidden" name="booking_id" value={bookingId} />
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full text-center text-[13px] font-extrabold text-danger disabled:opacity-60"
-      >
+      <Button type="submit" variant="ghost" block disabled={pending} className="text-danger">
         {pending ? w.withdrawing : w.withdraw}
-      </button>
+      </Button>
     </form>
   );
 }

@@ -14,8 +14,13 @@ export default async function BankDetailsPage() {
     .eq("seller_id", seller?.id ?? "")
     .maybeSingle();
   return (
-    <div>
-      <AppHeader title={t.seller.bank.title} backHref="/earnings" />
+    <div className="pb-24">
+      <AppHeader
+        title={t.seller.bank.title}
+        subtitle={t.seller.bank.subtitle}
+        backHref="/earnings"
+        backLabel={t.seller.earnings.title}
+      />
       <BankForm
         defaults={{
           name: account?.account_name ?? "",

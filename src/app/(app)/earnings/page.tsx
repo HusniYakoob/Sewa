@@ -2,7 +2,10 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentSellerProfile } from "@/lib/auth";
 import { getSellerBalance } from "@/lib/wallet";
+import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { formatLKR, MIN_PAYOUT } from "@/lib/pricing";
 import { nextPayoutDay } from "@/lib/server/money";
 import { getDictionary, getLocale } from "@/i18n/server";
@@ -17,6 +20,15 @@ type Activity = {
   positive: boolean;
   at: number;
   bookingId: string | null;
+  badge?: { label: string; variant: "warning" | "info" | "success" | "danger" };
+};
+
+const PAYOUT_BADGE: Record<string, "warning" | "info" | "success" | "danger"> = {
+  pending: "warning",
+  approved: "info",
+  processing: "info",
+  completed: "success",
+  failed: "danger",
 };
 
 export default async function EarningsPage() {
@@ -64,7 +76,7 @@ export default async function EarningsPage() {
     ? new Date(nextRelease.available_at).toLocaleDateString(dateTag(locale), { weekday: "short" })
     : null;
 
-  const [{ data: entryRows }, { data: payoutRows }] = await Promise.all([
+  const [{ data: entryRows }, { data: payoutRows }, { data: paidRows }] = await Promise.all([
     supabase
       .from("wallet_entries")
       .select("id, type, amount, created_at, booking_id")
@@ -77,7 +89,9 @@ export default async function EarningsPage() {
       .eq("seller_id", sellerId)
       .order("requested_at", { ascending: false })
       .limit(20),
+    supabase.from("payouts").select("amount").eq("seller_id", sellerId).eq("status", "completed"),
   ]);
+  const paid = ((paidRows ?? []) as { amount: number }[]).reduce((sum, r) => sum + Number(r.amount), 0);
 
   const fmtDate = (s: string) =>
     new Date(s).toLocaleDateString(dateTag(locale), { day: "numeric", month: "short" });
@@ -125,7 +139,8 @@ export default async function EarningsPage() {
     activity.push({
       key: `p${p.id}`,
       icon: "account_balance",
-      title: fill(e.payoutWithStatus, { status: payoutStatus[p.status] ?? p.status }),
+      title: e.entryPayout,
+      badge: { label: payoutStatus[p.status] ?? p.status, variant: PAYOUT_BADGE[p.status] ?? "info" },
       sub: fmtDate(p.requested_at),
       amount: `− ${formatLKR(Number(p.amount))}`,
       positive: false,
@@ -135,110 +150,134 @@ export default async function EarningsPage() {
   }
   activity.sort((a, b) => b.at - a.at);
 
+  const tile = "flex min-w-0 flex-col gap-[3px] rounded-xl border p-3 pb-2.5 max-[389px]:p-2";
+  const tileIcon = "mb-1.5 flex h-[31px] w-[31px] items-center justify-center rounded-[9px]";
+
   return (
-    <div className="px-[22px] pt-4">
-      <h1 className="text-[28px] font-extrabold tracking-tight">{e.title}</h1>
+    <div className="pb-24">
+      <AppHeader title={e.title} subtitle={e.subtitle} />
 
-      {/* Balance card */}
-      <div className="bg-[linear-gradient(135deg,#834dfb,#6b2fe0)] dark:bg-[linear-gradient(135deg,#834dfb,#5b27c9)] relative mt-4 overflow-hidden rounded-[24px] p-[22px] text-white">
-        <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10" />
-        <div className="relative">
-          <p className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#D9C9FF]">
-            {e.available}
-          </p>
-          <p className="mt-1 text-[38px] font-extrabold leading-none tracking-tight tabular-nums">
-            {formatLKR(available)}
-          </p>
-          <div className="mt-4 flex items-center gap-2">
-            {hasBank && seller?.nic_verified ? (
-              <span className="rounded-xl bg-white/15 px-3.5 py-3 text-xs font-bold text-[#E4D9FB]">
-                {payoutNote}
-              </span>
-            ) : (
-              <Link
-                href={seller?.nic_verified ? "/earnings/bank" : "/verify-nic"}
-                className="rounded-xl bg-accent px-6 py-3 text-sm font-extrabold text-accent-foreground"
-              >
-                {seller?.nic_verified ? e.addBank : e.verifyNic}
-              </Link>
-            )}
-            <div className="flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-3">
-              <Icon name="lock" className="text-[15px] text-[#E4D9FB]" />
-              <span className="text-xs font-bold text-[#E4D9FB]">
-                {fill(e.onHold, { amount: formatLKR(held) })}
-                {releaseLabel ? ` · ${releaseLabel}` : ""}
-              </span>
-            </div>
+      <div className="px-5 pt-4">
+        {/* Wallet: available on moss, then held and paid */}
+        <div className="grid grid-cols-3 gap-[9px]">
+          <div className={`${tile} border-accent bg-accent text-accent-foreground`}>
+            <span className={`${tileIcon} bg-accent-foreground/10`}>
+              <Icon name="account_balance_wallet" className="text-[17px]" />
+            </span>
+            <span className="text-[11px] font-extrabold">{e.available}</span>
+            <b className="break-words text-[16px] font-extrabold leading-tight tracking-tight">
+              {formatLKR(available)}
+            </b>
+            <small className="text-[10px]">{e.availableSub}</small>
           </div>
-        </div>
-      </div>
-
-      {/* Bank row */}
-      {hasBank ? (
-        <Link
-          href="/earnings/bank"
-          className="mt-3 flex items-center gap-3 rounded-2xl border border-border bg-surface p-4 shadow-[0_6px_20px_-12px_rgba(131,77,251,.18)]"
-        >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint">
-            <Icon name="account_balance" className="text-xl text-brand-text" />
-          </span>
-          <div className="flex-1">
-            <p className="text-sm font-extrabold">
-              {account?.bank_name} ···· {(account?.account_number ?? "").slice(-4)}
-            </p>
-            {account?.verified_at ? (
-              <span className="mt-0.5 flex items-center gap-1 text-[11.5px] font-bold text-brand-text">
-                <Icon name="verified" filled className="text-[13px]" /> {e.nameMatches}
-              </span>
+          <div className={`${tile} border-border bg-surface-muted`}>
+            <span className={`${tileIcon} bg-surface`}>
+              <Icon name="schedule" className="text-[17px]" />
+            </span>
+            <span className="text-[11px] font-extrabold">{e.held}</span>
+            <b className="break-words text-[16px] font-extrabold leading-tight tracking-tight">
+              {formatLKR(held)}
+            </b>
+            {releaseLabel ? (
+              <small className="text-[10px] text-muted-foreground">
+                {fill(e.heldNext, { day: releaseLabel })}
+              </small>
             ) : null}
           </div>
-          <Icon name="chevron_right" className="text-muted-foreground" />
-        </Link>
-      ) : null}
-
-      {/* Activity */}
-      <section className="pt-5 pb-24">
-        <h2 className="text-base font-extrabold">{e.activity}</h2>
-        {activity.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">
-            {e.empty}
-          </p>
-        ) : (
-          <div className="mt-1.5 flex flex-col">
-            {activity.map((a) => {
-              const content = (
-                <>
-                  <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-brand-tint">
-                    <Icon name={a.icon} className="text-[19px] text-brand-text" />
-                  </span>
-                  <div className="flex-1">
-                    <p className="text-[13.5px] font-extrabold capitalize">{a.title}</p>
-                    <p className="mt-0.5 text-[11.5px] text-muted-foreground">{a.sub}</p>
-                  </div>
-                  <span
-                    className={`text-sm font-extrabold tabular-nums ${a.positive ? "text-success" : "text-foreground"}`}
-                  >
-                    {a.amount}
-                  </span>
-                </>
-              );
-              return a.bookingId ? (
-                <Link
-                  key={a.key}
-                  href={`/booking/${a.bookingId}`}
-                  className="flex items-center gap-3 border-b border-border py-3.5"
-                >
-                  {content}
-                </Link>
-              ) : (
-                <div key={a.key} className="flex items-center gap-3 border-b border-border py-3.5">
-                  {content}
-                </div>
-              );
-            })}
+          <div className={`${tile} border-border bg-surface-muted`}>
+            <span className={`${tileIcon} bg-surface`}>
+              <Icon name="check" className="text-[17px]" />
+            </span>
+            <span className="text-[11px] font-extrabold">{e.paid}</span>
+            <b className="break-words text-[16px] font-extrabold leading-tight tracking-tight">
+              {formatLKR(paid)}
+            </b>
+            <small className="text-[10px] text-muted-foreground">{e.paidSub}</small>
           </div>
-        )}
-      </section>
+        </div>
+
+        {/* Payout schedule and bank account */}
+        <section className="mt-3 rounded-xl border border-border bg-surface p-3.5">
+          <h3 className="text-[17px]">{e.payoutSchedule}</h3>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{payoutNote}</p>
+          {hasBank ? (
+            <Link
+              href="/earnings/bank"
+              className="mt-3 flex min-h-[55px] items-center gap-[11px] border-t border-border pt-[11px] hover:bg-formula"
+            >
+              <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                <Icon name="account_balance" className="text-[17px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block font-extrabold leading-snug">
+                  {account?.bank_name} ···· {(account?.account_number ?? "").slice(-4)}
+                </b>
+                {account?.verified_at ? (
+                  <Badge variant="success" className="mt-1">
+                    <Icon name="verified" /> {e.nameMatches}
+                  </Badge>
+                ) : null}
+              </span>
+              <Icon name="chevron_right" className="text-[15px]" />
+            </Link>
+          ) : (
+            <Link
+              href={seller?.nic_verified ? "/earnings/bank" : "/verify-nic"}
+              className={buttonVariants({ variant: "secondary", className: "mt-3" })}
+            >
+              <Icon name={seller?.nic_verified ? "account_balance" : "verified_user"} />
+              {seller?.nic_verified ? e.addBank : e.verifyNic}
+            </Link>
+          )}
+        </section>
+
+        {/* Activity */}
+        <section className="mt-3 rounded-xl border border-border bg-surface p-3.5">
+          <h3 className="text-[17px]">{e.activity}</h3>
+          {activity.length === 0 ? (
+            <p className="mt-1 text-xs text-muted-foreground">{e.empty}</p>
+          ) : (
+            <ul className="mt-2 border-t border-border">
+              {activity.map((a) => {
+                const content = (
+                  <>
+                    <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                      <Icon name={a.icon} className="text-[17px]" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <b className="block font-extrabold leading-snug">{a.title}</b>
+                      <small className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                        {a.sub}
+                        {a.badge ? <Badge variant={a.badge.variant}>{a.badge.label}</Badge> : null}
+                      </small>
+                    </span>
+                    <span
+                      className={`whitespace-nowrap text-right text-[13px] font-extrabold tabular-nums ${a.positive ? "text-success" : "text-foreground"}`}
+                    >
+                      {a.amount}
+                    </span>
+                    {a.bookingId ? <Icon name="chevron_right" className="text-[15px]" /> : null}
+                  </>
+                );
+                return (
+                  <li key={a.key} className="border-b border-border last:border-b-0">
+                    {a.bookingId ? (
+                      <Link
+                        href={`/booking/${a.bookingId}`}
+                        className="flex min-h-[55px] items-center gap-[11px] py-[11px] hover:bg-formula"
+                      >
+                        {content}
+                      </Link>
+                    ) : (
+                      <div className="flex min-h-[55px] items-center gap-[11px] py-[11px]">{content}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

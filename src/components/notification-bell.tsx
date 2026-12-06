@@ -20,7 +20,7 @@ export async function NotificationBell({ size = "md" }: { size?: "sm" | "md" }) 
       aria-label={unread ? `${t.notify.ui.bell}, ${fill(t.notify.ui.unread, { count: unread })}` : t.notify.ui.bell}
       className={cn("relative flex items-center justify-center rounded-[9px] bg-surface-muted hover:bg-hover", box)}
     >
-      <Icon name="notifications" className="text-lg" />
+      <Icon name="notifications" className={size === "sm" ? "text-[17px]" : "text-lg"} />
       {unread ? (
         <span className="absolute -right-1 -top-1 flex h-[19px] min-w-[19px] items-center justify-center rounded-full border-2 border-background bg-brand px-1 text-[10px] font-extrabold leading-none text-brand-foreground">
           {unread > 9 ? "9+" : unread}

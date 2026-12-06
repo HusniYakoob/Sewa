@@ -2,21 +2,37 @@ import Link from "next/link";
 import { getCurrentProfile, getCurrentSellerProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/(auth)/actions";
+import { AppHeader } from "@/components/nav/app-header";
 import { Avatar } from "@/components/ui/avatar";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
 import { setActiveContext } from "./actions";
-import { cn } from "@/lib/utils";
 import { getDictionary } from "@/i18n/server";
 import { fill } from "@/i18n/format";
 
-type MenuKey = "myBookings" | "saved" | "company" | "language" | "help" | "businessProfile" | "serviceAds" | "bankDetails" | "verification";
+type MenuKey =
+  | "myBookings"
+  | "saved"
+  | "company"
+  | "language"
+  | "help"
+  | "businessProfile"
+  | "serviceAds"
+  | "bankDetails"
+  | "verification"
+  | "messages"
+  | "notifications"
+  | "settings";
 
 const BUYER_MENU: { href: string; icon: string; label: MenuKey }[] = [
   { href: "/bookings", icon: "event", label: "myBookings" },
+  { href: "/chats", icon: "chat", label: "messages" },
+  { href: "/notifications", icon: "notifications", label: "notifications" },
   { href: "/saved", icon: "favorite", label: "saved" },
   { href: "/company", icon: "apartment", label: "company" },
   { href: "/settings/language", icon: "translate", label: "language" },
+  { href: "/settings", icon: "settings", label: "settings" },
   { href: "/help", icon: "help", label: "help" },
 ];
 
@@ -25,7 +41,10 @@ const SELLER_MENU: { href: string; icon: string; label: MenuKey }[] = [
   { href: "/services", icon: "campaign", label: "serviceAds" },
   { href: "/earnings/bank", icon: "account_balance", label: "bankDetails" },
   { href: "/verify-nic", icon: "verified_user", label: "verification" },
+  { href: "/chats", icon: "chat", label: "messages" },
+  { href: "/notifications", icon: "notifications", label: "notifications" },
   { href: "/settings/language", icon: "translate", label: "language" },
+  { href: "/settings", icon: "settings", label: "settings" },
   { href: "/help", icon: "help", label: "help" },
 ];
 
@@ -64,162 +83,123 @@ export default async function AccountPage() {
 
   return (
     <div>
-      {hasSeller ? (
-        <div className="mx-[22px] mt-3.5 flex rounded-2xl bg-surface-muted p-1">
-          <form action={setActiveContext} className="flex-1">
-            <input type="hidden" name="context" value="buyer" />
-            <button
-              type="submit"
-              className={cn(
-                "flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-[13px] font-extrabold transition",
-                !selling ? "bg-brand text-white shadow-sm" : "text-muted-foreground",
-              )}
-            >
-              <Icon name="shopping_bag" filled={!selling} className="text-[17px]" />
-              {t.account.home.buying}
-            </button>
-          </form>
-          <form action={setActiveContext} className="flex-1">
-            <input type="hidden" name="context" value="seller" />
-            <button
-              type="submit"
-              className={cn(
-                "flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-[13px] font-extrabold transition",
-                selling ? "bg-brand text-white shadow-sm" : "text-muted-foreground",
-              )}
-            >
-              <Icon name="handyman" filled={selling} className="text-[17px]" />
-              {t.account.home.selling}
-            </button>
-          </form>
-        </div>
-      ) : null}
+      <AppHeader title={t.account.home.title} backHref="/home" backLabel={t.nav.home} />
 
-      <div className="mx-[22px] mt-3.5 flex items-center gap-3.5 rounded-[22px] border-[1.5px] border-border bg-surface p-4.5">
-        <Avatar avatarUrl={profile?.avatar_url} name={profile?.full_name} size="lg" />
-        <div className="flex-1">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[17px] font-extrabold">{profile?.full_name || t.account.home.you}</span>
-            {selling && seller?.nic_verified ? (
-              <Icon name="verified" filled className="text-sm text-brand-text" />
+      <div className="px-5 pt-4">
+        <section className="rounded-xl border border-border bg-surface p-3.5">
+          <div className="flex items-center gap-3">
+            <Avatar avatarUrl={profile?.avatar_url} name={profile?.full_name} size="lg" />
+            <div className="min-w-0 flex-1">
+              <h2 className="flex items-center gap-1.5 text-[19px]">
+                <span className="min-w-0 break-words">{profile?.full_name || t.account.home.you}</span>
+                {selling && seller?.nic_verified ? (
+                  <Icon name="verified" className="text-base text-success" />
+                ) : null}
+              </h2>
+              {profile?.email ? (
+                <p className="mt-1 break-all text-xs text-muted-foreground">{profile.email}</p>
+              ) : null}
+              <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                <span>
+                  {selling ? planName : t.account.home.buyer}
+                  {location ? ` · ${location}` : ""}
+                </span>
+                {selling && seller ? (
+                  <span className="inline-flex items-center gap-0.5 text-foreground">
+                    <Icon name="star" filled className="text-[13px]" />
+                    {seller.rating.toFixed(1)}
+                  </span>
+                ) : null}
+              </p>
+            </div>
+          </div>
+          <div className="mt-3.5 flex flex-wrap gap-2">
+            <Link href="/account/edit" className={buttonVariants({ variant: "secondary" })}>
+              <Icon name="edit" />
+              {t.account.edit.title}
+            </Link>
+            {hasSeller ? (
+              <form action={setActiveContext}>
+                <input type="hidden" name="context" value={selling ? "buyer" : "seller"} />
+                <Button type="submit" variant="outline">
+                  <Icon name="swap_horiz" />
+                  {selling ? t.account.home.switchToBuying : t.account.home.switchToSelling}
+                </Button>
+              </form>
             ) : null}
           </div>
-          <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-            {selling ? planName : t.account.home.buyer}
-            {location ? ` · ${location}` : ""}
-            {selling && seller ? (
-              <>
-                {" "}
-                <Icon name="star" filled className="text-sm text-[#EAB308]" /> {seller.rating.toFixed(1)}
-              </>
-            ) : null}
-          </p>
-        </div>
-        <Link
-          href="/account/edit"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-muted"
-        >
-          <Icon name="edit" className="text-brand-text" />
-        </Link>
-      </div>
+        </section>
 
-      {selling ? (
-        <div className="mx-[22px] mt-3.5 grid grid-cols-3 gap-2">
-          <StatChip value={formatLKR(monthEarnings).replace("LKR ", "")} label={t.account.home.statMonth} />
-          <StatChip value={String(seller?.total_bookings ?? 0)} label={t.account.home.statJobs} />
-          <StatChip value={(seller?.rating ?? 0).toFixed(1)} label={t.account.home.statRating} />
-        </div>
-      ) : null}
-
-      {!hasSeller ? (
-        <Link
-          href="/become-seller"
-          className="relative mx-[22px] mt-3.5 flex items-center gap-3 overflow-hidden rounded-2xl bg-[#1B1C2B] p-4.5"
-        >
-          <div className="pointer-events-none absolute -right-5 -top-5 h-[90px] w-[90px] rounded-full bg-accent/10" />
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent">
-            <Icon name="handyman" filled className="text-[22px] text-[#1B1C2B]" />
-          </span>
-          <div className="relative flex-1">
-            <p className="text-[14.5px] font-extrabold text-white">{t.account.home.becomeSeller}</p>
-            <p className="mt-0.5 text-xs text-[#9A96AB]">{t.account.home.becomeSellerNote}</p>
+        {selling ? (
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            <StatChip value={formatLKR(monthEarnings).replace("LKR ", "")} label={t.account.home.statMonth} />
+            <StatChip value={String(seller?.total_bookings ?? 0)} label={t.account.home.statJobs} />
+            <StatChip value={(seller?.rating ?? 0).toFixed(1)} label={t.account.home.statRating} />
           </div>
-          <Icon name="chevron_right" className="text-muted-foreground" />
-        </Link>
-      ) : (
-        <Link
-          href="/plans"
-          className={cn(
-            "mx-[22px] mt-3 flex items-center gap-3 rounded-2xl p-3.5",
-            selling ? "bg-[#1B1C2B]" : "border-[1.5px] border-border bg-surface",
-          )}
-        >
-          <span
-            className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-[11px]",
-              selling ? "bg-accent" : "bg-brand-tint",
-            )}
-          >
-            <Icon
-              name="workspace_premium"
-              filled
-              className={cn("text-[19px]", selling ? "text-[#1B1C2B]" : "text-brand-text")}
+        ) : null}
+
+        <nav aria-label={t.account.home.title} className="mt-4 border-t border-border">
+          {!hasSeller ? (
+            <MenuRow
+              href="/become-seller"
+              icon="handyman"
+              title={t.account.home.becomeSeller}
+              note={t.account.home.becomeSellerNote}
             />
-          </span>
-          <div className="flex-1">
-            <p className={cn("text-[13.5px] font-extrabold", selling ? "text-white" : "")}>
-              {fill(t.account.home.plan, { plan: planName })}
-            </p>
-            <p className={cn("mt-0.5 text-[11.5px]", selling ? "text-[#9A96AB]" : "text-muted-foreground")}>
-              {t.account.home.managePlan}
-            </p>
-          </div>
-          <Icon name="chevron_right" className="text-muted-foreground" />
-        </Link>
-      )}
+          ) : (
+            <MenuRow
+              href="/plans"
+              icon="workspace_premium"
+              title={fill(t.account.home.plan, { plan: planName })}
+              note={t.account.home.managePlan}
+            />
+          )}
+          {menu.map((m) => (
+            <MenuRow
+              key={m.href}
+              href={m.href}
+              icon={m.icon}
+              title={t.account.menu[m.label]}
+              note={t.account.menuNote[m.label]}
+            />
+          ))}
+        </nav>
 
-      <div className="mx-[22px] mt-3.5 overflow-hidden rounded-2xl border-[1.5px] border-border bg-surface">
-        {menu.map((m) => (
-          <Link
-            key={m.href}
-            href={m.href}
-            className="flex items-center gap-3.5 border-b border-border px-4.5 py-3.5 last:border-b-0"
-          >
-            <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-surface-muted">
-              <Icon name={m.icon} className="text-[19px] text-brand-text" />
-            </span>
-            <span className="flex-1 text-sm font-bold">{t.account.menu[m.label]}</span>
-            <Icon name="chevron_right" className="text-muted-foreground/40" />
-          </Link>
-        ))}
-        <Link
-          href="/settings"
-          className="flex items-center gap-3.5 border-b border-border px-4.5 py-3.5 last:border-b-0"
-        >
-          <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-surface-muted">
-            <Icon name="settings" className="text-[19px] text-brand-text" />
-          </span>
-          <span className="flex-1 text-sm font-bold">{t.account.menu.settings}</span>
-          <Icon name="chevron_right" className="text-muted-foreground/40" />
-        </Link>
+        <form action={signOut} className="mt-6">
+          <Button type="submit" variant="outline" block className="text-danger">
+            <Icon name="logout" />
+            {t.account.home.signOut}
+          </Button>
+        </form>
       </div>
-
-      <form action={signOut} className="mx-[22px] mt-4.5 pb-24 text-center">
-        <button type="submit" className="text-[13.5px] font-extrabold text-danger">
-          {t.account.home.signOut}
-        </button>
-      </form>
     </div>
+  );
+}
+
+/** A Design V2 list row: icon tile, bold label, muted second line, chevron. */
+function MenuRow({ href, icon, title, note }: { href: string; icon: string; title: string; note: string }) {
+  return (
+    <Link
+      href={href}
+      className="flex min-h-[55px] items-center gap-[11px] border-b border-border py-[11px] transition-colors hover:bg-formula"
+    >
+      <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+        <Icon name={icon} className="text-[17px]" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-extrabold leading-snug">{title}</span>
+        <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{note}</span>
+      </span>
+      <Icon name="chevron_right" className="text-[15px]" />
+    </Link>
   );
 }
 
 function StatChip({ value, label }: { value: string; label: string }) {
   return (
-    <div className="rounded-2xl border-[1.5px] border-border bg-surface py-3 text-center">
-      <p className="text-[15px] font-extrabold">{value}</p>
-      <p className="mt-0.5 text-[9px] font-extrabold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
+    <div className="rounded-[9px] bg-surface-muted p-3">
+      <p className="text-[11px] text-muted-foreground">{label}</p>
+      <p className="mt-0.5 text-[20px] font-extrabold tracking-tight">{value}</p>
     </div>
   );
 }

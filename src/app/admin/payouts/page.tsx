@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/guards";
 import { formatDay, isPayoutDay, nextPayoutDay } from "@/lib/server/money";
@@ -8,7 +7,21 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatLKR, MIN_PAYOUT } from "@/lib/pricing";
 import { createPayoutRun, verifyPayoutAccount } from "../actions";
-import { Notice, PageTitle, TypedConfirm } from "../ui";
+import {
+  ADMIN_HOME,
+  CardHeading,
+  Labelled,
+  Metric,
+  Notice,
+  PageTitle,
+  RowItem,
+  SectionTitle,
+  Table,
+  TypedConfirm,
+  rowButton,
+  td,
+  th,
+} from "../ui";
 
 type Balance = { seller_id: string; held: number; available: number };
 type Account = {
@@ -78,6 +91,7 @@ export default async function AdminPayoutsPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
+        back={ADMIN_HOME}
         sub={
           today
             ? "Today is a payout day (Monday and Thursday)."
@@ -87,17 +101,26 @@ export default async function AdminPayoutsPage({
         Payouts
       </PageTitle>
 
-      <Card>
-        <p className="font-semibold">
-          Due Now: {due.length} sellers, {formatLKR(dueTotal)}
-        </p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Creating a run fixes these amounts, gives you the bank file, and takes them off each
-          seller&rsquo;s available balance.
-        </p>
-        <form action={createPayoutRun} className="mt-3 flex items-center gap-2">
-          <TypedConfirm word="RUN" />
-          <Button size="sm" type="submit" disabled={due.length === 0}>
+      <Card className="p-[15px]">
+        <CardHeading
+          sub={
+            <>
+              Creating a run fixes these amounts, gives you the bank file, and takes them off each
+              seller&rsquo;s available balance.
+            </>
+          }
+        >
+          Due Now
+        </CardHeading>
+        <div className="mt-4 grid grid-cols-2 gap-[9px]">
+          <Metric label="Sellers due" value={due.length} />
+          <Metric label="Total due" value={formatLKR(dueTotal)} />
+        </div>
+        <form action={createPayoutRun} className="mt-4 flex flex-wrap items-end gap-[9px]">
+          <Labelled label="Confirm">
+            <TypedConfirm word="RUN" />
+          </Labelled>
+          <Button size="sm" type="submit" disabled={due.length === 0} className={rowButton}>
             Create Payout Run
           </Button>
         </form>
@@ -105,80 +128,101 @@ export default async function AdminPayoutsPage({
 
       {toCheck.length ? (
         <>
-          <h2 className="mb-2 mt-6 text-sm font-bold text-muted-foreground">Bank Accounts to Check</h2>
-          <p className="mb-2 text-sm text-muted-foreground">
+          <SectionTitle>Bank Accounts to Check</SectionTitle>
+          <p className="-mt-1 mb-3 max-w-2xl text-[13px] text-muted-foreground">
             Payouts go only to an account in the name on the verified NIC. Compare the names, then
             mark the account checked.
           </p>
-          <ul className="flex flex-col gap-2">
-            {toCheck.map(({ s, a }) => (
-              <li key={s.id}>
-                <Card className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="text-sm">
-                    <p className="font-semibold">{s.profile?.full_name || "Seller"}</p>
-                    <p className="text-muted-foreground">
-                      NIC name: <b>{nicName.get(s.user_id) ?? "Not verified"}</b>
-                    </p>
-                    <p className="text-muted-foreground">
-                      Account name: <b>{a?.account_name}</b> · {a?.bank_name}
-                      {a?.branch ? `, ${a.branch}` : ""} · ****{a?.account_number.slice(-4)}
-                    </p>
-                  </div>
-                  <form action={verifyPayoutAccount}>
-                    <input type="hidden" name="seller_id" value={s.id} />
-                    <Button size="sm" type="submit" disabled={!s.nic_verified}>
-                      Names Match
-                    </Button>
-                  </form>
-                </Card>
-              </li>
-            ))}
-          </ul>
+          <Table>
+            <thead>
+              <tr>
+                <th className={th}>Seller</th>
+                <th className={th}>NIC Name</th>
+                <th className={th}>Account Name</th>
+                <th className={th}>Bank</th>
+                <th className={th}>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {toCheck.map(({ s, a }) => (
+                <tr key={s.id}>
+                  <td className={`${td} font-bold`}>{s.profile?.full_name || "Seller"}</td>
+                  <td className={`${td} font-extrabold`}>{nicName.get(s.user_id) ?? "Not verified"}</td>
+                  <td className={`${td} font-extrabold`}>{a?.account_name}</td>
+                  <td className={`${td} text-muted-foreground`}>
+                    {a?.bank_name}
+                    {a?.branch ? `, ${a.branch}` : ""} · ****{a?.account_number.slice(-4)}
+                  </td>
+                  <td className={td}>
+                    <form action={verifyPayoutAccount}>
+                      <input type="hidden" name="seller_id" value={s.id} />
+                      <Button size="sm" type="submit" disabled={!s.nic_verified} className="whitespace-nowrap">
+                        Names Match
+                      </Button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
         </>
       ) : null}
 
-      <h2 className="mb-2 mt-6 text-sm font-bold text-muted-foreground">Seller Balances</h2>
+      <SectionTitle>Seller Balances</SectionTitle>
       {rows.length === 0 ? (
         <EmptyState icon="payments" title="No seller balances yet" />
       ) : (
-        <ul className="flex flex-col gap-2">
-          {rows.map(({ s, available, held, blocker }) => (
-            <li key={s.id}>
-              <Card className="flex items-center justify-between gap-3 text-sm">
-                <div>
-                  <p className="font-semibold">{s.profile?.full_name || "Seller"}</p>
-                  <p className="text-muted-foreground">
-                    Available {formatLKR(available)} · In hold {formatLKR(held)}
-                  </p>
-                </div>
-                {blocker ? <Badge variant="warning">{blocker}</Badge> : <Badge variant="success">Due</Badge>}
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <Table>
+          <thead>
+            <tr>
+              <th className={th}>Seller</th>
+              <th className={`${th} text-right`}>Available</th>
+              <th className={`${th} text-right`}>In Hold</th>
+              <th className={th}>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ s, available, held, blocker }) => (
+              <tr key={s.id}>
+                <td className={`${td} font-bold`}>{s.profile?.full_name || "Seller"}</td>
+                <td className={`${td} whitespace-nowrap text-right font-extrabold tabular-nums`}>
+                  {formatLKR(available)}
+                </td>
+                <td className={`${td} whitespace-nowrap text-right tabular-nums text-muted-foreground`}>
+                  {formatLKR(held)}
+                </td>
+                <td className={td}>
+                  {blocker ? <Badge variant="warning">{blocker}</Badge> : <Badge variant="success">Due</Badge>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
       )}
 
-      <h2 className="mb-2 mt-6 text-sm font-bold text-muted-foreground">Payout Runs</h2>
+      <SectionTitle>Payout Runs</SectionTitle>
       {(runs ?? []).length === 0 ? (
         <EmptyState icon="receipt_long" title="No payout runs yet" />
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="border-t border-border">
           {(runs ?? []).map((r) => (
             <li key={r.id}>
-              <Link href={`/admin/payouts/${r.id}`}>
-                <Card className="flex items-center justify-between gap-3 text-sm hover:border-brand">
-                  <div>
-                    <p className="font-semibold">{formatDay(r.run_date)}</p>
-                    <p className="text-muted-foreground">
-                      {r.payout_count} payouts · {formatLKR(Number(r.total_amount))}
-                      {r.bank_reference ? ` · Ref ${r.bank_reference}` : ""}
-                    </p>
-                  </div>
+              <RowItem
+                href={`/admin/payouts/${r.id}`}
+                icon="account_balance"
+                title={formatDay(r.run_date)}
+                meta={
+                  <>
+                    {r.payout_count} payouts · {formatLKR(Number(r.total_amount))}
+                    {r.bank_reference ? ` · Ref ${r.bank_reference}` : ""}
+                  </>
+                }
+                end={
                   <Badge variant={r.status === "paid" ? "success" : "warning"}>
                     {r.status === "paid" ? "Paid" : "Open"}
                   </Badge>
-                </Card>
-              </Link>
+                }
+              />
             </li>
           ))}
         </ul>

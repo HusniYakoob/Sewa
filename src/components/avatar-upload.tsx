@@ -2,15 +2,16 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Avatar } from "@/components/ui/avatar";
+import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { uploadAvatar } from "@/app/(app)/account/edit/actions";
 import { shrinkPhoto } from "@/lib/client-images";
 import { useT } from "@/i18n/client";
 
 /**
- * AvatarUpload — the profile-photo circle with a camera badge overlay.
- * The file is posted to a Server Action, which validates it and does the
- * Supabase Storage upload, so this component never talks to Supabase
+ * AvatarUpload: the profile photo with a "Change Profile Photo" button next
+ * to it. The file is posted to a Server Action, which validates it and does
+ * the Supabase Storage upload, so this component never talks to Supabase
  * directly.
  */
 export function AvatarUpload({
@@ -49,17 +50,20 @@ export function AvatarUpload({
   }
 
   return (
-    <div className="relative inline-flex">
-      <Avatar avatarUrl={preview} name={name} size="lg" />
-      <button
-        type="button"
-        onClick={handlePick}
-        disabled={pending}
-        aria-label={t.account.edit.changePhoto}
-        className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-surface bg-brand text-brand-foreground shadow-sm disabled:opacity-60"
-      >
-        <Icon name={pending ? "hourglass_empty" : "photo_camera"} className="text-[14px]" />
-      </button>
+    <div>
+      <div className="flex items-center gap-3.5">
+        <Avatar avatarUrl={preview} name={name} size="lg" />
+        <button
+          type="button"
+          onClick={handlePick}
+          disabled={pending}
+          aria-busy={pending}
+          className={buttonVariants({ variant: "secondary" })}
+        >
+          <Icon name={pending ? "hourglass_empty" : "photo_camera"} />
+          {t.account.edit.changePhoto}
+        </button>
+      </div>
       <input
         ref={inputRef}
         type="file"
@@ -68,7 +72,9 @@ export function AvatarUpload({
         onChange={handleChange}
       />
       {error ? (
-        <p className="absolute top-full mt-1 w-40 text-xs text-danger">{error}</p>
+        <p role="alert" className="mt-2 text-xs text-danger">
+          {error}
+        </p>
       ) : null}
     </div>
   );

@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { updateSellerDetails, type SellerDetailsState } from "./actions";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/input";
+import { Field, Input } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/client";
 
@@ -27,7 +27,7 @@ export function SellerDetailsForm({
     .filter(Boolean);
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className="flex flex-col gap-3">
       <Field
         label={p.about}
         htmlFor="description"
@@ -39,7 +39,7 @@ export function SellerDetailsForm({
           rows={5}
           defaultValue={description}
           placeholder={p.aboutPlaceholder}
-          className="w-full rounded-lg border-[1.5px] border-border bg-surface p-4 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="min-h-[85px] w-full resize-y rounded-lg border border-border bg-surface-muted px-3 py-2.5 text-sm font-medium text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
         />
       </Field>
 
@@ -48,25 +48,24 @@ export function SellerDetailsForm({
         htmlFor="service_areas"
         hint={p.areasHint}
       >
-        <input
+        <Input
           id="service_areas"
           name="service_areas"
           type="text"
           value={areasInput}
           onChange={(e) => setAreasInput(e.target.value)}
           placeholder={p.areasPlaceholder}
-          className="h-12 w-full rounded-md border-[1.5px] border-border bg-surface px-4 text-sm font-semibold text-foreground placeholder:font-normal placeholder:text-muted-foreground transition-colors focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         />
       </Field>
 
       {chips.length > 0 ? (
-        <div className="-mt-2 flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {chips.map((area) => (
             <span
               key={area}
-              className="flex items-center gap-1 rounded-full bg-brand-tint px-2.5 py-1 text-xs font-bold text-brand-text"
+              className="inline-flex min-h-8 items-center gap-1 rounded-full bg-surface-muted px-3 text-xs font-extrabold text-foreground"
             >
-              <Icon name="location_on" className="text-sm" />
+              <Icon name="location_on" className="text-[14px]" />
               {area}
             </span>
           ))}
@@ -74,13 +73,13 @@ export function SellerDetailsForm({
       ) : null}
 
       {state.error ? (
-        <p className="flex items-center gap-1.5 text-sm text-danger">
+        <p role="alert" className="flex items-center gap-1.5 text-sm text-danger">
           <Icon name="error" className="text-base" />
           {state.error}
         </p>
       ) : null}
 
-      <Button type="submit" size="lg" block disabled={pending}>
+      <Button type="submit" block disabled={pending} className="mt-1">
         {pending ? t.seller.shared.saving : p.save}
       </Button>
     </form>

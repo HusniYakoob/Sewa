@@ -1,8 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/guards";
-import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageTitle } from "../ui";
+import { ADMIN_HOME, PageTitle, SectionTitle, Table, td, th } from "../ui";
 
 /** Every admin action, newest first, plus open reports from users. */
 export default async function AdminAuditPage() {
@@ -25,40 +24,64 @@ export default async function AdminAuditPage() {
 
   return (
     <div>
-      <PageTitle>Reports and Audit Log</PageTitle>
-      <h2 className="mb-2 text-sm font-bold text-muted-foreground">Open Reports</h2>
+      <PageTitle back={ADMIN_HOME}>Reports and Audit Log</PageTitle>
+      <SectionTitle first>Open Reports</SectionTitle>
       {(reports ?? []).length === 0 ? (
         <EmptyState icon="flag" title="No open reports" />
       ) : (
-        <ul className="flex flex-col gap-2">
-          {(reports ?? []).map((r) => (
-            <li key={r.id}>
-              <Card className="text-sm">
-                <p className="font-semibold">
-                  {r.subject} <span className="text-muted-foreground">({r.category})</span>
-                </p>
-                <p className="text-muted-foreground">
-                  {when(r.created_at)}
-                  {r.booking_id ? ` · Booking ${String(r.booking_id).slice(0, 8).toUpperCase()}` : ""}
-                </p>
-                {r.details ? <p className="mt-1 whitespace-pre-wrap">{r.details}</p> : null}
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <Table>
+          <thead>
+            <tr>
+              <th className={th}>When</th>
+              <th className={th}>Report</th>
+              <th className={th}>Booking</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(reports ?? []).map((r) => (
+              <tr key={r.id}>
+                <td className={`${td} whitespace-nowrap`}>{when(r.created_at)}</td>
+                <td className={td}>
+                  <p className="font-bold">
+                    {r.subject} <span className="font-semibold text-muted-foreground">({r.category})</span>
+                  </p>
+                  {r.details ? <p className="mt-1 max-w-xl whitespace-pre-wrap">{r.details}</p> : null}
+                </td>
+                <td className={`${td} whitespace-nowrap tabular-nums`}>
+                  {r.booking_id ? String(r.booking_id).slice(0, 8).toUpperCase() : ""}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
       )}
-      <h2 className="mb-2 mt-6 text-sm font-bold text-muted-foreground">Audit Log</h2>
-      <ul className="flex flex-col gap-1 text-sm">
-        {(logs ?? []).map((l) => (
-          <li key={l.id} className="flex flex-wrap gap-x-2 border-b border-border py-1.5">
-            <span className="text-muted-foreground">{when(l.created_at)}</span>
-            <span className="font-semibold">{(l.admin as unknown as { full_name: string } | null)?.full_name ?? "System"}</span>
-            <span>{l.action.replace(/_/g, " ")}</span>
-            {l.entity_id ? <span className="text-muted-foreground">{String(l.entity_id).slice(0, 8)}</span> : null}
-            {l.note ? <span className="text-muted-foreground">· {l.note}</span> : null}
-          </li>
-        ))}
-      </ul>
+      <SectionTitle>Audit Log</SectionTitle>
+      <Table>
+        <thead>
+          <tr>
+            <th className={th}>When</th>
+            <th className={th}>Actor</th>
+            <th className={th}>Action</th>
+            <th className={th}>Record</th>
+            <th className={th}>Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(logs ?? []).map((l) => (
+            <tr key={l.id}>
+              <td className={`${td} whitespace-nowrap`}>{when(l.created_at)}</td>
+              <td className={`${td} font-bold`}>
+                {(l.admin as unknown as { full_name: string } | null)?.full_name ?? "System"}
+              </td>
+              <td className={`${td} first-letter:uppercase`}>{l.action.replace(/_/g, " ")}</td>
+              <td className={`${td} tabular-nums text-muted-foreground`}>
+                {l.entity_id ? String(l.entity_id).slice(0, 8) : ""}
+              </td>
+              <td className={`${td} text-muted-foreground`}>{l.note ?? ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
     </div>
   );
 }

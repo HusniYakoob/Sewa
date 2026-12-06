@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { createReview, type ReviewState } from "./review-actions";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { Card } from "@/components/ui/card";
+import { ErrorLine, Notice, fieldClass } from "./booking-ui";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
@@ -30,10 +30,9 @@ export function ReviewForm({
 
   if (state.ok) {
     return (
-      <Card className="flex items-center gap-2 border-success/40">
-        <Icon name="check_circle" filled className="text-success" />
-        <p className="text-sm font-medium">{w.thanks}</p>
-      </Card>
+      <Notice tone="success" icon="check_circle">
+        {w.thanks}
+      </Notice>
     );
   }
 
@@ -46,48 +45,50 @@ export function ReviewForm({
     .join(" — ");
 
   return (
-    <form action={action} className="flex flex-col gap-3 rounded-2xl border-[1.5px] border-border bg-surface p-5">
+    <form action={action} className="flex flex-col gap-3.5 rounded-xl border border-border bg-surface p-3.5">
       <input type="hidden" name="booking_id" value={bookingId} />
       <input type="hidden" name="seller_id" value={sellerId} />
       <input type="hidden" name="service_id" value={serviceId} />
       <input type="hidden" name="rating" value={rating} />
       <input type="hidden" name="comment" value={combinedComment} />
 
-      <p className="text-center text-[15px] font-extrabold">{w.howWas}</p>
-      <div className="flex justify-center gap-1.5">
+      <h3 className="text-[17px] tracking-tight">{w.howWas}</h3>
+      <div className="flex gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
             type="button"
             onClick={() => setRating(n)}
             aria-label={n === 1 ? w.starOne : fill(w.starMany, { count: n })}
-            className="p-0.5 transition active:scale-110"
+            aria-pressed={n === rating}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] hover:bg-surface-muted"
           >
             <Icon
               name="star"
               filled={n <= rating}
               className={cn(
-                "text-4xl",
-                n <= rating ? "text-[#EAB308]" : "text-muted-foreground/40",
+                "text-[28px]",
+                n <= rating ? "text-foreground" : "text-border-strong",
               )}
             />
           </button>
         ))}
       </div>
 
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className="flex flex-wrap gap-[7px]">
         {TAGS.map((tag) => {
           const active = tags.includes(tag);
           return (
             <button
               key={tag}
               type="button"
+              aria-pressed={active}
               onClick={() => toggleTag(tag)}
               className={cn(
-                "rounded-full border-2 px-3.5 py-2 text-xs font-extrabold transition",
+                "inline-flex min-h-[41px] items-center rounded-full px-[13px] py-[7px] text-xs font-extrabold transition-colors",
                 active
-                  ? "border-brand bg-brand-tint text-brand-text"
-                  : "border-border bg-surface text-muted-foreground",
+                  ? "bg-brand text-brand-foreground"
+                  : "bg-surface-muted text-foreground hover:bg-hover",
               )}
             >
               {tag}
@@ -101,26 +102,19 @@ export function ReviewForm({
         onChange={(e) => setComment(e.target.value)}
         rows={3}
         placeholder={w.notePlaceholder}
-        className="w-full rounded-2xl border-[1.5px] border-border bg-background p-4 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        aria-label={w.notePlaceholder}
+        className={cn(fieldClass, "min-h-[85px]")}
       />
 
-      <div className="flex items-start gap-2 rounded-2xl bg-brand-tint px-3.5 py-3">
-        <Icon name="schedule" filled className="mt-0.5 text-base text-brand-text" />
-        <p className="text-xs leading-relaxed">
-          {w.releaseNote.split("{window}")[0]}
-          <b>{w.disputeWindow}</b>
-          {w.releaseNote.split("{window}")[1]}
-        </p>
-      </div>
+      <Notice icon="schedule">
+        {w.releaseNote.split("{window}")[0]}
+        <b className="text-foreground">{w.disputeWindow}</b>
+        {w.releaseNote.split("{window}")[1]}
+      </Notice>
 
-      {state.error ? (
-        <p className="flex items-center gap-1.5 text-sm text-danger">
-          <Icon name="error" className="text-base" />
-          {state.error}
-        </p>
-      ) : null}
+      {state.error ? <ErrorLine text={state.error} /> : null}
 
-      <Button type="submit" size="lg" block disabled={pending || rating === 0}>
+      <Button type="submit" block disabled={pending || rating === 0}>
         {pending ? w.submitting : w.submit}
       </Button>
     </form>

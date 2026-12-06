@@ -1,0 +1,343 @@
+import * as React from "react";
+import { Icon } from "@/components/ui/icon";
+import { cn } from "@/lib/utils";
+
+/**
+ * Small Design V2 building blocks shared by the booking and payment screens
+ * (book, pay, booking, bookings). Markup only: no data, no state.
+ */
+
+/** Flat card with a hairline border and a 17px title. */
+export function Panel({
+  title,
+  action,
+  className,
+  children,
+}: {
+  title?: React.ReactNode;
+  action?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className={cn("rounded-xl border border-border bg-surface p-3.5", className)}>
+      {title ? (
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="text-[17px] tracking-tight">{title}</h3>
+          {action}
+        </div>
+      ) : null}
+      {children}
+    </section>
+  );
+}
+
+const NOTICE_TONES = {
+  neutral: "border-border bg-surface-muted",
+  success: "border-success-bg bg-success-bg",
+  warning: "border-warning-bg bg-warning-bg",
+  danger: "border-danger-bg bg-danger-bg",
+  info: "border-info-bg bg-info-bg",
+} as const;
+
+const NOTICE_TITLE = {
+  neutral: "text-foreground",
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+  info: "text-info",
+} as const;
+
+/** Quiet notice block: optional title, short body. */
+export function Notice({
+  title,
+  icon,
+  tone = "neutral",
+  className,
+  children,
+}: {
+  title?: React.ReactNode;
+  icon?: string;
+  tone?: keyof typeof NOTICE_TONES;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className={cn("rounded-xl border p-3.5", NOTICE_TONES[tone], className)}>
+      {title ? (
+        <p className={cn("flex items-center gap-2 text-[17px] font-extrabold leading-tight", NOTICE_TITLE[tone])}>
+          {icon ? <Icon name={icon} className="text-[18px]" /> : null}
+          {title}
+        </p>
+      ) : null}
+      {children ? (
+        <div
+          className={cn(
+            "flex items-start gap-2 text-xs leading-relaxed",
+            tone === "neutral" ? "text-muted-foreground" : "text-foreground",
+            title ? "mt-1" : "",
+          )}
+        >
+          {!title && icon ? <Icon name={icon} className="mt-px flex-none text-base" /> : null}
+          <div className="min-w-0">{children}</div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Hairline list wrapper: a top border; each row draws its own bottom border. */
+export function RowList({ className, children }: { className?: string; children: React.ReactNode }) {
+  return <div className={cn("mt-2 border-t border-border", className)}>{children}</div>;
+}
+
+/** List row: 37px quiet icon tile, bold label, small muted second line. */
+export function DetailRow({
+  icon,
+  label,
+  sub,
+  end,
+  subClassName,
+}: {
+  icon: string;
+  label: React.ReactNode;
+  sub?: React.ReactNode;
+  end?: React.ReactNode;
+  subClassName?: string;
+}) {
+  return (
+    <div className="flex min-h-[55px] items-center gap-[11px] border-b border-border py-[11px]">
+      <RowIcon icon={icon} />
+      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+        <p className="font-extrabold leading-snug">{label}</p>
+        {sub ? (
+          <p className={cn("mt-0.5 text-xs leading-snug text-muted-foreground", subClassName)}>{sub}</p>
+        ) : null}
+      </div>
+      {end ? <div className="flex-none">{end}</div> : null}
+    </div>
+  );
+}
+
+export function RowIcon({ icon }: { icon: string }) {
+  return (
+    <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+      <Icon name={icon} className="text-[17px]" />
+    </span>
+  );
+}
+
+/** Price breakdown line: muted label left, amount right. */
+export function PriceRow({ label, value }: { label: React.ReactNode; value: React.ReactNode }) {
+  return (
+    <div className="flex justify-between gap-2.5 py-[5px] text-muted-foreground">
+      <span className="min-w-0">{label}</span>
+      <span className="flex-none text-right tabular-nums">{value}</span>
+    </div>
+  );
+}
+
+/** Total line: top hairline, 17px bold. */
+export function PriceTotal({ label, value }: { label: React.ReactNode; value: React.ReactNode }) {
+  return (
+    <div className="mt-2 flex justify-between gap-2.5 border-t border-border pt-2.5 text-[17px] font-extrabold text-foreground">
+      <span className="min-w-0">{label}</span>
+      <span className="flex-none text-right tabular-nums">{value}</span>
+    </div>
+  );
+}
+
+/** Progress list: small circles, done steps ticked, the current step in ink. */
+export function Timeline({ steps, current }: { steps: string[]; current: number }) {
+  return (
+    <ol className="mt-2.5 list-none p-0">
+      {steps.map((label, i) => {
+        const isCurrent = i === current;
+        const done = i <= current;
+        return (
+          <li
+            key={label}
+            aria-current={isCurrent ? "step" : undefined}
+            className={cn(
+              "flex min-h-[34px] items-center gap-2 text-xs",
+              isCurrent ? "font-extrabold text-foreground" : "text-muted-foreground",
+            )}
+          >
+            <span
+              className={cn(
+                "grid h-[19px] w-[19px] flex-none place-items-center rounded-full",
+                isCurrent ? "bg-brand text-brand-foreground" : "border border-border-strong",
+              )}
+            >
+              {done ? <Icon name="check" className="text-[12px]" /> : null}
+            </span>
+            {label}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** A six-digit PIN drawn as six boxes; screen readers hear the digits spaced. */
+export function PinBoxes({ pin, className }: { pin: string; className?: string }) {
+  const digits = pin.slice(0, 6).split("");
+  return (
+    <div className={cn("grid grid-cols-6 gap-1.5", className)}>
+      <span className="sr-only">{digits.join(" ")}</span>
+      {digits.map((d, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="grid min-h-[46px] place-items-center rounded-[7px] bg-surface-muted text-xl font-extrabold tabular-nums"
+        >
+          {d}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** 12px extrabold uppercase label above a group. */
+export function Kicker({ className, children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <p className={cn("text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground", className)}>
+      {children}
+    </p>
+  );
+}
+
+export function ErrorLine({ text, className }: { text: string; className?: string }) {
+  return (
+    <p role="alert" className={cn("flex items-center gap-1.5 text-sm text-danger", className)}>
+      <Icon name="error" className="text-base" />
+      {text}
+    </p>
+  );
+}
+
+/** Month calendar used by booking and rescheduling. Controlled by the form. */
+export function CalendarCard({
+  label,
+  weekdays,
+  days,
+  today,
+  selected,
+  onPick,
+  onPrev,
+  onNext,
+  prevLabel,
+  nextLabel,
+}: {
+  label: string;
+  weekdays: string[];
+  days: (Date | null)[];
+  today: Date;
+  selected: Date | null;
+  onPick: (d: Date) => void;
+  onPrev: () => void;
+  onNext: () => void;
+  prevLabel: string;
+  nextLabel: string;
+}) {
+  return (
+    <div className="rounded-xl border border-border bg-surface p-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[17px] font-extrabold tracking-tight">{label}</span>
+        <div className="flex gap-1">
+          <button
+            type="button"
+            onClick={onPrev}
+            aria-label={prevLabel}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] bg-surface-muted hover:bg-hover"
+          >
+            <Icon name="chevron_left" className="text-lg" />
+          </button>
+          <button
+            type="button"
+            onClick={onNext}
+            aria-label={nextLabel}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] bg-surface-muted hover:bg-hover"
+          >
+            <Icon name="chevron_right" className="text-lg" />
+          </button>
+        </div>
+      </div>
+      <div className="mt-2 grid grid-cols-7 gap-[3px]">
+        {weekdays.map((d, i) => (
+          <div key={i} className="grid min-h-8 place-items-center text-[11px] text-muted-foreground">
+            {d}
+          </div>
+        ))}
+        {days.map((d, i) => {
+          if (!d) return <div key={i} />;
+          const disabled = d < today;
+          const isSelected = Boolean(selected && d.getTime() === selected.getTime());
+          return (
+            <button
+              key={i}
+              type="button"
+              disabled={disabled}
+              aria-pressed={isSelected}
+              onClick={() => onPick(d)}
+              className={cn(
+                "grid min-h-11 place-items-center rounded-md text-[13px] font-extrabold tabular-nums",
+                isSelected
+                  ? "bg-brand text-brand-foreground"
+                  : disabled
+                    ? "text-muted-foreground/40"
+                    : "text-foreground hover:bg-hover",
+              )}
+            >
+              {d.getDate()}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** A labelled group of 41px time chips; the picked chip is ink. */
+export function SlotChips({
+  label,
+  slots,
+  value,
+  onPick,
+  format,
+}: {
+  label: string;
+  slots: string[];
+  value: string | null;
+  onPick: (slot: string) => void;
+  format: (slot: string) => string;
+}) {
+  return (
+    <div>
+      <p className="text-xs font-extrabold">{label}</p>
+      <div className="mt-2 flex flex-wrap gap-[7px]">
+        {slots.map((slot) => {
+          const on = value === slot;
+          return (
+            <button
+              key={slot}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onPick(slot)}
+              className={cn(
+                "inline-flex min-h-[41px] items-center justify-center rounded-full px-[13px] py-[7px] text-xs font-extrabold transition-colors",
+                on ? "bg-brand text-brand-foreground" : "bg-surface-muted text-foreground hover:bg-hover",
+              )}
+            >
+              {format(slot)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Field shell matching Input: quiet fill, 8px corners. For textareas and selects. */
+export const fieldClass =
+  "w-full rounded-lg border border-border bg-surface-muted px-3 py-2.5 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30";

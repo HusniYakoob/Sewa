@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The design handover (reference prototype and its checks), not app code.
+    "Design V2/**",
   ]),
 ]);
 

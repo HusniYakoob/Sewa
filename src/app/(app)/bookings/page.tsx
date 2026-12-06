@@ -2,6 +2,9 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile, getCurrentSellerProfile } from "@/lib/auth";
 import { Icon } from "@/components/ui/icon";
+import { AppHeader } from "@/components/nav/app-header";
+import { Badge } from "@/components/ui/badge";
+import { RowIcon } from "@/app/(app)/booking/[id]/booking-ui";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { formatLKR } from "@/lib/pricing";
@@ -62,42 +65,40 @@ export default async function BookingsPage({
     .reduce((sum, b) => sum + Number(b.total_charged), 0);
 
   return (
-    <div>
-      <h1 className="px-[22px] pt-3 text-[28px] font-extrabold tracking-tight">
-        {isSeller ? t.nav.jobs : t.nav.bookings}
-      </h1>
+    <div className="pb-24">
+      <AppHeader title={isSeller ? t.nav.jobs : t.nav.bookings} />
 
-      <div className="mx-[22px] mt-4.5 flex rounded-2xl bg-surface-muted p-1">
+      <nav className="mt-4 flex gap-[7px] px-5">
         <Link
           href="/bookings"
+          aria-current={!isCompleted ? "page" : undefined}
           className={cn(
-            "flex-1 rounded-xl py-2.5 text-center text-[13.5px] font-extrabold transition",
-            !isCompleted ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground",
+            "inline-flex min-h-[41px] items-center rounded-full px-[13px] py-[7px] text-xs font-extrabold transition-colors",
+            !isCompleted ? "bg-brand text-brand-foreground" : "bg-surface-muted text-foreground hover:bg-hover",
           )}
         >
           {w.upcoming}
         </Link>
         <Link
           href="/bookings?tab=completed"
+          aria-current={isCompleted ? "page" : undefined}
           className={cn(
-            "flex-1 rounded-xl py-2.5 text-center text-[13.5px] font-extrabold transition",
-            isCompleted ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground",
+            "inline-flex min-h-[41px] items-center rounded-full px-[13px] py-[7px] text-xs font-extrabold transition-colors",
+            isCompleted ? "bg-brand text-brand-foreground" : "bg-surface-muted text-foreground hover:bg-hover",
           )}
         >
           {w.completed}
         </Link>
-      </div>
+      </nav>
 
-      {isCompleted && bookings.length > 0 ? (
-        <div className="mx-[22px] mt-3 flex items-center justify-between rounded-2xl bg-brand-tint px-4 py-3">
-          <span className="text-xs font-bold text-brand-text">{w.totalSpent}</span>
-          <span className="text-[15px] font-extrabold text-brand-text">
-            {formatLKR(completedTotal)}
-          </span>
-        </div>
-      ) : null}
+      <div className="px-5 pt-3">
+        {isCompleted && bookings.length > 0 ? (
+          <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3.5">
+            <span className="text-xs font-extrabold text-muted-foreground">{w.totalSpent}</span>
+            <span className="text-[17px] font-extrabold tabular-nums">{formatLKR(completedTotal)}</span>
+          </div>
+        ) : null}
 
-      <div className="flex flex-col gap-3 px-[22px] pb-24 pt-4">
         {bookings.length === 0 ? (
           <EmptyState
             icon={isCompleted ? "task_alt" : "event_busy"}
@@ -105,150 +106,101 @@ export default async function BookingsPage({
             description={isCompleted ? w.emptyCompletedBody : w.emptyBody}
             action={
               !isCompleted ? (
-                <Link href="/categories" className={buttonVariants({ size: "sm" })}>
+                <Link href="/categories" className={buttonVariants({ variant: "secondary" })}>
                   {w.browse}
                 </Link>
               ) : undefined
             }
           />
         ) : (
-          bookings.map((b) => (
-            <Link
-              key={b.id}
-              href={isCompleted ? `/bookings/${b.id}/receipt` : `/booking/${b.id}`}
-              className={cn(
-                "rounded-[20px] p-4.5 shadow-[0_6px_20px_-14px_rgba(131,77,251,.5)]",
-                b.status === "in_progress"
-                  ? "bg-[#1B1C2B] text-white"
-                  : "border-[1.5px] border-border bg-surface",
-              )}
-            >
-              <div className="flex items-center gap-2">
-                <StatusChip
-                  status={b.status}
-                  approved={Boolean(b.paid_at)}
-                  inverted={b.status === "in_progress"}
-                  t={t}
-                />
-                <div className="flex-1" />
-                <span
-                  className={cn(
-                    "text-[11px]",
-                    b.status === "in_progress" ? "text-white/50" : "text-muted-foreground",
-                  )}
-                >
-                  #SW-{b.id.slice(0, 5).toUpperCase()}
-                </span>
-              </div>
-              <div className="mt-3.5 flex items-center gap-3">
-                <span
-                  className={cn(
-                    "h-[46px] w-[46px] flex-none rounded-2xl",
-                    b.status === "in_progress" ? "bg-white/20" : "bg-brand-tint",
-                  )}
-                />
-                <div className="flex-1">
-                  <p className="text-[15px] font-extrabold">{b.service?.title ?? t.booking.form.service}</p>
-                  <p
-                    className={cn(
-                      "mt-0.5 text-xs",
-                      b.status === "in_progress" ? "text-white/60" : "text-muted-foreground",
-                    )}
-                  >
-                    {isSeller ? b.buyer?.full_name : b.seller?.profile?.full_name} ·{" "}
-                    {new Date(b.scheduled_at).toLocaleString(tag, {
-                      weekday: "short",
-                      day: "numeric",
-                      month: "short",
-                      hour: "numeric",
-                      minute: "2-digit",
-                    })}
-                  </p>
-                </div>
-                <Icon
-                  name="chevron_right"
-                  className={b.status === "in_progress" ? "text-white/40" : "text-muted-foreground"}
-                />
-              </div>
-              {!isCompleted && !isSeller && b.status === "pending" && !b.paid_at ? (
-                <Link
-                  href={`/pay/${b.id}`}
-                  className="mt-3.5 flex items-center justify-center gap-1.5 rounded-xl bg-brand py-2.5 text-center text-xs font-extrabold text-white"
-                >
-                  <Icon name="lock" className="text-sm" /> {w.payNow}
-                </Link>
-              ) : null}
-              {!isCompleted && !isSeller && b.status === "accepted" ? (
-                <div className="mt-3.5 flex gap-2">
+          <ul className="border-t border-border">
+            {bookings.map((b) => {
+              const info = statusInfo(b.status, Boolean(b.paid_at), t);
+              const showPay = !isCompleted && !isSeller && b.status === "pending" && !b.paid_at;
+              const showChange = !isCompleted && !isSeller && b.status === "accepted";
+              return (
+                <li key={b.id} className="border-b border-border">
                   <Link
-                    href={`/bookings/${b.id}/reschedule`}
-                    className="flex-1 rounded-xl border-[1.5px] border-border py-2.5 text-center text-xs font-extrabold"
+                    href={isCompleted ? `/bookings/${b.id}/receipt` : `/booking/${b.id}`}
+                    className="flex min-h-[55px] items-center gap-[11px] py-[11px] hover:bg-formula"
                   >
-                    {w.reschedule}
+                    <RowIcon icon={info.icon} />
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                      <span className="block font-extrabold leading-snug">
+                        {b.service?.title ?? t.booking.form.service}
+                      </span>
+                      <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                        {isSeller ? b.buyer?.full_name : b.seller?.profile?.full_name} ·{" "}
+                        {new Date(b.scheduled_at).toLocaleString(tag, {
+                          weekday: "short",
+                          day: "numeric",
+                          month: "short",
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <Badge variant={info.variant}>{info.label}</Badge>
+                        <span className="text-[11px] text-muted-foreground tabular-nums">
+                          #SW-{b.id.slice(0, 5).toUpperCase()}
+                        </span>
+                      </span>
+                    </span>
+                    {isCompleted ? (
+                      <span className="flex-none text-xs font-extrabold tabular-nums">
+                        {formatLKR(b.total_charged)}
+                      </span>
+                    ) : (
+                      <Icon name="chevron_right" className="flex-none text-[15px]" />
+                    )}
                   </Link>
-                  <span className="flex-1 rounded-xl border-[1.5px] border-danger/30 py-2.5 text-center text-xs font-extrabold text-danger">
-                    {w.cancel}
-                  </span>
-                </div>
-              ) : null}
-              {isCompleted ? (
-                <p
-                  className={cn(
-                    "mt-3 font-mono text-sm font-extrabold tabular-nums",
-                    b.status === "in_progress" ? "text-white" : "text-foreground",
-                  )}
-                >
-                  {formatLKR(b.total_charged)}
-                </p>
-              ) : null}
-            </Link>
-          ))
+                  {showPay ? (
+                    <div className="pb-3">
+                      <Link href={`/pay/${b.id}`} className={buttonVariants({ size: "sm", block: true })}>
+                        <Icon name="lock" /> {w.payNow}
+                      </Link>
+                    </div>
+                  ) : null}
+                  {showChange ? (
+                    <div className="flex gap-2 pb-3">
+                      <Link
+                        href={`/bookings/${b.id}/reschedule`}
+                        className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "flex-1")}
+                      >
+                        {w.reschedule}
+                      </Link>
+                      <Link
+                        href={`/booking/${b.id}`}
+                        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "flex-1 text-danger")}
+                      >
+                        {w.cancel}
+                      </Link>
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
     </div>
   );
 }
 
-function StatusChip({
-  status,
-  approved,
-  inverted,
-  t,
-}: {
-  status: BookingStatus;
-  approved: boolean;
-  inverted: boolean;
-  t: Dictionary;
-}) {
+function statusInfo(
+  status: BookingStatus,
+  paid: boolean,
+  t: Dictionary,
+): { label: string; icon: string; variant: "neutral" | "success" | "warning" | "danger" | "info" } {
   const w = t.booking.list;
-  const map: Partial<Record<BookingStatus, { label: string; icon: string }>> = {
-    pending: approved
-      ? { label: w.chipAwaiting, icon: "schedule_send" }
-      : { label: w.chipNotPaid, icon: "lock_open" },
-    accepted: { label: w.chipHeld, icon: "lock" },
-    arrived: { label: t.status.arrived, icon: "location_on" },
-    in_progress: { label: t.status.in_progress, icon: "bolt" },
+  const map: Partial<Record<BookingStatus, { label: string; icon: string; variant: "neutral" | "success" | "warning" | "danger" | "info" }>> = {
+    pending: paid
+      ? { label: w.chipAwaiting, icon: "schedule_send", variant: "info" }
+      : { label: w.chipNotPaid, icon: "lock_open", variant: "warning" },
+    accepted: { label: w.chipHeld, icon: "lock", variant: "success" },
+    arrived: { label: t.status.arrived, icon: "location_on", variant: "info" },
+    in_progress: { label: t.status.in_progress, icon: "bolt", variant: "info" },
+    completed: { label: t.status.completed, icon: "check", variant: "success" },
   };
-  const info = map[status] ?? { label: t.status[status], icon: "info" };
-  return (
-    <span
-      className={cn(
-        "flex items-center gap-1.5 rounded-full px-2.5 py-1",
-        inverted ? "bg-white/20" : "bg-brand-tint",
-      )}
-    >
-      {status === "in_progress" ? (
-        <span className="h-1.5 w-1.5 rounded-full bg-[#3ddc84]" />
-      ) : (
-        <Icon
-          name={info.icon}
-          filled
-          className={cn("text-xs", inverted ? "text-white" : "text-brand-text")}
-        />
-      )}
-      <span className={cn("text-[11px] font-extrabold uppercase", inverted ? "text-white" : "text-brand-text")}>
-        {info.label}
-      </span>
-    </span>
-  );
+  return map[status] ?? { label: t.status[status], icon: "info", variant: "neutral" };
 }

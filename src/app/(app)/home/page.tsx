@@ -1,34 +1,67 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { NotificationBell } from "@/components/notification-bell";
 import { getCurrentProfile, getCurrentSellerProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/ui/icon";
 import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { ServiceCard } from "@/components/service-card";
+import { categoryArt, CAMPAIGN_ART } from "@/lib/category-art";
 import { sponsoredServiceIds } from "@/lib/server/sponsored";
+import { getSellerBalance } from "@/lib/wallet";
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { dateTag, fill } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-const GRADIENTS = [
-  ["#834DFB", "#6B2FE0"],
-  ["#F0A868", "#E0453C"],
-  ["#68C2F0", "#3467C9"],
-  ["#7CD98B", "#12A150"],
-  ["#F0C868", "#B8860B"],
-];
-
 const PROMOS = [
-  { icon: "workspace_premium", g1: "#834DFB", g2: "#6B2FE0", title: "promoSellerTitle", subtitle: "promoSellerBody", href: "/become-seller" },
-  { icon: "verified_user", g1: "#F0A868", g2: "#E0453C", title: "promoTrustTitle", subtitle: "promoTrustBody", href: "/categories" },
-  { icon: "shield", g1: "#3467C9", g2: "#12A150", title: "promoPayTitle", subtitle: "promoPayBody", href: "/help" },
+  { icon: "workspace_premium", title: "promoSellerTitle", subtitle: "promoSellerBody", href: "/become-seller" },
+  { icon: "verified_user", title: "promoTrustTitle", subtitle: "promoTrustBody", href: "/categories" },
+  { icon: "shield", title: "promoPayTitle", subtitle: "promoPayBody", href: "/help" },
 ] as const;
+
+const GIG_SELECT =
+  "id, title, price, location_area, category:categories(name, slug), seller:seller_profiles(rating, total_reviews, nic_verified, plan:plans(key), profile:profiles(full_name, avatar_url))";
+
+type GigRow = {
+  id: string;
+  title: string;
+  price: number;
+  location_area: string | null;
+  category: { name: string; slug: string } | null;
+  seller: {
+    rating: number;
+    total_reviews: number;
+    nic_verified: boolean;
+    plan: { key: string } | null;
+    profile: { full_name: string; avatar_url: string | null } | null;
+  } | null;
+};
 
 function greetingFor(hour: number, t: Dictionary) {
   if (hour < 12) return t.browse.home.morning;
   if (hour < 17) return t.browse.home.afternoon;
   return t.browse.home.evening;
+}
+
+/** Section heading with the round arrow button (Design V2 "section-top"). */
+function SectionTop({ title, href, label }: { title: string; href?: string; label?: string }) {
+  return (
+    <div className="mb-[11px] flex items-center justify-between gap-3">
+      <h2 className="text-[23px]">{title}</h2>
+      {href ? (
+        <Link
+          href={href}
+          aria-label={label}
+          className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface-muted hover:bg-hover"
+        >
+          <Icon name="arrow_forward" className="text-lg" />
+        </Link>
+      ) : null}
+    </div>
+  );
 }
 
 export default async function HomePage() {
@@ -38,29 +71,25 @@ export default async function HomePage() {
   const locale = await getLocale();
   const isSeller = profile?.active_context === "seller";
   const firstName = profile?.full_name?.split(" ")[0] || t.browse.home.noName;
+  const th = t.browse.home;
 
   if (isSeller) {
-    return (
-      <SellerHome
-        firstName={firstName}
-        name={profile?.full_name ?? null}
-        avatarUrl={profile?.avatar_url ?? null}
-      />
-    );
+    return <SellerHome firstName={firstName} />;
   }
 
   const { data: catData } = await supabase
     .from("categories")
     .select("id, name, slug, icon")
     .eq("is_active", true)
-    .order("sort_order")
-    .limit(8);
+    .order("sort_order");
   const categories = (catData ?? []) as {
     id: string;
     name: string;
     slug: string;
     icon: string | null;
   }[];
+  // The weekend campaign leads to a real cleaning category when there is one.
+  const cleaning = categories.find((c) => /clean/i.test(`${c.slug} ${c.name}`));
 
   const { data: activeRow } = await supabase
     .from("bookings")
@@ -93,9 +122,7 @@ export default async function HomePage() {
 
   const { data: gigData } = await supabase
     .from("services")
-    .select(
-      "id, title, price, rating, seller:seller_profiles(rating, nic_verified, plan:plans(key), profile:profiles(full_name))",
-    )
+    .select(GIG_SELECT)
     .eq("status", "active")
     .order("rank_score", { ascending: false })
     .order("rating", { ascending: false })
@@ -108,9 +135,7 @@ export default async function HomePage() {
   if (boostedIds.length) {
     const { data: boostedRow } = await supabase
       .from("services")
-      .select(
-        "id, title, price, rating, seller:seller_profiles(rating, nic_verified, plan:plans(key), profile:profiles(full_name))",
-      )
+      .select(GIG_SELECT)
       .eq("status", "active")
       .in("id", boostedIds)
       .limit(1)
@@ -121,21 +146,14 @@ export default async function HomePage() {
       gigs = [row, ...ranked.filter((g) => g.id !== row.id)].slice(0, 4);
     }
   }
-  type GigRow = {
-    id: string;
-    title: string;
-    price: number;
-    rating: number;
-    seller: {
-      rating: number;
-      nic_verified: boolean;
-      plan: { key: string } | null;
-      profile: { full_name: string } | null;
-    } | null;
-  };
 
-  // "Top pros" ranks by the seller's own rating, not the gig's — dedupe by
-  // seller so the same pro doesn't show twice from two of their gigs.
+  const { data: savedRows } = profile
+    ? await supabase.from("saved_services").select("service_id").eq("buyer_id", profile.id)
+    : { data: null };
+  const savedIds = new Set((savedRows ?? []).map((r) => r.service_id));
+
+  // "Top pros" ranks by the seller's own rating, not the gig's. Dedupe by
+  // seller so the same pro does not show twice from two of their gigs.
   const seenSellers = new Set<string>();
   const topPros = [...gigs]
     .sort((a, b) => (b.seller?.rating ?? 0) - (a.seller?.rating ?? 0))
@@ -148,273 +166,242 @@ export default async function HomePage() {
     .slice(0, 2);
 
   const hour = new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "Asia/Colombo" });
+  const cardLabels = { ...t.browse.card, sponsored: t.browse.common.sponsored };
 
   return (
-    <div className="pb-24">
-      {/* Header */}
-      <div className="flex items-center justify-between px-[22px] pt-3">
-        <span className="flex items-center gap-1.5 rounded-full border border-border bg-surface py-1.5 pl-2.5 pr-3 text-[12.5px] font-bold">
-          <Icon name="location_on" filled className="text-[15px] text-brand-text" /> Nugegoda
-          <Icon name="expand_more" className="text-[15px] text-muted-foreground" />
+    <div className="px-5 pb-6 pt-6">
+      {/* Intro */}
+      <p className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground">
+        {fill(th.greetingName, { greeting: greetingFor(Number(hour), t), name: firstName })}
+      </p>
+      <h1 className="mt-1 text-[34px]">{th.headline}</h1>
+
+      <Link
+        href="/browse"
+        className="mt-3 flex min-h-[49px] items-center gap-[9px] rounded-[9px] border border-border bg-surface-muted pl-3 pr-1 hover:bg-hover"
+      >
+        <Icon name="search" className="text-lg" />
+        <span className="flex-1 text-sm text-muted-foreground">{th.search}</span>
+        <span className="flex h-11 w-11 items-center justify-center">
+          <Icon name="arrow_forward" className="text-lg" />
         </span>
-        <div className="flex items-center gap-2.5">
-          <NotificationBell size="sm" />
-          <Link href="/account">
-            <Avatar
-              avatarUrl={profile?.avatar_url}
-              name={profile?.full_name}
-              size="sm"
-              className="h-9 w-9 text-[12.5px]"
-            />
-          </Link>
+      </Link>
+
+      {/* Category tiles */}
+      {categories.length > 0 ? (
+        <nav aria-label={th.browseByCategory} className="my-[15px] grid grid-cols-4 gap-2">
+          {categories.slice(0, 4).map((c) => {
+            const art = categoryArt(c.slug, c.name);
+            return (
+              <Link
+                key={c.id}
+                href={`/browse?category=${c.slug}`}
+                className="group min-w-0 rounded-[9px] text-center text-[11px] font-extrabold leading-[1.3]"
+              >
+                {art ? (
+                  <img
+                    src={art}
+                    alt=""
+                    className="mb-[5px] h-14 w-full rounded-lg bg-surface-muted object-cover group-hover:brightness-[.92]"
+                  />
+                ) : (
+                  <span className="mb-[5px] flex h-14 w-full items-center justify-center rounded-lg bg-surface-muted group-hover:bg-hover">
+                    <Icon name={c.icon ?? "category"} className="text-[22px]" />
+                  </span>
+                )}
+                <span className="block break-words">{c.name}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      ) : null}
+
+      {/* Campaign */}
+      <Link
+        href={cleaning ? `/browse?category=${cleaning.slug}` : "/categories"}
+        className="group relative grid min-h-[179px] grid-cols-2 overflow-hidden rounded-xl bg-[#dce0f4] text-[#171b21]"
+      >
+        <div className="z-[1] flex flex-col items-start justify-center py-4 pl-3.5">
+          <h2 className="mb-1.5 mt-1 max-w-[210px] text-[24px] text-[#171b21] sm:text-[28px]">
+            {th.campaignTitle}
+          </h2>
+          <p className="mb-[9px] text-[11px]">{th.campaignBody}</p>
+          <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[9px] bg-[#191b1a] px-[9px] py-[5px] text-[11px] font-extrabold text-white group-active:scale-[.97]">
+            {cleaning ? th.exploreCleaning : th.exploreServices}
+            <Icon name="arrow_forward" className="text-sm" />
+          </span>
         </div>
-      </div>
-
-      <div className="px-[22px] pt-5">
-        <p className="text-[13px] font-bold text-muted-foreground">
-          {fill(t.browse.home.greetingName, { greeting: greetingFor(Number(hour), t), name: firstName })}
-        </p>
-        <h1 className="mt-1 text-[26px] font-extrabold leading-[1.15] tracking-tight">
-          {t.browse.home.headline}
-        </h1>
-        <Link
-          href="/categories"
-          className="mt-4 flex items-center gap-2.5 rounded-2xl border-[1.5px] border-border bg-surface px-4 py-3.5"
-        >
-          <Icon name="search" className="text-brand-text" />
-          <span className="flex-1 text-sm text-muted-foreground">{t.browse.home.search}</span>
-          <Icon name="tune" className="text-lg text-muted-foreground/60" />
-        </Link>
-      </div>
-
-      {/* Promo carousel */}
-      <div className="mt-5 flex gap-3 overflow-x-auto px-[22px] pb-0.5">
-        {PROMOS.map((p) => (
-          <Link
-            key={p.href}
-            href={p.href}
-            className="relative flex-none w-[280px] overflow-hidden rounded-[20px] p-4.5"
-            style={{ background: `linear-gradient(135deg, ${p.g1}, ${p.g2})` }}
-          >
-            <div className="pointer-events-none absolute -bottom-6 -right-6 h-[100px] w-[100px] rounded-full bg-white/10" />
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-[11px] bg-white/20">
-              <Icon name={p.icon} className="text-lg text-white" />
-            </span>
-            <p className="relative mt-3 text-[15px] font-extrabold text-white">{t.browse.home[p.title]}</p>
-            <p className="relative mt-0.5 text-xs text-white/85">{t.browse.home[p.subtitle]}</p>
-          </Link>
-        ))}
-      </div>
+        <img
+          src={CAMPAIGN_ART.weekend}
+          alt=""
+          className="h-full w-full object-cover"
+          style={{ objectPosition: "51% 50%" }}
+        />
+      </Link>
 
       {/* Active job */}
       {active ? (
         <Link
           href={`/booking/${active.id}`}
-          className="mx-[22px] mt-4.5 flex items-center gap-3 rounded-2xl bg-brand-tint p-3.5"
+          className="mt-[22px] flex items-center gap-3 rounded-xl border border-border bg-surface p-3 hover:bg-formula"
         >
-          <span className="relative flex h-[34px] w-[34px] flex-none items-center justify-center">
-            <span className="absolute inset-0 animate-ping rounded-full bg-brand/40" />
-            <span className="relative flex h-[34px] w-[34px] items-center justify-center rounded-full bg-brand">
-              <Icon name="cleaning_services" filled className="text-base text-white" />
-            </span>
+          <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-accent text-accent-foreground">
+            <Icon name="cleaning_services" className="text-lg" />
           </span>
-          <div className="flex-1">
-            <p className="text-[13px] font-extrabold">
-              {fill(t.browse.home.activeJob, { title: active.service?.title ?? t.browse.common.job })}
-            </p>
-            <p className="mt-0.5 text-[11.5px] text-muted-foreground">{t.browse.home.viewPins}</p>
-          </div>
-          <Icon name="chevron_right" className="text-brand-text" />
+          <span className="min-w-0 flex-1">
+            <b className="block text-sm">
+              {fill(th.activeJob, { title: active.service?.title ?? t.browse.common.job })}
+            </b>
+            <small className="block text-xs text-muted-foreground">{th.viewPins}</small>
+          </span>
+          <Badge variant="info">{t.status[active.status]}</Badge>
+          <Icon name="chevron_right" className="text-lg text-muted-foreground" />
         </Link>
       ) : null}
 
-      {/* Browse by category */}
-      <div className="mt-5.5 px-[22px]">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-[16px] font-extrabold">{t.browse.home.browseByCategory}</h2>
-          <Link href="/categories" className="text-[12.5px] font-extrabold text-brand-text">
-            {t.browse.home.seeAll}
-          </Link>
-        </div>
-      </div>
-      <div className="mt-3.5 flex gap-2.5 overflow-x-auto px-[22px] pb-0.5">
-        {categories.map((c) => (
-          <Link
-            key={c.id}
-            href={`/browse?category=${c.slug}`}
-            className="flex flex-none items-center gap-2 rounded-full border border-border bg-surface py-2 pl-2 pr-4"
-          >
-            <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-brand-tint">
-              <Icon name={c.icon ?? "category"} filled className="text-[18px] text-brand-text" />
-            </span>
-            <span className="whitespace-nowrap text-[12.5px] font-bold">{c.name}</span>
-          </Link>
-        ))}
-      </div>
-
       {/* Featured service ads */}
-      <div className="mt-5 px-[22px]">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-[16px] font-extrabold">{t.browse.home.featured}</h2>
-          <Link href="/browse" className="text-[12.5px] font-extrabold text-brand-text">
-            {t.browse.home.seeAll}
-          </Link>
-        </div>
-      </div>
-      {gigs.length === 0 ? (
-        <p className="mt-3 px-[22px] text-sm text-muted-foreground">
-          {t.browse.home.noGigs}
-        </p>
-      ) : (
-        <div className="mt-3.5 flex gap-3 overflow-x-auto px-[22px] pb-0.5">
-          {gigs.map((g, i) => {
-            const [g1, g2] = GRADIENTS[i % GRADIENTS.length];
-            const isPro = g.seller?.plan?.key && g.seller.plan.key !== "starter";
-            return (
-              <Link
+      <section className="mt-[22px]">
+        <SectionTop title={th.featured} href="/browse" label={th.seeAll} />
+        {gigs.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{th.noGigs}</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-[13px]">
+            {gigs.map((g) => (
+              <ServiceCard
                 key={g.id}
-                href={`/service/${g.id}`}
-                className="flex-none w-[200px] overflow-hidden rounded-[18px] border-[1.5px] border-border bg-surface"
-              >
-                <div
-                  className="relative h-24"
-                  style={{ background: `linear-gradient(135deg, ${g1}, ${g2})` }}
-                >
-                  {g.id === sponsoredId ? (
-                    <span className="absolute bottom-2 left-2.5 rounded-md bg-black/45 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white">
-                      {t.browse.common.sponsored}
-                    </span>
-                  ) : null}
-                  {isPro ? (
-                    <span className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-accent px-2 py-1">
-                      <Icon name="workspace_premium" className="text-[11px] text-[#5B4B00]" />
-                      <span className="text-[9px] font-extrabold tracking-wide text-[#5B4B00]">PRO</span>
-                    </span>
-                  ) : null}
-                </div>
-                <div className="p-3">
-                  <p className="line-clamp-2 h-8 text-[12.5px] font-extrabold leading-tight">{g.title}</p>
-                  <div className="mt-1.5 flex items-center gap-1">
-                    <span className="truncate text-[11.5px] font-bold text-muted-foreground">
-                      {g.seller?.profile?.full_name ?? t.browse.common.sewaPro}
-                    </span>
-                    {g.seller?.nic_verified ? (
-                      <Icon name="verified" filled className="flex-none text-xs text-brand-text" />
-                    ) : null}
-                  </div>
-                  <div className="mt-1.5 flex items-center justify-between">
-                    <span className="flex items-center gap-1">
-                      <Icon name="star" filled className="text-[13px] text-[#EAB308]" />
-                      <span className="text-[11.5px] font-extrabold">{(g.rating ?? 0).toFixed(1)}</span>
-                    </span>
-                    <span className="text-xs font-extrabold text-brand-text">{formatLKR(g.price)}</span>
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      )}
+                id={g.id}
+                title={g.title}
+                subtitle={g.category?.name}
+                price={g.price}
+                rating={g.seller?.rating}
+                reviews={g.seller?.total_reviews}
+                sellerName={g.seller?.profile?.full_name ?? t.browse.common.sewaPro}
+                sellerArea={g.location_area}
+                sellerAvatar={g.seller?.profile?.avatar_url}
+                verified={Boolean(g.seller?.nic_verified)}
+                sponsored={g.id === sponsoredId}
+                pro={Boolean(g.seller?.plan?.key && g.seller.plan.key !== "starter")}
+                art={categoryArt(g.category?.slug, g.category?.name, g.title)}
+                saved={savedIds.has(g.id)}
+                labels={cardLabels}
+              />
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Upcoming */}
       {upcoming ? (
-        <div className="mt-5.5 px-[22px]">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-[16px] font-extrabold">{t.browse.home.upcoming}</h2>
-            <Link href="/bookings" className="text-[12.5px] font-extrabold text-brand-text">
-              {t.browse.home.seeAll}
-            </Link>
-          </div>
+        <section className="mt-[22px]">
+          <SectionTop title={th.upcoming} href="/bookings" label={th.seeAll} />
           <Link
             href={`/booking/${upcoming.id}`}
-            className="mt-3 flex items-center gap-3 border-b border-border pb-4"
+            className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3 hover:bg-formula"
           >
             <Avatar
               avatarUrl={upcoming.seller?.profile?.avatar_url}
               name={upcoming.seller?.profile?.full_name}
               size="md"
-              className="h-[46px] w-[46px] flex-none rounded-2xl"
             />
-            <div className="flex-1">
-              <p className="flex items-center gap-1.5 text-sm font-extrabold">
+            <span className="min-w-0 flex-1">
+              <b className="block text-sm">
                 {upcoming.seller?.profile?.full_name ?? t.browse.common.sewaPro}
-                <Icon name="verified" filled className="text-sm text-brand-text" />
-              </p>
-              <div className="mt-1 flex items-center gap-2.5 text-[11.5px] text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <Icon name="calendar_month" className="text-sm" />
+              </b>
+              <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <Icon name="calendar_month" className="text-[13px]" />
                   {new Date(upcoming.scheduled_at).toLocaleDateString(dateTag(locale), {
                     weekday: "short",
                     day: "numeric",
                     month: "short",
                   })}
                 </span>
-                <span className="flex items-center gap-1">
-                  <Icon name="schedule" className="text-sm" />
+                <span className="inline-flex items-center gap-1">
+                  <Icon name="schedule" className="text-[13px]" />
                   {new Date(upcoming.scheduled_at).toLocaleTimeString(dateTag(locale), {
                     hour: "numeric",
                     minute: "2-digit",
                   })}
                 </span>
-              </div>
-            </div>
-            <Icon name="chevron_right" className="text-muted-foreground/40" />
+              </span>
+            </span>
+            <Badge variant="success">{t.status.accepted}</Badge>
+            <Icon name="chevron_right" className="text-lg text-muted-foreground" />
           </Link>
-        </div>
+        </section>
       ) : null}
 
       {/* Top pros near you */}
       {topPros.length > 0 ? (
-        <div className="mt-5 px-[22px]">
-          <h2 className="text-[16px] font-extrabold">{t.browse.home.topPros}</h2>
-          <div className="mt-3 flex flex-col gap-2.5">
-            {topPros.map((g, i) => {
-              const [g1] = GRADIENTS[i % GRADIENTS.length];
-              return (
-                <Link
-                  key={g.id}
-                  href={`/service/${g.id}`}
-                  className="flex items-center gap-3 rounded-2xl bg-surface p-3 shadow-[0_4px_14px_-8px_rgba(131,77,251,.15)]"
-                >
-                  <span
-                    className="h-12 w-12 flex-none rounded-2xl"
-                    style={{ background: g1 }}
-                  />
-                  <div className="flex-1">
-                    <p className="flex items-center gap-1 text-sm font-extrabold">
-                      {g.seller?.profile?.full_name ?? t.browse.common.sewaPro}
-                      <Icon name="verified" filled className="text-sm text-brand-text" />
-                    </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{g.title}</p>
-                  </div>
-                  <span className="flex items-center gap-1 rounded-full bg-background px-2.5 py-1.5">
-                    <Icon name="star" filled className="text-sm text-[#EAB308]" />
-                    <span className="text-xs font-extrabold">{(g.seller?.rating ?? 0).toFixed(1)}</span>
+        <section className="mt-[22px]">
+          <SectionTop title={th.topPros} />
+          <div className="border-t border-border">
+            {topPros.map((g) => (
+              <Link
+                key={g.id}
+                href={`/service/${g.id}`}
+                className="flex min-h-[58px] items-center gap-3 border-b border-border py-2.5 hover:bg-formula"
+              >
+                <Avatar
+                  avatarUrl={g.seller?.profile?.avatar_url}
+                  name={g.seller?.profile?.full_name}
+                  size="sm"
+                  className="h-[37px] w-[37px]"
+                />
+                <span className="min-w-0 flex-1">
+                  <b className="flex items-center gap-1 text-sm">
+                    {g.seller?.profile?.full_name ?? t.browse.common.sewaPro}
+                    {g.seller?.nic_verified ? (
+                      <Icon name="verified" label={t.browse.card.verified} className="text-sm text-success" />
+                    ) : null}
+                  </b>
+                  <small className="block truncate text-xs text-muted-foreground">{g.title}</small>
+                </span>
+                {(g.seller?.total_reviews ?? 0) > 0 ? (
+                  <span className="inline-flex items-center gap-1 text-xs font-extrabold">
+                    <Icon name="star" filled className="text-[13px]" />
+                    {(g.seller?.rating ?? 0).toFixed(1)}
                   </span>
-                </Link>
-              );
-            })}
+                ) : null}
+                <Icon name="chevron_right" className="text-lg text-muted-foreground" />
+              </Link>
+            ))}
           </div>
-        </div>
+        </section>
       ) : null}
+
+      {/* Why Sewa: becoming a seller, verified pros, payment protection */}
+      <section className="mt-[22px] border-t border-border">
+        {PROMOS.map((p) => (
+          <Link
+            key={p.href}
+            href={p.href}
+            className="flex min-h-[58px] items-center gap-3 border-b border-border py-2.5 hover:bg-formula"
+          >
+            <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+              <Icon name={p.icon} className="text-lg" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <b className="block text-sm">{th[p.title]}</b>
+              <small className="block text-xs text-muted-foreground">{th[p.subtitle]}</small>
+            </span>
+            <Icon name="chevron_right" className="text-lg text-muted-foreground" />
+          </Link>
+        ))}
+      </section>
     </div>
   );
 }
 
-async function SellerHome({
-  firstName,
-  name,
-  avatarUrl,
-}: {
-  firstName: string;
-  name: string | null;
-  avatarUrl: string | null;
-}) {
+const UPCOMING_STATUSES: BookingStatus[] = ["pending", "accepted", "arrived", "in_progress"];
+
+async function SellerHome({ firstName }: { firstName: string }) {
   const supabase = await createClient();
   const seller = await getCurrentSellerProfile();
   const t = await getDictionary();
   const locale = await getLocale();
   const tt = t.browse.sellerHome;
+  const sellerId = seller?.id ?? "";
   const profileIncomplete =
     !seller?.description?.trim() || (seller?.service_areas?.length ?? 0) === 0;
 
@@ -434,46 +421,63 @@ async function SellerHome({
     { count: adCount },
     { data: currentPlan },
     { data: recentJobs },
+    { data: paidRows },
+    { data: upcomingRows },
+    balance,
   ] = await Promise.all([
     supabase
       .from("wallet_entries")
       .select("amount")
-      .eq("seller_id", seller?.id ?? "")
+      .eq("seller_id", sellerId)
       .eq("type", "earning")
       .gte("created_at", monthStart.toISOString()),
     supabase
       .from("wallet_entries")
       .select("amount")
-      .eq("seller_id", seller?.id ?? "")
+      .eq("seller_id", sellerId)
       .eq("type", "earning")
       .gte("created_at", lastMonthStart.toISOString())
       .lt("created_at", monthStart.toISOString()),
     supabase
       .from("wallet_entries")
       .select("amount, created_at")
-      .eq("seller_id", seller?.id ?? "")
+      .eq("seller_id", sellerId)
       .eq("type", "earning")
       .gte("created_at", weekStart.toISOString()),
     supabase
       .from("services")
       .select("id", { count: "exact", head: true })
-      .eq("seller_id", seller?.id ?? ""),
+      .eq("seller_id", sellerId),
     seller?.plan_id
       ? supabase.from("plans").select("key").eq("id", seller.plan_id).maybeSingle()
       : Promise.resolve({ data: null }),
     supabase
       .from("bookings")
       .select("id, total_charged, seller_net, completed_at, service:services(title)")
-      .eq("seller_id", seller?.id ?? "")
+      .eq("seller_id", sellerId)
       .eq("status", "completed")
       .order("completed_at", { ascending: false })
       .limit(3),
+    supabase
+      .from("payouts")
+      .select("amount")
+      .eq("seller_id", sellerId)
+      .eq("status", "completed"),
+    supabase
+      .from("bookings")
+      .select("id, status, scheduled_at, paid_at, service:services(title)")
+      .eq("seller_id", sellerId)
+      .in("status", UPCOMING_STATUSES)
+      .order("scheduled_at", { ascending: true })
+      .limit(6),
+    getSellerBalance(supabase, sellerId),
   ]);
 
   const monthEarnings = (earningsRows ?? []).reduce((sum, r) => sum + Number(r.amount), 0);
   const lastMonthEarnings = (lastMonthRows ?? []).reduce((sum, r) => sum + Number(r.amount), 0);
   const trendPct =
     lastMonthEarnings > 0 ? Math.round(((monthEarnings - lastMonthEarnings) / lastMonthEarnings) * 100) : null;
+  const paidTotal = (paidRows ?? []).reduce((sum, r) => sum + Number(r.amount), 0);
   const adsCount = adCount ?? 0;
   const upgrade = currentPlan?.key !== "business";
   const recent = (recentJobs ?? []) as unknown as {
@@ -483,6 +487,18 @@ async function SellerHome({
     completed_at: string | null;
     service: { title: string } | null;
   }[];
+  // Requests show only once the customer has paid (same rule as the Jobs list).
+  const upcomingWork = (
+    (upcomingRows ?? []) as unknown as {
+      id: string;
+      status: BookingStatus;
+      scheduled_at: string;
+      paid_at: string | null;
+      service: { title: string } | null;
+    }[]
+  )
+    .filter((b) => b.status !== "pending" || Boolean(b.paid_at))
+    .slice(0, 3);
 
   const dayBuckets = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(weekStart);
@@ -496,7 +512,14 @@ async function SellerHome({
   }
   const maxDay = Math.max(1, ...dayBuckets.map((b) => b.total));
   const weekTotal = dayBuckets.reduce((s, b) => s + b.total, 0);
+  const today = dayBuckets[dayBuckets.length - 1];
   const hour = new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "Asia/Colombo" });
+
+  const wallet = [
+    { icon: "account_balance", label: tt.available, value: balance.available, note: tt.availableNote },
+    { icon: "schedule", label: tt.pending, value: balance.held, note: tt.heldNote },
+    { icon: "check", label: tt.paid, value: paidTotal, note: tt.paidNote },
+  ];
 
   const stats = [
     { icon: "task_alt", label: tt.jobsCompleted, value: String(seller?.total_bookings ?? 0) },
@@ -509,133 +532,222 @@ async function SellerHome({
     },
   ];
 
+  const statusBadge = (s: BookingStatus) =>
+    s === "pending" ? (
+      <Badge variant="warning">{tt.newRequest}</Badge>
+    ) : s === "accepted" ? (
+      <Badge variant="success">{t.status.accepted}</Badge>
+    ) : (
+      <Badge variant="info">{t.status[s]}</Badge>
+    );
+
+  const adLinks = [
+    { href: "/services", icon: "campaign", label: tt.myServiceAds, sub: tt.adsSub },
+    { href: "/bookings", icon: "event", label: t.nav.jobs, sub: tt.jobsSub },
+    { href: "/earnings", icon: "account_balance_wallet", label: t.nav.wallet, sub: tt.walletSub },
+    { href: "/verify-nic", icon: "verified_user", label: tt.verification, sub: tt.verificationSub },
+    ...(upgrade ? [{ href: "/plans", icon: "workspace_premium", label: tt.viewPlans, sub: tt.upgrade }] : []),
+  ];
+
   return (
-    <div>
-      <div className="flex items-center gap-2.5 px-[22px] pt-3.5">
-        <div className="flex-1">
-          <p className="text-xs font-bold text-muted-foreground">{greetingFor(Number(hour), t)}</p>
-          <p className="mt-0.5 text-[19px] font-extrabold">{firstName}</p>
+    <div className="px-5 pb-6 pt-6">
+      {/* Header */}
+      <div className="mb-[17px] flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground">
+            {fill(t.browse.home.greetingName, { greeting: greetingFor(Number(hour), t), name: firstName })}
+          </p>
+          <h1 className="mt-1 text-[31px] sm:text-[36px]">{tt.title}</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">{tt.subtitle}</p>
         </div>
-        <NotificationBell />
-        <Link href="/account">
-          <Avatar avatarUrl={avatarUrl} name={name} size="sm" className="h-10 w-10" />
+        <Link href="/services/new" className={buttonVariants({ className: "flex-none whitespace-nowrap px-3" })}>
+          <Icon name="add" />
+          {tt.createAd}
         </Link>
       </div>
 
-      <div className="relative mx-[22px] mt-3.5 overflow-hidden rounded-[24px] shadow-[0_10px_28px_rgba(131,77,251,.14)]">
-        <div className="relative overflow-hidden bg-[linear-gradient(135deg,#834dfb,#6b2fe0)] p-5">
-          <div className="pointer-events-none absolute -right-8 -top-8 h-[130px] w-[130px] rounded-full bg-white/10" />
-          <div className="relative">
-            <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#D9C9FF]">
-              {tt.earningsMonth}
-            </p>
-            <p className="mt-1 text-[34px] font-extrabold leading-none tracking-tight text-white">
-              {formatLKR(monthEarnings)}
-            </p>
-            {trendPct !== null ? (
-              <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/[.16] px-2.5 py-1">
-                <Icon
-                  name={trendPct >= 0 ? "trending_up" : "trending_down"}
-                  filled
-                  className="text-sm text-[#3DDC84]"
-                />
-                <span className="text-[11.5px] font-bold text-white">
-                  {fill(tt.trend, { change: `${trendPct >= 0 ? "+" : ""}${trendPct}%` })}
-                </span>
-              </span>
-            ) : null}
-            {upgrade ? (
-              <>
-                <div className="my-4 h-px bg-white/20" />
-                <div className="flex items-baseline justify-between">
-                  <span className="text-xs font-bold text-[#E4D9FB]">
-                    {tt.upgrade}
-                  </span>
-                  <Link href="/plans" className="text-xs font-extrabold text-accent">
-                    {tt.viewPlans} →
-                  </Link>
-                </div>
-              </>
-            ) : null}
-          </div>
-        </div>
-        <div className="bg-surface p-4.5">
-          <p className="text-xs font-bold text-muted-foreground">{tt.myIncome}</p>
-          <p className="mt-0.5 text-2xl font-extrabold">{formatLKR(weekTotal)}</p>
-          <p className="text-[11px] text-muted-foreground/70">{tt.last7}</p>
-          <div className="mt-4 flex h-[70px] items-end gap-2">
-            {dayBuckets.map((b, i) => (
-              <div key={i} className="flex-1">
-                <div
-                  className="mx-auto max-w-[20px] rounded-md bg-brand"
-                  style={{ height: `${Math.max(6, (b.total / maxDay) * 70)}px` }}
-                />
-              </div>
-            ))}
-          </div>
-          <div className="mt-1.5 flex gap-2">
-            {dayBuckets.map((b, i) => (
-              <span
-                key={i}
-                className="flex-1 text-center text-[10px] font-bold text-muted-foreground/60"
-              >
-                {b.date.toLocaleDateString(dateTag(locale), { weekday: "narrow" })}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="mx-[22px] mt-3.5 grid grid-cols-2 gap-2.5">
-        {stats.map((s) => (
-          <div
-            key={s.label}
-            className="rounded-[18px] border-[1.5px] border-border bg-surface p-3.5"
+      {/* Wallet snapshot */}
+      <Link href="/earnings" className="mb-[13px] grid grid-cols-3 gap-[9px]">
+        {wallet.map((w, i) => (
+          <span
+            key={w.label}
+            className={
+              i === 0
+                ? "grid min-w-0 gap-[3px] rounded-xl border border-accent bg-accent px-2 py-2 text-accent-foreground sm:px-3 sm:py-2.5"
+                : "grid min-w-0 gap-[3px] rounded-xl border border-border bg-surface-muted px-2 py-2 sm:px-3 sm:py-2.5"
+            }
           >
-            <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-brand-tint">
-              <Icon name={s.icon} filled className="text-[19px] text-brand-text" />
+            <span
+              className={
+                i === 0
+                  ? "flex h-[31px] w-[31px] items-center justify-center rounded-[9px] bg-accent-foreground/10"
+                  : "flex h-[31px] w-[31px] items-center justify-center rounded-[9px] bg-background"
+              }
+            >
+              <Icon name={w.icon} className="text-[17px]" />
             </span>
-            <p className="mt-2 text-[11.5px] font-bold text-muted-foreground">{s.label}</p>
-            <p className="mt-0.5 text-[19px] font-extrabold">{s.value}</p>
+            <span className="text-[11px] font-extrabold">{w.label}</span>
+            <b className="text-[16px] leading-[1.1] tracking-[-.05em] [overflow-wrap:anywhere] sm:text-[22px]">
+              {formatLKR(w.value).replace(/\.00$/, "")}
+            </b>
+            <small className={i === 0 ? "text-[10px]" : "text-[10px] text-muted-foreground"}>{w.note}</small>
+          </span>
+        ))}
+      </Link>
+
+      {/* Earnings overview: last 7 days */}
+      <section className="rounded-xl border border-border bg-surface p-[13px]">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h2 className="text-[17px] sm:text-[19px]">{tt.myIncome}</h2>
+            <p className="mt-[3px] text-[11px] text-muted-foreground">{tt.last7}</p>
+          </div>
+        </div>
+        <div className="mb-[7px] mt-3.5 flex items-end justify-between gap-2">
+          <p className="text-[30px] font-extrabold leading-none tracking-[-.06em] sm:text-[36px]">
+            {formatLKR(weekTotal).replace(/\.00$/, "")}
+          </p>
+        </div>
+        <div className="mb-0.5 mt-2 flex justify-between gap-1 text-xs text-muted-foreground">
+          <span>
+            {today.date.toLocaleDateString(dateTag(locale), { day: "numeric", month: "short" })}
+          </span>
+          <strong className="text-foreground">{formatLKR(today.total)}</strong>
+        </div>
+        <div className="relative flex gap-[5px] pt-[3px]">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[3px] h-[117px]">
+            {[0, 1, 2, 3].map((n) => (
+              <span key={n} className="absolute inset-x-0 h-px bg-border" style={{ top: `${n * 30 + 29}px` }} />
+            ))}
+          </div>
+          {dayBuckets.map((b, i) => {
+            const isToday = i === dayBuckets.length - 1;
+            return (
+              <div
+                key={i}
+                className={
+                  isToday
+                    ? "relative grid min-w-0 flex-1 gap-[5px] px-[3px] pt-1 text-center text-[10px] font-extrabold text-foreground"
+                    : "relative grid min-w-0 flex-1 gap-[5px] px-[3px] pt-1 text-center text-[10px] text-muted-foreground"
+                }
+              >
+                <span className="flex h-[113px] items-end justify-center">
+                  <span
+                    className={
+                      isToday
+                        ? "w-[min(34px,88%)] rounded-[5px_5px_1px_1px] bg-paid"
+                        : "w-[min(34px,88%)] rounded-[5px_5px_1px_1px] bg-available/55"
+                    }
+                    style={{ height: `${Math.max(3, (b.total / maxDay) * 113)}px` }}
+                  />
+                </span>
+                <span>
+                  {b.date.toLocaleDateString(dateTag(locale), { weekday: "short" })}
+                  <span className="sr-only">: {formatLKR(b.total)}</span>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-border pt-2.5">
+          <span className="text-xs text-muted-foreground">{tt.earningsMonth}</span>
+          <span className="text-sm font-extrabold">{formatLKR(monthEarnings)}</span>
+          {trendPct !== null ? (
+            <span className="flex w-full items-center gap-1.5 text-[11.5px] text-muted-foreground">
+              <Icon name={trendPct >= 0 ? "trending_up" : "trending_down"} className="text-sm text-foreground" />
+              {fill(tt.trend, { change: `${trendPct >= 0 ? "+" : ""}${trendPct}%` })}
+            </span>
+          ) : null}
+        </div>
+      </section>
+
+      {/* Stats */}
+      <div className="mt-3 grid grid-cols-2 gap-[9px] sm:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="rounded-xl border border-border bg-surface p-3">
+            <span className="flex h-[31px] w-[31px] items-center justify-center rounded-[9px] bg-surface-muted">
+              <Icon name={s.icon} className="text-[17px]" />
+            </span>
+            <p className="mt-2 text-[11px] font-extrabold text-muted-foreground">{s.label}</p>
+            <p className="mt-0.5 text-[19px] font-extrabold leading-tight">{s.value}</p>
           </div>
         ))}
       </div>
 
       {profileIncomplete ? (
-        <div className="px-[22px] pt-3.5">
-          <Link
-            href="/seller-profile"
-            className="flex items-center gap-3 rounded-2xl bg-brand-tint p-3.5"
-          >
-            <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-surface">
-              <Icon name="edit_note" className="text-brand-text" />
-            </span>
-            <div className="flex-1">
-              <p className="text-[13.5px] font-extrabold">{tt.profileTitle}</p>
-              <p className="text-xs text-muted-foreground">{tt.profileBody}</p>
-            </div>
-            <Icon name="chevron_right" className="text-brand-text" />
-          </Link>
-        </div>
+        <Link
+          href="/seller-profile"
+          className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-surface-muted p-3 hover:bg-hover"
+        >
+          <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-background">
+            <Icon name="edit_note" className="text-lg" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-sm">{tt.profileTitle}</b>
+            <small className="block text-xs text-muted-foreground">{tt.profileBody}</small>
+          </span>
+          <Icon name="chevron_right" className="text-lg text-muted-foreground" />
+        </Link>
       ) : null}
 
+      {/* Upcoming work */}
+      <section className="mt-3 rounded-xl border border-border bg-surface p-[13px]">
+        <h2 className="mb-2 text-[17px] sm:text-[19px]">{tt.upcomingWork}</h2>
+        {upcomingWork.length === 0 ? (
+          <p className="border-t border-border pt-3 text-sm text-muted-foreground">{tt.noUpcoming}</p>
+        ) : (
+          <div className="border-t border-border">
+            {upcomingWork.map((b) => (
+              <Link
+                key={b.id}
+                href={`/booking/${b.id}`}
+                className="flex min-h-[58px] items-center gap-3 border-b border-border py-2.5 hover:bg-formula"
+              >
+                <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                  <Icon name={b.status === "pending" ? "work" : "calendar_month"} className="text-lg" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <b className="block truncate text-sm">{b.service?.title ?? t.browse.common.job}</b>
+                  <small className="block text-xs text-muted-foreground">
+                    {new Date(b.scheduled_at).toLocaleDateString(dateTag(locale), {
+                      day: "numeric",
+                      month: "long",
+                    })}
+                    {" · "}
+                    {new Date(b.scheduled_at).toLocaleTimeString(dateTag(locale), {
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
+                  </small>
+                </span>
+                {statusBadge(b.status)}
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Recent payouts */}
       {recent.length > 0 ? (
-        <div className="mx-[22px] mt-3.5 rounded-[20px] border-[1.5px] border-border bg-surface p-4">
-          <div className="mb-2.5 flex items-center justify-between">
-            <span className="text-sm font-extrabold">{tt.recentPayouts}</span>
-            <Link href="/earnings" className="text-xs font-extrabold text-brand-text">
+        <section className="mt-3 rounded-xl border border-border bg-surface p-[13px]">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 className="text-[17px] sm:text-[19px]">{tt.recentPayouts}</h2>
+            <Link
+              href="/earnings"
+              className="inline-flex min-h-11 items-center text-[13px] font-extrabold underline underline-offset-4"
+            >
               {t.browse.home.seeAll}
             </Link>
           </div>
-          <div className="flex flex-col gap-2.5">
+          <div className="border-t border-border">
             {recent.map((r) => (
-              <div key={r.id} className="flex items-center gap-2.5">
-                <span className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-[10px] bg-brand-tint">
-                  <Icon name="cleaning_services" className="text-[17px] text-brand-text" />
+              <div key={r.id} className="flex min-h-[58px] items-center gap-3 border-b border-border py-2.5">
+                <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                  <Icon name="add_card" className="text-lg" />
                 </span>
-                <div className="flex-1">
-                  <p className="text-[13px] font-bold">{r.service?.title ?? t.browse.common.job}</p>
-                  <p className="text-[11px] text-muted-foreground/70">
+                <span className="min-w-0 flex-1">
+                  <b className="block truncate text-sm">{r.service?.title ?? t.browse.common.job}</b>
+                  <small className="block text-xs text-muted-foreground">
                     {r.completed_at
                       ? new Date(r.completed_at).toLocaleDateString(dateTag(locale), {
                           weekday: "short",
@@ -643,34 +755,37 @@ async function SellerHome({
                           month: "short",
                         })
                       : ""}
-                  </p>
-                </div>
-                <span className="text-[13.5px] font-extrabold">{formatLKR(r.seller_net)}</span>
+                  </small>
+                </span>
+                <span className="text-sm font-extrabold tabular-nums">{formatLKR(r.seller_net)}</span>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 px-[22px] pb-24 pt-5">
-        {[
-          { href: "/services", icon: "campaign", label: tt.myServiceAds },
-          { href: "/bookings", icon: "event", label: t.nav.jobs },
-          { href: "/earnings", icon: "account_balance_wallet", label: t.nav.wallet },
-          { href: "/verify-nic", icon: "verified_user", label: tt.verification },
-        ].map((l) => (
-          <Link
-            key={l.href}
-            href={l.href}
-            className="flex flex-col justify-between gap-6 rounded-2xl bg-surface p-4 shadow-[0_6px_20px_-12px_rgba(131,77,251,.3)]"
-          >
-            <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-brand-tint">
-              <Icon name={l.icon} filled className="text-2xl text-brand-text" />
-            </span>
-            <span className="text-sm font-extrabold">{l.label}</span>
-          </Link>
-        ))}
-      </div>
+      {/* Your ads */}
+      <section className="mt-3 rounded-xl border border-border bg-surface p-[13px]">
+        <h2 className="mb-2 text-[17px] sm:text-[19px]">{tt.yourAds}</h2>
+        <div className="border-t border-border">
+          {adLinks.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="flex min-h-[58px] items-center gap-3 border-b border-border py-2.5 hover:bg-formula"
+            >
+              <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                <Icon name={l.icon} className="text-lg" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-sm">{l.label}</b>
+                <small className="block text-xs text-muted-foreground">{l.sub}</small>
+              </span>
+              <Icon name="chevron_right" className="text-lg text-muted-foreground" />
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

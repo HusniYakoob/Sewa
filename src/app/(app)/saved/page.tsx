@@ -1,30 +1,24 @@
 import Link from "next/link";
 import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SaveButton } from "@/components/save-button";
-import { formatLKR } from "@/lib/pricing";
+import { buttonVariants } from "@/components/ui/button";
+import { AppHeader } from "@/components/nav/app-header";
+import { ServiceCard } from "@/components/service-card";
+import { categoryArt } from "@/lib/category-art";
 import { getDictionary } from "@/i18n/server";
-import { fill } from "@/i18n/format";
-
-const GRADIENTS = [
-  ["#834DFB", "#6B2FE0"],
-  ["#F0A868", "#E0453C"],
-  ["#68C2F0", "#3467C9"],
-  ["#7CD98B", "#12A150"],
-];
 
 export default async function SavedPage() {
   const profile = await getCurrentProfile();
   const supabase = await createClient();
   const t = await getDictionary();
+  const tsv = t.browse.saved;
 
   const { data } = profile
     ? await supabase
         .from("saved_services")
         .select(
-          "service_id, service:services(id, title, price, rating, seller:seller_profiles(profile:profiles(full_name)))",
+          "service_id, service:services(id, title, price, location_area, category:categories(name, slug), seller:seller_profiles(rating, total_reviews, nic_verified, plan:plans(key), profile:profiles(full_name, avatar_url)))",
         )
         .eq("buyer_id", profile.id)
         .order("created_at", { ascending: false })
@@ -36,64 +30,60 @@ export default async function SavedPage() {
       id: string;
       title: string;
       price: number;
-      rating: number;
-      seller: { profile: { full_name: string } | null } | null;
+      location_area: string | null;
+      category: { name: string; slug: string } | null;
+      seller: {
+        rating: number;
+        total_reviews: number;
+        nic_verified: boolean;
+        plan: { key: string } | null;
+        profile: { full_name: string; avatar_url: string | null } | null;
+      } | null;
     } | null;
   }[];
+  const services = saved.flatMap(({ service }) => (service ? [service] : []));
+  const cardLabels = { ...t.browse.card, sponsored: t.browse.common.sponsored };
 
   return (
     <div>
-      <div className="flex items-center gap-3.5 px-[22px] pt-3">
-        <Link
-          href="/account"
-          aria-label={t.common.back}
-          className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
-        >
-          <Icon name="arrow_back" />
-        </Link>
-        <p className="text-[17px] font-extrabold">{t.browse.saved.title}</p>
-      </div>
+      <AppHeader title={tsv.title} subtitle={tsv.subtitle} backHref="/account" backLabel={t.nav.account} />
 
-      <div className="px-[22px] pb-24 pt-4">
-        {saved.length === 0 ? (
+      <div className="px-5 pb-6 pt-[18px]">
+        {services.length === 0 ? (
           <EmptyState
-            icon="favorite_border"
-            title={t.browse.saved.emptyTitle}
-            description={t.browse.saved.emptyBody}
+            icon="favorite"
+            title={tsv.emptyTitle}
+            description={tsv.emptyBody}
+            action={
+              <Link href="/browse" className={buttonVariants({ variant: "secondary" })}>
+                {tsv.browseAction}
+              </Link>
+            }
           />
         ) : (
           <>
-            {saved.map(({ service_id, service }, i) => {
-              if (!service) return null;
-              const [g1, g2] = GRADIENTS[i % GRADIENTS.length];
-              return (
-                <Link
-                  key={service_id}
-                  href={`/service/${service.id}`}
-                  className="mb-2.5 flex items-center gap-3 rounded-2xl bg-surface p-3 shadow-[0_4px_14px_-8px_rgba(131,77,251,.15)]"
-                >
-                  <span
-                    className="h-[60px] w-[60px] flex-none rounded-2xl"
-                    style={{ background: `linear-gradient(135deg, ${g1}, ${g2})` }}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13.5px] font-extrabold">{service.title}</p>
-                    <p className="mt-1 flex items-center gap-1 text-[11.5px] text-muted-foreground">
-                      {service.seller?.profile?.full_name ?? t.browse.common.sewaPro} ·{" "}
-                      <Icon name="star" filled className="text-[13px] text-[#EAB308]" />
-                      {(service.rating ?? 0).toFixed(1)}
-                    </p>
-                    <p className="mt-0.5 text-[13px] font-extrabold text-brand-text">
-                      {fill(t.browse.common.fromPrice, { price: formatLKR(service.price) })}
-                    </p>
-                  </div>
-                  <SaveButton serviceId={service.id} initialSaved variant="solid" />
-                </Link>
-              );
-            })}
-            <p className="mt-1.5 px-1 text-center text-[11.5px] leading-relaxed text-muted-foreground">
-              {t.browse.saved.footer}
-            </p>
+            <div className="grid grid-cols-2 gap-[13px]">
+              {services.map((s) => (
+                <ServiceCard
+                  key={s.id}
+                  id={s.id}
+                  title={s.title}
+                  subtitle={s.category?.name}
+                  price={s.price}
+                  rating={s.seller?.rating}
+                  reviews={s.seller?.total_reviews}
+                  sellerName={s.seller?.profile?.full_name ?? t.browse.common.sewaPro}
+                  sellerArea={s.location_area}
+                  sellerAvatar={s.seller?.profile?.avatar_url}
+                  verified={Boolean(s.seller?.nic_verified)}
+                  pro={Boolean(s.seller?.plan?.key && s.seller.plan.key !== "starter")}
+                  art={categoryArt(s.category?.slug, s.category?.name, s.title)}
+                  saved
+                  labels={cardLabels}
+                />
+              ))}
+            </div>
+            <p className="mt-4 px-1 text-center text-xs leading-relaxed text-muted-foreground">{tsv.footer}</p>
           </>
         )}
       </div>

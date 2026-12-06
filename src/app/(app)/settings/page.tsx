@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NotificationToggles } from "./notification-toggles";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { LOCALE_NAMES } from "@/i18n/dictionaries";
 import { createClient } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -15,85 +17,83 @@ export default async function SettingsPage() {
   ]);
   return (
     <div>
-      <div className="flex items-center gap-3.5 px-[22px] pt-3">
-        <Link
-          href="/account"
-          aria-label={t.common.back}
-          className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
-        >
-          <Icon name="arrow_back" />
-        </Link>
-        <p className="text-[19px] font-extrabold">{t.account.settings.title}</p>
-      </div>
+      <AppHeader title={t.account.settings.title} backHref="/account" backLabel={t.nav.account} />
 
-      <div className="px-[22px] pb-24 pt-5">
-        <p className="mb-2.5 text-[11.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
-          {t.account.settings.appearance}
-        </p>
-        <ThemeToggle />
-
-        <p className="mb-2.5 mt-[22px] text-[11.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
-          {t.account.settings.notifications}
-        </p>
-        <NotificationToggles
-          initial={{
-            bookings: notif?.bookings ?? true,
-            messages: notif?.messages ?? true,
-            promo: notif?.promo ?? false,
-          }}
-        />
-
-        <p className="mb-2.5 mt-[22px] text-[11.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
-          {t.account.settings.security}
-        </p>
-        <Link
-          href="/settings/password"
-          className="flex items-center gap-3.5 rounded-2xl border-[1.5px] border-border bg-surface p-4"
-        >
-          <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-surface-muted">
-            <Icon name="lock" className="text-[19px] text-brand-text" />
-          </span>
-          <div className="flex-1">
-            <p className="text-sm font-bold">{t.account.settings.password}</p>
-            <p className="mt-0.5 text-[11.5px] text-muted-foreground">{t.account.settings.passwordNote}</p>
-          </div>
-          <Icon name="chevron_right" className="text-muted-foreground/40" />
-        </Link>
-
-        <p className="mb-2.5 mt-[22px] text-[11.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
-          {t.account.settings.language}
-        </p>
-        <div className="flex items-center gap-3.5 rounded-2xl border-[1.5px] border-border bg-surface p-4 opacity-70">
-          <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-surface-muted">
-            <Icon name="language" className="text-[19px] text-brand-text" />
-          </span>
-          <div className="flex-1">
-            <p className="text-sm font-bold">{LOCALE_NAMES[locale]}</p>
-            <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-              {t.account.settings.languageNote}
-            </p>
-          </div>
+      <div className="px-5 pt-4">
+        <div className="border-t border-border">
+          <SettingsRow
+            href="/settings/language"
+            icon="language"
+            title={t.account.settings.language}
+            note={LOCALE_NAMES[locale]}
+          />
+          <SettingsRow
+            href="/settings/password"
+            icon="lock"
+            title={t.account.settings.password}
+            note={t.account.settings.passwordNote}
+          />
+          <SettingsRow
+            href="/account/delete"
+            icon="delete_forever"
+            title={t.account.settings.deleteTitle}
+            note={t.account.settings.deleteNote}
+            danger
+          />
         </div>
 
-        <p className="mb-2.5 mt-[22px] text-[11.5px] font-extrabold uppercase tracking-wide text-muted-foreground">
-          {t.account.settings.dangerZone}
-        </p>
-        <Link
-          href="/account/delete"
-          className="flex items-center gap-3.5 rounded-2xl border-[1.5px] border-danger/30 bg-surface p-4"
-        >
-          <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-danger/10">
-            <Icon name="delete_forever" className="text-[19px] text-danger" />
-          </span>
-          <div className="flex-1">
-            <p className="text-sm font-bold text-danger">{t.account.settings.deleteTitle}</p>
-            <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-              {t.account.settings.deleteNote}
-            </p>
-          </div>
-          <Icon name="chevron_right" className="text-muted-foreground/40" />
-        </Link>
+        <h2 className="mt-7 text-[23px]">{t.account.settings.appearance}</h2>
+        <div className="mt-3">
+          <ThemeToggle />
+        </div>
+
+        <h2 className="mt-7 text-[23px]">{t.account.settings.notifications}</h2>
+        <div className="mt-2">
+          <NotificationToggles
+            initial={{
+              bookings: notif?.bookings ?? true,
+              messages: notif?.messages ?? true,
+              promo: notif?.promo ?? false,
+            }}
+          />
+        </div>
       </div>
     </div>
+  );
+}
+
+/** A Design V2 list row: icon tile, bold label, muted second line, chevron. */
+function SettingsRow({
+  href,
+  icon,
+  title,
+  note,
+  danger = false,
+}: {
+  href: string;
+  icon: string;
+  title: string;
+  note: string;
+  danger?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className="flex min-h-[55px] items-center gap-[11px] border-b border-border py-[11px] transition-colors hover:bg-formula"
+    >
+      <span
+        className={cn(
+          "flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg",
+          danger ? "bg-danger-bg text-danger" : "bg-surface-muted",
+        )}
+      >
+        <Icon name={icon} className="text-[17px]" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={cn("block font-extrabold leading-snug", danger && "text-danger")}>{title}</span>
+        <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{note}</span>
+      </span>
+      <Icon name="chevron_right" className="text-[15px]" />
+    </Link>
   );
 }

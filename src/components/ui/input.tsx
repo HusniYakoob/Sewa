@@ -57,14 +57,14 @@ export function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-sm font-bold text-foreground">
+      <label htmlFor={htmlFor} className="text-xs font-extrabold text-foreground">
         {label}
       </label>
       {children}
       {error ? (
-        <p className="text-xs text-danger">{error}</p>
+        <p className="text-xs font-extrabold text-danger">{error}</p>
       ) : hint ? (
-        <p className="text-xs text-muted-foreground">{hint}</p>
+        <p className="text-[11px] text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );

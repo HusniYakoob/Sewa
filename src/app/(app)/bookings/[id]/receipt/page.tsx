@@ -2,6 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/ui/icon";
+import { AppHeader } from "@/components/nav/app-header";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Kicker, PriceRow, PriceTotal } from "@/app/(app)/booking/[id]/booking-ui";
 import { formatLKR } from "@/lib/pricing";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { dateTag, fill } from "@/i18n/format";
@@ -19,7 +24,7 @@ export default async function ReceiptPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, completed_at, service_amount, buyer_fee, total_charged, service:services(title), seller:seller_profiles(profile:profiles(full_name))",
+      "id, status, completed_at, service_amount, buyer_fee, total_charged, service_id, service:services(title), seller:seller_profiles(profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -32,6 +37,7 @@ export default async function ReceiptPage({
     service_amount: number;
     buyer_fee: number;
     total_charged: number;
+    service_id: string;
     service: { title: string } | null;
     seller: { profile: { full_name: string } | null } | null;
   };
@@ -46,90 +52,64 @@ export default async function ReceiptPage({
   const txn = payment?.payhere_payment_id ?? "—";
 
   return (
-    <div>
-      <div className="flex items-center gap-3.5 px-[22px] pt-3">
-        <Link
-          href="/bookings?tab=completed"
-          aria-label={t.common.back}
-          className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
-        >
-          <Icon name="arrow_back" />
-        </Link>
-        <p className="text-[17px] font-extrabold">{w.title}</p>
-      </div>
+    <div className="pb-24">
+      <AppHeader title={w.title} backHref="/bookings?tab=completed" />
 
-      <div className="px-[22px] pt-4">
-        <div className="rounded-[20px] border-[1.5px] border-border bg-surface p-5 shadow-[0_6px_20px_-14px_rgba(131,77,251,.5)]">
-          <div className="flex items-center gap-1.5">
-            <span className="rounded-full bg-success/15 px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wide text-success">
-              {w.paymentCompleted}
-            </span>
-          </div>
-          <p className="mt-3 text-[20px] font-extrabold">{b.service?.title ?? t.booking.form.service}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+      <div className="mt-4 flex flex-col gap-[11px] px-5">
+        <section className="rounded-xl border border-border bg-surface p-3.5">
+          <Badge variant="success">
+            <Icon name="check_circle" />
+            {w.paymentCompleted}
+          </Badge>
+          <h2 className="mt-3 text-[23px] tracking-tight">{b.service?.title ?? t.booking.form.service}</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
             {fill(w.withName, { name: b.seller?.profile?.full_name ?? "" })} · #{ref}
           </p>
 
-          <div className="my-4 h-px bg-border" />
-
-          <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
-            {w.summary}
-          </p>
-          <div className="flex flex-col gap-1.5">
-            <Row label={b.service?.title ?? t.booking.form.service} value={formatLKR(b.service_amount)} />
-            <Row label={t.booking.form.serviceFee} value={formatLKR(b.buyer_fee)} />
-            <div className="my-1.5 h-px bg-border" />
-            <Row label={w.totalPaid} value={formatLKR(b.total_charged)} strong />
+          <div className="mt-3.5 border-t border-border pt-3">
+            <Kicker>{w.summary}</Kicker>
+            <div className="mt-1.5">
+              <PriceRow label={b.service?.title ?? t.booking.form.service} value={formatLKR(b.service_amount)} />
+              <PriceRow label={t.booking.form.serviceFee} value={formatLKR(b.buyer_fee)} />
+              <PriceTotal label={w.totalPaid} value={formatLKR(b.total_charged)} />
+            </div>
           </div>
 
-          <div className="my-4 h-px bg-border" />
-          <div className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-            <div className="flex justify-between">
-              <span>{w.method}</span>
-              <span className="font-bold text-foreground">
-                {payment?.payment_method ?? "PayHere"}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span>{w.transactionId}</span>
-              <span className="font-bold text-foreground">{txn}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>{t.booking.detail.date}</span>
-              <span className="font-bold text-foreground">
-                {b.completed_at
+          <dl className="mt-3.5 border-t border-border text-xs">
+            <MetaRow label={w.method} value={payment?.payment_method ?? "PayHere"} />
+            <MetaRow label={w.transactionId} value={txn} />
+            <MetaRow
+              label={t.booking.detail.date}
+              value={
+                b.completed_at
                   ? new Date(b.completed_at).toLocaleDateString(tag, {
                       dateStyle: "medium",
                     })
-                  : "—"}
-              </span>
-            </div>
-          </div>
-        </div>
+                  : "—"
+              }
+            />
+          </dl>
+        </section>
 
-        <div className="mt-4 grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-3 gap-2">
           <ActionButton icon="picture_as_pdf" label={w.downloadPdf} />
           <ActionButton icon="mail" label={w.emailReceipt} />
           <ActionButton icon="share" label={w.share} />
         </div>
 
-        <div className="mt-5 flex flex-col gap-2.5 pb-8">
-          <Link
-            href={`/service/${id}`}
-            className="flex items-center justify-center gap-2 rounded-2xl bg-brand py-3.5 text-sm font-extrabold text-white"
-          >
+        <div className="mt-1 flex flex-col gap-2">
+          <Link href={`/service/${b.service_id}`} className={buttonVariants({ block: true })}>
             {w.bookAgain}
           </Link>
           <Link
             href={`/help/report?booking=${id}`}
-            className="rounded-2xl border-[1.5px] border-danger/30 py-3.5 text-center text-sm font-extrabold text-danger"
+            className={cn(buttonVariants({ variant: "outline", block: true }), "text-danger")}
           >
+            <Icon name="flag" />
             {w.report}
           </Link>
-          <Link
-            href="/help"
-            className="text-center text-xs font-bold text-muted-foreground"
-          >
+          <Link href="/help" className={buttonVariants({ variant: "ghost", size: "sm", block: true })}>
+            <Icon name="support_agent" />
             {w.support}
           </Link>
         </div>
@@ -138,21 +118,11 @@ export default async function ReceiptPage({
   );
 }
 
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function MetaRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between">
-      <span className={strong ? "text-sm font-extrabold" : "text-xs text-muted-foreground"}>
-        {label}
-      </span>
-      <span
-        className={
-          strong
-            ? "font-mono text-[15px] font-extrabold text-brand-text tabular-nums"
-            : "font-mono text-xs font-bold tabular-nums"
-        }
-      >
-        {value}
-      </span>
+    <div className="flex justify-between gap-3 border-b border-border py-2.5 last:border-b-0">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-right font-extrabold [overflow-wrap:anywhere]">{value}</dd>
     </div>
   );
 }
@@ -161,10 +131,10 @@ function ActionButton({ icon, label }: { icon: string; label: string }) {
   return (
     <button
       type="button"
-      className="flex flex-col items-center gap-1.5 rounded-2xl border-[1.5px] border-border bg-surface py-3.5"
+      className="flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-[9px] bg-surface-muted px-1.5 py-2.5 hover:bg-hover"
     >
-      <Icon name={icon} className="text-lg text-brand-text" />
-      <span className="text-center text-[10px] font-bold leading-tight">{label}</span>
+      <Icon name={icon} className="text-lg" />
+      <span className="text-center text-[11px] font-extrabold leading-tight">{label}</span>
     </button>
   );
 }

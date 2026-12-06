@@ -10,6 +10,9 @@ type Notice = { title: string; body: string; sms?: string };
 const en = {
   ui: {
     title: "Notifications",
+    intro: "Booking, payout and account updates.",
+    manage: "Manage Notifications",
+    new: "New",
     empty: "No notifications yet.",
     markAllRead: "Mark All Read",
     open: "Open Sewa",
@@ -134,6 +137,9 @@ const en = {
 const si: typeof en = {
   ui: {
     title: "දැනුම්දීම්",
+    intro: "වෙන්කිරීම්, ගෙවීම් සහ ගිණුම් යාවත්කාලීන.",
+    manage: "දැනුම්දීම් කළමනාකරණය",
+    new: "නව",
     empty: "තවම දැනුම්දීම් නැත.",
     markAllRead: "සියල්ල කියවූ ලෙස සලකුණු කරන්න",
     open: "Sewa විවෘත කරන්න",
@@ -258,6 +264,9 @@ const si: typeof en = {
 const ta: typeof en = {
   ui: {
     title: "அறிவிப்புகள்",
+    intro: "முன்பதிவு, கொடுப்பனவு மற்றும் கணக்கு புதுப்பிப்புகள்.",
+    manage: "அறிவிப்புகளை நிர்வகி",
+    new: "புதியது",
     empty: "இன்னும் அறிவிப்புகள் இல்லை.",
     markAllRead: "அனைத்தையும் படித்ததாகக் குறி",
     open: "Sewa-வைத் திறக்கவும்",

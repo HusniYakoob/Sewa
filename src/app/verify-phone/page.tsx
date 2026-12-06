@@ -7,7 +7,7 @@ import { verifyPhoneCode, sendPhoneCode, type AuthState } from "../(auth)/action
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
-import { Rich } from "@/app/(auth)/parts";
+import { AuthShell, AuthHeader, FormError, Rich } from "@/app/(auth)/parts";
 import { useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
 
@@ -76,32 +76,28 @@ function VerifyPhoneForm() {
   }
 
   return (
-    <div className="px-6 pt-3">
-      <Link
-        href="/phone"
-        aria-label={t.common.back}
-        className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-border bg-surface"
-      >
-        <Icon name="arrow_back" />
-      </Link>
+    <AuthShell>
+      <AuthHeader
+        backHref="/phone"
+        title={t.auth.verify.title}
+        subtitle={
+          <>
+            <Rich text={t.auth.verify.sentTo} parts={{ phone: <b className="text-foreground">{phone}</b> }} />{" "}
+            <Link href="/phone" className="font-extrabold text-foreground underline underline-offset-2">
+              {t.auth.verify.edit}
+            </Link>
+          </>
+        }
+      />
 
-      <span className="mt-6 flex h-[60px] w-[60px] items-center justify-center rounded-2xl bg-brand-tint">
-        <Icon name="sms" filled className="text-[30px] text-brand-text" />
-      </span>
-
-      <h1 className="mt-5 text-[27px] font-extrabold tracking-tight">{t.auth.verify.title}</h1>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        <Rich text={t.auth.verify.sentTo} parts={{ phone: <b className="text-foreground">{phone}</b> }} /> ·{" "}
-        <Link href="/phone" className="font-bold text-brand-text hover:underline">
-          {t.auth.verify.edit}
-        </Link>
-      </p>
-
-      <form action={action} className="mt-6">
+      <form action={action} className="px-5 pt-5">
         <input type="hidden" name="phone" value={phone} />
         <input type="hidden" name="token" value={code} />
 
-        <div className="flex gap-2.5">
+        <p id="code-label" className="mb-1 text-xs font-extrabold text-foreground">
+          {t.auth.verify.label}
+        </p>
+        <div role="group" aria-labelledby="code-label" className="flex gap-2">
           {digits.map((d, i) => (
             <input
               key={i}
@@ -116,26 +112,24 @@ function VerifyPhoneForm() {
               maxLength={LEN}
               aria-label={fill(t.auth.verify.digit, { n: i + 1 })}
               className={cn(
-                "h-[62px] w-full rounded-2xl border-2 bg-surface text-center text-[26px] font-extrabold text-foreground transition-all focus:outline-none",
-                d
-                  ? "border-brand"
-                  : "border-border focus:border-brand focus:shadow-[0_0_0_4px_rgba(131,77,251,.12)]",
+                "h-[54px] w-full min-w-0 rounded-lg border text-center text-[22px] font-extrabold text-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30",
+                d ? "border-foreground bg-surface" : "border-border bg-surface-muted",
               )}
             />
           ))}
         </div>
 
         {detecting ? (
-          <div className="mt-5 inline-flex items-center gap-2 rounded-xl bg-brand-tint px-3.5 py-2.5">
-            <Icon name="autorenew" className="animate-spin text-lg text-brand-text" />
-            <span className="text-xs font-bold text-brand-text">{t.auth.verify.detecting}</span>
-          </div>
+          <p className="mt-2 flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground">
+            <Icon name="autorenew" className="text-sm motion-safe:animate-spin" />
+            {t.auth.verify.detecting}
+          </p>
         ) : null}
 
-        <div className="mt-5 flex items-center gap-1.5 text-[13px]">
+        <div className="mt-3 flex min-h-11 flex-wrap items-center gap-1.5 text-[13px]">
           <span className="text-muted-foreground">{t.auth.verify.noCode}</span>
           {seconds > 0 ? (
-            <span className="font-extrabold text-muted-foreground/50">
+            <span className="font-extrabold text-muted-foreground">
               {fill(t.auth.verify.resendIn, { seconds: String(seconds).padStart(2, "0") })}
             </span>
           ) : (
@@ -143,31 +137,20 @@ function VerifyPhoneForm() {
               type="submit"
               formAction={resend}
               disabled={resending}
-              className="font-extrabold text-brand-text hover:underline disabled:opacity-50"
+              className="inline-flex min-h-11 items-center font-extrabold text-foreground underline underline-offset-2 disabled:opacity-50"
             >
               {resending ? t.auth.shared.sending : t.auth.verify.resend}
             </button>
           )}
         </div>
 
-        {state.error ? (
-          <p className="mt-4 flex items-center gap-1.5 text-sm text-danger">
-            <Icon name="error" className="text-base" />
-            {state.error}
-          </p>
-        ) : null}
+        <FormError message={state.error} />
 
-        <Button
-          type="submit"
-          size="lg"
-          block
-          className="mt-8"
-          disabled={pending || code.length < LEN}
-        >
+        <Button type="submit" block className="mt-4" disabled={pending || code.length < LEN}>
           {pending ? t.auth.verify.verifying : t.auth.verify.verify}
         </Button>
       </form>
-    </div>
+    </AuthShell>
   );
 }
 
