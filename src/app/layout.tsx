@@ -4,7 +4,6 @@ import localFont from "next/font/local";
 import { getLocale } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
 import { DICTIONARIES } from "@/i18n/dictionaries";
-import "material-symbols/rounded.css";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 

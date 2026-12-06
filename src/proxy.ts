@@ -39,8 +39,10 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  // Touch the session so the token refreshes when needed.
-  await supabase.auth.getUser();
+  // Refresh the session when it is close to expiring. getClaims checks the
+  // sign-in token locally when the project uses signing keys, so most
+  // requests make no extra trip to Supabase here.
+  await supabase.auth.getClaims();
 
   return response;
 }

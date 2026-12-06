@@ -40,6 +40,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
+    // Keep pages you just opened for 30 seconds, so switching tabs back and
+    // forth is instant. Any save (server action) refreshes them at once.
+    staleTimes: {
+      dynamic: 30,
+      static: 180,
+    },
     serverActions: {
       // Photos are shrunk in the browser first; this leaves room for two.
       bodySizeLimit: "4mb",

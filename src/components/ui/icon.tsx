@@ -1,12 +1,12 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { SEWA_ICONS } from "./sewa-icons";
+import { EXTRA_ICONS } from "./extra-icons";
 
 /**
- * Icon. Screens keep passing Material Symbol names ("search", "verified",
- * "arrow_back"); each name that has a Sewa line icon (Design V2) is drawn with
- * it, and any other name falls back to Material Symbols in a matching light,
- * outlined weight, so a screen always reads as one icon family.
+ * Icon. Screens pass Material Symbol style names ("search", "verified",
+ * "arrow_back"); each is drawn as an inline Sewa line icon (Design V2 set
+ * plus extra-icons.ts). No icon font is loaded, which keeps pages light.
  *
  * Size follows font-size (default 1.25rem), so text-size classes keep working:
  * <Icon name="search" className="text-2xl" />.
@@ -63,6 +63,12 @@ const MATERIAL_TO_SEWA: Record<string, string> = {
   receipt_long: "book",
   schedule: "clock",
   hourglass_top: "clock",
+  hourglass_empty: "clock",
+  delete_forever: "delete",
+  edit_note: "edit",
+  picture_as_pdf: "description",
+  publish: "send",
+  search_off: "search",
   timer: "clock",
   history: "clock",
   schedule_send: "clock",
@@ -103,7 +109,7 @@ const MATERIAL_TO_SEWA: Record<string, string> = {
   language: "world",
   translate: "world",
   tune: "slider",
-  trending_up: "bars",
+
   bar_chart: "bars",
   pie_chart: "pie",
   autorenew: "arrows",
@@ -127,41 +133,29 @@ export function Icon({ name, filled, label, className, style, ...props }: IconPr
   const a11y = label
     ? ({ role: "img", "aria-label": label } as const)
     : ({ "aria-hidden": true } as const);
-  const sewa = SEWA_ICONS[MATERIAL_TO_SEWA[name] ?? name];
-  if (sewa) {
-    const fillShape = filled && (name === "favorite" || name === "star");
-    return (
-      <span
-        className={cn("inline-flex shrink-0 items-center justify-center text-xl leading-none", className)}
-        style={style}
-        {...a11y}
-        {...props}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          width="1em"
-          height="1em"
-          fill={fillShape ? "currentColor" : "none"}
-          stroke="currentColor"
-          strokeWidth={1.85}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          dangerouslySetInnerHTML={{ __html: sewa }}
-        />
-      </span>
-    );
-  }
+  const key = MATERIAL_TO_SEWA[name] ?? name;
+  // Every icon is an inline SVG (no icon font to download); an unknown name
+  // draws a small neutral dot rather than nothing.
+  const svg = SEWA_ICONS[key] ?? EXTRA_ICONS[key] ?? EXTRA_ICONS.dot;
+  const fillShape = filled && (name === "favorite" || name === "star");
   return (
     <span
-      className={cn("material-symbols-rounded text-xl", className)}
-      style={{
-        fontVariationSettings: `"FILL" ${filled ? 1 : 0}, "wght" 350, "GRAD" 0, "opsz" 24`,
-        ...style,
-      }}
+      className={cn("inline-flex shrink-0 items-center justify-center text-xl leading-none", className)}
+      style={style}
       {...a11y}
       {...props}
     >
-      {name}
+      <svg
+        viewBox="0 0 24 24"
+        width="1em"
+        height="1em"
+        fill={fillShape ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth={1.85}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
     </span>
   );
 }

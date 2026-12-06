@@ -12,13 +12,17 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const profile = await getCurrentProfile();
+  // Fetched together, not one after another (each trip to the database counts).
+  const [profile, paused, t] = await Promise.all([
+    getCurrentProfile(),
+    maintenanceMessage(),
+    getDictionary(),
+  ]);
   if (!profile) redirect("/welcome");
   if (profile.role === "admin") redirect("/admin");
   if (!profile.onboarding_completed) redirect("/choose-role");
 
   // Maintenance mode (console switch): every screen shows this instead.
-  const [paused, t] = await Promise.all([maintenanceMessage(), getDictionary()]);
   if (paused) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center px-8 text-center">

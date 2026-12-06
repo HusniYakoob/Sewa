@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { SettingKey } from "@/lib/supabase/types";
 import { getDictionary } from "@/i18n/server";
@@ -20,7 +21,7 @@ const DEFAULTS: Record<SettingKey, boolean> = {
   sms_alerts: false,
 };
 
-export async function getSettings(): Promise<Record<SettingKey, boolean>> {
+export const getSettings = cache(async (): Promise<Record<SettingKey, boolean>> => {
   try {
     const { data } = await createAdminClient().from("app_settings").select("key, enabled");
     const out = { ...DEFAULTS };
@@ -31,7 +32,7 @@ export async function getSettings(): Promise<Record<SettingKey, boolean>> {
   } catch {
     return { ...DEFAULTS };
   }
-}
+});
 
 export async function isOn(key: SettingKey): Promise<boolean> {
   return (await getSettings())[key];
