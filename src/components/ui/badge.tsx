@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * so meaning never relies on colour alone (accessibility).
  */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-[5px] px-[7px] py-[3px] text-[11px] font-extrabold leading-tight [&_.material-symbols-rounded]:text-[0.9rem]",
+  "inline-flex items-center gap-1 rounded-full px-[7px] py-[3px] text-[11px] font-extrabold leading-tight [&_.material-symbols-rounded]:text-[0.9rem]",
   {
     variants: {
       variant: {

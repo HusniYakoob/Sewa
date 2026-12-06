@@ -18,7 +18,7 @@ export async function NotificationBell({ size = "md" }: { size?: "sm" | "md" }) 
     <Link
       href="/notifications"
       aria-label={unread ? `${t.notify.ui.bell}, ${fill(t.notify.ui.unread, { count: unread })}` : t.notify.ui.bell}
-      className={cn("relative flex items-center justify-center rounded-[9px] bg-surface-muted hover:bg-hover", box)}
+      className={cn("relative flex items-center justify-center rounded-full bg-surface-muted hover:bg-hover", box)}
     >
       <Icon name="notifications" className={size === "sm" ? "text-[17px]" : "text-lg"} />
       {unread ? (

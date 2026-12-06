@@ -197,7 +197,7 @@ function MenuRow({ href, icon, title, note }: { href: string; icon: string; titl
 
 function StatChip({ value, label }: { value: string; label: string }) {
   return (
-    <div className="rounded-[9px] bg-surface-muted p-3">
+    <div className="rounded-full bg-surface-muted p-3">
       <p className="text-[11px] text-muted-foreground">{label}</p>
       <p className="mt-0.5 text-[20px] font-extrabold tracking-tight">{value}</p>
     </div>

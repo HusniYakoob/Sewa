@@ -99,19 +99,19 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
       {step === 0 ? (
         <Link
           href="/services"
-          className="-ml-px mb-1 inline-flex min-h-11 items-center gap-1.5 font-extrabold"
+          aria-label={t.seller.services.title}
+          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-hover active:scale-95"
         >
-          <Icon name="arrow_back" className="text-[17px]" />
-          {t.seller.services.title}
+          <Icon name="arrow_back" className="text-[20px]" />
         </Link>
       ) : (
         <button
           type="button"
           onClick={() => setStep((s) => s - 1)}
-          className="-ml-px mb-1 inline-flex min-h-11 items-center gap-1.5 font-extrabold"
+          aria-label={w.previousStep}
+          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-hover active:scale-95"
         >
-          <Icon name="arrow_back" className="text-[17px]" />
-          {w.previousStep}
+          <Icon name="arrow_back" className="text-[20px]" />
         </button>
       )}
       <h1 className="text-[31px] sm:text-[36px]">{w.title}</h1>
@@ -133,7 +133,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
             >
               <span
                 className={cn(
-                  "flex h-7 w-7 items-center justify-center rounded-[9px] text-xs font-extrabold",
+                  "flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold",
                   current
                     ? "bg-brand text-brand-foreground"
                     : done

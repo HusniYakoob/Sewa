@@ -65,12 +65,12 @@ export function ServiceCard({
             </span>
           )}
           {sponsored ? (
-            <span className="absolute bottom-[7px] left-2 rounded-[5px] bg-dock px-1.5 py-[3px] text-[9px] font-extrabold">
+            <span className="absolute bottom-[7px] left-2 rounded-full bg-dock px-1.5 py-[3px] text-[9px] font-extrabold">
               {labels.sponsored}
             </span>
           ) : null}
           {pro && labels.pro ? (
-            <span className="absolute left-2 top-2 rounded-[5px] bg-accent px-1.5 py-[3px] text-[9px] font-extrabold text-accent-foreground">
+            <span className="absolute left-2 top-2 rounded-full bg-accent px-1.5 py-[3px] text-[9px] font-extrabold text-accent-foreground">
               {labels.pro}
             </span>
           ) : null}

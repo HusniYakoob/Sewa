@@ -147,10 +147,10 @@ export function BookingForm({
             <button
               type="button"
               onClick={() => setStep("schedule")}
-              className="-ml-px inline-flex min-h-11 items-center gap-1.5 font-extrabold"
+              aria-label={t.common.back}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-hover active:scale-95"
             >
-              <Icon name="arrow_back" className="text-[17px]" />
-              {t.common.back}
+              <Icon name="arrow_back" className="text-[20px]" />
             </button>
             <span className="text-xs font-extrabold text-muted-foreground">3 / 3</span>
           </div>
@@ -264,11 +264,11 @@ export function BookingForm({
         <div className="mb-1 flex items-center justify-between gap-3">
           <Link
             href={`/service/${serviceId}`}
-            className="-ml-px inline-flex min-h-11 items-center gap-1.5 font-extrabold"
+            aria-label={t.common.back}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-hover active:scale-95"
           >
-            <Icon name="arrow_back" className="text-[17px]" />
-            {t.common.back}
-          </Link>
+          <Icon name="arrow_back" className="text-[20px]" />
+        </Link>
           <span className="text-xs font-extrabold text-muted-foreground">2 / 3</span>
         </div>
         <h1 className="text-[31px] sm:text-[36px]">{w.pickTitle}</h1>

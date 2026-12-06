@@ -13,7 +13,7 @@ export function Input({ className, type = "text", ...props }: InputProps) {
     <input
       type={type}
       className={cn(
-        "min-h-[46px] w-full rounded-lg border border-border bg-surface-muted px-3 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 aria-[invalid=true]:border-danger disabled:cursor-not-allowed disabled:opacity-60",
+        "min-h-12 w-full rounded-full border border-border bg-surface-muted px-5 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 aria-[invalid=true]:border-danger disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}
       {...props}
@@ -34,9 +34,9 @@ export function IconInput({ icon, className, ...props }: IconInputProps) {
     <div className="relative">
       <Icon
         name={icon}
-        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[1.3rem] text-muted-foreground"
+        className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[1.2rem] text-muted-foreground"
       />
-      <Input className={cn("pl-11", className)} {...props} />
+      <Input className={cn("pl-12", className)} {...props} />
     </div>
   );
 }

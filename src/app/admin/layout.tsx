@@ -22,14 +22,14 @@ export default async function AdminLayout({
           <Link href="/admin" aria-label="Sewa Admin Home" className="inline-flex min-h-11 items-center">
             <Logo size={26} />
           </Link>
-          <span className="rounded-[5px] bg-surface-muted px-[7px] py-[3px] text-[11px] font-extrabold uppercase">
+          <span className="rounded-full bg-surface-muted px-[7px] py-[3px] text-[11px] font-extrabold uppercase">
             Admin
           </span>
           <form action={signOut} className="ml-auto">
             <button
               type="submit"
               aria-label="Sign out"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] bg-surface-muted hover:bg-hover"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted hover:bg-hover"
             >
               <Icon name="logout" className="text-lg" />
             </button>

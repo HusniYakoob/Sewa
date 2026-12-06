@@ -8,20 +8,22 @@ import { useT } from "@/i18n/client";
 
 /**
  * AuthShell (Design V2): the sign-in and onboarding screens sit outside the
- * signed-in layout, so they draw a plain bar with the logo and keep the same
- * phone-width column as the app.
+ * signed-in layout. On a computer they show a bar with the logo; on a phone
+ * there is no logo bar, like a native app.
  */
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     <main className="flex min-h-dvh flex-col bg-background">
-      <div className="border-b border-border bg-background">
+      <div className="hidden border-b border-border bg-background sm:block">
         <div className="mx-auto flex min-h-[60px] w-full max-w-md items-center px-3 pt-[env(safe-area-inset-top)] sm:max-w-xl">
           <Link href="/" className="flex min-h-11 items-center pl-1">
             <Logo size={27} />
           </Link>
         </div>
       </div>
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col pb-8 sm:max-w-xl">{children}</div>
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col pb-8 pt-[env(safe-area-inset-top)] sm:max-w-xl sm:pt-0">
+        {children}
+      </div>
     </main>
   );
 }
@@ -47,10 +49,10 @@ export function AuthHeader({
       {backHref ? (
         <Link
           href={backHref}
-          className="-ml-px mb-1 inline-flex min-h-11 items-center gap-1.5 font-extrabold"
+          aria-label={t.common.back}
+          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-hover active:scale-95"
         >
-          <Icon name="arrow_back" className="text-[17px]" />
-          {t.common.back}
+          <Icon name="arrow_back" className="text-[20px]" />
         </Link>
       ) : null}
       {kicker ? (
@@ -91,7 +93,7 @@ export function GoogleButton({ children }: { children: React.ReactNode }) {
   return (
     <button
       type="submit"
-      className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-[9px] border border-border-strong bg-surface px-4 text-sm font-extrabold text-foreground transition-colors hover:bg-formula focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[.98]"
+      className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-border-strong bg-surface px-4 text-sm font-extrabold text-foreground transition-colors hover:bg-formula focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[.98]"
     >
       <GoogleG />
       {children}

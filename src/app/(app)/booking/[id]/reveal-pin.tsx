@@ -22,7 +22,7 @@ export function RevealPin({ label, pin }: { label: string; pin: string }) {
         <span className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground">
           {label}
         </span>
-        <span className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-[9px] bg-surface-muted">
+        <span className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface-muted">
           <Icon name={shown ? "visibility_off" : "visibility"} className="text-lg" />
         </span>
       </span>

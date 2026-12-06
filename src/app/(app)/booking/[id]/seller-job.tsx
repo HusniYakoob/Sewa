@@ -111,7 +111,7 @@ export function SellerJob({
                 <a
                   href={`tel:${buyerPhone}`}
                   aria-label={buyerPhone}
-                  className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-[9px] bg-surface-muted hover:bg-hover"
+                  className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface-muted hover:bg-hover"
                 >
                   <Icon name="call" className="text-lg" />
                 </a>

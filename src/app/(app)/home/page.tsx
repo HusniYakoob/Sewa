@@ -7,6 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ServiceCard } from "@/components/service-card";
+import { HomeBar } from "@/components/nav/home-bar";
 import { categoryArt, CAMPAIGN_ART } from "@/lib/category-art";
 import { sponsoredServiceIds } from "@/lib/server/sponsored";
 import { getSellerBalance } from "@/lib/wallet";
@@ -74,7 +75,7 @@ export default async function HomePage() {
   const th = t.browse.home;
 
   if (isSeller) {
-    return <SellerHome firstName={firstName} />;
+    return <SellerHome firstName={firstName} name={profile?.full_name} avatarUrl={profile?.avatar_url} />;
   }
 
   const { data: catData } = await supabase
@@ -169,7 +170,8 @@ export default async function HomePage() {
   const cardLabels = { ...t.browse.card, sponsored: t.browse.common.sponsored };
 
   return (
-    <div className="px-5 pb-6 pt-6">
+    <div className="px-5 pb-6 pt-4 sm:pt-6">
+      <HomeBar name={profile?.full_name} avatarUrl={profile?.avatar_url} context="buyer" />
       {/* Intro */}
       <p className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground">
         {fill(th.greetingName, { greeting: greetingFor(Number(hour), t), name: firstName })}
@@ -178,7 +180,7 @@ export default async function HomePage() {
 
       <Link
         href="/browse"
-        className="mt-3 flex min-h-[49px] items-center gap-[9px] rounded-[9px] border border-border bg-surface-muted pl-3 pr-1 hover:bg-hover"
+        className="mt-3 flex min-h-[49px] items-center gap-[9px] rounded-full border border-border bg-surface-muted pl-3 pr-1 hover:bg-hover"
       >
         <Icon name="search" className="text-lg" />
         <span className="flex-1 text-sm text-muted-foreground">{th.search}</span>
@@ -196,7 +198,7 @@ export default async function HomePage() {
               <Link
                 key={c.id}
                 href={`/browse?category=${c.slug}`}
-                className="group min-w-0 rounded-[9px] text-center text-[11px] font-extrabold leading-[1.3]"
+                className="group min-w-0 rounded-full text-center text-[11px] font-extrabold leading-[1.3]"
               >
                 {art ? (
                   <img
@@ -219,14 +221,14 @@ export default async function HomePage() {
       {/* Campaign */}
       <Link
         href={cleaning ? `/browse?category=${cleaning.slug}` : "/categories"}
-        className="group relative grid min-h-[179px] grid-cols-2 overflow-hidden rounded-xl bg-[#dce0f4] text-[#171b21]"
+        className="group relative grid min-h-[179px] grid-cols-2 overflow-hidden rounded-xl bg-surface-muted text-foreground"
       >
         <div className="z-[1] flex flex-col items-start justify-center py-4 pl-3.5">
-          <h2 className="mb-1.5 mt-1 max-w-[210px] text-[24px] text-[#171b21] sm:text-[28px]">
+          <h2 className="mb-1.5 mt-1 max-w-[210px] text-[24px] sm:text-[28px]">
             {th.campaignTitle}
           </h2>
           <p className="mb-[9px] text-[11px]">{th.campaignBody}</p>
-          <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[9px] bg-[#191b1a] px-[9px] py-[5px] text-[11px] font-extrabold text-white group-active:scale-[.97]">
+          <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-brand px-[11px] py-[5px] text-[12px] font-extrabold text-brand-foreground group-active:scale-[.97]">
             {cleaning ? th.exploreCleaning : th.exploreServices}
             <Icon name="arrow_forward" className="text-sm" />
           </span>
@@ -395,7 +397,15 @@ export default async function HomePage() {
 
 const UPCOMING_STATUSES: BookingStatus[] = ["pending", "accepted", "arrived", "in_progress"];
 
-async function SellerHome({ firstName }: { firstName: string }) {
+async function SellerHome({
+  firstName,
+  name,
+  avatarUrl,
+}: {
+  firstName: string;
+  name?: string | null;
+  avatarUrl?: string | null;
+}) {
   const supabase = await createClient();
   const seller = await getCurrentSellerProfile();
   const t = await getDictionary();
@@ -550,7 +560,8 @@ async function SellerHome({ firstName }: { firstName: string }) {
   ];
 
   return (
-    <div className="px-5 pb-6 pt-6">
+    <div className="px-5 pb-6 pt-4 sm:pt-6">
+      <HomeBar name={name} avatarUrl={avatarUrl} context="seller" />
       {/* Header */}
       <div className="mb-[17px] flex items-center justify-between gap-3">
         <div className="min-w-0">
@@ -580,8 +591,8 @@ async function SellerHome({ firstName }: { firstName: string }) {
             <span
               className={
                 i === 0
-                  ? "flex h-[31px] w-[31px] items-center justify-center rounded-[9px] bg-accent-foreground/10"
-                  : "flex h-[31px] w-[31px] items-center justify-center rounded-[9px] bg-background"
+                  ? "flex h-[31px] w-[31px] items-center justify-center rounded-full bg-accent-foreground/10"
+                  : "flex h-[31px] w-[31px] items-center justify-center rounded-full bg-background"
               }
             >
               <Icon name={w.icon} className="text-[17px]" />
@@ -665,7 +676,7 @@ async function SellerHome({ firstName }: { firstName: string }) {
       <div className="mt-3 grid grid-cols-2 gap-[9px] sm:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border border-border bg-surface p-3">
-            <span className="flex h-[31px] w-[31px] items-center justify-center rounded-[9px] bg-surface-muted">
+            <span className="flex h-[31px] w-[31px] items-center justify-center rounded-full bg-surface-muted">
               <Icon name={s.icon} className="text-[17px]" />
             </span>
             <p className="mt-2 text-[11px] font-extrabold text-muted-foreground">{s.label}</p>

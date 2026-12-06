@@ -5,9 +5,9 @@ import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/client";
 
 /**
- * Page header (Design V2): a "Back" link on its own line, then the page title
- * in the large heading style, with an optional subtitle and one trailing
- * action. The app bar with the logo sits above it (components/nav/top-bar).
+ * Page header, app style: a round back button, then the page title in the
+ * large heading style, with an optional subtitle and one round trailing
+ * action. On a computer the logo bar sits above it (components/nav/top-bar).
  */
 export function AppHeader({
   title,
@@ -28,10 +28,10 @@ export function AppHeader({
       {backHref ? (
         <Link
           href={backHref}
-          className="-ml-px mb-1 inline-flex min-h-11 items-center gap-1.5 font-extrabold"
+          aria-label={backLabel ?? t.common.back}
+          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-hover active:scale-95"
         >
-          <Icon name="arrow_back" className="text-[17px]" />
-          {backLabel ?? t.common.back}
+          <Icon name="arrow_back" className="text-[20px]" />
         </Link>
       ) : null}
       <div className="flex items-start justify-between gap-3">
@@ -43,7 +43,7 @@ export function AppHeader({
           <Link
             href={action.href}
             aria-label={action.label}
-            className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-[9px] bg-surface-muted hover:bg-hover"
+            className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface-muted hover:bg-hover"
           >
             <Icon name={action.icon} className="text-lg" />
           </Link>

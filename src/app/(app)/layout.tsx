@@ -32,9 +32,9 @@ export default async function AppLayout({
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background pt-[env(safe-area-inset-top)] sm:pt-0">
       <TopBar context={profile.active_context} />
-      <div className="mx-auto w-full max-w-md flex-1 pb-[calc(76px+max(10px,env(safe-area-inset-bottom))+20px)] sm:max-w-xl">
+      <div className="mx-auto w-full max-w-md flex-1 pb-[calc(76px+max(12px,env(safe-area-inset-bottom))+20px)] sm:max-w-xl">
         <PageTransition>{children}</PageTransition>
       </div>
       <BottomNav context={profile.active_context} words={t.nav} />

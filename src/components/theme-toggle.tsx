@@ -30,7 +30,7 @@ export function ThemeToggle() {
     <div
       role="group"
       aria-label={t.account.settings.appearance}
-      className="inline-flex max-w-full items-center gap-[3px] rounded-[10px] border border-border bg-surface-muted p-[3px]"
+      className="inline-flex max-w-full items-center gap-[3px] rounded-full border border-border bg-surface-muted p-[3px]"
     >
       {options.map((opt) => {
         const active = mounted && theme === opt.value;
@@ -41,7 +41,7 @@ export function ThemeToggle() {
             onClick={() => setTheme(opt.value)}
             aria-pressed={active}
             className={cn(
-              "flex min-h-11 items-center justify-center gap-[5px] rounded-[7px] px-3 text-xs font-extrabold transition-colors",
+              "flex min-h-11 items-center justify-center gap-[5px] rounded-full px-3.5 text-xs font-extrabold transition-colors",
               active ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
             )}
           >

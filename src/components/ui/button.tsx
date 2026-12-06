@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
  * and moss accent. Labels may wrap so long Sinhala and Tamil text never hides.
  */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-normal text-center rounded-[9px] border text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[.98] disabled:pointer-events-none disabled:border-border disabled:bg-surface-muted disabled:text-muted-foreground disabled:opacity-80 [&_.material-symbols-rounded]:text-[1.1rem]",
+  "inline-flex items-center justify-center gap-2 whitespace-normal text-center rounded-full border text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[.98] disabled:pointer-events-none disabled:border-border disabled:bg-surface-muted disabled:text-muted-foreground disabled:opacity-80 [&_.material-symbols-rounded]:text-[1.1rem]",
   {
     variants: {
       variant: {

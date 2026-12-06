@@ -131,7 +131,7 @@ function ActionButton({ icon, label }: { icon: string; label: string }) {
   return (
     <button
       type="button"
-      className="flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-[9px] bg-surface-muted px-1.5 py-2.5 hover:bg-hover"
+      className="flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-full bg-surface-muted px-1.5 py-2.5 hover:bg-hover"
     >
       <Icon name={icon} className="text-lg" />
       <span className="text-center text-[11px] font-extrabold leading-tight">{label}</span>

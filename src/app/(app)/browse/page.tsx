@@ -98,7 +98,7 @@ export default async function BrowsePage({
       />
 
       <div className="px-5 pb-6 pt-[18px]">
-        <div className="flex min-h-[49px] items-center gap-[9px] rounded-[9px] border border-border bg-surface-muted px-3">
+        <div className="flex min-h-[49px] items-center gap-[9px] rounded-full border border-border bg-surface-muted px-3">
           <Icon name="search" className="text-lg" />
           <span className="flex-1 text-sm text-muted-foreground">{tb.search}</span>
         </div>

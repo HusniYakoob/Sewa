@@ -41,7 +41,7 @@ export function PackagePicker({
               aria-pressed={isActive}
               onClick={() => setSelected(p.id)}
               className={cn(
-                "grid min-h-[57px] w-full grid-cols-[1fr_auto_auto] items-center gap-[9px] rounded-[9px] border px-2.5 py-2 text-left transition-colors",
+                "grid min-h-[57px] w-full grid-cols-[1fr_auto_auto] items-center gap-[9px] rounded-full border px-2.5 py-2 text-left transition-colors",
                 isActive
                   ? "border-foreground bg-surface-muted"
                   : "border-border bg-background hover:bg-formula",
@@ -70,7 +70,7 @@ export function PackagePicker({
         <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{active.description}</p>
       ) : null}
 
-      <div className="mt-[15px] flex items-center justify-between gap-2 rounded-[11px] bg-accent p-2.5 text-accent-foreground">
+      <div className="mt-[15px] flex items-center justify-between gap-2 rounded-2xl bg-accent p-2.5 text-accent-foreground">
         <span className="min-w-0">
           <small className="block text-xs">
             {t.browse.packages.selected} · <span className="capitalize">{active?.name}</span>
@@ -79,7 +79,7 @@ export function PackagePicker({
         </span>
         <Link
           href={`/book/${serviceId}?package=${active?.id}`}
-          className="inline-flex min-h-12 flex-none items-center justify-center gap-2 rounded-[9px] bg-accent-foreground px-[17px] text-sm font-extrabold text-accent transition active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-accent"
+          className="inline-flex min-h-12 flex-none items-center justify-center gap-2 rounded-full bg-accent-foreground px-[17px] text-sm font-extrabold text-accent transition active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-accent"
         >
           <Icon name="arrow_forward" className="text-lg" />
           {t.browse.packages.continue}

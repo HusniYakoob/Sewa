@@ -128,12 +128,12 @@ export default async function CompanyPage({
         </section>
 
         <div className={isAdmin ? "mt-3 grid grid-cols-2 gap-2" : "mt-3 grid grid-cols-1 gap-2"}>
-          <div className="rounded-[9px] bg-surface-muted p-3">
+          <div className="rounded-full bg-surface-muted p-3">
             <p className="text-[11px] text-muted-foreground">{t.account.company.people}</p>
             <p className="mt-0.5 text-[22px] font-extrabold tracking-tight">{members.length}</p>
           </div>
           {isAdmin ? (
-            <div className="rounded-[9px] bg-surface-muted p-3">
+            <div className="rounded-full bg-surface-muted p-3">
               <p className="text-[11px] text-muted-foreground">{monthLabel}</p>
               <p className="mt-0.5 text-[22px] font-extrabold tracking-tight">{formatLKR(total)}</p>
             </div>

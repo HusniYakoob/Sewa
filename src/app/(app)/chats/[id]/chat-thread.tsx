@@ -173,12 +173,12 @@ export function ChatThread({
                     <img
                       src={`/chats/photo/${m.id}`}
                       alt={t.account.chat.sharedPhoto}
-                      className="max-w-[70%] rounded-[11px] border border-border object-cover"
+                      className="max-w-[70%] rounded-2xl border border-border object-cover"
                     />
                   ) : m.type === "location" ? (
                     <div
                       className={cn(
-                        "flex items-center gap-1.5 rounded-[11px] px-3 py-2.5",
+                        "flex items-center gap-1.5 rounded-2xl px-3 py-2.5",
                         mine ? "bg-info-bg text-info" : "bg-surface-muted text-foreground",
                       )}
                     >
@@ -188,7 +188,7 @@ export function ChatThread({
                   ) : (
                     <div
                       className={cn(
-                        "max-w-[86%] whitespace-pre-wrap break-words rounded-[11px] px-3 py-2.5 leading-snug",
+                        "max-w-[86%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2.5 leading-snug",
                         mine ? "bg-info-bg text-info" : "bg-surface-muted text-foreground",
                       )}
                     >

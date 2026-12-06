@@ -249,7 +249,7 @@ export function CalendarCard({
             type="button"
             onClick={onPrev}
             aria-label={prevLabel}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] bg-surface-muted hover:bg-hover"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted hover:bg-hover"
           >
             <Icon name="chevron_left" className="text-lg" />
           </button>
@@ -257,7 +257,7 @@ export function CalendarCard({
             type="button"
             onClick={onNext}
             aria-label={nextLabel}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] bg-surface-muted hover:bg-hover"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted hover:bg-hover"
           >
             <Icon name="chevron_right" className="text-lg" />
           </button>

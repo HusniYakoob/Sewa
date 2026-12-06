@@ -4,7 +4,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   SEWA DESIGN TOKENS (Design V2): calm neutrals, ink actions, moss highlight.
+   SEWA DESIGN TOKENS: Design V2 layouts in an Uber-style palette. Pure white
+   and black, neutral greys with no tint, black (light) or white (dark)
+   actions and highlight panels, clear status colours.
    Source: "Design V2/design/tokens.json" and docs/DESIGN_SYSTEM.md.
 
    Names keep their old roles so every screen follows automatically:
@@ -12,108 +14,111 @@
      brand-foreground text on a primary action
      brand-text       links and emphasis (ink)
      brand-tint       a quiet filled area (the muted surface)
-     accent           the moss highlight (selected package, available money)
+     accent           the highlight panel (selected package, available money):
+                      black in light mode, white in dark mode
    New names from the handover: canvas, paper, line, border-strong, hover,
    formula, and paired status colours (success, info, warning, danger, each
    with a -bg for its tinted background).
    ========================================================================== */
 
 :root {
-  --ink: #161814;
+  --ink: #000000;
   --reverse: #ffffff;
 
-  --brand: #161814;
-  --brand-hover: #3a3d36;
+  --brand: #000000;
+  --brand-hover: #333333;
   --brand-foreground: #ffffff;
-  --brand-text: #161814;
-  --brand-tint: #f2f3ef;
+  --brand-text: #000000;
+  --brand-tint: #f3f3f3;
 
-  --accent: #ddea9f;
-  --accent-foreground: #25311b;
+  /* Highlight panels (balances, selected package): black in light mode. */
+  --accent: #000000;
+  --accent-foreground: #ffffff;
 
   --background: #ffffff;
-  --canvas: #f3f4ef;
-  --foreground: #161814;
+  --canvas: #f6f6f6;
+  --foreground: #000000;
   --surface: #ffffff;
-  --surface-muted: #f2f3ef;
-  --muted: #f2f3ef;
-  --muted-foreground: #52594f;
-  --border: #e2e5de;
-  --border-strong: #d1d7ca;
-  --hover: #e9ece4;
-  --formula: #f8f9f6;
-  --dock: rgba(255, 255, 255, 0.91);
-  --ring: #466235;
+  --surface-muted: #f3f3f3;
+  --muted: #f3f3f3;
+  --muted-foreground: #545454;
+  --border: #e8e8e8;
+  --border-strong: #cbcbcb;
+  --hover: #e8e8e8;
+  --formula: #fafafa;
+  --dock: rgba(255, 255, 255, 0.97);
+  --ring: #000000;
 
-  --success: #176342;
-  --success-bg: #e8f4e8;
+  --success: #03703c;
+  --success-bg: #e6f2ed;
   --success-foreground: #ffffff;
-  --info: #2c4e82;
-  --info-bg: #ebf1fd;
+  --info: #1e54b7;
+  --info-bg: #eef3fe;
   --info-foreground: #ffffff;
-  --warning: #795019;
-  --warning-bg: #fff0d6;
-  --warning-foreground: #ffffff;
-  --danger: #9b302e;
-  --danger-bg: #fbece8;
+  --warning: #8a5700;
+  --warning-bg: #fff4e0;
+  --warning-foreground: #000000;
+  --danger: #c41700;
+  --danger-bg: #ffefed;
   --danger-foreground: #ffffff;
 
-  --paid: #48765b;
-  --available: #89a94e;
-  --pending: #c78d56;
+  --paid: #000000;
+  --available: #276ef1;
+  --pending: #ffc043;
 
-  --shadow-card: 0 5px 14px rgb(17 17 17 / 0.07);
-  --shadow-float: 0 14px 38px rgb(36 43 24 / 0.13);
+  --shadow-card: 0 4px 16px rgb(0 0 0 / 0.08);
+  --shadow-float: 0 8px 28px rgb(0 0 0 / 0.16);
 
-  --radius: 12px;
+  --radius: 8px;
 }
 
 .dark {
-  --ink: #f2f3ef;
-  --reverse: #151814;
+  --ink: #ffffff;
+  --reverse: #000000;
 
-  --brand: #f2f3ef;
-  --brand-hover: #d9dcd3;
-  --brand-foreground: #151814;
-  --brand-text: #f2f3ef;
-  --brand-tint: #242823;
+  --brand: #ffffff;
+  --brand-hover: #e2e2e2;
+  --brand-foreground: #000000;
+  --brand-text: #ffffff;
+  --brand-tint: #1f1f1f;
 
-  --accent: #ddea9f;
-  --accent-foreground: #25311b;
+  /* Highlight panels: white in dark mode. */
+  --accent: #ffffff;
+  --accent-foreground: #000000;
 
-  --background: #1b1e1a;
-  --canvas: #141713;
-  --foreground: #f2f3ef;
-  --surface: #1b1e1a;
-  --surface-muted: #242823;
-  --muted: #242823;
-  --muted-foreground: #b8c0b4;
-  --border: #343a31;
-  --border-strong: #495346;
-  --hover: #2c332b;
-  --formula: #20251e;
-  --dock: rgba(31, 36, 30, 0.92);
-  --ring: #ddea9f;
+  --background: #000000;
+  --canvas: #000000;
+  --foreground: #ffffff;
+  --surface: #141414;
+  --surface-muted: #1f1f1f;
+  --muted: #1f1f1f;
+  --muted-foreground: #afafaf;
+  --border: #2b2b2b;
+  --border-strong: #3d3d3d;
+  --hover: #2b2b2b;
+  --formula: #0d0d0d;
+  --dock: rgba(0, 0, 0, 0.97);
+  --ring: #ffffff;
 
-  --success: #a2e3b7;
-  --success-bg: #22382a;
-  --success-foreground: #151814;
-  --info: #b6d2ff;
-  --info-bg: #253348;
-  --info-foreground: #151814;
-  --warning: #f6c274;
-  --warning-bg: #3b3023;
-  --warning-foreground: #151814;
-  --danger: #ffa9a2;
-  --danger-bg: #432b27;
-  --danger-foreground: #151814;
+  --success: #06c167;
+  --success-bg: #0e2a1b;
+  --success-foreground: #000000;
+  --info: #6b9cf7;
+  --info-bg: #13213d;
+  --info-foreground: #000000;
+  --warning: #ffc043;
+  --warning-bg: #2e2410;
+  --warning-foreground: #000000;
+  --danger: #ff6b57;
+  --danger-bg: #3a1712;
+  --danger-foreground: #000000;
 
-  --paid: #91be9e;
-  --available: #d3e58a;
-  --pending: #f6c274;
+  --paid: #ffffff;
+  --available: #5b91f5;
+  --pending: #ffc043;
 
-  --shadow-card: 0 5px 14px rgb(0 0 0 / 0.3);
-  --shadow-float: 0 14px 38px rgb(0 0 0 / 0.45);
+  --shadow-card: 0 4px 16px rgb(0 0 0 / 0.6);
+  --shadow-float: 0 8px 28px rgb(0 0 0 / 0.7);
 }
 
 @theme inline {
@@ -161,11 +166,12 @@
   --shadow-card: var(--shadow-card);
   --shadow-float: var(--shadow-float);
 
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 14px;
-  --radius-2xl: 20px;
+  /* App-like corners: pills for controls (rounded-full), soft cards. */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 24px;
 
   --font-sans: var(--font-manrope), var(--font-sinhala), var(--font-tamil);
   --font-mono: var(--font-manrope);
@@ -308,7 +314,7 @@ textarea::placeholder {
   }
 }
 
-/* Former purple gradient: now the moss highlight panel (balances, key totals). */
+/* Former purple gradient: now the highlight panel (balances, key totals). */
 .bg-brand-gradient {
   background: var(--accent);
   color: var(--accent-foreground);

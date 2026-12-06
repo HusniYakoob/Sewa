@@ -61,7 +61,7 @@ export function ReviewForm({
             onClick={() => setRating(n)}
             aria-label={n === 1 ? w.starOne : fill(w.starMany, { count: n })}
             aria-pressed={n === rating}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] hover:bg-surface-muted"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-muted"
           >
             <Icon
               name="star"

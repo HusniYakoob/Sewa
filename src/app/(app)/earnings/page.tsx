@@ -151,7 +151,7 @@ export default async function EarningsPage() {
   activity.sort((a, b) => b.at - a.at);
 
   const tile = "flex min-w-0 flex-col gap-[3px] rounded-xl border p-3 pb-2.5 max-[389px]:p-2";
-  const tileIcon = "mb-1.5 flex h-[31px] w-[31px] items-center justify-center rounded-[9px]";
+  const tileIcon = "mb-1.5 flex h-[31px] w-[31px] items-center justify-center rounded-full";
 
   return (
     <div className="pb-24">

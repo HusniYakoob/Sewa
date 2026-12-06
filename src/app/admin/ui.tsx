@@ -33,9 +33,9 @@ export function PageTitle({
   return (
     <div className="mb-6">
       {back ? (
-        <Link href={back.href} className="-ml-px mb-1 inline-flex min-h-11 items-center gap-1.5 font-extrabold">
-          <Icon name="arrow_back" className="text-[17px]" />
-          {back.label}
+        <Link href={back.href} aria-label={back.label}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-hover active:scale-95">
+          <Icon name="arrow_back" className="text-[20px]" />
         </Link>
       ) : null}
       <h1 className="text-[31px] sm:text-[36px]">{children}</h1>

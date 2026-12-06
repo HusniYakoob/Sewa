@@ -94,9 +94,9 @@ export default async function ServiceDetailPage({
   return (
     <div className="px-5 pb-6 pt-4">
       <div className="mb-2 flex items-center justify-between gap-2.5">
-        <Link href="/browse" className="-ml-px inline-flex min-h-11 items-center gap-1.5 font-extrabold">
-          <Icon name="arrow_back" className="text-[17px]" />
-          {t.browse.browse.title}
+        <Link href="/browse" aria-label={t.browse.browse.title}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-hover active:scale-95">
+          <Icon name="arrow_back" className="text-[20px]" />
         </Link>
       </div>
 
@@ -153,7 +153,7 @@ export default async function ServiceDetailPage({
       {/* Provider */}
       <Link
         href={s.seller ? `/chats/start?seller=${s.seller.id}` : "#"}
-        className="mt-[15px] flex items-center gap-2.5 rounded-[11px] border border-border bg-surface p-2.5 hover:bg-formula"
+        className="mt-[15px] flex items-center gap-2.5 rounded-2xl border border-border bg-surface p-2.5 hover:bg-formula"
       >
         <Avatar
           avatarUrl={s.seller?.profile?.avatar_url}
@@ -173,7 +173,7 @@ export default async function ServiceDetailPage({
               : fill(ts.statsMany, { count: s.seller?.total_bookings ?? 0, year: memberSince })}
           </small>
         </span>
-        <span className="flex h-11 w-11 flex-none items-center justify-center rounded-[9px] bg-surface-muted">
+        <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface-muted">
           <Icon name="chat" className="text-lg" />
         </span>
       </Link>

@@ -57,18 +57,18 @@ export function emailLayout(opts: {
   const font = "'Manrope','Noto Sans Sinhala','Noto Sans Tamil',system-ui,-apple-system,'Segoe UI',Arial,sans-serif";
   const html = `<!doctype html>
 <html lang="${escapeHtml(opts.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e.title}</title></head>
-<body style="margin:0;padding:0;background:#f3f4ef;">
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3f4ef;"><tr><td align="center" style="padding:32px 16px;">
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#ffffff;border:1px solid #e2e5de;border-radius:14px;">
-<tr><td style="padding:32px;font-family:${font};color:#161814;">
-<p style="margin:0 0 24px;font-size:24px;font-weight:800;letter-spacing:-1.5px;color:#161814;">sewa</p>
-<p style="margin:0 0 8px;font-size:14px;color:#52594f;">${e.hello}</p>
+<body style="margin:0;padding:0;background:#f6f6f6;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f6f6f6;"><tr><td align="center" style="padding:32px 16px;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#ffffff;border:1px solid #e8e8e8;border-radius:14px;">
+<tr><td style="padding:32px;font-family:${font};color:#000000;">
+<p style="margin:0 0 24px;font-size:24px;font-weight:800;letter-spacing:-1.5px;color:#000000;">sewa</p>
+<p style="margin:0 0 8px;font-size:14px;color:#545454;">${e.hello}</p>
 <h1 style="margin:0 0 12px;font-size:21px;line-height:1.35;font-weight:800;">${e.title}</h1>
 <p style="margin:0 0 28px;font-size:15px;line-height:1.65;">${e.body}</p>
-<a href="${e.url}" style="display:inline-block;background:#161814;color:#ffffff;text-decoration:none;font-weight:800;font-size:15px;padding:14px 22px;border-radius:9px;">${e.button}</a>
-<p style="margin:32px 0 0;font-size:12px;line-height:1.6;color:#52594f;">${e.footer}</p>
+<a href="${e.url}" style="display:inline-block;background:#000000;color:#ffffff;text-decoration:none;font-weight:800;font-size:15px;padding:14px 22px;border-radius:9px;">${e.button}</a>
+<p style="margin:32px 0 0;font-size:12px;line-height:1.6;color:#545454;">${e.footer}</p>
 </td></tr></table>
-<p style="margin:16px 0 0;font-family:${font};font-size:11px;color:#52594f;">Sewa · Half Motion</p>
+<p style="margin:16px 0 0;font-family:${font};font-size:11px;color:#545454;">Sewa · Half Motion</p>
 </td></tr></table>
 </body></html>`;
   const text = `${opts.hello}\n\n${opts.title}\n\n${opts.body}\n\n${opts.buttonLabel}: ${opts.buttonUrl}\n\n${opts.footer}\n`;
