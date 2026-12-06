@@ -62,7 +62,7 @@ export default async function SubcategoriesPage({
                 <Link
                   key={s.id}
                   href={`/browse?category=${category.slug}&subcategory=${s.slug}`}
-                  className="group min-w-0 rounded-full text-left"
+                  className="group min-w-0 rounded-lg text-left"
                 >
                   {art ? (
                     <img

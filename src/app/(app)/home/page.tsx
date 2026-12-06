@@ -198,7 +198,7 @@ export default async function HomePage() {
               <Link
                 key={c.id}
                 href={`/browse?category=${c.slug}`}
-                className="group min-w-0 rounded-full text-center text-[11px] font-extrabold leading-[1.3]"
+                className="group min-w-0 rounded-lg text-center text-[11px] font-extrabold leading-[1.3]"
               >
                 {art ? (
                   <img

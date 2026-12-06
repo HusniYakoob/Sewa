@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { IconInput } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { AuthShell, AuthHeader, FieldLabel, FormError, Rich } from "@/app/(auth)/parts";
+import { HERO_WEEKEND } from "@/app/(auth)/heroes";
 import { useT } from "@/i18n/client";
 
 export default function SignupPage() {
@@ -15,8 +16,8 @@ export default function SignupPage() {
   const [agreed, setAgreed] = useState(false);
 
   return (
-    <AuthShell>
-      <AuthHeader backHref="/welcome" title={t.auth.signup.title} subtitle={t.auth.signup.intro} />
+    <AuthShell hero={HERO_WEEKEND} backHref="/welcome">
+      <AuthHeader title={t.auth.signup.title} subtitle={t.auth.signup.intro} />
 
       <form action={action} className="flex flex-col px-5 pt-5">
         <div className="flex flex-col gap-3">

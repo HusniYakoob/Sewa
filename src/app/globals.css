@@ -167,11 +167,11 @@
   --shadow-float: var(--shadow-float);
 
   /* App-like corners: pills for controls (rounded-full), soft cards. */
-  --radius-sm: 10px;
-  --radius-md: 12px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
-  --radius-2xl: 24px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
 
   --font-sans: var(--font-manrope), var(--font-sinhala), var(--font-tamil);
   --font-mono: var(--font-manrope);

@@ -153,7 +153,7 @@ export default async function ServiceDetailPage({
       {/* Provider */}
       <Link
         href={s.seller ? `/chats/start?seller=${s.seller.id}` : "#"}
-        className="mt-[15px] flex items-center gap-2.5 rounded-2xl border border-border bg-surface p-2.5 hover:bg-formula"
+        className="mt-[15px] flex items-center gap-2.5 rounded-xl border border-border bg-surface p-3 hover:bg-formula"
       >
         <Avatar
           avatarUrl={s.seller?.profile?.avatar_url}

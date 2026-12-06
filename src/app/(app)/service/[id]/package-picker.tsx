@@ -41,7 +41,7 @@ export function PackagePicker({
               aria-pressed={isActive}
               onClick={() => setSelected(p.id)}
               className={cn(
-                "grid min-h-[57px] w-full grid-cols-[1fr_auto_auto] items-center gap-[9px] rounded-full border px-2.5 py-2 text-left transition-colors",
+                "grid min-h-[57px] w-full grid-cols-[1fr_auto_auto] items-center gap-[9px] rounded-xl border px-3 py-2 text-left transition-colors",
                 isActive
                   ? "border-foreground bg-surface-muted"
                   : "border-border bg-background hover:bg-formula",
@@ -70,7 +70,7 @@ export function PackagePicker({
         <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{active.description}</p>
       ) : null}
 
-      <div className="mt-[15px] flex items-center justify-between gap-2 rounded-2xl bg-accent p-2.5 text-accent-foreground">
+      <div className="mt-[15px] flex items-center justify-between gap-2 rounded-xl bg-accent p-3 text-accent-foreground">
         <span className="min-w-0">
           <small className="block text-xs">
             {t.browse.packages.selected} · <span className="capitalize">{active?.name}</span>

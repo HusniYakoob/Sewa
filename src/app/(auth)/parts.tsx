@@ -1,17 +1,81 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import * as React from "react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/client";
+import { cn } from "@/lib/utils";
+
+/** A picture across the top of an auth screen (Crossed style). */
+export interface AuthHero {
+  src: string;
+  /** CSS object-position, to keep the people in view on narrow phones. */
+  position?: string;
+  /** Splash: the picture takes most of the screen. */
+  tall?: boolean;
+}
 
 /**
- * AuthShell (Design V2): the sign-in and onboarding screens sit outside the
- * signed-in layout. On a computer they show a bar with the logo; on a phone
- * there is no logo bar, like a native app.
+ * AuthShell: the sign-in and onboarding screens sit outside the signed-in
+ * layout. With a `hero`, a full-width picture fills the top and fades into
+ * the page, and the form rises over the fade; on a computer the picture
+ * takes the left half instead. Without one, a plain screen (with a logo bar
+ * on computers only; phones have no logo bar, like a native app).
  */
-export function AuthShell({ children }: { children: React.ReactNode }) {
+export function AuthShell({
+  children,
+  hero,
+  backHref,
+}: {
+  children: React.ReactNode;
+  hero?: AuthHero;
+  backHref?: string;
+}) {
+  const t = useT();
+  if (hero) {
+    return (
+      <main className="flex min-h-dvh flex-col bg-background md:flex-row">
+        <div
+          className={cn(
+            "relative w-full shrink-0 overflow-hidden bg-surface-muted md:sticky md:top-0 md:h-dvh md:max-h-none md:w-1/2",
+            hero.tall ? "h-[62dvh] min-h-[360px]" : "h-[40dvh] min-h-[250px] max-h-[400px]",
+          )}
+        >
+          <img
+            src={hero.src}
+            alt=""
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{ objectPosition: hero.position ?? "center" }}
+          />
+          {/* A soft shade under the status bar and the back button. */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/30 to-transparent" />
+          {/* The picture fades into the page, so the form reads as one piece. */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-linear-to-b from-transparent via-background/70 via-55% to-background md:hidden" />
+          {backHref ? (
+            <Link
+              href={backHref}
+              aria-label={t.common.back}
+              className="absolute left-4 top-[calc(env(safe-area-inset-top)+12px)] inline-flex h-11 w-11 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-background active:scale-95"
+            >
+              <Icon name="arrow_back" className="text-[20px]" />
+            </Link>
+          ) : null}
+        </div>
+        <div className="relative z-10 -mt-20 flex w-full flex-1 flex-col pb-8 md:mt-0 md:w-1/2 md:justify-center md:py-10">
+          <div className="mx-auto w-full max-w-md">
+            <Link href="/" className="mb-6 hidden min-h-11 items-center px-5 md:flex">
+              <Logo size={27} />
+            </Link>
+            {children}
+          </div>
+        </div>
+      </main>
+    );
+  }
   return (
     <main className="flex min-h-dvh flex-col bg-background">
       <div className="hidden border-b border-border bg-background sm:block">
