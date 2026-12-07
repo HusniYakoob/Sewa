@@ -60,10 +60,10 @@ export function RefundForm({ bookingId }: { bookingId: string }) {
       />
       {state.error ? <ErrorLine text={state.error} /> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" className="flex-1" disabled={pending}>
+        <Button type="submit" className="flex-1 rounded-xl" disabled={pending}>
           {pending ? w.submitting : w.submit}
         </Button>
-        <Button type="button" variant="outline" className="flex-1" onClick={() => setOpen(false)}>
+        <Button type="button" variant="outline" className="flex-1 rounded-xl" onClick={() => setOpen(false)}>
           {w.cancel}
         </Button>
       </div>

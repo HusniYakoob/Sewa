@@ -13,7 +13,7 @@ export function Input({ className, type = "text", ...props }: InputProps) {
     <input
       type={type}
       className={cn(
-        "min-h-12 w-full rounded-full border border-border bg-surface-muted px-5 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 aria-[invalid=true]:border-danger disabled:cursor-not-allowed disabled:opacity-60",
+        "min-h-12 w-full rounded-xl border border-border bg-surface-muted px-4 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 aria-[invalid=true]:border-danger disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}
       {...props}

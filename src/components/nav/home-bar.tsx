@@ -21,7 +21,7 @@ export async function HomeBar({
   const t = await getDictionary();
   return (
     <div className="mb-5 flex items-center justify-between gap-2 sm:hidden">
-      <Link href="/account" aria-label={t.nav.account} className="rounded-full active:scale-95">
+      <Link href="/account" aria-label={t.nav.account} className="rounded-full tap active:scale-95">
         <Avatar avatarUrl={avatarUrl} name={name} size="md" />
       </Link>
       <div className="flex items-center gap-2">
@@ -29,7 +29,7 @@ export async function HomeBar({
           <Link
             href="/saved"
             aria-label={t.browse.saved.title}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted hover:bg-hover active:scale-95"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted hover:bg-hover tap active:scale-95"
           >
             <Icon name="favorite" className="text-lg" />
           </Link>

@@ -31,7 +31,7 @@ export default async function CategoriesPage() {
       <div className="px-5 pb-6 pt-[18px]">
         <Link
           href="/browse"
-          className="mb-[18px] flex min-h-[49px] items-center gap-[9px] rounded-full border border-border bg-surface-muted pl-3 pr-1 hover:bg-hover"
+          className="mb-[18px] flex min-h-[49px] items-center gap-[9px] rounded-xl border border-border bg-surface-muted pl-3 pr-1 hover:bg-hover"
         >
           <Icon name="search" className="text-lg" />
           <span className="flex-1 text-sm text-muted-foreground">{tc.searchAll}</span>

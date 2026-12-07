@@ -73,7 +73,7 @@ export default function PhonePage() {
               type="button"
               onClick={() => press(k)}
               aria-label={k === "back" ? t.auth.phone.deleteDigit : undefined}
-              className="flex h-14 items-center justify-center rounded-full bg-surface-muted text-[22px] font-extrabold transition-colors hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[.97]"
+              className="flex h-14 items-center justify-center rounded-xl bg-surface-muted text-[22px] font-extrabold tap hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[.97]"
             >
               {k === "back" ? <Icon name="backspace" className="text-2xl" /> : k}
             </button>

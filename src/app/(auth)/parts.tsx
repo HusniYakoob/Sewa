@@ -17,6 +17,11 @@ export interface AuthHero {
   size?: "lg" | "md" | "sm";
 }
 
+/** Shows a picture that was already loaded (cached) before the page hydrated. */
+function markLoaded(img: HTMLImageElement | null) {
+  if (img?.complete && img.naturalWidth > 0) img.dataset.loaded = "1";
+}
+
 const HERO_HEIGHT = {
   lg: "h-[46dvh] min-h-[280px] max-h-[460px]",
   md: "h-[34dvh] min-h-[220px] max-h-[340px]",
@@ -54,21 +59,23 @@ export function AuthShell({
             alt=""
             fetchPriority="high"
             decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
+            ref={markLoaded}
+            onLoad={(e) => (e.currentTarget.dataset.loaded = "1")}
+            className="auth-img absolute inset-0 h-full w-full object-cover"
             style={{ objectPosition: hero.position ?? "center" }}
           />
           {backHref ? (
             <Link
               href={backHref}
               aria-label={t.common.back}
-              className="absolute left-4 top-[calc(env(safe-area-inset-top)+12px)] inline-flex h-11 w-11 items-center justify-center rounded-full bg-background text-foreground shadow-md transition-colors hover:bg-surface-muted active:scale-95"
+              className="absolute left-4 top-[calc(env(safe-area-inset-top)+12px)] inline-flex h-11 w-11 items-center justify-center rounded-full bg-background text-foreground shadow-md tap hover:bg-surface-muted active:scale-95"
             >
               <Icon name="arrow_back" className="text-[20px]" />
             </Link>
           ) : null}
         </div>
         <div className="relative z-10 -mt-7 flex w-full flex-1 flex-col rounded-t-[28px] bg-background pb-8 pt-3 md:mt-0 md:w-1/2 md:justify-center md:rounded-none md:py-10">
-          <div className="mx-auto w-full max-w-md">
+          <div className="page-in-self mx-auto w-full max-w-md">
             <Link href="/" className="mb-6 hidden min-h-11 items-center px-5 md:flex">
               <Logo size={27} />
             </Link>
@@ -116,7 +123,7 @@ export function AuthHeader({
         <Link
           href={backHref}
           aria-label={t.common.back}
-          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-hover active:scale-95"
+          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95"
         >
           <Icon name="arrow_back" className="text-[20px]" />
         </Link>
@@ -159,7 +166,7 @@ export function GoogleButton({ children }: { children: React.ReactNode }) {
   return (
     <button
       type="submit"
-      className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-border-strong bg-surface px-4 text-sm font-extrabold text-foreground transition-colors hover:bg-formula focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[.98]"
+      className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-border-strong bg-surface px-4 text-sm font-extrabold text-foreground tap hover:bg-formula focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[.98]"
     >
       <GoogleG />
       {children}

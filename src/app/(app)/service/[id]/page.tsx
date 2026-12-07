@@ -95,7 +95,7 @@ export default async function ServiceDetailPage({
     <div className="px-5 pb-6 pt-4">
       <div className="mb-2 flex items-center justify-between gap-2.5">
         <Link href="/browse" aria-label={t.browse.browse.title}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-hover active:scale-95">
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95">
           <Icon name="arrow_back" className="text-[20px]" />
         </Link>
       </div>

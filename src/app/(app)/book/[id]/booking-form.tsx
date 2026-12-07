@@ -148,7 +148,7 @@ export function BookingForm({
               type="button"
               onClick={() => setStep("schedule")}
               aria-label={t.common.back}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-hover active:scale-95"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95"
             >
               <Icon name="arrow_back" className="text-[20px]" />
             </button>
@@ -265,7 +265,7 @@ export function BookingForm({
           <Link
             href={`/service/${serviceId}`}
             aria-label={t.common.back}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-hover active:scale-95"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95"
           >
           <Icon name="arrow_back" className="text-[20px]" />
         </Link>

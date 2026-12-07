@@ -165,13 +165,13 @@ export default async function BookingsPage({
                     <div className="flex gap-2 pb-3">
                       <Link
                         href={`/bookings/${b.id}/reschedule`}
-                        className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "flex-1")}
+                        className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "flex-1 rounded-xl")}
                       >
                         {w.reschedule}
                       </Link>
                       <Link
                         href={`/booking/${b.id}`}
-                        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "flex-1 text-danger")}
+                        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "flex-1 rounded-xl text-danger")}
                       >
                         {w.cancel}
                       </Link>

@@ -7,3 +7,6 @@ export const HERO_PAINTING: AuthHero = { src: "/media/auth-painting.webp", posit
 export const HERO_COOLING: AuthHero = { src: "/media/auth-cooling.webp", position: "center 30%", size: "sm" };
 export const HERO_ELECTRICAL: AuthHero = { src: "/media/auth-electrical.webp", position: "55% 30%", size: "sm" };
 export const HERO_HOME: AuthHero = { src: "/media/guest.webp", position: "center 35%", size: "sm" };
+
+/** Every auth picture, loaded quietly in the background from Splash and Welcome. */
+export const ALL_HEROES = [HERO_WEEKEND, HERO_CLEANING, HERO_PAINTING, HERO_COOLING, HERO_ELECTRICAL, HERO_HOME];

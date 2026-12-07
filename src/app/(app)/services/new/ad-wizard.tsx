@@ -100,7 +100,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
         <Link
           href="/services"
           aria-label={t.seller.services.title}
-          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-hover active:scale-95"
+          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95"
         >
           <Icon name="arrow_back" className="text-[20px]" />
         </Link>
@@ -109,7 +109,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
           type="button"
           onClick={() => setStep((s) => s - 1)}
           aria-label={w.previousStep}
-          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-colors hover:bg-hover active:scale-95"
+          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95"
         >
           <Icon name="arrow_back" className="text-[20px]" />
         </button>

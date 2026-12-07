@@ -180,7 +180,7 @@ export default async function HomePage() {
 
       <Link
         href="/browse"
-        className="mt-3 flex min-h-[49px] items-center gap-[9px] rounded-full border border-border bg-surface-muted pl-3 pr-1 hover:bg-hover"
+        className="mt-3 flex min-h-[49px] items-center gap-[9px] rounded-xl border border-border bg-surface-muted pl-3 pr-1 hover:bg-hover"
       >
         <Icon name="search" className="text-lg" />
         <span className="flex-1 text-sm text-muted-foreground">{th.search}</span>
@@ -228,7 +228,7 @@ export default async function HomePage() {
             {th.campaignTitle}
           </h2>
           <p className="mb-[9px] text-[11px]">{th.campaignBody}</p>
-          <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-brand px-[11px] py-[5px] text-[12px] font-extrabold text-brand-foreground group-active:scale-[.97]">
+          <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-brand px-[11px] py-[5px] text-[12px] font-extrabold text-brand-foreground group-tap active:scale-[.97]">
             {cleaning ? th.exploreCleaning : th.exploreServices}
             <Icon name="arrow_forward" className="text-sm" />
           </span>

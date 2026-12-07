@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
 import { BottomNav } from "@/components/nav/bottom-nav";
 import { TopBar } from "@/components/nav/top-bar";
-import { PageTransition } from "@/components/nav/page-transition";
 import { Icon } from "@/components/ui/icon";
 import { maintenanceMessage } from "@/lib/server/settings";
 import { getDictionary } from "@/i18n/server";
@@ -39,7 +38,7 @@ export default async function AppLayout({
     <div className="flex min-h-dvh flex-col bg-background pt-[env(safe-area-inset-top)] sm:pt-0">
       <TopBar context={profile.active_context} />
       <div className="mx-auto w-full max-w-md flex-1 pb-[calc(76px+max(12px,env(safe-area-inset-bottom))+20px)] sm:max-w-xl">
-        <PageTransition>{children}</PageTransition>
+        {children}
       </div>
       <BottomNav context={profile.active_context} words={t.nav} />
     </div>

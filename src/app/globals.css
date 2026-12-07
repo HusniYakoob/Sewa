@@ -284,11 +284,44 @@ textarea::placeholder {
 }
 .splash-burst {
   transform: translate(-50%, -50%);
-  animation: sewa-burst 0.5s cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation: sewa-burst 0.8s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 .splash-logo {
-  animation: sewa-logo-in 0.35s 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: sewa-logo-in 0.55s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+/* Smooth press: anything that shrinks on tap eases in and out (colour too). */
+@utility tap {
+  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Page change: each new screen (and the real page replacing its loading
+   outline) eases in. CSS only, so it runs smoothly even while JS is busy. */
+@keyframes sewa-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-in > *,
+.page-in-self {
+  animation: sewa-page-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Auth pictures fade in once loaded instead of popping in. */
+.auth-img {
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+.auth-img[data-loaded] {
+  opacity: 1;
+}
+
 /* General-purpose entrance utilities — transform/opacity only, so they run
    on the compositor thread and stay smooth even under WebView JS load
    (Capacitor). Prefer these over ad-hoc animations for new UI. */
@@ -328,6 +361,8 @@ textarea::placeholder {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .page-in > *,
+  .page-in-self,
   .splash-burst,
   .splash-logo,
   .splash-word,
@@ -374,4 +409,8 @@ textarea::placeholder {
     "opsz" 24;
   line-height: 1;
   user-select: none;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
 }

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
  * and moss accent. Labels may wrap so long Sinhala and Tamil text never hides.
  */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-normal text-center rounded-full border text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[.98] disabled:pointer-events-none disabled:border-border disabled:bg-surface-muted disabled:text-muted-foreground disabled:opacity-80 [&_.material-symbols-rounded]:text-[1.1rem]",
+  "inline-flex items-center justify-center gap-2 whitespace-normal text-center border text-sm font-extrabold tap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[.98] disabled:pointer-events-none disabled:border-border disabled:bg-surface-muted disabled:text-muted-foreground disabled:opacity-80 [&_.material-symbols-rounded]:text-[1.1rem]",
   {
     variants: {
       variant: {
@@ -24,13 +24,16 @@ const buttonVariants = cva(
         lg: "min-h-14 px-6 py-2.5 text-base",
         icon: "h-11 w-11 p-0",
       },
+      // Full-width buttons are rounded rectangles; short ones are pills.
       block: {
-        true: "w-full",
+        true: "w-full rounded-xl",
+        false: "rounded-full",
       },
     },
     defaultVariants: {
       variant: "primary",
       size: "md",
+      block: false,
     },
   },
 );

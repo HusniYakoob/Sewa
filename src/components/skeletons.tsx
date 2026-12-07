@@ -47,7 +47,7 @@ export function GridPageSkeleton({ hero = false, back = false }: { hero?: boolea
       {back ? <Bone className="mb-3 h-11 w-11 rounded-full" /> : null}
       <Bone className="h-3 w-24" />
       <Bone className="mt-2 h-8 w-3/4" />
-      <Bone className="mt-4 h-12 w-full rounded-full" />
+      <Bone className="mt-4 h-12 w-full rounded-xl" />
       {hero ? (
         <>
           <div className="mt-4 grid grid-cols-4 gap-2">
@@ -90,7 +90,7 @@ export function DetailPageSkeleton({ cover = false }: { cover?: boolean }) {
           </div>
         ))}
       </div>
-      <Bone className="mt-5 h-12 w-full rounded-full" />
+      <Bone className="mt-5 h-12 w-full rounded-xl" />
     </Frame>
   );
 }

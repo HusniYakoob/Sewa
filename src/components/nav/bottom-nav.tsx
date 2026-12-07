@@ -49,7 +49,7 @@ export function BottomNav({ context, words }: { context: "buyer" | "seller"; wor
               >
                 <span
                   className={cn(
-                    "flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-150 group-active:scale-90",
+                    "flex h-11 w-11 items-center justify-center rounded-full tap duration-150 group-active:scale-90",
                     active ? "bg-brand text-brand-foreground" : "text-muted-foreground group-hover:bg-surface-muted",
                   )}
                 >

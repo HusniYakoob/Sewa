@@ -52,10 +52,10 @@ export function CancelForm({
       />
       {state.error ? <ErrorLine text={state.error} /> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" variant="destructive" className="flex-1" disabled={pending}>
+        <Button type="submit" variant="destructive" className="flex-1 rounded-xl" disabled={pending}>
           {pending ? w.cancelling : w.confirm}
         </Button>
-        <Button type="button" variant="outline" className="flex-1" onClick={() => setOpen(false)}>
+        <Button type="button" variant="outline" className="flex-1 rounded-xl" onClick={() => setOpen(false)}>
           {w.keep}
         </Button>
       </div>

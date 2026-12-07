@@ -79,7 +79,7 @@ export function PackagePicker({
         </span>
         <Link
           href={`/book/${serviceId}?package=${active?.id}`}
-          className="inline-flex min-h-12 flex-none items-center justify-center gap-2 rounded-full bg-accent-foreground px-[17px] text-sm font-extrabold text-accent transition active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-accent"
+          className="inline-flex min-h-12 flex-none items-center justify-center gap-2 rounded-full bg-accent-foreground px-[17px] text-sm font-extrabold text-accent tap active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-accent"
         >
           <Icon name="arrow_forward" className="text-lg" />
           {t.browse.packages.continue}
