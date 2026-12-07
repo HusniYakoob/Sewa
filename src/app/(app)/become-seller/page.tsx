@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { AppHeader } from "@/components/nav/app-header";
 import { CAMPAIGN_ART } from "@/lib/category-art";
 import { getDictionary } from "@/i18n/server";
+import { becomeSeller } from "./actions";
 
 export default async function BecomeSellerPage() {
   const t = await getDictionary();
@@ -59,15 +60,16 @@ export default async function BecomeSellerPage() {
           ))}
         </div>
 
-        <Link href="/plans" className={buttonVariants({ block: true, className: "mt-6" })}>
+        <form action={becomeSeller} className="mt-6">
+          <Button type="submit" block>
+            <Icon name="storefront" />
+            {words.startSelling}
+          </Button>
+        </form>
+        <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">{words.startNote}</p>
+        <Link href="/plans" className={buttonVariants({ variant: "secondary", block: true, className: "mt-4" })}>
           {words.seePlans}
         </Link>
-        <p className="mt-4 text-center text-muted-foreground">
-          {words.alreadyPro}{" "}
-          <Link href="/account" className="font-extrabold text-foreground underline underline-offset-2">
-            {t.auth.shared.signIn}
-          </Link>
-        </p>
       </div>
     </div>
   );

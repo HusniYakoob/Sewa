@@ -4,6 +4,9 @@
  * Together the two sets replace the 5 MB Material Symbols font.
  */
 export const EXTRA_ICONS: Record<string, string> = {
+  // Classic telephone receiver, for calls and phone sign-in.
+  handset:
+    '<path d="M21.5 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.6 4.2 2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L7.6 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
   backspace: '<path d="M21 5H8l-5 7 5 7h13z"/><path d="m11 9 6 6m0-6-6 6"/>',
   badge: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16a3 3 0 0 1 5 0M14 10h4M14 13h3"/>',
   cancel: '<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6m0-6 6 6"/>',

@@ -110,7 +110,7 @@ const en = {
     notNow: "Not Now",
   },
   becomeSeller: {
-    badge: "Sewa Pro",
+    badge: "Sell on Sewa",
     title: "Earn on Your Own Schedule",
     intro: "Join NIC-verified pros across Colombo who earn real money for real work.",
     avgLabel: "You Keep",
@@ -122,7 +122,9 @@ const en = {
     paidBody: "Payment is held safely and then paid straight into your wallet.",
     growTitle: "Grow with Pro Tools",
     growBody: "Upgrade at any time for more listings, better placement and lower fees.",
-    seePlans: "See Plans",
+    seePlans: "Compare Plans",
+    startSelling: "Start Selling",
+    startNote: "You start on the free Starter plan. Add your details next, and upgrade at any time.",
     alreadyPro: "Already a Pro?",
   },
   passwordInput: {
@@ -257,7 +259,7 @@ const si: typeof en = {
     notNow: "දැන් නොවේ",
   },
   becomeSeller: {
-    badge: "Sewa Pro",
+    badge: "Sewa හි විකුණන්න",
     title: "ඔබේම කාලසටහනට මුදල් උපයන්න",
     intro: "සැබෑ වැඩට සැබෑ මුදල් උපයන, කොළඹ පුරා NIC තහවුරු කළ වෘත්තිකයන් හා එක්වන්න.",
     avgLabel: "ඔබට ලැබෙන්නේ",
@@ -269,7 +271,9 @@ const si: typeof en = {
     paidBody: "ගෙවීම ආරක්ෂිතව තබාගෙන, පසුව කෙලින්ම ඔබේ පසුම්බියට බැර කෙරේ.",
     growTitle: "Pro මෙවලම් සමඟ වර්ධනය වන්න",
     growBody: "වැඩි දැන්වීම්, වඩා හොඳ ස්ථානගත කිරීම් සහ අඩු ගාස්තු සඳහා ඕනෑම වේලාවක උසස් කරන්න.",
-    seePlans: "සැලසුම් බලන්න",
+    seePlans: "සැලසුම් සසඳන්න",
+    startSelling: "විකිණීම අරඹන්න",
+    startNote: "ඔබ නොමිලේ ලැබෙන Starter සැලැස්මෙන් ආරම්භ කරයි. ඊළඟට ඔබේ විස්තර එක් කරන්න. ඕනෑම වේලාවක උසස් කළ හැක.",
     alreadyPro: "දැනටමත් Pro ද?",
   },
   passwordInput: {
@@ -404,7 +408,7 @@ const ta: typeof en = {
     notNow: "இப்போது வேண்டாம்",
   },
   becomeSeller: {
-    badge: "Sewa Pro",
+    badge: "Sewa இல் விற்பனை செய்யுங்கள்",
     title: "உங்கள் சொந்த நேரத்தில் சம்பாதியுங்கள்",
     intro:
       "உண்மையான வேலைக்கு உண்மையான பணம் சம்பாதிக்கும், கொழும்பு முழுவதும் உள்ள NIC சரிபார்க்கப்பட்ட நிபுணர்களுடன் இணையுங்கள்.",
@@ -418,7 +422,9 @@ const ta: typeof en = {
     paidBody: "கட்டணம் பாதுகாப்பாக வைக்கப்பட்டு, பின்னர் நேரடியாக உங்கள் பணப்பைக்குச் செலுத்தப்படும்.",
     growTitle: "Pro கருவிகளுடன் வளருங்கள்",
     growBody: "அதிக விளம்பரங்கள், சிறந்த இடம் மற்றும் குறைந்த கட்டணங்களுக்கு எப்போது வேண்டுமானாலும் மேம்படுத்துங்கள்.",
-    seePlans: "திட்டங்களைப் பார்",
+    seePlans: "திட்டங்களை ஒப்பிடுங்கள்",
+    startSelling: "விற்பனையைத் தொடங்குங்கள்",
+    startNote: "இலவச Starter திட்டத்துடன் தொடங்குவீர்கள். அடுத்து உங்கள் விவரங்களைச் சேர்க்கவும்; எப்போது வேண்டுமானாலும் மேம்படுத்தலாம்.",
     alreadyPro: "ஏற்கனவே Pro-வா?",
   },
   passwordInput: {

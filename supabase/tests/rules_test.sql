@@ -95,3 +95,14 @@ update notifications set read_at = now() where user_id = auth.uid();
 update notifications set kind = 'x';
 select count(*) filter (where read_at is not null) as read_rows from notifications;
 reset role;
+
+-- 0015: buyer A becomes a seller from their own session and asks for Pro
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+\echo '--- T50 self-made seller row asking for Pro (expect plan starter, commission = starter rate)'
+insert into seller_profiles (user_id, plan_id, commission_rate)
+  select auth.uid(), id, 0 from plans where key <> 'starter' order by price_lkr desc limit 1;
+reset role;
+select p.key as plan, s.commission_rate, (select commission_rate from plans where key = 'starter') as starter_rate
+  from seller_profiles s join plans p on p.id = s.plan_id
+  where s.user_id = '00000000-0000-0000-0000-00000000000a';
