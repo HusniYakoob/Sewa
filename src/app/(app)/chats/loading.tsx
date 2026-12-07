@@ -1,5 +1,30 @@
-import { ListPageSkeleton } from "@/components/skeletons";
+import { getDictionary } from "@/i18n/server";
 
-export default function Loading() {
-  return <ListPageSkeleton back={false} />;
+/** Chats list while it loads: title, search, safety note, then rows with square avatars. */
+function Bone({ className }: { className: string }) {
+  return <span aria-hidden className={`skeleton block rounded-lg ${className}`} />;
+}
+
+export default async function Loading() {
+  const t = await getDictionary();
+  return (
+    <div role="status" aria-live="polite" className="px-5 pb-6 pt-4">
+      <span className="sr-only">{t.account.chats.loading}</span>
+      <Bone className="h-8 w-1/3" />
+      <Bone className="mt-5 h-[49px] w-full rounded-xl" />
+      <Bone className="mt-3 h-14 w-full rounded-xl" />
+      <div className="mt-1 flex flex-col">
+        {Array.from({ length: 5 }, (_, i) => (
+          <div key={i} className="flex items-center gap-3.5 border-b border-border py-3">
+            <Bone className="h-[52px] w-[52px] flex-none rounded-xl" />
+            <div className="flex-1">
+              <Bone className="h-4 w-2/5" />
+              <Bone className="mt-2 h-3 w-3/5" />
+            </div>
+            <Bone className="h-3 w-8 flex-none" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }

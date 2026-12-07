@@ -341,3 +341,128 @@ export function SlotChips({
 /** Field shell matching Input: quiet fill, 8px corners. For textareas and selects. */
 export const fieldClass =
   "w-full rounded-lg border border-border bg-surface-muted px-3 py-2.5 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
+
+/**
+ * Ticket card (booking confirmed and receipt): a flat card whose top is an ink
+ * header block, cut across by TicketCut. Children are the ink header first,
+ * then the white body parts.
+ */
+export function TicketCard({
+  id,
+  className,
+  children,
+}: {
+  id?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className={cn("relative rounded-xl border border-border bg-surface", className)}>
+      {children}
+    </section>
+  );
+}
+
+/** The ink top of a ticket: kicker, reference, status, service tile and title. */
+export function TicketHead({
+  kicker,
+  reference,
+  badge,
+  art,
+  title,
+  sub,
+}: {
+  kicker: React.ReactNode;
+  reference: string;
+  badge: React.ReactNode;
+  art: string | null;
+  title: React.ReactNode;
+  sub?: React.ReactNode;
+}) {
+  return (
+    <div className="relative -mx-px -mt-px overflow-hidden rounded-t-xl bg-brand p-4 text-brand-foreground">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-brand-foreground/10"
+      />
+      <div className="relative flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[11px] font-extrabold uppercase tracking-[.06em] text-brand-foreground/70">{kicker}</p>
+          <p className="mt-0.5 text-[17px] font-extrabold tabular-nums">#{reference}</p>
+        </div>
+        <div className="flex-none">{badge}</div>
+      </div>
+      <div className="relative mt-4 flex items-center gap-3">
+        <ServiceTile art={art} />
+        <div className="min-w-0 [overflow-wrap:anywhere]">
+          <h2 className="text-[17px] leading-snug tracking-tight">{title}</h2>
+          {sub ? <div className="mt-0.5 text-xs text-brand-foreground/75">{sub}</div> : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Service illustration (or a plain tile with an icon when there is none). */
+export function ServiceTile({ art, className }: { art: string | null; className?: string }) {
+  return art ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={art}
+      alt=""
+      className={cn("h-14 w-14 flex-none rounded-lg bg-surface-muted object-cover", className)}
+    />
+  ) : (
+    <span
+      className={cn(
+        "flex h-14 w-14 flex-none items-center justify-center rounded-lg bg-surface-muted text-foreground",
+        className,
+      )}
+    >
+      <Icon name="home_repair_service" className="text-[22px]" />
+    </span>
+  );
+}
+
+/** Small uppercase label over a bold value, for the Date / Time / Paid columns. */
+export function TicketField({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 text-sm font-extrabold tabular-nums [overflow-wrap:anywhere]">{value}</dd>
+    </div>
+  );
+}
+
+/** Dashed tear line with a round notch cut out of each side of the card. */
+export function TicketCut() {
+  return (
+    <div aria-hidden="true" className="relative h-5">
+      <span className="absolute left-[-1px] top-0 h-5 w-2.5 rounded-r-full border border-l-0 border-border bg-background" />
+      <span className="absolute right-[-1px] top-0 h-5 w-2.5 rounded-l-full border border-r-0 border-border bg-background" />
+      <span className="absolute inset-x-4 top-1/2 border-t border-dashed border-border-strong" />
+    </div>
+  );
+}
+
+/** A PIN drawn as large digit tiles; screen readers hear the digits spaced. */
+export function PinTiles({ pin, className }: { pin: string; className?: string }) {
+  const digits = pin.split("");
+  return (
+    <div
+      className={cn("grid gap-2", className)}
+      style={{ gridTemplateColumns: `repeat(${Math.max(digits.length, 1)}, minmax(0, 1fr))` }}
+    >
+      <span className="sr-only">{digits.join(" ")}</span>
+      {digits.map((d, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="grid min-h-[60px] place-items-center rounded-lg bg-surface-muted text-[28px] font-extrabold tabular-nums"
+        >
+          {d}
+        </span>
+      ))}
+    </div>
+  );
+}

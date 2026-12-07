@@ -4,14 +4,16 @@ import { getCurrentProfile, getCurrentSellerProfile } from "@/lib/auth";
 import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/nav/app-header";
 import { Badge } from "@/components/ui/badge";
-import { RowIcon } from "@/app/(app)/booking/[id]/booking-ui";
+import { ServiceTile } from "@/app/(app)/booking/[id]/booking-ui";
+import { WithdrawButton } from "@/app/(app)/booking/[id]/requested/withdraw-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonVariants } from "@/components/ui/button";
+import { categoryArt } from "@/lib/category-art";
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { dateTag } from "@/i18n/format";
+import { dateTag, fill } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 type BookingRow = {
@@ -21,7 +23,7 @@ type BookingRow = {
   total_charged: number;
   paid_at: string | null;
   seller_id: string;
-  service: { title: string } | null;
+  service: { title: string; category: { name: string; slug: string } | null } | null;
   seller: { profile: { full_name: string } | null } | null;
   buyer: { full_name: string } | null;
 };
@@ -45,7 +47,7 @@ export default async function BookingsPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, scheduled_at, total_charged, paid_at, seller_id, service:services(title), seller:seller_profiles(profile:profiles(full_name)), buyer:profiles(full_name)",
+      "id, status, scheduled_at, total_charged, paid_at, seller_id, service:services(title, category:categories(name, slug)), seller:seller_profiles(profile:profiles(full_name)), buyer:profiles(full_name)",
     )
     .order("scheduled_at", { ascending: false });
 
@@ -64,31 +66,32 @@ export default async function BookingsPage({
     .filter((b) => b.status === "completed")
     .reduce((sum, b) => sum + Number(b.total_charged), 0);
 
+  const tabs = [
+    { href: "/bookings", label: w.upcoming, on: !isCompleted },
+    { href: "/bookings?tab=completed", label: w.completed, on: isCompleted },
+  ];
+
   return (
     <div className="pb-24">
       <AppHeader title={isSeller ? t.nav.jobs : t.nav.bookings} />
 
-      <nav className="mt-4 flex gap-[7px] px-5">
-        <Link
-          href="/bookings"
-          aria-current={!isCompleted ? "page" : undefined}
-          className={cn(
-            "inline-flex min-h-[41px] items-center rounded-full px-[13px] py-[7px] text-xs font-extrabold transition-colors",
-            !isCompleted ? "bg-brand text-brand-foreground" : "bg-surface-muted text-foreground hover:bg-hover",
-          )}
-        >
-          {w.upcoming}
-        </Link>
-        <Link
-          href="/bookings?tab=completed"
-          aria-current={isCompleted ? "page" : undefined}
-          className={cn(
-            "inline-flex min-h-[41px] items-center rounded-full px-[13px] py-[7px] text-xs font-extrabold transition-colors",
-            isCompleted ? "bg-brand text-brand-foreground" : "bg-surface-muted text-foreground hover:bg-hover",
-          )}
-        >
-          {w.completed}
-        </Link>
+      {/* Segmented control: two links, the current one raised on a white tile. */}
+      <nav aria-label={w.tabsLabel} className="mx-5 mt-4 grid grid-cols-2 gap-1 rounded-xl bg-surface-muted p-1">
+        {tabs.map((tb) => (
+          <Link
+            key={tb.href}
+            href={tb.href}
+            aria-current={tb.on ? "page" : undefined}
+            className={cn(
+              "flex min-h-11 items-center justify-center rounded-lg px-3 text-center text-[13px] font-extrabold tap active:scale-[.98]",
+              tb.on
+                ? "border border-border bg-surface text-foreground shadow-sm"
+                : "text-muted-foreground hover:bg-hover hover:text-foreground",
+            )}
+          >
+            {tb.label}
+          </Link>
+        ))}
       </nav>
 
       <div className="px-5 pt-3">
@@ -113,68 +116,137 @@ export default async function BookingsPage({
             }
           />
         ) : (
-          <ul className="border-t border-border">
+          <ul className="flex flex-col gap-[11px]">
             {bookings.map((b) => {
               const info = statusInfo(b.status, Boolean(b.paid_at), t);
               const showPay = !isCompleted && !isSeller && b.status === "pending" && !b.paid_at;
               const showChange = !isCompleted && !isSeller && b.status === "accepted";
+              const awaiting = !isCompleted && !isSeller && b.status === "pending" && Boolean(b.paid_at);
+              const live = b.status === "in_progress";
+              const other = isSeller ? b.buyer?.full_name : b.seller?.profile?.full_name;
+              const sellerFirst = b.seller?.profile?.full_name?.split(" ")[0] ?? t.booking.requested.yourPro;
+              const when = new Date(b.scheduled_at).toLocaleString(tag, {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+                hour: "numeric",
+                minute: "2-digit",
+              });
+              const [fundsBefore, fundsAfter] = t.booking.detail.fundsRelease.split("{pin}");
               return (
-                <li key={b.id} className="border-b border-border">
+                <li
+                  key={b.id}
+                  className={cn(
+                    "rounded-xl border p-3.5",
+                    live ? "border-brand bg-brand text-brand-foreground" : "border-border bg-surface",
+                  )}
+                >
                   <Link
                     href={isCompleted ? `/bookings/${b.id}/receipt` : `/booking/${b.id}`}
-                    className="flex min-h-[55px] items-center gap-[11px] py-[11px] hover:bg-formula"
+                    className="-m-1.5 block rounded-lg p-1.5 tap active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <RowIcon icon={info.icon} />
-                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                      <span className="block font-extrabold leading-snug">
-                        {b.service?.title ?? t.booking.form.service}
-                      </span>
-                      <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
-                        {isSeller ? b.buyer?.full_name : b.seller?.profile?.full_name} ·{" "}
-                        {new Date(b.scheduled_at).toLocaleString(tag, {
-                          weekday: "short",
-                          day: "numeric",
-                          month: "short",
-                          hour: "numeric",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <Badge variant={info.variant}>{info.label}</Badge>
-                        <span className="text-[11px] text-muted-foreground tabular-nums">
-                          #SW-{b.id.slice(0, 5).toUpperCase()}
-                        </span>
+                    <span className="flex items-center justify-between gap-2">
+                      <Badge variant={info.variant}>
+                        <Icon name={info.icon} />
+                        {info.label}
+                      </Badge>
+                      <span
+                        className={cn(
+                          "text-[11px] font-semibold tabular-nums",
+                          live ? "text-brand-foreground/70" : "text-muted-foreground",
+                        )}
+                      >
+                        #SW-{b.id.slice(0, 5).toUpperCase()}
                       </span>
                     </span>
-                    {isCompleted ? (
-                      <span className="flex-none text-xs font-extrabold tabular-nums">
-                        {formatLKR(b.total_charged)}
+                    <span className="mt-3 flex items-center gap-[11px]">
+                      <ServiceTile
+                        art={categoryArt(b.service?.category?.slug, b.service?.category?.name, b.service?.title)}
+                        className="h-12 w-12"
+                      />
+                      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                        <span className="block text-base font-extrabold leading-snug tracking-tight">
+                          {b.service?.title ?? t.booking.form.service}
+                        </span>
+                        <span
+                          className={cn(
+                            "mt-0.5 block text-xs leading-snug",
+                            live ? "text-brand-foreground/75" : "text-muted-foreground",
+                          )}
+                        >
+                          {other ? `${other} · ` : ""}
+                          {when}
+                        </span>
                       </span>
-                    ) : (
-                      <Icon name="chevron_right" className="flex-none text-[15px]" />
-                    )}
+                      {isCompleted ? (
+                        <span className="flex-none text-sm font-extrabold tabular-nums">
+                          {formatLKR(b.total_charged)}
+                        </span>
+                      ) : null}
+                      <Icon
+                        name="chevron_right"
+                        className={cn(
+                          "flex-none text-[15px]",
+                          live ? "text-brand-foreground/70" : "text-muted-foreground",
+                        )}
+                      />
+                    </span>
                   </Link>
+
+                  {live && !isSeller ? (
+                    <p className="mt-3 flex items-start gap-2 rounded-lg bg-brand-foreground/10 p-2.5 text-xs leading-relaxed text-brand-foreground/85">
+                      <Icon name="lock" className="mt-px flex-none text-sm" />
+                      <span>
+                        {fundsBefore}
+                        <b className="text-brand-foreground">{t.booking.detail.endPinWord}</b>
+                        {fundsAfter}
+                      </span>
+                    </p>
+                  ) : null}
+
+                  {awaiting ? (
+                    <p className="mt-3 flex items-start gap-2 rounded-lg bg-surface-muted p-2.5 text-xs leading-relaxed text-muted-foreground">
+                      <Icon name="info" className="mt-px flex-none text-sm" />
+                      <span>{fill(w.awaitingNote, { name: sellerFirst })}</span>
+                    </p>
+                  ) : null}
+
                   {showPay ? (
-                    <div className="pb-3">
+                    <div className="mt-3">
                       <Link href={`/pay/${b.id}`} className={buttonVariants({ size: "sm", block: true })}>
                         <Icon name="lock" /> {w.payNow}
                       </Link>
                     </div>
                   ) : null}
                   {showChange ? (
-                    <div className="flex gap-2 pb-3">
+                    <div className="mt-3 flex gap-2">
                       <Link
                         href={`/bookings/${b.id}/reschedule`}
-                        className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "flex-1 rounded-xl")}
+                        className={cn(buttonVariants({ variant: "outline", size: "sm", block: true }), "flex-1")}
                       >
                         {w.reschedule}
                       </Link>
                       <Link
                         href={`/booking/${b.id}`}
-                        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "flex-1 rounded-xl text-danger")}
+                        className={cn(
+                          buttonVariants({ variant: "outline", size: "sm", block: true }),
+                          "flex-1 text-danger",
+                        )}
                       >
                         {w.cancel}
                       </Link>
+                    </div>
+                  ) : null}
+                  {awaiting ? (
+                    <div className="mt-3 flex items-start gap-2">
+                      <Link
+                        href={`/chats/start?seller=${b.seller_id}`}
+                        className={cn(buttonVariants({ variant: "outline", size: "sm", block: true }), "flex-1")}
+                      >
+                        <Icon name="chat_bubble" />
+                        {w.message}
+                      </Link>
+                      <WithdrawButton bookingId={b.id} compact />
                     </div>
                   ) : null}
                 </li>

@@ -106,3 +106,33 @@ reset role;
 select p.key as plan, s.commission_rate, (select commission_rate from plans where key = 'starter') as starter_rate
   from seller_profiles s join plans p on p.id = s.plan_id
   where s.user_id = '00000000-0000-0000-0000-00000000000a';
+
+-- 0016: service portfolio photos (service e1 belongs to seller B and is active)
+\echo '--- T51 browser cannot add a photo (expect permission denied)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+insert into service_photos (service_id, path) values ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000e1/x.jpg');
+reset role;
+\echo '--- T52 path must sit in the ad folder (expect check violation)'
+insert into service_photos (service_id, path) values ('00000000-0000-0000-0000-0000000000e1', 'other/x.jpg');
+\echo '--- T53 at most six photos (expect 6 rows, then an error on the seventh)'
+insert into service_photos (service_id, path, sort_order)
+  select '00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000e1/p' || g || '.jpg', g from generate_series(1, 6) g;
+select count(*) as photos from service_photos;
+insert into service_photos (service_id, path) values ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000e1/p7.jpg');
+-- earlier strike tests leave seller B suspended, which hides their ads
+update seller_profiles set suspended = false, strikes = 0;
+\echo '--- T54 a buyer sees photos of an active ad (expect 6), not of a draft ad (expect 0)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select count(*) as visible_active from service_photos;
+reset role;
+update services set status = 'draft' where id = '00000000-0000-0000-0000-0000000000e1';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select count(*) as visible_draft from service_photos;
+\echo '--- T55 the owner still sees photos of their draft ad (expect 6)'
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+select count(*) as owner_visible from service_photos;
+reset role;
+update services set status = 'active' where id = '00000000-0000-0000-0000-0000000000e1';

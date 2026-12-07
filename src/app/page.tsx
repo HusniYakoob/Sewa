@@ -1,11 +1,9 @@
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
-import { Splash } from "./splash";
 
+/** The launch splash (root layout) plays over whichever page opens next. */
 export default async function Home() {
-  // Logged-in users skip the splash.
   const profile = await getCurrentProfile();
   if (profile) redirect(profile.role === "admin" ? "/admin" : "/home");
-
-  return <Splash />;
+  redirect("/welcome");
 }

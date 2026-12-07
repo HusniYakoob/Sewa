@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ServiceCard } from "@/components/service-card";
 import { HomeBar } from "@/components/nav/home-bar";
 import { categoryArt, CAMPAIGN_ART } from "@/lib/category-art";
+import { coverPhotos } from "@/lib/server/service-covers";
 import { sponsoredServiceIds } from "@/lib/server/sponsored";
 import { getSellerBalance } from "@/lib/wallet";
 import { formatLKR } from "@/lib/pricing";
@@ -147,6 +148,7 @@ export default async function HomePage() {
       gigs = [row, ...ranked.filter((g) => g.id !== row.id)].slice(0, 4);
     }
   }
+  const covers = await coverPhotos(supabase, gigs.map((g) => g.id));
 
   const { data: savedRows } = profile
     ? await supabase.from("saved_services").select("service_id").eq("buyer_id", profile.id)
@@ -283,7 +285,7 @@ export default async function HomePage() {
                 verified={Boolean(g.seller?.nic_verified)}
                 sponsored={g.id === sponsoredId}
                 pro={Boolean(g.seller?.plan?.key && g.seller.plan.key !== "starter")}
-                art={categoryArt(g.category?.slug, g.category?.name, g.title)}
+                art={covers.get(g.id) ?? categoryArt(g.category?.slug, g.category?.name, g.title)}
                 saved={savedIds.has(g.id)}
                 labels={cardLabels}
               />

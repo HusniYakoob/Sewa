@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { AppHeader } from "@/components/nav/app-header";
 import { ServiceCard } from "@/components/service-card";
 import { categoryArt } from "@/lib/category-art";
+import { coverPhotos } from "@/lib/server/service-covers";
 import { sponsoredServiceIds } from "@/lib/server/sponsored";
 import { getDictionary } from "@/i18n/server";
 import { fill } from "@/i18n/format";
@@ -80,6 +81,7 @@ export default async function BrowsePage({
   const sponsored = ranked.filter((s) => boosted.has(s.id)).slice(0, 2);
   const sponsoredIds = new Set(sponsored.map((s) => s.id));
   const services = [...sponsored, ...ranked.filter((s) => !sponsoredIds.has(s.id))];
+  const covers = await coverPhotos(supabase, services.map((s) => s.id));
 
   const profile = await getCurrentProfile();
   const { data: savedRows } = profile
@@ -151,7 +153,7 @@ export default async function BrowsePage({
                 verified={Boolean(s.seller?.nic_verified)}
                 sponsored={sponsoredIds.has(s.id)}
                 pro={Boolean(s.seller?.plan?.key && s.seller.plan.key !== "starter")}
-                art={categoryArt(s.category?.slug, s.category?.name, s.title)}
+                art={covers.get(s.id) ?? categoryArt(s.category?.slug, s.category?.name, s.title)}
                 saved={savedIds.has(s.id)}
                 labels={cardLabels}
               />

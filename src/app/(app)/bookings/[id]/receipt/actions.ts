@@ -1,0 +1,96 @@
+"use server";
+
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { allow, tooMany } from "@/lib/server/rate-limit";
+import { sendEmail, emailLayout } from "@/lib/server/email";
+import { formatLKR } from "@/lib/pricing";
+import { getDictionary, getLocale } from "@/i18n/server";
+import { dateTag, fill } from "@/i18n/format";
+
+export interface ReceiptEmailState {
+  ok?: boolean;
+  error?: string;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SITE = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://sewa-two.vercel.app").replace(/\/$/, "");
+
+/**
+ * Email the receipt of a paid booking to the buyer's own account address.
+ * Only the buyer may ask, only for a paid booking, a few times an hour. The
+ * address is read on the server and never sent to the browser.
+ */
+export async function emailReceipt(bookingId: string): Promise<ReceiptEmailState> {
+  const t = await getDictionary();
+  const w = t.booking.receipt;
+  if (typeof bookingId !== "string" || !UUID.test(bookingId)) return { error: t.booking.errors.notFound };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: t.common.signedOut };
+
+  if (!(await allow(`receipt-email:${user.id}`, 5, 3600))) return { error: await tooMany() };
+
+  // Read through the caller's own session first, so row-level security decides access.
+  const { data } = await supabase
+    .from("bookings")
+    .select(
+      "id, buyer_id, paid_at, scheduled_at, completed_at, service_amount, buyer_fee, total_charged, service:services(title), seller:seller_profiles(profile:profiles(full_name))",
+    )
+    .eq("id", bookingId)
+    .maybeSingle();
+  const b = data as unknown as {
+    id: string;
+    buyer_id: string;
+    paid_at: string | null;
+    scheduled_at: string;
+    completed_at: string | null;
+    service_amount: number;
+    buyer_fee: number;
+    total_charged: number;
+    service: { title: string } | null;
+    seller: { profile: { full_name: string } | null } | null;
+  } | null;
+  if (!b) return { error: t.booking.errors.notFound };
+  if (b.buyer_id !== user.id) return { error: t.booking.errors.notYours };
+  if (!b.paid_at) return { error: w.emailFailed };
+
+  try {
+    const admin = createAdminClient();
+    const { data: person } = await admin
+      .from("profiles")
+      .select("full_name, email")
+      .eq("id", user.id)
+      .maybeSingle();
+    const to = (person as { full_name: string | null; email: string | null } | null)?.email ?? user.email ?? null;
+    if (!to) return { error: w.noEmail };
+    if (!process.env.RESEND_API_KEY) return { error: w.emailFailed };
+
+    const tag = dateTag(await getLocale());
+    const ref = `SW-${b.id.slice(0, 5).toUpperCase()}`;
+    const service = b.service?.title ?? t.booking.form.service;
+    const { html, text } = emailLayout({
+      lang: await getLocale(),
+      hello: fill(t.notify.ui.hello, { name: person?.full_name ?? "" }).replace(" ,", ","),
+      title: fill(w.emailTitle, { service }),
+      body: fill(w.emailBody, {
+        ref,
+        name: b.seller?.profile?.full_name ?? "",
+        date: new Date(b.completed_at ?? b.scheduled_at).toLocaleDateString(tag, { dateStyle: "medium" }),
+        amount: formatLKR(b.service_amount),
+        fee: formatLKR(b.buyer_fee),
+        total: formatLKR(b.total_charged),
+      }),
+      buttonLabel: w.emailButton,
+      buttonUrl: `${SITE()}/bookings/${b.id}/receipt`,
+      footer: w.emailFooter,
+    });
+    const res = await sendEmail({ to, subject: fill(w.emailSubject, { ref }), html, text });
+    return res.ok ? { ok: true } : { error: w.emailFailed };
+  } catch {
+    return { error: w.emailFailed };
+  }
+}

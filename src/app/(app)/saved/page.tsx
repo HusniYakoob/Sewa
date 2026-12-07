@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { AppHeader } from "@/components/nav/app-header";
 import { ServiceCard } from "@/components/service-card";
 import { categoryArt } from "@/lib/category-art";
+import { coverPhotos } from "@/lib/server/service-covers";
 import { getDictionary } from "@/i18n/server";
 
 export default async function SavedPage() {
@@ -42,6 +43,7 @@ export default async function SavedPage() {
     } | null;
   }[];
   const services = saved.flatMap(({ service }) => (service ? [service] : []));
+  const covers = await coverPhotos(supabase, services.map((s) => s.id));
   const cardLabels = { ...t.browse.card, sponsored: t.browse.common.sponsored };
 
   return (
@@ -77,7 +79,7 @@ export default async function SavedPage() {
                   sellerAvatar={s.seller?.profile?.avatar_url}
                   verified={Boolean(s.seller?.nic_verified)}
                   pro={Boolean(s.seller?.plan?.key && s.seller.plan.key !== "starter")}
-                  art={categoryArt(s.category?.slug, s.category?.name, s.title)}
+                  art={covers.get(s.id) ?? categoryArt(s.category?.slug, s.category?.name, s.title)}
                   saved
                   labels={cardLabels}
                 />

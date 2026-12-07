@@ -1,8 +1,13 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { createService, type ServiceFormState } from "../actions";
+import { addServicePhoto } from "../photo-actions";
+import { PhotoGrid } from "../photo-grid";
+import { MAX_SERVICE_PHOTOS } from "../photo-url";
+import { shrinkPhoto } from "@/lib/client-images";
 import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +24,11 @@ type Category = { id: string; name: string; subcategories: Subcategory[] };
 const TIERS = ["basic", "standard", "premium"] as const;
 
 type Guide = { category_id: string; subcategory_id: string | null; low: number; high: number };
+
+/** A photo chosen in the wizard, already shrunk, kept in the browser until the ad exists. */
+type PickedPhoto = { key: string; file: File; src: string };
+
+type WizardState = ServiceFormState & { done?: boolean };
 
 /** Select and textarea share the Input look: a quiet filled field that turns white on focus. */
 const FIELD =
@@ -51,10 +61,66 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
     standard: "",
     premium: "",
   });
-  const [state, action, pending] = useActionState<ServiceFormState, FormData>(
-    createService,
-    {},
-  );
+  const router = useRouter();
+  const [photos, setPhotos] = useState<PickedPhoto[]>([]);
+  const [preparing, setPreparing] = useState(false);
+  const [uploading, setUploading] = useState(0);
+  // The submit handler reads the latest photos through this ref.
+  const photosRef = useRef<PickedPhoto[]>([]);
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
+  // Free the preview links when the wizard closes.
+  useEffect(() => () => photosRef.current.forEach((p) => URL.revokeObjectURL(p.src)), []);
+
+  async function addPhotos(files: File[]) {
+    setPreparing(true);
+    const picked: PickedPhoto[] = [];
+    for (const file of files) {
+      const small = await shrinkPhoto(file, 1600);
+      picked.push({ key: `${Date.now()}-${Math.random().toString(36).slice(2)}`, file: small, src: URL.createObjectURL(small) });
+    }
+    setPhotos((list) => {
+      const next = [...list, ...picked];
+      next.slice(MAX_SERVICE_PHOTOS).forEach((p) => URL.revokeObjectURL(p.src));
+      return next.slice(0, MAX_SERVICE_PHOTOS);
+    });
+    setPreparing(false);
+  }
+
+  function removePhoto(key: string) {
+    setPhotos((list) => {
+      list.filter((p) => p.key === key).forEach((p) => URL.revokeObjectURL(p.src));
+      return list.filter((p) => p.key !== key);
+    });
+  }
+
+  // Create the ad first; when photos were chosen, the server returns the new
+  // ad's id instead of redirecting, and each photo is then sent on its own
+  // (one request stays well under the 4 MB limit).
+  const [state, action, pending] = useActionState<WizardState, FormData>(async (prev, formData) => {
+    const chosen = photosRef.current;
+    if (chosen.length > 0) formData.set("photos_pending", "1");
+    const res = await createService(prev, formData);
+    const serviceId = res.serviceId;
+    if (!serviceId) return res;
+    let failed = false;
+    for (let i = 0; i < chosen.length; i++) {
+      setUploading(i + 1);
+      const fd = new FormData();
+      fd.set("service_id", serviceId);
+      fd.set("file", chosen[i].file);
+      try {
+        const r = await addServicePhoto(fd);
+        if (r.error) failed = true;
+      } catch {
+        failed = true;
+      }
+    }
+    router.push(failed ? `/services/${serviceId}/photos?added=partial` : "/services");
+    return { done: true };
+  }, {});
+  const busy = pending || Boolean(state.done);
 
   const subcategories = useMemo(
     () => categories.find((c) => c.id === categoryId)?.subcategories ?? [],
@@ -71,11 +137,11 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
 
   const categoryName = categories.find((c) => c.id === categoryId)?.name;
   const subcategoryName = subcategories.find((s) => s.id === subcategoryId)?.name;
-  const cover = categoryArt(categoryName, subcategoryName, title);
+  const cover = photos[0]?.src ?? categoryArt(categoryName, subcategoryName, title);
 
   const canNext = [
     Boolean(title && categoryId),
-    true,
+    !preparing,
     TIERS.every((tier) => Number(prices[tier]) > 0),
     true,
   ][step];
@@ -215,12 +281,21 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
       ) : null}
 
       {step === 1 ? (
-        <section className="flex flex-col items-center gap-3 rounded-xl border border-border bg-surface-muted px-6 py-8 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-surface">
-            <Icon name="photo_camera" className="text-[22px]" />
-          </span>
-          <h3 className="text-[17px]">{w.photosTitle}</h3>
-          <p className="max-w-[300px] text-xs leading-relaxed text-muted-foreground">{w.photosBody}</p>
+        <section className="rounded-xl border border-border bg-surface p-3.5">
+          <div className="mb-3 flex items-start gap-3">
+            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-surface-muted">
+              <Icon name="photo_camera" className="text-[19px]" />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-[17px]">{w.photosTitle}</h3>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{w.photosBody}</p>
+            </div>
+          </div>
+          <PhotoGrid photos={photos} onAdd={addPhotos} onRemove={removePhoto} disabled={preparing || busy} />
+          <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+            <Icon name="lock" className="mt-px flex-none text-[14px]" />
+            {t.seller.photos.privacy}
+          </p>
         </section>
       ) : null}
 
@@ -316,9 +391,13 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
             {NEXT[step]}
           </Button>
         ) : (
-          <Button type="submit" block disabled={pending}>
+          <Button type="submit" block disabled={busy}>
             <Icon name="auto_awesome" />
-            {pending ? w.publishing : w.publish}
+            {uploading > 0
+              ? fill(w.uploadingPhotos, { n: uploading, total: photos.length })
+              : busy
+                ? w.publishing
+                : w.publish}
           </Button>
         )}
       </div>

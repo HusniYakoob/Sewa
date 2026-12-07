@@ -1,0 +1,109 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Avatar } from "@/components/ui/avatar";
+import { Icon } from "@/components/ui/icon";
+import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
+import { fill } from "@/i18n/format";
+
+export interface ChatRow {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  /** The other person is a seller with a checked NIC. */
+  verified: boolean;
+  preview: string;
+  previewIcon: string | null;
+  /** Messages from the other person since I last read the chat. */
+  unread: number;
+  when: string;
+}
+
+/** Chats list with a search box that filters by the other person's name, on the phone. */
+export function ChatList({ rows, safety }: { rows: ChatRow[]; safety: React.ReactNode }) {
+  const t = useT();
+  const w = t.account.chats;
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLocaleLowerCase();
+  const shown = q ? rows.filter((r) => r.name.toLocaleLowerCase().includes(q)) : rows;
+
+  return (
+    <>
+      <div role="search" className="mb-3">
+        <label htmlFor="chat-search" className="sr-only">
+          {w.search}
+        </label>
+        <div className="flex min-h-[49px] items-center gap-[9px] rounded-xl border border-border bg-surface-muted px-3 focus-within:border-foreground focus-within:bg-surface focus-within:ring-2 focus-within:ring-ring/30">
+          <Icon name="search" className="text-lg text-muted-foreground" />
+          <input
+            id="chat-search"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={w.search}
+            autoComplete="off"
+            className="min-h-[47px] w-full min-w-0 flex-1 bg-transparent text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground focus:outline-none"
+          />
+        </div>
+      </div>
+
+      {safety}
+
+      {shown.length === 0 ? (
+        <p role="status" className="py-8 text-center text-sm text-muted-foreground">
+          {w.noMatches}
+        </p>
+      ) : (
+        <ul>
+          {shown.map((c) => {
+            const unread = c.unread > 0;
+            return (
+              <li key={c.id}>
+                <Link
+                  href={`/chats/${c.id}`}
+                  className="flex min-h-[76px] items-center gap-3.5 border-b border-border py-3 tap hover:bg-hover active:scale-[.98]"
+                >
+                  <Avatar
+                    avatarUrl={c.avatarUrl}
+                    name={c.name}
+                    className="h-[52px] w-[52px] rounded-xl text-base"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex min-w-0 items-center gap-1">
+                      <span className="truncate text-base font-extrabold leading-snug">{c.name}</span>
+                      {c.verified ? (
+                        <Icon name="verified" label={w.verified} className="flex-none text-[15px] text-success" />
+                      ) : null}
+                    </span>
+                    <span
+                      className={cn(
+                        "mt-0.5 flex items-center gap-1 text-sm leading-snug",
+                        unread ? "font-extrabold text-foreground" : "text-muted-foreground",
+                      )}
+                    >
+                      {c.previewIcon ? <Icon name={c.previewIcon} className="text-[14px]" /> : null}
+                      <span className="truncate">{c.preview}</span>
+                    </span>
+                  </span>
+                  <span className="flex flex-none flex-col items-end gap-1.5 self-start pt-1">
+                    <span className={cn("text-xs", unread ? "font-extrabold text-foreground" : "text-muted-foreground")}>
+                      {c.when}
+                    </span>
+                    {unread ? (
+                      <span className="inline-flex min-w-[22px] items-center justify-center rounded-full bg-brand px-[7px] py-[2px] text-[11px] font-extrabold leading-tight text-brand-foreground tabular-nums">
+                        <span aria-hidden>{c.unread > 99 ? "99+" : c.unread}</span>
+                        <span className="sr-only">{fill(w.unread, { count: c.unread })}</span>
+                      </span>
+                    ) : null}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}

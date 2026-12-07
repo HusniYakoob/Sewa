@@ -6,6 +6,7 @@ import { I18nProvider } from "@/i18n/client";
 import { DICTIONARIES } from "@/i18n/dictionaries";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { LaunchSplash } from "@/components/launch-splash";
 
 // Brand typeface (Design V2): Manrope, variable weight 400 to 800, SIL Open Font
 // License (src/app/fonts/Manrope-OFL.txt).
@@ -55,6 +56,7 @@ export default async function RootLayout({
           <I18nProvider locale={locale} t={DICTIONARIES[locale]}>
             {children}
           </I18nProvider>
+          <LaunchSplash />
         </ThemeProvider>
       </body>
     </html>

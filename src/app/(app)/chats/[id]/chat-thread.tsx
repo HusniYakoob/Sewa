@@ -3,8 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { AppHeader } from "@/components/nav/app-header";
-import { buttonVariants } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { createClient } from "@/lib/supabase/client";
 import { sendMessage, sendPhotoMessage } from "./actions";
@@ -12,8 +11,9 @@ import { shrinkPhoto } from "@/lib/client-images";
 import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/i18n/client";
 import { dateTag, fill } from "@/i18n/format";
+import { chatDay, chatDayLabel, chatTime } from "../when";
 
-interface Msg {
+export interface Msg {
   id: string;
   sender_id: string;
   type: "text" | "photo" | "location";
@@ -23,29 +23,61 @@ interface Msg {
   created_at: string;
 }
 
-const QUICK_REPLIES = ["quickOnWay", "quickLate", "quickThanks"] as const;
+export interface BookingContext {
+  id: string;
+  title: string;
+  scheduled_at: string;
+  /** Category illustration, or null for a plain icon tile. */
+  art: string | null;
+}
+
+/** Chip label and the sentence it puts in the message box. */
+const QUICK_REPLIES = [
+  ["quickOnWay", "replyOnWay"],
+  ["quickLate", "replyLate"],
+  ["quickThanks", "replyThanks"],
+] as const;
+
+/** Messages from one person within this many minutes share one time line. */
+const GROUP_MINUTES = 5;
+
+const roundButton =
+  "inline-flex h-11 w-11 flex-none items-center justify-center rounded-full tap active:scale-95 disabled:opacity-50";
 
 export function ChatThread({
   conversationId,
   currentUserId,
   otherName,
+  otherAvatarUrl,
+  otherVerified,
+  otherLastReadAt,
+  phone,
   bookingContext,
   initialMessages,
 }: {
   conversationId: string;
   currentUserId: string;
   otherName: string;
-  bookingContext: { id: string; title: string; scheduled_at: string } | null;
+  otherAvatarUrl: string | null;
+  otherVerified: boolean;
+  otherLastReadAt: string | null;
+  /** Only set when booking_contact() released it (a paid, accepted booking). */
+  phone: string | null;
+  bookingContext: BookingContext | null;
   initialMessages: Msg[];
 }) {
   const t = useT();
+  const w = t.account.chat;
   const locale = useLocale();
   const [messages, setMessages] = useState(initialMessages);
   const [draft, setDraft] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
+  const draftRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const localCount = useRef(0);
+  const firstName = otherName.split(" ")[0];
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
@@ -91,11 +123,18 @@ export function ChatThread({
     };
     setMessages((prev) => [...prev, optimistic]);
     setDraft("");
+    setError(null);
     const fd = new FormData();
     fd.set("conversation_id", conversationId);
     fd.set("body", text);
     startTransition(async () => {
-      await sendMessage(fd);
+      const res = await sendMessage(fd);
+      if (res.error) {
+        // Not sent: take the placeholder away and give the words back.
+        setMessages((prev) => prev.filter((m) => m.id !== optimistic.id));
+        setDraft((d) => d || text);
+        setError(res.error);
+      }
     });
   }
 
@@ -103,179 +142,257 @@ export function ChatThread({
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    setError(null);
     startTransition(async () => {
       const fd = new FormData();
       fd.set("conversation_id", conversationId);
       fd.set("file", await shrinkPhoto(file));
-      await sendPhotoMessage(fd);
+      const res = await sendPhotoMessage(fd);
+      if (res.error) setError(res.error);
     });
   }
 
+  function pickQuickReply(sentence: string) {
+    setDraft(sentence);
+    draftRef.current?.focus();
+  }
+
+  const readAt = otherLastReadAt ? new Date(otherLastReadAt).getTime() : 0;
 
   return (
-    <div>
-      <AppHeader title={otherName} backHref="/chats" backLabel={t.account.chats.title} />
-
-      <div className="px-5 pt-4">
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href={`/chats/${conversationId}/options`}
-            className={buttonVariants({ variant: "secondary" })}
-          >
-            <Icon name="settings" />
-            {t.account.chat.options}
-          </Link>
-        </div>
-
-        {bookingContext ? (
-          <Link
-            href={`/booking/${bookingContext.id}`}
-            className="mt-3 flex min-h-[55px] items-center gap-[11px] rounded-xl border border-border bg-surface px-3.5 py-2.5 transition-colors hover:bg-formula"
-          >
-            <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
-              <Icon name="event" className="text-[17px]" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-extrabold leading-snug">{bookingContext.title}</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                {new Date(bookingContext.scheduled_at).toLocaleString(dateTag(locale), {
-                  weekday: "short",
-                  day: "numeric",
-                  month: "short",
-                  hour: "numeric",
-                  minute: "2-digit",
-                })}
-              </span>
-            </span>
-            <Icon name="chevron_right" className="text-[15px]" />
-          </Link>
-        ) : null}
-
-        <div aria-live="polite" className="min-h-[200px] pb-2 pt-3">
-          {messages.length === 0 ? (
-            <p className="mt-8 text-center text-xs text-muted-foreground">
-              {t.account.chat.start}
-            </p>
+    <div className="flex min-h-[calc(100dvh_-_108px_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] flex-col sm:min-h-[calc(100dvh_-_169px)]">
+      <header className="flex items-center gap-3 px-5 pt-4">
+        <Link
+          href="/chats"
+          aria-label={t.account.chats.title}
+          className={cn(roundButton, "bg-surface-muted hover:bg-hover")}
+        >
+          <Icon name="arrow_back" className="text-[20px]" />
+        </Link>
+        <Avatar avatarUrl={otherAvatarUrl} name={otherName} className="h-11 w-11 rounded-lg" />
+        <h1 className="flex min-w-0 flex-1 items-center gap-1 text-[17px] leading-snug">
+          <span className="truncate">{otherName}</span>
+          {otherVerified ? (
+            <Icon name="verified" label={w.verified} className="flex-none text-[15px] text-success" />
           ) : null}
-          {messages.map((m, i) => {
-            const mine = m.sender_id === currentUserId;
-            const day = new Date(m.created_at).toDateString();
-            const showDay = i === 0 || day !== new Date(messages[i - 1].created_at).toDateString();
-            return (
-              <div key={m.id}>
-                {showDay ? (
-                  <p className="mb-1 mt-3 text-[11px] font-bold text-muted-foreground">
-                    {new Date(m.created_at).toLocaleDateString(dateTag(locale), { dateStyle: "medium" })}
-                  </p>
-                ) : null}
-                <div className={cn("my-[7px] flex flex-col", mine ? "items-end" : "items-start")}>
-                  {m.type === "photo" && m.photo_url ? (
-                    <img
-                      src={`/chats/photo/${m.id}`}
-                      alt={t.account.chat.sharedPhoto}
-                      className="max-w-[70%] rounded-2xl border border-border object-cover"
-                    />
-                  ) : m.type === "location" ? (
-                    <div
-                      className={cn(
-                        "flex items-center gap-1.5 rounded-2xl px-3 py-2.5",
-                        mine ? "bg-info-bg text-info" : "bg-surface-muted text-foreground",
-                      )}
-                    >
-                      <Icon name="location_on" className="text-base" />
-                      <span className="text-[13px]">{m.location_label ?? t.account.chat.location}</span>
-                    </div>
-                  ) : (
-                    <div
-                      className={cn(
-                        "max-w-[86%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2.5 leading-snug",
-                        mine ? "bg-info-bg text-info" : "bg-surface-muted text-foreground",
-                      )}
-                    >
-                      {m.body}
-                    </div>
-                  )}
-                  <span className="mt-1 flex items-center gap-2 px-1 text-[10px] text-muted-foreground">
-                    {new Date(m.created_at).toLocaleTimeString(dateTag(locale), {
-                      hour: "numeric",
-                      minute: "2-digit",
-                    })}
-                    {!mine && m.type === "text" && m.body ? (
+        </h1>
+        {phone ? (
+          <a
+            href={`tel:${phone}`}
+            aria-label={fill(w.call, { name: firstName })}
+            className={cn(roundButton, "border border-border bg-surface hover:bg-hover")}
+          >
+            <Icon name="call" className="text-lg" />
+          </a>
+        ) : null}
+        <Link
+          href={`/chats/${conversationId}/options`}
+          aria-label={w.options}
+          className={cn(roundButton, "border border-border bg-surface hover:bg-hover")}
+        >
+          <Icon name="more_vert" className="text-lg" />
+        </Link>
+      </header>
+
+      {bookingContext ? (
+        <Link
+          href={`/booking/${bookingContext.id}`}
+          className="mx-5 mt-3 flex min-h-[56px] items-center gap-3 rounded-xl border border-border bg-surface px-3.5 py-2.5 tap hover:bg-hover active:scale-[.98]"
+        >
+          {bookingContext.art ? (
+            <img
+              src={bookingContext.art}
+              alt=""
+              className="h-[37px] w-[37px] flex-none rounded-lg bg-surface-muted object-cover"
+            />
+          ) : (
+            <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+              <Icon name="work" className="text-[17px]" />
+            </span>
+          )}
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-extrabold leading-snug">{bookingContext.title}</span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              {new Date(bookingContext.scheduled_at).toLocaleString(dateTag(locale), {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+                hour: "numeric",
+                minute: "2-digit",
+                timeZone: "Asia/Colombo",
+              })}
+            </span>
+          </span>
+          <Icon name="chevron_right" className="text-[15px] text-muted-foreground" />
+        </Link>
+      ) : null}
+
+      <div aria-live="polite" className="flex-1 px-5 pb-3 pt-2">
+        {messages.length === 0 ? (
+          <p className="mt-8 text-center text-xs text-muted-foreground">{w.start}</p>
+        ) : null}
+        {messages.map((m, i) => {
+          const mine = m.sender_id === currentUserId;
+          const prev = messages[i - 1];
+          const next = messages[i + 1];
+          const day = chatDay(m.created_at);
+          const showDay = !prev || day !== chatDay(prev.created_at);
+          const startsGroup = showDay || !sameGroup(prev, m);
+          const endsGroup = !next || chatDay(next.created_at) !== day || !sameGroup(m, next);
+
+          // Their text in this group, for the Translate link.
+          let groupText = "";
+          if (endsGroup && !mine) {
+            let j = i;
+            while (j > 0 && chatDay(messages[j - 1].created_at) === day && sameGroup(messages[j - 1], messages[j])) j--;
+            groupText = messages
+              .slice(j, i + 1)
+              .filter((x) => x.type === "text" && x.body)
+              .map((x) => x.body)
+              .join("\n");
+          }
+
+          const sending = m.id.startsWith("local-");
+          const read = !sending && readAt >= new Date(m.created_at).getTime();
+
+          return (
+            <div key={m.id}>
+              {showDay ? (
+                <p className="mb-2 mt-4 text-center text-[11px] font-extrabold text-muted-foreground">
+                  {chatDayLabel(m.created_at, locale, w)}
+                </p>
+              ) : null}
+              <div
+                className={cn(
+                  "flex flex-col",
+                  mine ? "items-end" : "items-start",
+                  startsGroup ? "mt-3" : "mt-1",
+                )}
+              >
+                {m.type === "photo" && m.photo_url ? (
+                  <img
+                    src={`/chats/photo/${m.id}`}
+                    alt={w.sharedPhoto}
+                    className="max-h-[280px] max-w-[70%] rounded-xl border border-border bg-surface-muted object-cover"
+                  />
+                ) : m.type === "location" ? (
+                  <span className="inline-flex max-w-[86%] items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-2 text-[13px] font-semibold text-foreground">
+                    <Icon name="location_on" className="text-base" />
+                    <span className="truncate">{m.location_label ?? w.location}</span>
+                  </span>
+                ) : (
+                  <div
+                    className={cn(
+                      "max-w-[86%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-sm leading-snug",
+                      mine ? "bg-brand text-brand-foreground" : "border border-border bg-surface text-foreground",
+                    )}
+                  >
+                    {m.body}
+                  </div>
+                )}
+                {endsGroup ? (
+                  <span className="mt-1 flex items-center gap-1.5 px-1 text-[11px] text-muted-foreground">
+                    {chatTime(m.created_at, locale)}
+                    {mine ? (
+                      sending ? (
+                        <Icon name="schedule" label={w.sending} className="text-[13px]" />
+                      ) : read ? (
+                        <Icon name="done_all" label={w.read} className="text-[15px] text-foreground" />
+                      ) : (
+                        <Icon name="check" label={w.sent} className="text-[13px]" />
+                      )
+                    ) : groupText ? (
                       <a
-                        href={`https://translate.google.com/?sl=auto&tl=${locale}&text=${encodeURIComponent(m.body)}&op=translate`}
+                        href={`https://translate.google.com/?sl=auto&tl=${locale}&text=${encodeURIComponent(groupText)}&op=translate`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-6 items-center text-[11px] font-extrabold text-foreground underline-offset-2 hover:underline"
+                        className="ml-1 inline-flex min-h-6 items-center text-[11px] font-extrabold text-foreground underline-offset-2 hover:underline"
                       >
-                        {t.account.chat.translate}
+                        {w.translate}
                       </a>
                     ) : null}
                   </span>
-                </div>
+                ) : null}
               </div>
-            );
-          })}
-        </div>
+            </div>
+          );
+        })}
+      </div>
 
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
-          {QUICK_REPLIES.map((key) => t.account.chat[key]).map((q) => (
+      <div className="sticky bottom-[calc(76px+max(12px,env(safe-area-inset-bottom)))] z-10 bg-background px-5 pb-2 pt-2">
+        <div role="group" aria-label={w.quickReplies} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2">
+          {QUICK_REPLIES.map(([label, sentence]) => (
             <button
-              key={q}
+              key={label}
               type="button"
-              onClick={() => submitText(q)}
-              className="min-h-[41px] flex-none rounded-full bg-surface-muted px-4 text-[13px] font-extrabold text-foreground transition-colors hover:bg-hover"
+              onClick={() => pickQuickReply(w[sentence])}
+              className="min-h-11 flex-none rounded-full border border-border bg-surface px-4 text-[13px] font-extrabold text-foreground tap hover:bg-hover active:scale-95"
             >
-              {q}
+              {w[label]}
             </button>
           ))}
         </div>
 
+        {error ? (
+          <p role="alert" className="mb-2 text-xs font-semibold text-danger">
+            {error}
+          </p>
+        ) : null}
+
         <form
-          className="mt-3"
+          className="flex items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             submitText(draft);
           }}
         >
-          <label htmlFor="chat-draft" className="mb-1.5 block text-xs font-extrabold">
-            {fill(t.account.chat.placeholder, { name: otherName.split(" ")[0] })}
-          </label>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              disabled={pending}
-              aria-label={t.account.chat.addPhoto}
-              className={buttonVariants({ variant: "secondary", size: "icon", className: "flex-none" })}
-            >
-              <Icon name="photo_camera" className="text-lg" />
-            </button>
-            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
-            <input
-              id="chat-draft"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  submitText(draft);
-                }
-              }}
-              autoComplete="off"
-              className="min-h-[46px] w-full min-w-0 flex-1 rounded-lg border border-border bg-surface-muted px-3 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
-            />
-          </div>
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={pending}
+            aria-label={w.addPhoto}
+            className={cn(roundButton, "border border-border bg-surface hover:bg-hover")}
+          >
+            <Icon name="add" className="text-xl" />
+          </button>
+          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
+          <input
+            ref={draftRef}
+            id="chat-draft"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                submitText(draft);
+              }
+            }}
+            placeholder={fill(w.placeholder, { name: firstName })}
+            aria-label={fill(w.placeholder, { name: firstName })}
+            enterKeyHint="send"
+            autoComplete="off"
+            maxLength={2000}
+            className="min-h-11 w-full min-w-0 flex-1 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+          />
           <button
             type="submit"
             disabled={pending || !draft.trim()}
-            className={buttonVariants({ block: true, className: "mt-3" })}
+            aria-label={w.send}
+            className={cn(roundButton, "bg-brand text-brand-foreground")}
           >
             <Icon name="send" className="text-lg" />
-            {t.account.chat.send}
           </button>
         </form>
-        <div ref={bottomRef} className="scroll-mb-32" />
       </div>
+      <div ref={bottomRef} className="scroll-mb-32" />
     </div>
+  );
+}
+
+/** Same sender, close together in time. */
+function sameGroup(a: Msg, b: Msg): boolean {
+  return (
+    a.sender_id === b.sender_id &&
+    Math.abs(new Date(b.created_at).getTime() - new Date(a.created_at).getTime()) <= GROUP_MINUTES * 60_000
   );
 }

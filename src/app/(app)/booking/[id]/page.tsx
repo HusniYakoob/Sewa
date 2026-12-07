@@ -5,7 +5,21 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
-import { Kicker, Notice, Panel, PinBoxes, RowIcon, RowList, DetailRow, Timeline } from "./booking-ui";
+import {
+  Kicker,
+  Notice,
+  Panel,
+  PinTiles,
+  RowIcon,
+  RowList,
+  DetailRow,
+  Timeline,
+  TicketCard,
+  TicketCut,
+  TicketField,
+  TicketHead,
+} from "./booking-ui";
+import { categoryArt } from "@/lib/category-art";
 import { getCurrentSellerProfile } from "@/lib/auth";
 import { RevealPin } from "./reveal-pin";
 import { SellerJob } from "./seller-job";
@@ -37,7 +51,7 @@ export default async function BookingPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, total_charged, seller_net, seller_commission, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, package:service_packages(name), service:services(title)",
+      "id, status, total_charged, seller_net, seller_commission, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, package:service_packages(name), service:services(title, category:categories(name, slug)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -60,7 +74,8 @@ export default async function BookingPage({
     started_at: string | null;
     arrived_at: string | null;
     package: { name: string } | null;
-    service: { title: string } | null;
+    service: { title: string; category: { name: string; slug: string } | null } | null;
+    seller: { nic_verified: boolean; profile: { full_name: string } | null } | null;
     buyer: { full_name: string; phone: string | null; created_at: string } | null;
   } | null;
 
@@ -216,6 +231,7 @@ export default async function BookingPage({
     minute: "2-digit",
   });
   const ref = `SW-${id.slice(0, 5).toUpperCase()}`;
+  const sellerName = booking.seller?.profile?.full_name ?? "";
 
   const u = t.booking.ui;
   const steps = [u.stepRequested, u.stepConfirmed, u.stepArrived, u.stepInProgress, u.stepComplete];
@@ -253,37 +269,43 @@ export default async function BookingPage({
           </Notice>
         ) : null}
 
-        {/* Ticket: booking summary and PINs in one flat card. */}
-        <section className="rounded-xl border border-border bg-surface">
-          <div className="p-3.5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <Kicker>{w.sewaBooking}</Kicker>
-                <p className="mt-0.5 text-[15px] font-extrabold tabular-nums">#{ref}</p>
-              </div>
-              <Badge variant={statusVariant[booking.status]}>{t.status[booking.status]}</Badge>
-            </div>
-            <div className="mt-3 flex items-center gap-[11px]">
-              <RowIcon icon="home_repair_service" />
-              <div className="min-w-0">
-                <h2 className="text-[17px] tracking-tight">
-                  {booking.service?.title ?? t.booking.form.service}
-                </h2>
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                  <Icon name="verified" className="text-sm" />
-                  {w.nicVerified}
-                </p>
-              </div>
-            </div>
+        {/* Ticket: ink header with the service, then the details, a tear line and the PINs. */}
+        <TicketCard>
+          <TicketHead
+            kicker={w.sewaBooking}
+            reference={ref}
+            badge={<Badge variant={statusVariant[booking.status]}>{t.status[booking.status]}</Badge>}
+            art={categoryArt(
+              booking.service?.category?.slug,
+              booking.service?.category?.name,
+              booking.service?.title,
+            )}
+            title={booking.service?.title ?? t.booking.form.service}
+            sub={
+              sellerName || booking.seller?.nic_verified ? (
+                <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  {sellerName ? <span>{fill(t.booking.receipt.withName, { name: sellerName })}</span> : null}
+                  {sellerName && booking.seller?.nic_verified ? <span aria-hidden="true">·</span> : null}
+                  {booking.seller?.nic_verified ? (
+                    <span className="inline-flex items-center gap-1">
+                      <Icon name="verified" className="text-sm" />
+                      {w.nicVerified}
+                    </span>
+                  ) : null}
+                </span>
+              ) : null
+            }
+          />
 
-            <dl className="mt-3.5 grid grid-cols-3 gap-2.5 border-t border-border pt-3">
+          <div className="p-4">
+            <dl className="grid grid-cols-3 gap-2.5">
               <TicketField label={w.date} value={dateStr} />
               <TicketField label={w.time} value={timeStr} />
               <TicketField label={w.paid} value={formatLKR(booking.total_charged)} />
             </dl>
             {booking.location ? (
-              <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-                <Icon name="location_on" className="flex-none text-base" />
+              <p className="mt-3 flex items-start gap-2 text-xs font-semibold text-muted-foreground [overflow-wrap:anywhere]">
+                <Icon name="location_on" className="mt-px flex-none text-base" />
                 {booking.location}
               </p>
             ) : null}
@@ -294,20 +316,28 @@ export default async function BookingPage({
             </Notice>
           </div>
 
-          <div className="border-t border-dashed border-border-strong p-3.5">
+          <TicketCut />
+
+          <div className="p-4">
             {isPaid && pins ? (
               <>
-                <Kicker>{w.startPin}</Kicker>
-                <PinBoxes pin={pins.start_pin} className="mt-2.5" />
-                <div className="mt-3.5">
+                <Kicker className="flex items-center gap-1.5">
+                  <Icon name="key" className="text-sm" />
+                  {w.startPin}
+                </Kicker>
+                <PinTiles pin={pins.start_pin} className="mt-2.5" />
+                <div className="mt-4">
                   <RevealPin label={w.endPin} pin={pins.end_pin} />
                 </div>
               </>
             ) : (
               <p className="py-1 text-center text-[13px] text-muted-foreground">{w.pinsLater}</p>
             )}
+            <p className="mt-3.5 text-center font-mono text-[11px] tracking-wide text-muted-foreground">
+              {t.booking.receipt.refLabel}: {ref}
+            </p>
           </div>
-        </section>
+        </TicketCard>
 
         {currentStep !== undefined ? (
           <Panel title={u.progress}>
@@ -387,17 +417,6 @@ export default async function BookingPage({
           )
         ) : null}
       </div>
-    </div>
-  );
-}
-
-function TicketField({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground">
-        {label}
-      </dt>
-      <dd className="mt-0.5 text-sm font-extrabold tabular-nums">{value}</dd>
     </div>
   );
 }

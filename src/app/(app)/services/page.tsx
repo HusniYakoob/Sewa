@@ -140,15 +140,25 @@ export default async function ServicesPage() {
                 </div>
                 <div className="flex flex-none flex-col items-end">
                   <Badge variant={STATUS_BADGE[svc.status]}>{STATUS_LABEL[svc.status]}</Badge>
-                  {boostsOn && svc.status === "active" ? (
+                  <div className="-mb-2 flex items-center gap-3">
                     <Link
-                      href={`/boost/${svc.id}`}
-                      className="-mb-2 inline-flex min-h-11 items-center gap-1 text-xs font-extrabold underline-offset-2 hover:underline"
+                      href={`/services/${svc.id}/photos`}
+                      aria-label={fill(t.seller.photos.manageFor, { title: svc.title })}
+                      className="inline-flex min-h-11 items-center gap-1 text-xs font-extrabold underline-offset-2 hover:underline"
                     >
-                      <Icon name="bolt" className="text-[14px]" />
-                      {s.boost}
+                      <Icon name="photo_camera" className="text-[14px]" />
+                      {t.seller.photos.manage}
                     </Link>
-                  ) : null}
+                    {boostsOn && svc.status === "active" ? (
+                      <Link
+                        href={`/boost/${svc.id}`}
+                        className="inline-flex min-h-11 items-center gap-1 text-xs font-extrabold underline-offset-2 hover:underline"
+                      >
+                        <Icon name="bolt" className="text-[14px]" />
+                        {s.boost}
+                      </Link>
+                    ) : null}
+                  </div>
                 </div>
               </li>
             ))}

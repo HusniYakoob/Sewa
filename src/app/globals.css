@@ -289,6 +289,18 @@ textarea::placeholder {
 .splash-logo {
   animation: sewa-logo-in 0.55s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+/* Launch splash: on screen for about 2.3 seconds after a page load, then
+   fades and stops catching taps. CSS only, so it ends even before JS runs. */
+@keyframes sewa-launch-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.launch-splash {
+  animation: sewa-launch-out 0.38s 1.9s ease-out forwards;
+}
+
 /* Smooth press: anything that shrinks on tap eases in and out (colour too). */
 @utility tap {
   transition-property: color, background-color, border-color, opacity, transform, box-shadow;
@@ -360,6 +372,11 @@ textarea::placeholder {
   animation-delay: calc(var(--sewa-stagger-i, 0) * 45ms);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .launch-splash {
+    animation-delay: 1s;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .page-in > *,
   .page-in-self,

@@ -10,6 +10,8 @@ import { fill } from "@/i18n/format";
 
 export interface ServiceFormState {
   error?: string;
+  /** Set instead of redirecting when the wizard still has photos to upload for the new ad. */
+  serviceId?: string;
 }
 
 /** Create a gig ad with Basic/Standard/Premium packages for the signed-in seller. */
@@ -25,6 +27,8 @@ export async function createService(
   const subcategoryId = String(formData.get("subcategory_id") ?? "") || null;
   const locationArea = String(formData.get("location_area") ?? "").trim();
   const publish = formData.get("publish") === "on";
+  // The wizard uploads its chosen photos one by one once the ad exists.
+  const photosPending = formData.get("photos_pending") === "1";
 
   const tiers = ["basic", "standard", "premium"] as const;
   const packages = tiers.map((tier) => ({
@@ -110,5 +114,6 @@ export async function createService(
   );
   if (pkgError) return { error: e.errCreate };
 
+  if (photosPending) return { serviceId: service.id as string };
   redirect("/services");
 }
