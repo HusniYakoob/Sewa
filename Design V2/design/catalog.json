@@ -644,6 +644,13 @@
     "group": "Design"
   },
   {
+    "id": "illustrations",
+    "title": "Illustration gallery",
+    "path": null,
+    "description": "Review the Sewa service art, sign-in artwork, and email banners.",
+    "group": "Design"
+  },
+  {
     "id": "handoff",
     "title": "Development handover",
     "path": null,

@@ -106,6 +106,7 @@ const groups = [
     ['overlays','Sheets, modals and motion',null,'Open overlays, trigger feedback and replay motion.'],
     ['icons','Icon library',null,'Search and inspect the line icon set.'],
     ['coverage','Screen coverage',null,'See the repo routes and additional UI states included in the prototype.'],
+    ['illustrations','Illustration gallery',null,'Review the Sewa service art, sign-in artwork, and email banners.'],
     ['handoff','Development handover',null,'Download the reviewed prototype, assets and development specifications.'],
   ]},
 ];
@@ -141,5 +142,5 @@ const journeys = {
   'Sign-in & onboarding':['welcome','signup','phone','verify-phone','choose-role','notifications','home'],
   'Company':['company','company-team','company-invoice'],
   'Admin':['admin','admin-nic','admin-refunds','admin-payouts','admin-run'],
-  'Design':['guide','patterns','overlays','icons','coverage','handoff'],
+  'Design':['guide','patterns','overlays','icons','illustrations','coverage','handoff'],
 };

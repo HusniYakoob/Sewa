@@ -13,7 +13,7 @@ import {
   AuthDivider,
   AgreeLine,
 } from "@/app/(auth)/parts";
-import { HERO_CLEANING } from "@/app/(auth)/heroes";
+import { HERO_SIGN_IN } from "@/app/(auth)/heroes";
 import { useT } from "@/i18n/client";
 import { Icon } from "@/components/ui/icon";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -35,7 +35,7 @@ export default function LoginPage() {
   const [state, action, pending] = useActionState<AuthState, FormData>(signIn, {});
 
   return (
-    <AuthShell hero={HERO_CLEANING} backHref="/welcome">
+    <AuthShell hero={HERO_SIGN_IN} backHref="/welcome">
       <AuthHeader title={t.auth.shared.signIn} subtitle={t.auth.login.intro} />
 
       <div className="px-5 pt-5">

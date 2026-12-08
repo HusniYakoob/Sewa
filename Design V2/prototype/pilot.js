@@ -262,7 +262,7 @@ function handoffDoc(name,heading,description) {
     '</strong><small>' + escape(description) + '</small></span>' + icon('arrow') + '</a>';
 }
 views.handoff = () => guideHeader('Development handover','Review the full screen gallery, run the shared booking and open the specifications for the live app implementation.') +
-  '<div class="handoff-intro"><div>' + badge(Object.keys(screens).length + ' preview views') + ' ' + badge('61 current repo routes') +
+  '<div class="handoff-intro"><div>' + badge(Object.keys(screens).length + ' preview views') + ' ' + badge('61 reviewed repo routes') +
   '<p>Editable source, tokens, SVG icons, artwork, reference captures and development notes in one package.</p></div>' +
   '<div class="actions">' + (window.SEWA_PACKAGED ? '' : handoffLink('sewa-development-handoff.zip','Download handover ZIP','')) + link('pilot-buyer','Run booking pilot','outline') + '</div></div>' +
   '<div class="handoff-docs">' +

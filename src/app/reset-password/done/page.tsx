@@ -2,14 +2,14 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { buttonVariants } from "@/components/ui/button";
 import { AuthShell, AuthHeader } from "@/app/(auth)/parts";
-import { HERO_COOLING } from "@/app/(auth)/heroes";
+import { HERO_PASSWORD } from "@/app/(auth)/heroes";
 import { getDictionary } from "@/i18n/server";
 
 /** After a password reset: the new password is saved and other devices are signed out. */
 export default async function PasswordResetDonePage() {
   const t = await getDictionary();
   return (
-    <AuthShell hero={HERO_COOLING}>
+    <AuthShell hero={HERO_PASSWORD}>
       <AuthHeader title={t.auth.security.resetDoneTitle} />
 
       <div className="px-5 pt-5">

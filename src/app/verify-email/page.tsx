@@ -14,7 +14,7 @@ import {
   useCode,
   useCooldown,
 } from "@/app/(auth)/parts";
-import { HERO_COOLING } from "@/app/(auth)/heroes";
+import { HERO_CODE } from "@/app/(auth)/heroes";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/client";
@@ -48,7 +48,7 @@ function VerifyEmailForm() {
   const backHref = mode === "signup" ? "/signup" : `/email-code?email=${encodeURIComponent(email)}`;
 
   return (
-    <AuthShell hero={HERO_COOLING} backHref={backHref}>
+    <AuthShell hero={HERO_CODE} backHref={backHref}>
       <AuthHeader
         title={t.auth.verifyEmail.title}
         subtitle={
