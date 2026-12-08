@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { getCurrentProfile, getCurrentSellerProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/ui/icon";
@@ -10,6 +11,9 @@ import { ServiceCard } from "@/components/service-card";
 import { HomeBar } from "@/components/nav/home-bar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CampaignCarousel } from "./campaign-carousel";
+import { HomeSearch } from "@/components/home/home-search";
+import { LocationPicker } from "@/components/home/location-picker";
+import { AREA_COOKIE, areaById, areaFilter } from "@/components/home/areas";
 import { categoryArt, CAMPAIGN_ART } from "@/lib/category-art";
 import { coverPhotos } from "@/lib/server/service-covers";
 import { sponsoredServiceIds } from "@/lib/server/sponsored";
@@ -21,6 +25,9 @@ import { dateTag, fill } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import { artImg } from "@/lib/art-image";
+
+/** The plumbing artwork leads the carousel slide about home repairs. */
+const REPAIR_ART = "/media/plumbing.webp";
 
 const PROMOS = [
   { icon: "workspace_premium", title: "promoSellerTitle", artwork: CAMPAIGN_ART.seller, subtitle: "promoSellerBody", href: "/become-seller" },
@@ -96,6 +103,7 @@ export default async function HomePage() {
   }[];
   // The weekend campaign leads to a real cleaning category when there is one.
   const cleaning = categories.find((c) => /clean/i.test(`${c.slug} ${c.name}`));
+  const plumbing = categories.find((c) => /plumb/i.test(`${c.slug} ${c.name}`));
 
   const { data: activeRow } = await supabase
     .from("bookings")
@@ -126,14 +134,31 @@ export default async function HomePage() {
     seller: { profile: { full_name: string; avatar_url: string | null } | null } | null;
   } | null;
 
-  const { data: gigData } = await supabase
-    .from("services")
-    .select(GIG_SELECT)
-    .eq("status", "active")
-    .order("rank_score", { ascending: false })
-    .order("rating", { ascending: false })
-    .limit(4);
-  const ranked = (gigData ?? []) as unknown as GigRow[];
+  // The area chosen with the Location pill: its ads lead, and the best of
+  // the rest fill the row, so Home is never empty because of the choice.
+  const area = areaById((await cookies()).get(AREA_COOKIE)?.value);
+  const [{ data: gigData }, { data: localData }] = await Promise.all([
+    supabase
+      .from("services")
+      .select(GIG_SELECT)
+      .eq("status", "active")
+      .order("rank_score", { ascending: false })
+      .order("rating", { ascending: false })
+      .limit(4),
+    area
+      ? supabase
+          .from("services")
+          .select(GIG_SELECT)
+          .eq("status", "active")
+          .or(areaFilter(area))
+          .order("rank_score", { ascending: false })
+          .order("rating", { ascending: false })
+          .limit(4)
+      : Promise.resolve({ data: null }),
+  ]);
+  const local = (localData ?? []) as unknown as GigRow[];
+  const localIds = new Set(local.map((g) => g.id));
+  const ranked = [...local, ...((gigData ?? []) as unknown as GigRow[]).filter((g) => !localIds.has(g.id))].slice(0, 4);
   // One boosted ad leads the row, marked Sponsored (only while boosts are on).
   const boostedIds = await sponsoredServiceIds(1);
   let sponsoredId: string | null = null;
@@ -178,27 +203,25 @@ export default async function HomePage() {
 
   return (
     <div className="px-5 pb-6 pt-4 sm:pt-6 lg:pb-10 lg:pt-10">
-      <HomeBar name={profile?.full_name} avatarUrl={profile?.avatar_url} context="buyer" />
+      <HomeBar name={profile?.full_name} avatarUrl={profile?.avatar_url} context="buyer" areaId={area?.id ?? null} />
       {/* Computer: greeting and search on the left, the campaign on the right,
           then every category in one row. Phone: one column, as in the app. */}
       <div className="lg:grid lg:grid-cols-2 lg:items-center lg:gap-x-12">
         {/* Intro */}
         <div className="lg:col-start-1 lg:row-start-1">
+          {/* Bigger screens: the Location pill sits here (the phone has it in the top row). */}
+          <LocationPicker areaId={area?.id ?? null} className="mb-4 hidden max-w-[360px] sm:block lg:mb-6" />
           <p className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground lg:text-[13px]">
             {fill(th.greetingName, { greeting: greetingFor(Number(hour), t), name: firstName })}
           </p>
           <h1 className="mt-1 text-[34px] lg:mt-3 lg:max-w-[520px] lg:text-[56px]">{th.headline}</h1>
 
-          <Link
+          <HomeSearch
             href="/browse"
-            className="mt-3 flex min-h-[49px] items-center gap-[9px] rounded-xl border border-border bg-surface-muted pl-3 pr-1 hover:bg-hover lg:mt-7 lg:min-h-[58px] lg:max-w-[520px] lg:pl-4 lg:pr-1.5"
-          >
-            <Icon name="search" className="text-lg" />
-            <span className="flex-1 text-sm text-muted-foreground lg:text-[15px]">{th.search}</span>
-            <span className="flex h-11 w-11 items-center justify-center lg:rounded-lg lg:bg-brand lg:text-brand-foreground">
-              <Icon name="arrow_forward" className="text-lg" />
-            </span>
-          </Link>
+            label={th.search}
+            hints={[th.searchHint1, th.searchHint2, th.searchHint3]}
+            className="mt-3 lg:mt-7 lg:max-w-[520px]"
+          />
         </div>
 
         {/* Category tiles: four on the phone, up to eight in one row on a computer */}
@@ -239,17 +262,49 @@ export default async function HomePage() {
           slides={[
             {
               artwork: CAMPAIGN_ART.weekend,
+              focus: "50% 40%",
               href: cleaning ? `/browse?category=${cleaning.slug}` : "/categories",
-              title: th.campaignTitle,
-              description: th.campaignBody,
+              kicker: th.weekendKicker,
+              title: th.weekendTitle,
+              description: th.weekendBody,
               action: cleaning ? th.exploreCleaning : th.exploreServices,
             },
-            ...PROMOS.map((promo) => ({
-              artwork: promo.artwork,
-              href: promo.href,
-              title: th[promo.title],
-              description: th[promo.subtitle],
-            })),
+            {
+              artwork: REPAIR_ART,
+              focus: "50% 35%",
+              href: plumbing ? `/browse?category=${plumbing.slug}` : "/categories",
+              kicker: th.repairKicker,
+              title: th.repairTitle,
+              description: th.repairBody,
+              action: th.repairAction,
+            },
+            {
+              artwork: CAMPAIGN_ART.payment,
+              focus: "50% 35%",
+              href: "/help",
+              kicker: th.payKicker,
+              title: th.payTitle,
+              description: th.payBody,
+              action: th.payAction,
+            },
+            {
+              artwork: CAMPAIGN_ART.trusted,
+              focus: "50% 35%",
+              href: "/categories",
+              kicker: th.trustKicker,
+              title: th.trustTitle,
+              description: th.trustBody,
+              action: th.trustAction,
+            },
+            {
+              artwork: CAMPAIGN_ART.seller,
+              focus: "50% 35%",
+              href: "/become-seller",
+              kicker: th.sellerKicker,
+              title: th.sellerTitle,
+              description: th.sellerBody,
+              action: th.sellerAction,
+            },
           ]}
         />
       </div>
@@ -280,7 +335,7 @@ export default async function HomePage() {
         {gigs.length === 0 ? (
           <EmptyState icon="search_off" title={th.noGigs} />
         ) : (
-          <div className="grid grid-cols-2 gap-[13px] lg:grid-cols-4 lg:gap-5">
+          <div className="grid grid-cols-1 gap-[13px] sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {gigs.map((g) => (
               <ServiceCard
                 key={g.id}

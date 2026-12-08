@@ -160,7 +160,7 @@ export function ChatThread({
   const readAt = otherLastReadAt ? new Date(otherLastReadAt).getTime() : 0;
 
   return (
-    <div className="flex min-h-[calc(100dvh_-_108px_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] flex-col sm:min-h-[calc(100dvh_-_169px)] lg:min-h-full">
+    <div className="flex min-h-[calc(100dvh_-_env(safe-area-inset-top))] flex-col sm:min-h-[calc(100dvh_-_61px)] lg:min-h-full">
       {/* On a computer the list is beside the chat, so the header stays at the top of the pane without a back button. */}
       <header className="flex items-center gap-3 px-5 pt-4 lg:sticky lg:top-0 lg:z-10 lg:border-b lg:border-border lg:bg-surface lg:pb-4">
         <Link
@@ -170,7 +170,7 @@ export function ChatThread({
         >
           <Icon name="arrow_back" className="text-[20px]" />
         </Link>
-        <Avatar avatarUrl={otherAvatarUrl} name={otherName} className="h-11 w-11 rounded-lg" />
+        <Avatar avatarUrl={otherAvatarUrl} name={otherName} />
         <h1 className="flex min-w-0 flex-1 items-center gap-1 text-[17px] leading-snug">
           <span className="truncate">{otherName}</span>
           {otherVerified ? (
@@ -320,7 +320,8 @@ export function ChatThread({
         })}
       </div>
 
-      <div className="sticky bottom-[calc(76px+max(12px,env(safe-area-inset-bottom)))] z-10 bg-background px-5 pb-2 pt-2 lg:bottom-0 lg:border-t lg:border-border lg:bg-surface lg:pb-4 lg:pt-3">
+      {/* Phones: no tab bar on an open chat, so the message box sits at the very bottom, above the home indicator. */}
+      <div className="sticky bottom-0 z-10 bg-background px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 lg:border-t lg:border-border lg:bg-surface lg:pb-4 lg:pt-3">
         <div role="group" aria-label={w.quickReplies} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2">
           {QUICK_REPLIES.map(([label, sentence]) => (
             <button

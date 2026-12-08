@@ -64,7 +64,7 @@ export default async function SavedPage() {
           />
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-[13px] lg:grid-cols-4 lg:gap-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-[13px] lg:grid-cols-4 lg:gap-5">
               {services.map((s) => (
                 <ServiceCard
                   key={s.id}

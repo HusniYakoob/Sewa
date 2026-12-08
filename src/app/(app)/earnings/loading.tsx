@@ -1,5 +1,5 @@
 import { DashboardSkeleton } from "@/components/skeletons";
 
 export default function Loading() {
-  return <DashboardSkeleton />;
+  return <DashboardSkeleton header />;
 }

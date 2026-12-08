@@ -37,7 +37,7 @@ export default async function CategoriesPage() {
           <Icon name="search" className="text-lg" />
           <span className="flex-1 text-sm text-muted-foreground">{tc.searchAll}</span>
           <span className="flex h-11 w-11 items-center justify-center">
-            <Icon name="arrow_forward" className="text-lg" />
+            <Icon name="chevron_right" className="text-lg" />
           </span>
         </Link>
 

@@ -1,9 +1,9 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import Link from "next/link";
 import { createBooking, type BookingState } from "./actions";
 import { Icon } from "@/components/ui/icon";
+import { AppHeader } from "@/components/nav/app-header";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -134,7 +134,7 @@ export function BookingForm({
 
   if (step === "review" && scheduledAt) {
     return (
-      <form action={action} className="px-5 pb-24 pt-4">
+      <form action={action} className="px-5 pb-24">
         <input type="hidden" name="service_id" value={serviceId} />
         <input type="hidden" name="package_id" value={packageId ?? ""} />
         <input type="hidden" name="date" value={isoDate} />
@@ -142,20 +142,12 @@ export function BookingForm({
         <input type="hidden" name="location" value={location} />
         {companyName ? <input type="hidden" name="for_company" value={forCompany ? "on" : ""} /> : null}
 
-        <header>
-          <div className="mb-1 flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => setStep("schedule")}
-              aria-label={t.common.back}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95"
-            >
-              <Icon name="arrow_back" className="text-[20px]" />
-            </button>
-            <span className="text-xs font-extrabold text-muted-foreground">3 / 3</span>
-          </div>
-          <h1 className="text-[31px] sm:text-[36px]">{w.reviewTitle}</h1>
-        </header>
+        <AppHeader
+          className="px-0"
+          title={w.reviewTitle}
+          onBack={() => setStep("schedule")}
+          trailing={<StepCount>3 / 3</StepCount>}
+        />
 
         <div className="mt-4 flex flex-col gap-[11px]">
           <Panel title={title}>
@@ -259,24 +251,14 @@ export function BookingForm({
   }
 
   return (
-    <div className="px-5 pb-24 pt-4">
-      <header>
-        <div className="mb-1 flex items-center justify-between gap-3">
-          <Link
-            href={`/service/${serviceId}`}
-            aria-label={t.common.back}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95"
-          >
-          <Icon name="arrow_back" className="text-[20px]" />
-        </Link>
-          <span className="text-xs font-extrabold text-muted-foreground">2 / 3</span>
-        </div>
-        <h1 className="text-[31px] sm:text-[36px]">{w.pickTitle}</h1>
-        <p className="mt-2 text-muted-foreground">
-          {title}
-          {packageName ? ` · ${fill(w.packageLine, { name: packageName })}` : ""}
-        </p>
-      </header>
+    <div className="px-5 pb-24">
+      <AppHeader
+        className="px-0"
+        title={w.pickTitle}
+        backHref={`/service/${serviceId}`}
+        subtitle={`${title}${packageName ? ` · ${fill(w.packageLine, { name: packageName })}` : ""}`}
+        trailing={<StepCount>2 / 3</StepCount>}
+      />
 
       <div className="mt-4 flex flex-col gap-4">
         <CalendarCard
@@ -327,9 +309,18 @@ export function BookingForm({
           className="mt-1"
         >
           {w.continue}
-          <Icon name="arrow_forward" />
+          <Icon name="chevron_right" />
         </Button>
       </div>
     </div>
+  );
+}
+
+/** Where the booking is up to ("2 / 3"), on the right of the header row. */
+function StepCount({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="flex-none rounded-full bg-surface-muted px-2.5 py-1 text-xs font-extrabold text-muted-foreground">
+      {children}
+    </span>
   );
 }

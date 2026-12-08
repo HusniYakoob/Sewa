@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createService, type ServiceFormState } from "../actions";
 import { addServicePhoto } from "../photo-actions";
@@ -9,6 +8,7 @@ import { PhotoGrid } from "../photo-grid";
 import { MAX_SERVICE_PHOTOS } from "../photo-url";
 import { shrinkPhoto } from "@/lib/client-images";
 import { Icon } from "@/components/ui/icon";
+import { AppHeader } from "@/components/nav/app-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
@@ -147,7 +147,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
   ][step];
 
   return (
-    <form action={action} className="px-5 pb-24 pt-4">
+    <form action={action} className="px-5 pb-24">
       <input type="hidden" name="title" value={title} />
       <input type="hidden" name="category_id" value={categoryId} />
       <input type="hidden" name="subcategory_id" value={subcategoryId} />
@@ -162,26 +162,14 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
       <input type="hidden" name="publish" value="on" />
 
       {/* Header: back to My Service Ads on the first step, otherwise one step back */}
-      {step === 0 ? (
-        <Link
-          href="/services"
-          aria-label={t.seller.services.title}
-          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95"
-        >
-          <Icon name="arrow_back" className="text-[20px]" />
-        </Link>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setStep((s) => s - 1)}
-          aria-label={w.previousStep}
-          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95"
-        >
-          <Icon name="arrow_back" className="text-[20px]" />
-        </button>
-      )}
-      <h1 className="text-[31px] sm:text-[36px]">{w.title}</h1>
-      <p className="mt-2 text-muted-foreground">{INTROS[step]}</p>
+      <AppHeader
+        className="px-0"
+        title={w.title}
+        subtitle={INTROS[step]}
+        {...(step === 0
+          ? { backHref: "/services", backLabel: t.seller.services.title }
+          : { onBack: () => setStep((s) => s - 1), backLabel: w.previousStep })}
+      />
 
       {/* Wizard progress: current step in ink, finished steps in moss with a check */}
       <ol className="mb-[17px] mt-4 grid grid-cols-4 gap-1.5">

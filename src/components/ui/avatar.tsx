@@ -25,6 +25,7 @@ const SIZES = {
  * Avatar — shows the user's photo when set, otherwise a brand-tinted circle
  * with their initials. Used everywhere a person is represented (home header,
  * profile, admin lists) so photo vs. fallback never looks inconsistent.
+ * Always a full circle: a className may change the size, never the shape.
  */
 export function Avatar({
   avatarUrl,
@@ -43,16 +44,17 @@ export function Avatar({
       <img
         src={avatarUrl}
         alt={name || t.account.edit.profilePhoto}
-        className={cn("flex-none rounded-full object-cover", SIZES[size], className)}
+        className={cn("aspect-square flex-none object-cover", SIZES[size], className, "rounded-full")}
       />
     );
   }
   return (
     <span
       className={cn(
-        "flex flex-none items-center justify-center rounded-full bg-accent font-extrabold text-accent-foreground",
+        "flex aspect-square flex-none items-center justify-center overflow-hidden bg-accent font-extrabold text-accent-foreground",
         SIZES[size],
         className,
+        "rounded-full",
       )}
     >
       {initialsOf(name)}

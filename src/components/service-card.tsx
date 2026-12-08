@@ -9,7 +9,8 @@ import { artImg } from "@/lib/art-image";
 
 /**
  * Service card (Design V2 "market card"), used on Home, Browse, categories
- * and Saved. Shows only real data: the category illustration (or a plain
+ * and Saved. Phones show one per row, so the picture is wide (16:9) and the
+ * title, seller, price and rating read at a glance. Shows only real data: the category illustration (or a plain
  * tile), the seller, title, starting price and rating when there are reviews.
  * Verified and Sponsored come from real flags; no invented availability.
  */
@@ -52,51 +53,57 @@ export function ServiceCard({
   return (
     <article
       className={cn(
-        "relative min-w-0 overflow-hidden rounded-xl border border-border bg-surface transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-card",
+        "relative min-w-0 overflow-hidden rounded-xl border border-border bg-surface tap hover:border-border-strong hover:shadow-card [&:has(>a:active)]:scale-[.98]",
         className,
       )}
     >
       <Link href={`/service/${id}`} className="block">
-        <div className="relative h-[114px] bg-surface-muted lg:h-[168px]">
+        {/* Wide picture: one card per row on a phone, two or four per row on larger screens. */}
+        <div className="relative aspect-video bg-surface-muted">
           {art ? (
-            <img {...artImg(art, "(min-width: 1024px) 300px, 50vw")} alt="" className="h-full w-full object-cover" style={{ objectPosition: "center 29%" }} />
+            <img
+              {...artImg(art, "(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw")}
+              alt=""
+              className="h-full w-full object-cover"
+              style={{ objectPosition: "center 32%" }}
+            />
           ) : (
             <span className="flex h-full w-full items-center justify-center">
-              <Icon name="home_repair_service" className="text-[30px] text-muted-foreground" />
+              <Icon name="home_repair_service" className="text-[34px] text-muted-foreground" />
             </span>
           )}
           {sponsored ? (
-            <span className="absolute bottom-[7px] left-2 rounded-full bg-dock px-1.5 py-[3px] text-[9px] font-extrabold">
+            <span className="absolute bottom-2.5 left-2.5 rounded-full bg-dock px-2 py-1 text-[10px] font-extrabold leading-none">
               {labels.sponsored}
             </span>
           ) : null}
           {pro && labels.pro ? (
-            <span className="absolute left-2 top-2 rounded-full bg-accent px-1.5 py-[3px] text-[9px] font-extrabold text-accent-foreground">
+            <span className="absolute left-2.5 top-2.5 rounded-full bg-accent px-2 py-1 text-[10px] font-extrabold leading-none text-accent-foreground">
               {labels.pro}
             </span>
           ) : null}
         </div>
-        <div className="p-[9px] lg:p-3">
-          <div className="flex items-center gap-1.5 border-b border-border pb-[7px]">
-            <Avatar avatarUrl={sellerAvatar} name={sellerName} size="sm" className="h-[29px] w-[29px] text-[10px]" />
-            <span className="min-w-0 flex-1">
-              <b className="block break-words text-[11px] leading-tight lg:text-[12px]">{sellerName}</b>
-              {sellerArea ? <small className="block text-[9px] leading-snug text-muted-foreground lg:text-[11px]">{sellerArea}</small> : null}
+        <div className="p-3.5 lg:p-3">
+          <h3 className="line-clamp-2 text-[18px] leading-snug sm:text-[16px] lg:text-[17px]">{title}</h3>
+          {subtitle ? <span className="mt-0.5 block truncate text-xs text-muted-foreground">{subtitle}</span> : null}
+          <div className="mt-3 flex min-w-0 items-center gap-2">
+            <Avatar avatarUrl={sellerAvatar} name={sellerName} size="sm" className="h-7 w-7 text-[10px]" />
+            <span className="min-w-0 flex-1 truncate text-[13px] leading-tight sm:text-xs lg:text-[13px]">
+              <b>{sellerName}</b>
+              {sellerArea ? <span className="font-semibold text-muted-foreground"> · {sellerArea}</span> : null}
             </span>
-            {verified ? <Icon name="verified" label={labels.verified} className="text-[14px] text-success" /> : null}
+            {verified ? <Icon name="verified" label={labels.verified} className="flex-none text-[15px] text-success" /> : null}
           </div>
-          <div className="min-h-[53px] pt-2">
-            <h3 className="text-[16px] lg:text-[17px]">{title}</h3>
-            {subtitle ? <span className="block text-[10px] text-muted-foreground lg:mt-0.5 lg:text-[12px]">{subtitle}</span> : null}
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] lg:text-[12px]">
-            <strong className="text-[13px] lg:text-[15px]">
-              <span className="sr-only">{labels.from} </span>
-              {formatLKR(price).replace(/\.00$/, "")}
-            </strong>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-border pt-3">
+            <span className="flex items-baseline gap-1.5">
+              <span className="text-[11px] font-bold text-muted-foreground">{labels.from}</span>
+              <strong className="text-[16px] font-extrabold tracking-tight sm:text-[15px]">
+                {formatLKR(price).replace(/\.00$/, "")}
+              </strong>
+            </span>
             {hasRating ? (
-              <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                <Icon name="star" filled className="text-[13px]" />
+              <span className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-xs lg:text-[13px]">
+                <Icon name="star" filled className="text-[14px]" />
                 {Number(rating).toFixed(1)} <span className="text-muted-foreground">({reviews})</span>
               </span>
             ) : null}
@@ -104,7 +111,7 @@ export function ServiceCard({
         </div>
       </Link>
       {saved !== null && saved !== undefined ? (
-        <span className="absolute right-1.5 top-1.5">
+        <span className="absolute right-2 top-2">
           <SaveButton serviceId={id} initialSaved={saved} />
         </span>
       ) : null}

@@ -88,7 +88,7 @@ export function ChatList({
                   <Avatar
                     avatarUrl={c.avatarUrl}
                     name={c.name}
-                    className="h-[52px] w-[52px] rounded-xl text-base"
+                    className="h-[52px] w-[52px] text-base"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="flex min-w-0 items-center gap-1">

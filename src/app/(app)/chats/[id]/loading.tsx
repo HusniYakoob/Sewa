@@ -12,7 +12,7 @@ export default async function Loading() {
       <span className="sr-only">{t.account.chats.loading}</span>
       <div className="flex items-center gap-3">
         <Bone className="h-11 w-11 flex-none rounded-full lg:hidden" />
-        <Bone className="h-11 w-11 flex-none rounded-lg" />
+        <Bone className="h-11 w-11 flex-none rounded-full" />
         <Bone className="h-5 flex-1 rounded-lg" />
         <Bone className="h-11 w-11 flex-none rounded-full" />
       </div>

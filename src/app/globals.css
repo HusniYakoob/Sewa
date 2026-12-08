@@ -431,3 +431,80 @@ textarea::placeholder {
 html {
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Long one-line text that drifts in a slow loop (MarqueeText): the moving
+   line, and the soft fade at both edges so the words slide out of view
+   rather than being cut off. */
+.marquee-track {
+  display: inline-block;
+  will-change: transform;
+}
+.marquee-fade {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 4px, #000 calc(100% - 18px), transparent 100%);
+}
+
+/* SwapText: a short line that changes slides up into place while the old
+   line slides up and away (search hints, carousel kickers). */
+@keyframes sewa-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sewa-swap-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-70%);
+  }
+}
+.swap-in {
+  animation: sewa-swap-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.swap-out {
+  animation: sewa-swap-out 0.3s ease-in both;
+}
+
+/* Bottom sheet leaving: the way it came in, in reverse. */
+@keyframes sewa-sheet-out {
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@keyframes sewa-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sewa-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.backdrop-in {
+  animation: sewa-fade-in 0.25s ease-out both;
+}
+.sheet-out {
+  animation: sewa-sheet-out 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+}
+.fade-out {
+  animation: sewa-fade-out 0.22s ease-in both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swap-in,
+  .swap-out,
+  .backdrop-in,
+  .sheet-out,
+  .fade-out {
+    animation: none;
+  }
+}

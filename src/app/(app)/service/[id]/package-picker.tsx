@@ -160,7 +160,7 @@ export function PackagePicker({ children }: { children?: React.ReactNode }) {
             className={cn(buttonVariants({ variant: "primary" }), "flex-none")}
           >
             {w.continue}
-            <Icon name="arrow_forward" className="text-lg" />
+            <Icon name="chevron_right" className="text-lg" />
           </Link>
         </div>
       </div>
@@ -201,7 +201,7 @@ export function BookingCard({ noPackages }: { noPackages: string }) {
             className={cn(buttonVariants({ variant: "primary", size: "lg", block: true }), "mt-4")}
           >
             {w.continue}
-            <Icon name="arrow_forward" className="text-lg" />
+            <Icon name="chevron_right" className="text-lg" />
           </Link>
         </>
       )}

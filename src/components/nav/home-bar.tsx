@@ -2,29 +2,36 @@ import Link from "next/link";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { NotificationBell } from "@/components/notification-bell";
+import { LocationPicker } from "@/components/home/location-picker";
 import { getDictionary } from "@/i18n/server";
 
 /**
  * Phone-only top row on Home, like a native app: your photo (opens Account)
- * on the left, saved services and the bell as round buttons on the right.
+ * and, for buyers, the Location pill beside it on the left; saved services
+ * and the bell as round buttons on the right. All of them are 44px tall.
  * On a computer the logo bar shows these instead.
  */
 export async function HomeBar({
   name,
   avatarUrl,
   context,
+  areaId = null,
 }: {
   name?: string | null;
   avatarUrl?: string | null;
   context: "buyer" | "seller";
+  areaId?: string | null;
 }) {
   const t = await getDictionary();
   return (
-    <div className="mb-5 flex items-center justify-between gap-2 sm:hidden">
-      <Link href="/account" aria-label={t.nav.account} className="rounded-full tap active:scale-95">
-        <Avatar avatarUrl={avatarUrl} name={name} size="md" />
+    <div className="mb-5 flex items-center gap-2 sm:hidden">
+      <Link href="/account" aria-label={t.nav.account} className="flex-none rounded-full tap active:scale-95">
+        <Avatar avatarUrl={avatarUrl} name={name} size="md" className="rounded-full" />
       </Link>
-      <div className="flex items-center gap-2">
+      <div className="min-w-0 flex-1">
+        {context === "buyer" ? <LocationPicker areaId={areaId} /> : null}
+      </div>
+      <div className="flex flex-none items-center gap-2">
         {context === "buyer" ? (
           <Link
             href="/saved"

@@ -51,7 +51,7 @@ function ListBones() {
       <span className="skeleton block h-[49px] w-full rounded-xl" />
       {Array.from({ length: 5 }, (_, i) => (
         <div key={i} className="flex items-center gap-3.5 py-3">
-          <span className="skeleton block h-[52px] w-[52px] flex-none rounded-xl" />
+          <span className="skeleton block h-[52px] w-[52px] flex-none rounded-full" />
           <span className="flex-1">
             <span className="skeleton block h-4 w-2/5 rounded-lg" />
             <span className="skeleton mt-2 block h-3 w-3/5 rounded-lg" />

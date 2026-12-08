@@ -88,7 +88,7 @@ export default function PhonePage() {
         <Turnstile resetKey={state} className="mb-3" />
         <Button type="submit" block disabled={!isValid || pending}>
           {pending ? t.auth.shared.sending : t.auth.phone.sendCode}
-          <Icon name="arrow_forward" />
+          <Icon name="chevron_right" />
         </Button>
       </form>
     </AuthShell>
