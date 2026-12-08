@@ -12,7 +12,6 @@ import { HomeBar } from "@/components/nav/home-bar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CampaignCarousel } from "./campaign-carousel";
 import { HomeSearch } from "@/components/home/home-search";
-import { LocationPicker } from "@/components/home/location-picker";
 import { AREA_COOKIE, areaById, areaFilter } from "@/components/home/areas";
 import { categoryArt, CAMPAIGN_ART } from "@/lib/category-art";
 import { coverPhotos } from "@/lib/server/service-covers";
@@ -210,7 +209,6 @@ export default async function HomePage() {
         {/* Intro */}
         <div className="lg:col-start-1 lg:row-start-1">
           {/* Bigger screens: the Location pill sits here (the phone has it in the top row). */}
-          <LocationPicker areaId={area?.id ?? null} className="mb-4 hidden max-w-[360px] sm:block lg:mb-6" />
           <p className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground lg:text-[13px]">
             {fill(th.greetingName, { greeting: greetingFor(Number(hour), t), name: firstName })}
           </p>

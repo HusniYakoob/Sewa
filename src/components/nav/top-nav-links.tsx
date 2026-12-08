@@ -23,7 +23,8 @@ export function TopNavLinks({
   words: Dictionary["nav"];
 }) {
   const pathname = usePathname();
-  const tabs = navTabs(context, words);
+  // Account lives in the avatar menu on the right, as on most websites.
+  const tabs = navTabs(context, words).filter((tab) => tab.href !== "/account");
 
   return (
     <ul className="flex min-w-0 items-center gap-1">
@@ -37,7 +38,7 @@ export function TopNavLinks({
               href={tab.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[15px] font-extrabold tap xl:px-4",
+                "inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[15px] font-extrabold tap xl:px-4",
                 active
                   ? "bg-surface-muted text-foreground"
                   : "text-muted-foreground hover:bg-surface-muted hover:text-foreground",
