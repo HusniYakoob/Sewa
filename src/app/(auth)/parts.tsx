@@ -261,36 +261,52 @@ export function clock(seconds: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-const CODE_LENGTH = 6;
+/** SMS codes (Supabase phone OTP length). */
+export const SMS_CODE_LENGTH = 6;
+/**
+ * Email codes: must match Supabase, Authentication, Sign In / Providers,
+ * Email, "Email OTP Length" (8 on this project). Set
+ * NEXT_PUBLIC_EMAIL_OTP_LENGTH if that setting is ever changed.
+ */
+export const EMAIL_CODE_LENGTH = (() => {
+  const n = Number(process.env.NEXT_PUBLIC_EMAIL_OTP_LENGTH);
+  return Number.isInteger(n) && n >= 6 && n <= 10 ? n : 8;
+})();
 
 /** The code typed in CodeBoxes, cleared again whenever `resetKey` changes (pass the same key to both). */
-export function useCode(resetKey: unknown) {
+export function useCode(resetKey: unknown, length: number = SMS_CODE_LENGTH) {
   const [code, setCode] = React.useState("");
   const [prevReset, setPrevReset] = React.useState(resetKey);
   if (resetKey !== prevReset) {
     setPrevReset(resetKey);
     setCode("");
   }
-  return [code, setCode, code.length === CODE_LENGTH] as const;
+  return [code, setCode, code.length === length] as const;
 }
 
 /**
- * CodeBoxes: six boxes for a one-time code (email or SMS). Typing moves to
+ * CodeBoxes: one box per digit of a one-time code (email or SMS). Typing moves to
  * the next box, Backspace on an empty box goes back, pasting or autofilling
- * all six fills every box, and phones show the number pad and offer the code
+ * the whole code fills every box, and phones show the number pad and offer the code
  * from the message. The code is sent in a hidden field (`name`). With
- * `autoSubmit`, the form is sent as soon as the sixth digit is in. When
+ * `autoSubmit`, the form is sent as soon as the last digit is in. When
  * `resetKey` changes (for example after a wrong code), the boxes clear.
  */
 export function CodeBoxes({
   name = "token",
+  length = SMS_CODE_LENGTH,
   labelledBy,
   onChange,
   autoSubmit = false,
+  busy = false,
   resetKey,
   invalid = false,
 }: {
   name?: string;
+  /** Number of digits (email and SMS codes can differ). */
+  length?: number;
+  /** While the code is being checked: no second automatic send. */
+  busy?: boolean;
   labelledBy: string;
   onChange?: (code: string) => void;
   autoSubmit?: boolean;
@@ -298,7 +314,7 @@ export function CodeBoxes({
   invalid?: boolean;
 }) {
   const t = useT();
-  const empty = React.useMemo(() => Array<string>(CODE_LENGTH).fill(""), []);
+  const empty = React.useMemo(() => Array<string>(length).fill(""), [length]);
   const [digits, setDigits] = React.useState<string[]>(empty);
   const [prevReset, setPrevReset] = React.useState(resetKey);
   const inputs = React.useRef<Array<HTMLInputElement | null>>([]);
@@ -317,8 +333,8 @@ export function CodeBoxes({
     setDigits(next);
     const code = next.join("");
     onChange?.(code);
-    inputs.current[Math.min(Math.max(focusIndex, 0), CODE_LENGTH - 1)]?.focus();
-    if (autoSubmit && code.length === CODE_LENGTH && next.every(Boolean)) {
+    inputs.current[Math.min(Math.max(focusIndex, 0), length - 1)]?.focus();
+    if (autoSubmit && !busy && code.length === length && next.every(Boolean)) {
       // After React has put the full code in the hidden field.
       setTimeout(() => hidden.current?.form?.requestSubmit(), 0);
     }
@@ -326,7 +342,7 @@ export function CodeBoxes({
 
   function fillFrom(start: number, chars: string[]) {
     const next = [...digits];
-    chars.slice(0, CODE_LENGTH - start).forEach((c, k) => (next[start + k] = c));
+    chars.slice(0, length - start).forEach((c, k) => (next[start + k] = c));
     commit(next, start + chars.length);
   }
 
@@ -338,8 +354,8 @@ export function CodeBoxes({
       commit(next, i);
       return;
     }
-    if (v.length >= CODE_LENGTH) {
-      fillFrom(0, v.slice(0, CODE_LENGTH).split(""));
+    if (v.length >= length) {
+      fillFrom(0, v.slice(0, length).split(""));
       return;
     }
     if (v.length > 1) {
@@ -360,7 +376,7 @@ export function CodeBoxes({
     } else if (e.key === "ArrowLeft" && i > 0) {
       e.preventDefault();
       inputs.current[i - 1]?.focus();
-    } else if (e.key === "ArrowRight" && i < CODE_LENGTH - 1) {
+    } else if (e.key === "ArrowRight" && i < length - 1) {
       e.preventDefault();
       inputs.current[i + 1]?.focus();
     }
@@ -370,14 +386,14 @@ export function CodeBoxes({
     const pasted = e.clipboardData.getData("text").replace(/\D/g, "");
     if (!pasted) return;
     e.preventDefault();
-    if (pasted.length >= CODE_LENGTH) fillFrom(0, pasted.slice(0, CODE_LENGTH).split(""));
+    if (pasted.length >= length) fillFrom(0, pasted.slice(0, length).split(""));
     else fillFrom(i, pasted.split(""));
   }
 
   return (
     <>
       <input ref={hidden} type="hidden" name={name} value={digits.join("")} />
-      <div role="group" aria-labelledby={labelledBy} className="flex gap-2">
+      <div role="group" aria-labelledby={labelledBy} className={cn("flex", length > 6 ? "gap-1.5" : "gap-2")}>
         {digits.map((d, i) => (
           <input
             key={i}
@@ -392,11 +408,12 @@ export function CodeBoxes({
             inputMode="numeric"
             pattern="[0-9]*"
             autoComplete={i === 0 ? "one-time-code" : "off"}
-            maxLength={CODE_LENGTH}
+            maxLength={length}
+            readOnly={busy}
             aria-label={t.auth.verify.digit.replace("{n}", String(i + 1))}
             aria-invalid={invalid || undefined}
             className={cn(
-              "h-[54px] w-full min-w-0 rounded-lg border text-center text-[22px] font-extrabold text-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30",
+              "h-[54px] w-full min-w-0 rounded-lg border px-0 text-center text-[22px] font-extrabold text-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30",
               invalid
                 ? "border-danger bg-surface"
                 : d

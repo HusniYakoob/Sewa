@@ -90,7 +90,7 @@ function authMessage(error: AuthFailure, t: Dictionary, fallback: string): strin
   }
 }
 
-function verifyEmailUrl(email: string, mode: "signup" | "signin"): string {
+function verifyEmailUrl(email: string, mode: "signup" | "signin" | "reset"): string {
   return `/verify-email?mode=${mode}&email=${encodeURIComponent(email)}`;
 }
 
@@ -114,13 +114,15 @@ export async function requestPasswordReset(
   }
   if (!(await verifyTurnstile(formData))) return { error: t.auth.errors.botCheck };
 
-  const supabase = await createClient();
   // Errors (no such account, too many emails) are not shown: the answer is
-  // the same for every address.
-  await supabase.auth.resetPasswordForEmail(email, {
+  // the same for every address. The email carries a code (Reset Password
+  // template, {{ .Token }}), checked on the Verify Email screen; a code works
+  // on any device, unlike a link tied to the browser that asked for it.
+  await codeSender().auth.resetPasswordForEmail(email, {
     redirectTo: `${SITE}/auth/callback?next=/reset-password`,
   });
-  redirect(`/forgot-password/sent?email=${encodeURIComponent(email)}`);
+  await grantResendPass(`email:${email}`);
+  redirect(verifyEmailUrl(email, "reset"));
 }
 
 /**
@@ -306,11 +308,13 @@ export async function resendEmailCode(
   formData: FormData,
 ): Promise<AuthState> {
   const email = cleanEmail(formData.get("email"));
-  const mode = formData.get("mode") === "signup" ? "signup" : "signin";
-  if (!validEmail(email)) redirect("/email-code");
+  const rawMode = formData.get("mode");
+  const mode = rawMode === "signup" || rawMode === "reset" ? rawMode : "signin";
+  const startOver = mode === "reset" ? "/forgot-password" : "/email-code";
+  if (!validEmail(email)) redirect(startOver);
   // The screen has no bot check of its own; it relies on the one passed on
   // the way in. After 20 minutes, ask again on the code request screen.
-  if (!(await hasResendPass(`email:${email}`))) redirect("/email-code");
+  if (!(await hasResendPass(`email:${email}`))) redirect(startOver);
   if (
     !(await allow(`resend60:${email}`, 1, 60)) ||
     !(await allow(`emailcode:${email}`, 5, 3600)) ||
@@ -320,7 +324,11 @@ export async function resendEmailCode(
   }
 
   const supabase = codeSender();
-  if (mode === "signup") {
+  if (mode === "reset") {
+    await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${SITE}/auth/callback?next=/reset-password`,
+    });
+  } else if (mode === "signup") {
     await supabase.auth.resend({
       type: "signup",
       email,
@@ -346,8 +354,10 @@ export async function verifyEmailCode(
   const t = await getDictionary();
   const email = cleanEmail(formData.get("email"));
   const token = String(formData.get("token") ?? "").trim();
-  const mode = formData.get("mode") === "signup" ? "signup" : "signin";
-  if (!/^\d{6}$/.test(token)) return { error: t.auth.errors.enterCode };
+  const rawMode = formData.get("mode");
+  const mode = rawMode === "signup" || rawMode === "reset" ? rawMode : "signin";
+  // Supabase's email code length is a project setting (6 to 10 digits).
+  if (!/^\d{6,10}$/.test(token)) return { error: t.auth.errors.enterCode };
   if (!validEmail(email)) return { error: t.auth.errors.wrongCode };
   if (
     !(await allow(`otp:${email}`, 6, 900)) ||
@@ -359,14 +369,19 @@ export async function verifyEmailCode(
   const supabase = await createClient();
   // "email" covers both the sign-up confirmation code and the sign-in code
   // ("signup" and "magiclink" are deprecated names for the same check).
-  const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+  const { error } = await supabase.auth.verifyOtp({
+    email,
+    token,
+    type: mode === "reset" ? "recovery" : "email",
+  });
   if (error) {
     if (isBanned(error)) redirect("/banned");
     return { error: authMessage(error, t, t.auth.errors.wrongCode) };
   }
 
   await recordSignIn();
-  redirect(mode === "signup" ? "/choose-role" : "/home");
+  // Reset: the code signed them in for this one purpose; now a new password.
+  redirect(mode === "reset" ? "/reset-password" : mode === "signup" ? "/choose-role" : "/home");
 }
 
 /** Sign out and return to the landing page. */

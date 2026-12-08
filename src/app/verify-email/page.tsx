@@ -8,6 +8,7 @@ import {
   AuthShell,
   AuthHeader,
   CodeBoxes,
+  EMAIL_CODE_LENGTH,
   FormError,
   Rich,
   clock,
@@ -30,11 +31,12 @@ function VerifyEmailForm() {
   const t = useT();
   const params = useSearchParams();
   const email = params.get("email") ?? "";
-  const mode = params.get("mode") === "signup" ? "signup" : "signin";
+  const rawMode = params.get("mode");
+  const mode = rawMode === "signup" || rawMode === "reset" ? rawMode : "signin";
 
   const [state, action, pending] = useActionState<AuthState, FormData>(verifyEmailCode, {});
   const [resent, resend, resending] = useActionState<AuthState, FormData>(resendEmailCode, {});
-  const [, setCode, complete] = useCode(state);
+  const [, setCode, complete] = useCode(state, EMAIL_CODE_LENGTH);
   const [seconds, restart] = useCooldown(RESEND_SECONDS);
 
   // A new code is on its way: count down again before the next resend.
@@ -45,14 +47,21 @@ function VerifyEmailForm() {
   }
 
   const shownEmail = <b className="break-all text-foreground">{email}</b>;
-  const backHref = mode === "signup" ? "/signup" : `/email-code?email=${encodeURIComponent(email)}`;
+  const backHref =
+    mode === "signup"
+      ? "/signup"
+      : mode === "reset"
+        ? "/forgot-password"
+        : `/email-code?email=${encodeURIComponent(email)}`;
 
   return (
     <AuthShell hero={HERO_COOLING} backHref={backHref}>
       <AuthHeader
-        title={t.auth.verifyEmail.title}
+        title={mode === "reset" ? t.auth.verifyEmail.resetTitle : t.auth.verifyEmail.title}
         subtitle={
-          mode === "signup" ? (
+          mode === "reset" ? (
+            <Rich text={t.auth.verifyEmail.resetSent} parts={{ email: shownEmail }} />
+          ) : mode === "signup" ? (
             <>
               <Rich text={t.auth.verifyEmail.signupSent} parts={{ email: shownEmail }} />{" "}
               {t.auth.verifyEmail.signupExisting}
@@ -72,6 +81,8 @@ function VerifyEmailForm() {
         </p>
         <CodeBoxes
           labelledBy="email-code-label"
+          length={EMAIL_CODE_LENGTH}
+          busy={pending}
           resetKey={state}
           invalid={Boolean(state.error)}
           autoSubmit
@@ -114,7 +125,7 @@ function VerifyEmailForm() {
 
       <div className="px-5">
         <Link
-          href={mode === "signup" ? "/signup" : "/email-code"}
+          href={mode === "signup" ? "/signup" : mode === "reset" ? "/forgot-password" : "/email-code"}
           className="mt-1 inline-flex min-h-11 items-center font-extrabold underline underline-offset-2"
         >
           {t.auth.verifyEmail.otherEmail}

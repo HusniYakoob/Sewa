@@ -67,6 +67,7 @@ function VerifyPhoneForm() {
         </p>
         <CodeBoxes
           labelledBy="code-label"
+          busy={pending}
           resetKey={state}
           invalid={Boolean(state.error)}
           autoSubmit

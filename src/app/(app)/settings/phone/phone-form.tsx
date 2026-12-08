@@ -124,6 +124,7 @@ export function PhoneForm({ current, verified }: { current: string | null; verif
           </p>
           <CodeBoxes
             labelledBy="phone-code-label"
+            busy={checking}
             resetKey={checked}
             invalid={Boolean(checked.error)}
             autoSubmit
