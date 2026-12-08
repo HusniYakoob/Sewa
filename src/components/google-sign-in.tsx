@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Script from "next/script";
-import { useTheme } from "next-themes";
 import { signInWithGoogle, signInWithGoogleIdToken } from "@/app/(auth)/actions";
 import { GoogleButton, FormError } from "@/app/(auth)/parts";
 import { useT } from "@/i18n/client";
@@ -36,10 +35,11 @@ async function sha256Hex(text: string): Promise<string> {
  */
 export function GoogleSignIn() {
   const t = useT();
-  const { resolvedTheme } = useTheme();
   const box = React.useRef<HTMLDivElement>(null);
   const [ready, setReady] = React.useState(false);
   const [error, setError] = React.useState<string | undefined>();
+  // Google's invisible button is in place over Sewa's.
+  const [live, setLive] = React.useState(false);
   const [, startTransition] = React.useTransition();
 
   React.useEffect(() => {
@@ -47,6 +47,7 @@ export function GoogleSignIn() {
     const google = (window as unknown as { google?: GoogleId }).google;
     if (!google) return;
     let cancelled = false;
+    let resize: ResizeObserver | null = null;
     const raw = randomNonce();
     sha256Hex(raw).then((hashed) => {
       if (cancelled || !box.current) return;
@@ -62,21 +63,43 @@ export function GoogleSignIn() {
           });
         },
       });
-      box.current.innerHTML = "";
-      google.accounts.id.renderButton(box.current, {
+      const el = box.current;
+      el.innerHTML = "";
+      const full = el.clientWidth;
+      google.accounts.id.renderButton(el, {
         type: "standard",
-        theme: resolvedTheme === "dark" ? "filled_black" : "outline",
+        theme: "outline",
         size: "large",
         shape: "rectangular",
         text: "continue_with",
         logo_alignment: "center",
-        width: Math.min(400, Math.max(200, Math.round(box.current.clientWidth))),
+        width: Math.min(400, Math.max(200, Math.round(full))),
       });
+      // Google's own button (drawn in a frame it controls) is laid invisibly
+      // over Sewa's button and stretched to cover all of it, so a tap
+      // anywhere on Sewa's button is a tap on Google's.
+      const fit = () => {
+        const frame = el.firstElementChild as HTMLElement | null;
+        if (!frame) return;
+        // Natural size (offset sizes ignore the stretch applied last time).
+        const w = frame.offsetWidth;
+        const h = frame.offsetHeight;
+        if (!w || !h) return;
+        frame.style.transformOrigin = "0 0";
+        frame.style.transform = `scale(${el.clientWidth / w}, ${el.clientHeight / h})`;
+        setLive(true);
+      };
+      requestAnimationFrame(() => requestAnimationFrame(fit));
+      setTimeout(fit, 400);
+      // Keep it covering Sewa's button when the window changes size.
+      resize = new ResizeObserver(fit);
+      resize.observe(el);
     });
     return () => {
       cancelled = true;
+      resize?.disconnect();
     };
-  }, [ready, resolvedTheme]);
+  }, [ready]);
 
   if (!CLIENT_ID) {
     return (
@@ -86,10 +109,20 @@ export function GoogleSignIn() {
     );
   }
 
+  // Sewa's button is what people see. Until Google's script is ready (or if
+  // it is blocked), it signs in through Google's own page; once ready,
+  // Google's button lies invisibly on top and takes the tap.
   return (
     <div>
       <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={() => setReady(true)} />
-      <div ref={box} className="flex min-h-11 w-full justify-center" aria-label={t.auth.shared.continueGoogle} />
+      <form action={signInWithGoogle} className="relative">
+        <GoogleButton>{t.auth.shared.continueGoogle}</GoogleButton>
+        <div
+          ref={box}
+          aria-label={t.auth.shared.continueGoogle}
+          className={live ? "absolute inset-0 z-10 overflow-hidden rounded-xl opacity-[0.011]" : "pointer-events-none absolute inset-0 overflow-hidden opacity-0"}
+        />
+      </form>
       <FormError message={error} />
     </div>
   );
