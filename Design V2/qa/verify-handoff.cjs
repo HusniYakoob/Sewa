@@ -127,7 +127,7 @@ assert.equal(advance(disputed,['ops','decision',{amount:0,note:'Rejected'}]).ref
     for (const entry of entries) {
       await show(entry.id);
       assert.equal(await main.locator('h1').count(),1,entry.id + ' ' + mode);
-      await main.locator('img').evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
+      await main.locator('img').evaluateAll(images=>Promise.all(images.map(image=>{image.loading='eager';return image.decode()})));
     }
   }
   for (const width of [320,390,768,1440]) {

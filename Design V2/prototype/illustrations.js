@@ -1,10 +1,19 @@
 const illustrationAuth = [
-  ['auth-welcome','Welcome','welcome','A hand opening a forest-green front door'],
-  ['auth-sign-in','Sign in','login','A hand holding a phone with a keyhole on its screen'],
-  ['auth-sign-up','Create account','signup','Two hands holding a house-shaped keyring'],
-  ['auth-code','Verify code','verify-phone','A hand holding a phone with code-entry dots'],
-  ['auth-email','Check email','forgot-sent','Hands passing a sealed envelope'],
-  ['auth-password','Reset password','reset','A hand turning a key in a door lock'],
+  ['auth-welcome','Welcome','welcome','A relieved family enjoying time together after a local pro finishes the work'],
+  ['auth-sign-in','Sign in','login','A customer checking a booking from home'],
+  ['auth-sign-up','Create account','signup','People planning work on a shared device'],
+  ['auth-code','Verify code','verify-phone','A customer confirming a booking on a phone'],
+  ['auth-email','Check email','forgot-sent','A person reading a message at a home desk'],
+  ['auth-password','Reset password','reset','A person returning to their account on a laptop'],
+  ['auth-provider','Seller onboarding','choose-role','An independent provider planning work for the day'],
+];
+const emptyIllustrations = [
+  ['search','No search results'],
+  ['saved','No saved services'],
+  ['bookings','No bookings'],
+  ['messages','No messages'],
+  ['notifications','No notifications'],
+  ['listings','No listings'],
 ];
 const illustrationEmails = [
   ['welcome','Welcome to Sewa','Start exploring services from local providers.','Explore services'],
@@ -16,7 +25,7 @@ const illustrationEmails = [
 ];
 const authScenes = {
   login:'auth-sign-in', signup:'auth-sign-up', phone:'auth-code', 'verify-phone':'auth-code',
-  forgot:'auth-email', 'forgot-sent':'auth-email', reset:'auth-password',
+  forgot:'auth-email', 'forgot-sent':'auth-email', reset:'auth-password', 'choose-role':'auth-provider',
 };
 Object.entries(authScenes).forEach(([id,artwork]) => {
   const view = views[id];
@@ -29,6 +38,9 @@ function illustrationCard(asset,title,routeId,description = '') {
   return '<a class="illustration-tile" href="' + href(routeId, ['category','offer'].includes(routeId) ? asset : null) + '">' +
     image(asset,'illustration-image',description) + '<span><b>' + escape(title) + '</b>' + icon('arrow') + '</span></a>';
 }
+function emptyIllustration(asset) {
+  return '<img class="empty-art" src="media/empty/' + asset + '.png" alt="" width="160" height="160" loading="lazy">';
+}
 function emailCard([asset,heading,body,cta]) {
   return '<details class="illustration-email"><summary>' + emailIllustration(asset) + '<span><b>' + escape(heading) +
     '</b><small>Open email sample</small>' + icon('down') + '</span></summary>' +
@@ -36,13 +48,16 @@ function emailCard([asset,heading,body,cta]) {
     '<div class="mail-wordmark">sewa</div><h3>' + escape(heading) + '</h3><p>' + escape(body) +
     '</p><strong class="mail-cta">' + escape(cta) + '</strong><small>Sample email · Sewa</small></td></tr></table></div></details>';
 }
-views.illustrations = () => guideHeader('Sewa illustrations','Service and campaign artwork, auth screen crops, and separate transactional email banners.') +
+views.illustrations = () => guideHeader('Sewa illustrations','Marketplace, authentication, carousel, and empty-state artwork.') +
   '<div class="art-swatches" aria-label="Illustration colors">' +
-    ['#0B1D15','#103928','#237852','#94EA66','#FCFCFC'].map(color =>
+    ['#0B1D15','#103928','#237852','#94EA66','#FCFCFC','#E4A07A','#E8BE61','#A9AFE0'].map(color =>
       '<span style="--ink-sample:' + color + '"><i></i>' + color + '</span>').join('') + '</div>' +
-  section('Service and campaign artwork','<div class="illustration-grid">' + categoryList.map(item =>
-    illustrationCard(item.art,item.name,'category')).join('') + illustrationCard('weekend','Weekend campaign','offer') +
-    illustrationCard('guest','Guest-ready campaign','offer') + '</div>') +
-  section('Authentication screens','<div class="illustration-grid">' +
-    illustrationAuth.map(([asset,title,id,description])=>illustrationCard(asset,title,id,description)).join('') + '</div>') +
+  section('Welcome and authentication','<div class="illustration-grid auth-illustration-grid">' +
+    illustrationAuth.map(([asset,title,id,description]) => illustrationCard(asset,title,id,description)).join('') + '</div>') +
+  section('Home carousel artwork','<div class="illustration-grid">' + campaigns.map(item =>
+    illustrationCard(item.art,item.title,'offer')).join('') + '</div>') +
+  section('Service categories','<div class="illustration-grid">' + categoryList.map(item =>
+    illustrationCard(item.art,item.name,'category')).join('') + '</div>') +
+  section('Empty-state illustrations','<div class="illustration-grid">' + emptyIllustrations.map(([asset,label]) =>
+    '<figure class="empty-specimen">' + emptyIllustration(asset) + '<figcaption>' + escape(label) + '</figcaption></figure>').join('') + '</div>') +
   section('Email banners','<div class="illustration-grid">' + illustrationEmails.map(emailCard).join('') + '</div>');

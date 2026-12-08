@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ServiceCard } from "@/components/service-card";
 import { HomeBar } from "@/components/nav/home-bar";
+import { EmptyState } from "@/components/ui/empty-state";
+import { CampaignCarousel } from "./campaign-carousel";
 import { categoryArt, CAMPAIGN_ART } from "@/lib/category-art";
 import { coverPhotos } from "@/lib/server/service-covers";
 import { sponsoredServiceIds } from "@/lib/server/sponsored";
@@ -20,9 +22,9 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 
 const PROMOS = [
-  { icon: "workspace_premium", title: "promoSellerTitle", subtitle: "promoSellerBody", href: "/become-seller" },
-  { icon: "verified_user", title: "promoTrustTitle", subtitle: "promoTrustBody", href: "/categories" },
-  { icon: "shield", title: "promoPayTitle", subtitle: "promoPayBody", href: "/help" },
+  { icon: "workspace_premium", title: "promoSellerTitle", artwork: CAMPAIGN_ART.seller, subtitle: "promoSellerBody", href: "/become-seller" },
+  { icon: "verified_user", title: "promoTrustTitle", artwork: CAMPAIGN_ART.trusted, subtitle: "promoTrustBody", href: "/categories" },
+  { icon: "shield", title: "promoPayTitle", artwork: CAMPAIGN_ART.payment, subtitle: "promoPayBody", href: "/help" },
 ] as const;
 
 const GIG_SELECT =
@@ -230,28 +232,25 @@ export default async function HomePage() {
           </nav>
         ) : null}
 
-        {/* Campaign */}
-        <Link
-          href={cleaning ? `/browse?category=${cleaning.slug}` : "/categories"}
-          className="group relative grid min-h-[179px] grid-cols-2 overflow-hidden rounded-xl bg-surface-muted text-foreground lg:col-start-2 lg:row-start-1 lg:min-h-[340px]"
-        >
-          <div className="z-[1] flex flex-col items-start justify-center py-4 pl-3.5 lg:py-8 lg:pl-7">
-            <h2 className="mb-1.5 mt-1 max-w-[210px] text-[24px] sm:text-[28px] lg:max-w-[260px] lg:text-[34px]">
-              {th.campaignTitle}
-            </h2>
-            <p className="mb-[9px] text-[11px] lg:mb-4 lg:text-[13px]">{th.campaignBody}</p>
-            <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-brand px-[11px] py-[5px] text-[12px] font-extrabold text-brand-foreground group-tap group-hover:bg-brand-hover active:scale-[.97] lg:min-h-11 lg:px-4 lg:text-[14px]">
-              {cleaning ? th.exploreCleaning : th.exploreServices}
-              <Icon name="arrow_forward" className="text-sm" />
-            </span>
-          </div>
-          <img
-            src={CAMPAIGN_ART.weekend}
-            alt=""
-            className="h-full w-full object-cover"
-            style={{ objectPosition: "51% 50%" }}
-          />
-        </Link>
+        <CampaignCarousel
+          label={th.campaigns}
+          className="lg:col-start-2 lg:row-start-1"
+          slides={[
+            {
+              artwork: CAMPAIGN_ART.weekend,
+              href: cleaning ? `/browse?category=${cleaning.slug}` : "/categories",
+              title: th.campaignTitle,
+              description: th.campaignBody,
+              action: cleaning ? th.exploreCleaning : th.exploreServices,
+            },
+            ...PROMOS.map((promo) => ({
+              artwork: promo.artwork,
+              href: promo.href,
+              title: th[promo.title],
+              description: th[promo.subtitle],
+            })),
+          ]}
+        />
       </div>
 
       {/* Active job */}
@@ -278,7 +277,7 @@ export default async function HomePage() {
       <section className="mt-[22px] lg:mt-12">
         <SectionTop title={th.featured} href="/browse" label={th.seeAll} />
         {gigs.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{th.noGigs}</p>
+          <EmptyState icon="search_off" title={th.noGigs} />
         ) : (
           <div className="grid grid-cols-2 gap-[13px] lg:grid-cols-4 lg:gap-5">
             {gigs.map((g) => (

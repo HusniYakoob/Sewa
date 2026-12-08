@@ -7,7 +7,7 @@ export const HERO_SIGN_UP: AuthHero = { src: "/media/auth-sign-up.webp", positio
 export const HERO_CODE: AuthHero = { src: "/media/auth-code.webp", position: "49% 46%", size: "sm" };
 export const HERO_EMAIL: AuthHero = { src: "/media/auth-email.webp", position: "50% 50%", size: "sm" };
 export const HERO_PASSWORD: AuthHero = { src: "/media/auth-password.webp", position: "52% 48%", size: "sm" };
-export const HERO_HOME: AuthHero = { src: "/media/weekend.webp", position: "65% 53%", size: "sm" };
+export const HERO_HOME: AuthHero = { src: "/media/auth-provider.webp", position: "52% 43%", size: "sm" };
 
 /** Every auth picture, preloaded quietly in the background from Welcome. */
 export const ALL_HEROES = [

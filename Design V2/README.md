@@ -6,7 +6,7 @@ This package is the editable review baseline for the Sewa UI redesign. It covers
 
 Open `prototype/index.html#handoff` for the review hub. If your browser restricts local scripts, run `python -m http.server 3000` from this directory, then open `http://localhost:3000/prototype/#handoff`. The prototype requires no build, credentials or network APIs. The same window shares the pilot record between Buyer, Seller and Operator. Use **Reset demo** to start a new booking or start at seller identity setup.
 
-Use the **Illustrations** tab to review the new service art, authentication screen crops, and email banners.
+Use the **Illustrations** tab to review the worker-led service art, welcome and authentication screens, home carousels, empty states and email banners.
 
 ## Files
 
