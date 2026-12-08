@@ -59,7 +59,7 @@ const en = {
     disputed: "Under Review",
   },
   maintenance: {
-    title: "Sewa Is Being Updated",
+    title: "Sewa is Being Updated",
     body: "Please try again shortly. Your bookings and payments are safe.",
   },
 };

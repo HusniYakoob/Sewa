@@ -17,7 +17,7 @@ Short, step-by-step answers with exact button names and links. No fluff, no extr
 
 ## House Style for Copy
 
-Written English, British spelling, no contractions, no idioms, no exclamation marks, no half-questions, no em or en dashes. Title Case for headings, buttons and labels (small words lowercase); toasts in sentence case. Dates as "20 Nov 2026". Currency as "LKR 5,000".
+Written English, British spelling, no contractions, no idioms, no exclamation marks, no half-questions, no em or en dashes. Title Case for headings, buttons and labels (small words lowercase, and forms of "to be" (is, are, be, was) lowercase in the middle: "What is Included", "Your Money is Held Until the Job is Done"); toasts in sentence case. Dates as "20 Nov 2026". Currency as "LKR 5,000".
 
 ## This Repo
 

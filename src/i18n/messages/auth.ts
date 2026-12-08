@@ -48,7 +48,7 @@ const en = {
     haveAccount: "Already have an account?",
   },
   phone: {
-    title: "What Is Your Number?",
+    title: "What is Your Number?",
     label: "Mobile Number",
     deleteDigit: "Delete Digit",
     intro: "We will send you a 6-digit code by SMS to verify it. We will never send you spam.",
