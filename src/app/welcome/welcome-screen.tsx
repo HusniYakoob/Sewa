@@ -5,7 +5,7 @@ import { preload } from "react-dom";
 import { Icon } from "@/components/ui/icon";
 import { buttonVariants } from "@/components/ui/button";
 import { AuthShell, AuthHeader, AuthDivider, AgreeLine } from "@/app/(auth)/parts";
-import { ALL_HEROES, HERO_WEEKEND } from "@/app/(auth)/heroes";
+import { ALL_HEROES, HERO_WELCOME } from "@/app/(auth)/heroes";
 import { useT } from "@/i18n/client";
 import { GoogleSignIn } from "@/components/google-sign-in";
 
@@ -19,7 +19,7 @@ export function WelcomeScreen() {
   for (const h of ALL_HEROES) preload(h.src, { as: "image", fetchPriority: "low" });
 
   return (
-    <AuthShell hero={HERO_WEEKEND}>
+    <AuthShell hero={HERO_WELCOME}>
       <AuthHeader
         kicker={t.auth.welcome.chip}
         title={t.auth.welcome.title}

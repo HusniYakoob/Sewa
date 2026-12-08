@@ -367,7 +367,7 @@ const previousEditAccount = views['edit-account'];
 views['edit-account'] = () => previousEditAccount() + '<div class="section">' + action('avatar-picker','Preview avatar upload','secondary','', 'camera') + '</div>';
 views.splash = () => '<div class="splash-scene"><span class="mark" data-icon="mark"></span><h1>Sewa</h1><p>Good help, close by.</p>' + link('welcome','Continue','full') + '</div>';
 
-const guideLinks = [['guide','Foundations','book'],['patterns','Components','layers'],['overlays','Motion and overlays','spark'],['icons','Icons','grid'],['coverage','Screen coverage','check'],['handoff','Handover','download']];
+const guideLinks = [['guide','Foundations','book'],['patterns','Components','layers'],['overlays','Motion and overlays','spark'],['icons','Icons','grid'],['illustrations','Illustrations','camera'],['coverage','Screen coverage','check'],['handoff','Handover','download']];
 function guideNav() {
   const [routeId] = route();
   return '<nav class="guide-nav" aria-label="Design guide">' + guideLinks.map(([id,label,symbol]) =>

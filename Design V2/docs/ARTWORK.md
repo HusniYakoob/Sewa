@@ -1,19 +1,31 @@
-# Sewa illustration handoff
+# Sewa grain illustrations
 
-The nine WebP assets are raster editorial illustrations. They retain the earlier scenes, characters, gestures and compositions. The color pass lowers saturation and tonal contrast in the supporting scenery while protecting faces, skin tones, workwear and tools. Treat the art as decorative imagery when an adjacent service heading already conveys the subject. Provider identity and work samples should come from approved photography.
+The Sewa series uses simple, tight compositions and fine print grain. One object or gesture carries each scene. The art direction takes cues from the linked campaign's tonal planes and close crops. All imagery is original to this set. [Composition reference](https://www.pinterest.com/pin/1140818149394906126/)
 
-| WebP | Intended use | Details to keep in the crop |
-| --- | --- | --- |
-| `cleaning.webp` | Cleaning category, listing and service cover | Cleaner’s face, yellow cloth and the arm reaching toward the window |
-| `plumbing.webp` | Plumbing category, listing and service cover | Plumber’s face and red wrench by the sink |
-| `electrical.webp` | Electrical category, listing and service cover | Electrician’s face, raised hands and pendant lamp |
-| `painting.webp` | Painting category, listing and service cover | Painter’s face and roller, plus the second painter when space allows |
-| `guest.webp` | Preparing for guests campaign | The people arranging the living room and the table in the foreground |
-| `cooling.webp` | Air conditioning category, listing and service cover | Technician’s face and hands near the indoor unit |
-| `garden.webp` | Gardening category, listing and service cover | Gardener’s face, hat and hands working with the planter |
-| `moving.webp` | Moving category, listing and service cover | Movers’ faces and the box between them |
-| `weekend.webp` | Weekend services campaign | Both workers’ upper bodies, the pot and the broom |
+## Palette
 
-Use consistent crops on cards of the same type. A narrow weekend campaign crop should favor the right side of the image, where the workers are. A wide crop can include the original environment. Review faces and tools at the actual category tile and listing dimensions on narrow phones. Use an adjacent heading or controlled solid background behind copy when text needs to sit near the image. Keep the same artwork in light and dark modes. Adjust the card surface and image boundary when more separation is needed.
+| Role | Swatch |
+| --- | --- |
+| Deep shadows | `#0B1D15` |
+| Evergreen | `#103928` |
+| Pine green | `#237852` |
+| Lime highlight | `#94EA66` |
+| White | `#FCFCFC` |
 
-The PNG masters preserve the uncropped panel sets. The category sheet is 1536 × 1024 with boundaries at x768 and y512. The second sheet is 1254 × 1254 with boundaries at x627 and y624. The campaign master is 1536 × 1024. The individual WebPs crop two pixels inside panel boundaries and are resized for use in the prototype. Keep the masters for future crops and export smaller responsive variants before production.
+Use lime in small areas near the focal point. Keep skin tones natural. Outer framing uses quiet forest or pale green tones and enough room for responsive crops.
+
+## Site art
+
+- `cleaning`, `plumbing`, `electrical`, `painting`, `cooling`, `garden` and `moving` cover the seven service categories.
+- `weekend` and `guest` are the home and guest-ready campaign images.
+- `auth-welcome`, `auth-sign-in`, `auth-sign-up`, `auth-code`, `auth-email` and `auth-password` cover the public auth journey. Select the illustration by task. Keep the image decorative where headings describe the task.
+
+The live site uses these WebP files from `public/media/`. The prototype has matching assets in `prototype/media/`. The portfolio photos uploaded by sellers have their own display rules.
+
+## Email banners
+
+Separate 720 × 360 JPEG assets are in `prototype/media/email/`. The six topics are welcome, verification code, reset password, booking accepted, job complete and payout sent. Open the expandable email samples on the **Illustrations** page of the prototype. These are layout examples and export-ready banners.
+
+Use one image per email. Host it at a stable public HTTPS address, set the image width to fit its content area, and keep the title, OTP, action and payout details in HTML text. Treat the banner as decorative when the copy already conveys the same message. Use the provided art on these selected messages. Critical warnings and account deletion can stay text-led. Confirm actual image rendering in Gmail, Apple Mail and Outlook before assigning a banner to live sends.
+
+Five full-resolution PNG masters are in `design/illustration-masters/`. They retain the original sheets for future crops.

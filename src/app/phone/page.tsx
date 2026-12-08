@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import { Turnstile } from "@/components/turnstile";
 import { AuthShell, AuthHeader, FormError } from "../(auth)/parts";
-import { HERO_ELECTRICAL } from "@/app/(auth)/heroes";
+import { HERO_CODE } from "@/app/(auth)/heroes";
 import { useT } from "@/i18n/client";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "back"];
@@ -31,7 +31,7 @@ export default function PhonePage() {
   }
 
   return (
-    <AuthShell hero={HERO_ELECTRICAL} backHref="/login">
+    <AuthShell hero={HERO_CODE} backHref="/login">
       <AuthHeader title={t.auth.phone.title} subtitle={t.auth.phone.intro} />
 
       <div className="px-5 pt-5">

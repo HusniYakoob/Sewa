@@ -425,7 +425,7 @@ Object.assign(views,{
   landing: () => title('Local help for the jobs at home','Browse providers in and around Colombo.') +
     image('weekend','cover-wide') + '<div class="section actions">' + link('welcome','Get started') + link('home','Explore services','outline') + '</div>',
   welcome: () => title('Welcome to Sewa','Book local services or offer your own.','landing') +
-    image('guest','cover-wide') + '<div class="section fields">' + link('signup','Create an account','full') + link('login','Sign in','secondary full') + '</div>',
+    image('auth-welcome','cover-wide auth-art') + '<div class="section fields">' + link('signup','Create an account','full') + link('login','Sign in','secondary full') + '</div>',
   login: () => title('Sign in','Use sample credentials for this preview.','welcome') +
     form('login',input('email','Email',{type:'email',value:'demo@example.test'}) +
       input('password','Demo password',{type:'password',value:'sewademo'}),'Sign in to demo') +

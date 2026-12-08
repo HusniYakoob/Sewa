@@ -15,7 +15,7 @@ import {
   useCode,
   useCooldown,
 } from "@/app/(auth)/parts";
-import { HERO_COOLING } from "@/app/(auth)/heroes";
+import { HERO_CODE } from "@/app/(auth)/heroes";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/client";
@@ -55,7 +55,7 @@ function VerifyEmailForm() {
         : `/email-code?email=${encodeURIComponent(email)}`;
 
   return (
-    <AuthShell hero={HERO_COOLING} backHref={backHref}>
+    <AuthShell hero={HERO_CODE} backHref={backHref}>
       <AuthHeader
         title={mode === "reset" ? t.auth.verifyEmail.resetTitle : t.auth.verifyEmail.title}
         subtitle={
