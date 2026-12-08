@@ -265,12 +265,12 @@ export function clock(seconds: number): string {
 export const SMS_CODE_LENGTH = 6;
 /**
  * Email codes: must match Supabase, Authentication, Sign In / Providers,
- * Email, "Email OTP Length" (8 on this project). Set
+ * Email, "Email OTP Length" (6 on this project). Set
  * NEXT_PUBLIC_EMAIL_OTP_LENGTH if that setting is ever changed.
  */
 export const EMAIL_CODE_LENGTH = (() => {
   const n = Number(process.env.NEXT_PUBLIC_EMAIL_OTP_LENGTH);
-  return Number.isInteger(n) && n >= 6 && n <= 10 ? n : 8;
+  return Number.isInteger(n) && n >= 6 && n <= 10 ? n : 6;
 })();
 
 /** The code typed in CodeBoxes, cleared again whenever `resetKey` changes (pass the same key to both). */

@@ -124,7 +124,7 @@ Sewa tells people what happened in three ways: the bell list in the app (works a
 New in this build: sign-up confirms the email with a 6-digit code, Sign In has **Email Me a Code**, a bot check sits on the sign-in forms, breached passwords are refused, and **Settings, Phone Number** adds a number to an email or Google account.
 
 **1. Emails that carry the code (Supabase, 10 minutes).**
-1. Supabase, **Authentication**, **Sign In / Providers**, **Email**. Check that **Confirm email** is on and **Email OTP Expiration** is `3600`. **Email OTP Length**: the app expects `8` (this project's setting). If you change it, set `NEXT_PUBLIC_EMAIL_OTP_LENGTH` in Vercel to the same number and redeploy, or codes will not fit the boxes. While there, set **Minimum password length** to `8` and **Password Requirements** to **Letters and digits**. **Save**.
+1. Supabase, **Authentication**, **Sign In / Providers**, **Email**. Check that **Confirm email** is on and **Email OTP Expiration** is `3600`. **Email OTP Length**: `6` (the app expects 6). If you change it, set `NEXT_PUBLIC_EMAIL_OTP_LENGTH` in Vercel to the same number and redeploy, or codes will not fit the boxes. While there, set **Minimum password length** to `8` and **Password Requirements** to **Letters and digits**. **Save**.
 2. **Authentication**, **Emails**, **Templates**, **Confirm signup**. **Subject**: `Your Sewa Code`. Replace the whole **Body** with:
    ```html
    <h2>Confirm Your Email</h2>
