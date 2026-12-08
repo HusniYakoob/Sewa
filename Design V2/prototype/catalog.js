@@ -119,6 +119,24 @@ const categoryList = [
   {id:'cooling', name:'AC service', art:'cooling', description:'Basic AC cleaning, servicing and diagnosis.'},
   {id:'garden', name:'Gardening', art:'garden', description:'Plant care, trimming and courtyard clean-up.'},
   {id:'moving', name:'Moving', art:'moving', description:'Help packing and moving furniture and boxes.'},
+  {id:'carpentry', name:'Carpentry', art:'carpentry', description:'Furniture assembly and woodwork.'},
+  {id:'appliance-repair', name:'Appliance repair', art:'appliance-repair', description:'Help with washers, fridges and other appliances.'},
+  {id:'pest-control', name:'Pest control', art:'pest-control', description:'Inspection and treatment for common household pests.'},
+  {id:'tutoring', name:'Tutoring', art:'tutoring', description:'Support with lessons and homework.'},
+  {id:'beauty', name:'Beauty and salon', art:'beauty', description:'Hair, makeup and grooming services.'},
+  {id:'cooking', name:'Cooking', art:'cooking', description:'Home chefs and catering.'},
+  {id:'laundry', name:'Laundry', art:'laundry', description:'Washing, ironing and dry-cleaning help.'},
+  {id:'car-wash', name:'Car wash', art:'car-wash', description:'Vehicle washing and detailing.'},
+  {id:'photography', name:'Photography', art:'photography', description:'Photo and video coverage.'},
+  {id:'events', name:'Event help', art:'events', description:'Setup and help during an event.'},
+  {id:'elderly-care', name:'Elderly care', art:'elderly-care', description:'Companionship and everyday care.'},
+  {id:'baby-care', name:'Baby care', art:'baby-care', description:'Babysitting and nanny services.'},
+  {id:'pet-care', name:'Pet care', art:'pet-care', description:'Walking, sitting and grooming.'},
+  {id:'masonry', name:'Masonry', art:'masonry', description:'Tiling, plastering and concrete work.'},
+  {id:'welding', name:'Welding', art:'welding', description:'Metal and gate work.'},
+  {id:'security', name:'CCTV and security', art:'security', description:'Camera and alarm installation.'},
+  {id:'internet', name:'Internet and Wi-Fi', art:'internet', description:'Home network setup.'},
+  {id:'handyman', name:'Handyman', art:'handyman', description:'Small installations and everyday repairs.'},
 ];
 const sellers = [
   {id:'nadeesha', name:'Nadeesha Perera', firm:'Bright Room Cleaning', service:'Home cleaning', category:'cleaning', price:4800, rating:'4.9', reviews:84, area:'Colombo 05', duration:'2 hours', avatar:'person1', featured:true, description:'A two-hour clean for a small apartment, including kitchen surfaces, bathrooms, floors and dusting.'},
@@ -132,7 +150,9 @@ const sellers = [
 const campaigns = [
   {id:'weekend', title:'Make room for the weekend', description:'Start fresh with a local cleaning pro.', action:'Explore cleaning', art:'weekend', category:'cleaning', theme:''},
   {id:'guest', title:'Get guest-ready', description:'Tidy up with help from local providers.', action:'See home services', art:'guest', category:'', theme:'orange'},
-  {id:'fixes', title:'Finally fix that drip', description:'Find a plumber for the small jobs on your list.', action:'Explore plumbing', art:'plumbing', category:'plumbing', theme:''},
+  {id:'campaign-seller', title:'Put your skills to work', description:'Offer your services on your own schedule.', action:'Become a seller', art:'campaign-seller', route:'become', theme:'peach'},
+  {id:'campaign-trusted', title:'Book with confidence', description:'Find local providers whose identity has been checked.', action:'Explore services', art:'campaign-trusted', route:'categories', theme:'periwinkle'},
+  {id:'campaign-payment', title:'A clear finish for every job', description:'See how Sewa handles payment and job completion.', action:'How payment works', art:'campaign-payment', route:'help', theme:'gold'},
 ];
 const journeys = {
   'Pilot':['pilot-buyer','pilot-seller','pilot-ops'],

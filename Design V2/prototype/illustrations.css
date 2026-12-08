@@ -22,3 +22,13 @@
 .mail-cta{display:inline-block;margin-top:10px;padding:7px 11px;background:#103928;color:#fff;border-radius:5px;font-size:11px}
 @media(max-width:720px){.illustration-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:340px){.illustration-grid{grid-template-columns:1fr}}
+.hero{background:#dcecdf}
+.hero.orange,.hero.peach{background:#f3ded3}
+.hero.periwinkle{background:#e4e5f3}
+.hero.gold{background:#f2e9d3}
+.hero img{object-position:center}
+.auth-illustration-grid .illustration-tile:first-child{grid-column:span 2}
+.empty-art{display:block;width:92px;height:92px;object-fit:contain;margin:0 auto 8px}
+.empty-specimen{margin:0;padding:12px 8px;border:1px solid var(--line);border-radius:10px;text-align:center}
+.empty-specimen figcaption{font-weight:750;font-size:12px}
+.empty-specimen .empty-art{margin-bottom:4px}

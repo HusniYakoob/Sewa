@@ -172,7 +172,7 @@ views.offer = param => {
   return '<a class="back" href="#home">' + icon('back') + 'Home</a><figure class="campaign-cover">' + image(ad.art,'cover-wide') +
     '<figcaption>' + badge('Sample ad') + '</figcaption></figure><div class="detail-heading"><h1>' + escape(ad.title) + '</h1><p class="shade">' +
     escape(ad.description) + '</p></div>' +
-    '<div class="actions compact">' + (ad.category ? link('category',ad.action,'',ad.category,'arrow') : link('categories',ad.action,'',null,'arrow')) + '</div>' +
+    '<div class="actions compact">' + (ad.category ? link('category',ad.action,'',ad.category,'arrow') : link(ad.route || 'categories',ad.action,'',null,'arrow')) + '</div>' +
     section('Providers for this job',sellerGrid(related)) +
     notice('Fictional campaign','This offer and its provider listings are sample content for the prototype.');
 };
@@ -419,7 +419,7 @@ views.patterns = () => guideHeader('Components and states','Try the controls, in
     '<div class="list">' + row('Arrival time','Monday · 10:00 AM','calendar','confirmed') + '</div>') +
   specimen('Floating navigation','Keep the main destinations close on long pages and mark the active tab.', '<div class="dock-preview">' + nav('home') + '</div>') +
   specimen('Loading, empty and error','Use a placeholder while the list loads and give a clear action when something fails.',
-    (state.demoValues.loading ? skeleton() : empty('No saved services','Use the heart on an ad to save it here.','saved','See saved')) +
+    (state.demoValues.loading ? skeleton() : empty('No saved services','Use the heart on an ad to save it here.','saved','See saved','saved')) +
     action('skeleton','Toggle loading','secondary') +
     statusMessage('Couldn’t load bookings','Check the connection and try again.','error','alert')) +
   '</div>';

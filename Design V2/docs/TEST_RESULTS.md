@@ -8,4 +8,4 @@ The state tests covered role permissions, the request deadline, cancellation fee
 
 The provided QA script uses Node, Playwright and Chromium against a running static copy of the prototype. It accepts the prototype directory as an argument with `SEWA_TEST_URL` and `CHROMIUM_PATH` available as overrides.
 
-The grain artwork update was checked in the responsive illustration gallery, the six pictured auth views, and the expandable email examples. Four public Next.js auth pages and nine marketplace image URLs were checked against the local app. The six email banners were verified as separate 720 × 360 JPEGs.
+The people-led illustration update was checked in the responsive gallery, across all 25 category entries, all seven authentication illustrations and six empty-state placements. The local Next.js app checked four public auth routes and exercised the real home carousel controls with sample data. The empty-state PNGs were verified with transparent backgrounds, and the handover retains the six separate 720 × 360 JPEG email banners.

@@ -101,8 +101,8 @@ function section(heading, content, id, param) {
   return '<section class="section"><div class="section-top"><h2>' + escape(heading) + '</h2>' +
     (id ? square(id,'arrow','See ' + heading.toLowerCase(),param) : '') + '</div>' + content + '</section>';
 }
-function empty(heading, description, id, text) {
-  return '<div class="empty"><h3>' + escape(heading) + '</h3><p>' + escape(description) + '</p>' +
+function empty(heading, description, id, text, artwork) {
+  return '<div class="empty">' + (artwork ? emptyIllustration(artwork) : '') + '<h3>' + escape(heading) + '</h3><p>' + escape(description) + '</p>' +
     (id ? link(id,text,'secondary') : '') + '</div>';
 }
 function input(name, label, config = {}) {
@@ -153,8 +153,10 @@ const views = {
   categories: () => title('Find a service','Explore what local providers can help with.','home') + '<div class="category-grid">' + categoryList.map(categoryCard).join('') + '</div>',
   category: param => {
     const category = catById(param);
+    const matches = sellers.filter(seller => seller.category === category.id);
     return title(category.name,category.description,'categories') + image(category.art,'cover-wide') +
-      section('Available services',sellerGrid(sellers.filter(seller => seller.category === category.id)));
+      section('Available services',matches.length ? sellerGrid(matches) :
+        empty('No sample listings yet','Explore another category to see available sample providers.','categories','Browse categories','listings'));
   },
   browse: () => {
     const query = state.query.toLowerCase();
@@ -162,7 +164,7 @@ const views = {
       .filter(seller => state.filter === 'All' || (state.filter === 'Sponsored' && seller.featured) || (state.filter === 'Under LKR 5,000' && seller.price < 5000) || (state.filter === 'Top rated' && Number(seller.rating) >= 4.9));
     return title('Browse services','Find the right provider for the job.','home') + searchBox() + '<div class="chips">' +
       ['All','Top rated','Under LKR 5,000','Sponsored'].map(name => chip(name,state.filter === name)).join('') + '</div>' +
-      (matches.length ? sellerGrid(matches) : empty('No services found','Try another name or clear the filters.','categories','Browse categories'));
+      (matches.length ? sellerGrid(matches) : empty('No services found','Try another name or clear the filters.','categories','Browse categories','search'));
   },
   service: param => {
     const seller = byId(param || state.seller);
@@ -180,7 +182,7 @@ const views = {
       section('Services',sellerGrid([seller])) + section('Sample review',panel('“Friendly and on time.”','<p>Clear communication and really careful work. · Demo review</p>'));
   },
   saved: () => title('Saved services','Keep services you might want to book.','home') +
-    (state.saved.size ? sellerGrid(sellers.filter(seller => state.saved.has(seller.id))) : empty('No saved services yet','Tap the heart on a service to find it here.','browse','Browse services')),
+    (state.saved.size ? sellerGrid(sellers.filter(seller => state.saved.has(seller.id))) : empty('No saved services yet','Tap the heart on a service to find it here.','browse','Browse services','saved')),
   offer: param => {
     const ad = campaigns.find(campaign => campaign.id === param) || campaigns[state.campaign];
     return title(ad.title,ad.description,'home') + image(ad.art,'cover-wide') +
@@ -255,7 +257,7 @@ function bookingHistory() {
   if (state.bookingStatus === 'Upcoming') {
     return chips + (active ? '<div class="list">' +
       row(currentSeller().service,active[0],'calendar',status,badge(active[1],active[2])) + '</div>' :
-      empty('No upcoming bookings','Find a service when you need a hand.','browse','Browse services'));
+      empty('No upcoming bookings','Find a service when you need a hand.','browse','Browse services','bookings'));
   }
   return chips + '<div class="list">' +
     (closed ? row(currentSeller().service,closed[0],'calendar',status === 'cancelled' ? null : closed[3],badge(closed[1],closed[2])) : '') +

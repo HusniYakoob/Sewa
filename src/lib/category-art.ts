@@ -1,28 +1,55 @@
 /**
- * Category illustrations (Design V2, public/media). Each category or service
- * is matched by keywords in its slug or name; anything without a matching
- * illustration gets null and shows a plain tile with an icon instead, so a
- * picture never suggests the wrong kind of work.
+ * Category artwork first follows the marketplace slug. Text hints support
+ * imported listings with loose labels, while unknown services keep their icon.
  */
-const ART: { file: string; words: string[] }[] = [
-  { file: "cleaning", words: ["clean", "maid", "housekeep", "laundry", "wash"] },
-  { file: "plumbing", words: ["plumb", "pipe", "leak", "tap", "drain", "water"] },
-  { file: "electrical", words: ["electr", "wiring", "light", "fixture", "power"] },
-  { file: "painting", words: ["paint", "decorat", "wall"] },
-  { file: "cooling", words: ["air con", "aircon", "a/c", "ac ", "ac-", "cooling", "fridge", "refriger"] },
-  { file: "garden", words: ["garden", "lawn", "landscap", "plant", "tree"] },
-  { file: "moving", words: ["mov", "shift", "relocat", "transport", "pack"] },
-];
+const ART = [
+  { slug: "appliance-repair", file: "appliance-repair", hints: ["appliance repair", "washer repair", "fridge repair", "oven repair"] },
+  { slug: "laundry", file: "laundry", hints: ["laundry", "ironing", "dry cleaning"] },
+  { slug: "car-wash", file: "car-wash", hints: ["car wash", "detailing"] },
+  { slug: "cleaning", file: "cleaning", hints: ["cleaning", "cleaner", "maid", "housekeeping"] },
+  { slug: "plumbing", file: "plumbing", hints: ["plumbing", "plumber", "pipe", "leak", "tap", "drain"] },
+  { slug: "electrical", file: "electrical", hints: ["electrical", "electrician", "wiring", "socket", "fixture"] },
+  { slug: "painting", file: "painting", hints: ["painting", "painter", "repainting"] },
+  { slug: "ac-repair", file: "cooling", hints: ["ac", "air conditioning", "aircon", "cooling"] },
+  { slug: "gardening", file: "garden", hints: ["garden", "gardening", "gardener", "landscaping", "lawn"] },
+  { slug: "moving", file: "moving", hints: ["moving", "movers", "relocation", "packers"] },
+  { slug: "carpentry", file: "carpentry", hints: ["carpentry", "carpenter", "woodwork"] },
+  { slug: "pest-control", file: "pest-control", hints: ["pest control", "termite treatment"] },
+  { slug: "tutoring", file: "tutoring", hints: ["tutoring", "tutor", "tuition"] },
+  { slug: "beauty", file: "beauty", hints: ["salon", "stylist", "beauty", "haircut"] },
+  { slug: "cooking", file: "cooking", hints: ["cooking", "chef", "catering"] },
+  { slug: "photography", file: "photography", hints: ["photography", "photographer", "videography"] },
+  { slug: "events", file: "events", hints: ["event help", "event setup", "events"] },
+  { slug: "elderly-care", file: "elderly-care", hints: ["elderly care", "senior care", "elder care"] },
+  { slug: "baby-care", file: "baby-care", hints: ["baby care", "child care", "babysitting", "nanny"] },
+  { slug: "pet-care", file: "pet-care", hints: ["pet care", "pet sitting", "dog walking"] },
+  { slug: "masonry", file: "masonry", hints: ["masonry", "tiling", "plastering"] },
+  { slug: "welding", file: "welding", hints: ["welding", "welder", "metalwork"] },
+  { slug: "security", file: "security", hints: ["security", "cctv", "alarm installation"] },
+  { slug: "internet", file: "internet", hints: ["internet", "wifi", "wi fi", "network setup"] },
+  { slug: "handyman", file: "handyman", hints: ["handyman", "handywoman", "odd jobs"] },
+] as const;
+
+const BY_SLUG = new Map<string, string>(ART.map(({ slug, file }) => [slug, file]));
 
 export const CAMPAIGN_ART = {
   weekend: "/media/weekend.webp",
   guest: "/media/guest.webp",
+  seller: "/media/campaign-seller.webp",
+  trusted: "/media/campaign-trusted.webp",
+  payment: "/media/campaign-payment.webp",
 } as const;
 
 export function categoryArt(...hints: (string | null | undefined)[]): string | null {
-  const text = ` ${hints.filter(Boolean).join(" ").toLowerCase()} `;
-  for (const a of ART) {
-    if (a.words.some((w) => text.includes(w))) return `/media/${a.file}.webp`;
+  for (const hint of hints) {
+    const file = hint && BY_SLUG.get(hint.trim().toLowerCase());
+    if (file) return `/media/${file}.webp`;
+  }
+  for (const hint of hints) {
+    if (!hint) continue;
+    const text = ` ${hint.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+    const match = ART.find((item) => item.hints.some((word) => text.includes(` ${word} `)));
+    if (match) return `/media/${match.file}.webp`;
   }
   return null;
 }

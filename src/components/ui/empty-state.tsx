@@ -1,6 +1,17 @@
+/* eslint-disable @next/next/no-img-element */
 import { Icon } from "@/components/ui/icon";
 
-/** Friendly empty state: icon, one line of plain copy, optional action slot. */
+const ILLUSTRATIONS: Readonly<Record<string, string>> = {
+  search_off: "search",
+  favorite: "saved",
+  event_busy: "bookings",
+  task_alt: "bookings",
+  chat_bubble: "messages",
+  notifications: "notifications",
+  campaign: "listings",
+};
+
+/** Empty state with task-specific artwork, or a symbol when no illustration fits. */
 export function EmptyState({
   icon,
   title,
@@ -12,11 +23,24 @@ export function EmptyState({
   description?: string;
   action?: React.ReactNode;
 }) {
+  const artwork = Object.hasOwn(ILLUSTRATIONS, icon) ? ILLUSTRATIONS[icon] : undefined;
   return (
     <div className="mx-auto my-3 flex flex-col items-center justify-center gap-3 rounded-xl border border-border px-6 py-8 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-surface-muted">
-        <Icon name={icon} className="text-[22px] text-foreground" />
-      </span>
+      {artwork ? (
+        <img
+          src={`/media/empty/${artwork}.png`}
+          alt=""
+          width={160}
+          height={160}
+          loading="lazy"
+          decoding="async"
+          className="h-24 w-24 object-contain"
+        />
+      ) : (
+        <span className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-surface-muted">
+          <Icon name={icon} className="text-[22px] text-foreground" />
+        </span>
+      )}
       <div>
         <p className="text-[15px] font-extrabold text-foreground">{title}</p>
         {description ? (
