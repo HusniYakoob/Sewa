@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { SaveButton } from "@/components/save-button";
 import { formatLKR } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { artImg } from "@/lib/art-image";
 
 /**
  * Service card (Design V2 "market card"), used on Home, Browse, categories
@@ -58,7 +59,7 @@ export function ServiceCard({
       <Link href={`/service/${id}`} className="block">
         <div className="relative h-[114px] bg-surface-muted lg:h-[168px]">
           {art ? (
-            <img src={art} alt="" className="h-full w-full object-cover" style={{ objectPosition: "center 29%" }} />
+            <img {...artImg(art, "(min-width: 1024px) 300px, 50vw")} alt="" className="h-full w-full object-cover" style={{ objectPosition: "center 29%" }} />
           ) : (
             <span className="flex h-full w-full items-center justify-center">
               <Icon name="home_repair_service" className="text-[30px] text-muted-foreground" />

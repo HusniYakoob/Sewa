@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { artImg } from "@/lib/art-image";
 
 /**
  * Small Design V2 building blocks shared by the booking and payment screens
@@ -408,7 +409,7 @@ export function ServiceTile({ art, className }: { art: string | null; className?
   return art ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={art}
+      {...artImg(art, "96px")}
       alt=""
       className={cn("h-14 w-14 flex-none rounded-lg bg-surface-muted object-cover", className)}
     />

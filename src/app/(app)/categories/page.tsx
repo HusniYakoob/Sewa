@@ -6,6 +6,7 @@ import { AppHeader } from "@/components/nav/app-header";
 import { categoryArt } from "@/lib/category-art";
 import { getDictionary } from "@/i18n/server";
 import { fill } from "@/i18n/format";
+import { artImg } from "@/lib/art-image";
 
 export default async function CategoriesPage() {
   const supabase = await createClient();
@@ -52,7 +53,7 @@ export default async function CategoriesPage() {
               >
                 {art ? (
                   <img
-                    src={art}
+                    {...artImg(art, "(min-width: 1024px) 300px, 50vw")}
                     alt=""
                     className="mb-[7px] h-[108px] w-full rounded-lg bg-surface-muted object-cover group-hover:brightness-[.92] lg:mb-2.5 lg:h-[170px] lg:rounded-xl"
                   />

@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/nav/app-header";
 import { categoryArt } from "@/lib/category-art";
 import { getDictionary } from "@/i18n/server";
+import { artImg } from "@/lib/art-image";
 
 export default async function SubcategoriesPage({
   params,
@@ -45,7 +46,7 @@ export default async function SubcategoriesPage({
       <div className="px-5 pb-6 pt-[18px] lg:pt-8">
         {cover ? (
           <img
-            src={cover}
+            {...artImg(cover, "(min-width: 1024px) 1200px, 100vw")}
             alt=""
             className="h-[210px] w-full rounded-xl bg-surface-muted object-cover lg:h-[320px]"
             style={{ objectPosition: "center 35%" }}
@@ -66,7 +67,7 @@ export default async function SubcategoriesPage({
                 >
                   {art ? (
                     <img
-                      src={art}
+                      {...artImg(art, "(min-width: 1024px) 300px, 50vw")}
                       alt=""
                       className="mb-[7px] h-[108px] w-full rounded-lg bg-surface-muted object-cover group-hover:brightness-[.92] lg:mb-2.5 lg:h-[170px] lg:rounded-xl"
                     />

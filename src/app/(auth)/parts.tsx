@@ -7,6 +7,7 @@ import { Logo } from "@/components/brand/logo";
 import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
+import { artImg } from "@/lib/art-image";
 
 /** A picture across the top of an auth screen. */
 export interface AuthHero {
@@ -55,7 +56,7 @@ export function AuthShell({
           )}
         >
           <img
-            src={hero.src}
+            {...artImg(hero.src, "(min-width: 768px) 50vw, 100vw")}
             alt=""
             fetchPriority="high"
             decoding="async"

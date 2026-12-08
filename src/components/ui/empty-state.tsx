@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { Icon } from "@/components/ui/icon";
+import { artImg } from "@/lib/art-image";
 
 const ILLUSTRATIONS: Readonly<Record<string, string>> = {
   search_off: "search",
@@ -28,7 +29,7 @@ export function EmptyState({
     <div className="mx-auto my-3 flex flex-col items-center justify-center gap-3 rounded-xl border border-border px-6 py-8 text-center">
       {artwork ? (
         <img
-          src={`/media/empty/${artwork}.png`}
+          {...artImg(`/media/empty/${artwork}.png`, "160px")}
           alt=""
           width={160}
           height={160}

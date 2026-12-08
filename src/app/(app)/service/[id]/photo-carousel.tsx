@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
+import { artImg } from "@/lib/art-image";
 
 export type Slide = { src: string; alt: string; position?: string };
 
@@ -57,7 +58,7 @@ export function PhotoCarousel({
         {slides.map((s, i) => (
           <img
             key={s.src}
-            src={s.src}
+            {...artImg(s.src, "(min-width: 1024px) 800px, 100vw")}
             alt={s.alt}
             loading={i === 0 ? "eager" : "lazy"}
             fetchPriority={i === 0 ? "high" : undefined}

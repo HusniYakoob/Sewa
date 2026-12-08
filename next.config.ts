@@ -41,6 +41,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: {
+    // Illustrations are resized per screen (src/lib/art-image.ts).
+    qualities: [75, 82],
+  },
   experimental: {
     // Keep pages you just opened for 30 seconds, so switching tabs back and
     // forth is instant. Any save (server action) refreshes them at once.

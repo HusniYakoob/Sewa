@@ -7,6 +7,7 @@ import { AppHeader } from "@/components/nav/app-header";
 import { CAMPAIGN_ART } from "@/lib/category-art";
 import { getDictionary } from "@/i18n/server";
 import { becomeSeller } from "./actions";
+import { artImg } from "@/lib/art-image";
 
 export default async function BecomeSellerPage() {
   const t = await getDictionary();
@@ -28,7 +29,7 @@ export default async function BecomeSellerPage() {
         </Badge>
 
         <img
-          src={CAMPAIGN_ART.weekend}
+          {...artImg(CAMPAIGN_ART.weekend, "(min-width: 1024px) 800px, 100vw")}
           alt=""
           className="mt-3 aspect-[358/210] w-full rounded-xl object-cover"
           style={{ objectPosition: "center 45%" }}

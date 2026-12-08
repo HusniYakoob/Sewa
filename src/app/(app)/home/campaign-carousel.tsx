@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { artImg } from "@/lib/art-image";
 
 export type CampaignSlide = {
   href: string;
@@ -64,7 +65,7 @@ export function CampaignCarousel({
             </div>
             <div className="relative min-w-0">
               <img
-                src={slide.artwork}
+                {...artImg(slide.artwork, "(min-width: 1024px) 600px, 90vw")}
                 alt=""
                 loading={slideIndex === 0 ? "eager" : "lazy"}
                 decoding="async"

@@ -20,6 +20,7 @@ import { getDictionary, getLocale } from "@/i18n/server";
 import { dateTag, fill } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
+import { artImg } from "@/lib/art-image";
 
 const PROMOS = [
   { icon: "workspace_premium", title: "promoSellerTitle", artwork: CAMPAIGN_ART.seller, subtitle: "promoSellerBody", href: "/become-seller" },
@@ -216,7 +217,7 @@ export default async function HomePage() {
                 >
                   {art ? (
                     <img
-                      src={art}
+                      {...artImg(art, "(min-width: 1024px) 160px, 25vw")}
                       alt=""
                       className="mb-[5px] h-14 w-full rounded-lg bg-surface-muted object-cover group-hover:brightness-[.92] lg:mb-2 lg:h-24"
                     />
