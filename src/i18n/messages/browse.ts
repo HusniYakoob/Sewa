@@ -17,7 +17,7 @@ const en = {
     evening: "Good evening",
     greetingName: "{greeting}, {name}",
     noName: "there",
-    headline: "What Needs Doing Today?",
+    headline: "What Needs to Be Done Today?",
     search: "Search services or pros",
     searchHint1: "Search for Home Cleaning",
     searchHint2: "Try “AC Service” or “Plumbing”",

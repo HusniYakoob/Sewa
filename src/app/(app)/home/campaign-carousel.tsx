@@ -23,9 +23,9 @@ export type CampaignSlide = {
 };
 
 /** How long each slide stays, in milliseconds. */
-const SCENE = 4500;
+const SCENE = 7000;
 /** After a swipe or a tap on a dot, the slides wait this long. */
-const HOLD = 9000;
+const HOLD = 12000;
 /** The picture closes in slowly over its time on screen, then a little more. */
 const ZOOM_MS = SCENE + 1500;
 const SIZES = "(min-width: 1024px) 480px, (min-width: 640px) 90vw, 100vw";
@@ -47,8 +47,6 @@ function ready(artwork: string): Promise<void> {
   return Promise.race([p, new Promise<void>((r) => setTimeout(r, 1500))]);
 }
 
-/** When the slides may move on again after a swipe or a tap on a dot. */
-const holdEnds = () => Date.now() + HOLD;
 
 function useReducedMotion() {
   const [reduce, setReduce] = useState(false);
@@ -92,9 +90,11 @@ export function CampaignCarousel({
   const [mounted, setMounted] = useState<Set<number>>(() => new Set([0]));
   const [onScreen, setOnScreen] = useState(true);
   const [paused, setPaused] = useState(false);
+  // Each slide's turn: the active dot fills over `ms`, and the slide moves on
+  // when the fill ends (so a pause, off screen or in use, pauses both).
+  const [cycle, setCycle] = useState({ key: 0, ms: SCENE });
   const frame = useRef<HTMLDivElement>(null);
   const images = useRef<(HTMLImageElement | null)[]>([]);
-  const heldUntil = useRef(0);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
 
@@ -147,29 +147,21 @@ export function CampaignCarousel({
     return () => a.cancel();
   }, [index, still]);
 
-  useEffect(() => {
-    if (still || !onScreen || paused || count < 2) return;
-    let cancelled = false;
-    const wait = Math.max(SCENE, heldUntil.current - Date.now());
-    const timer = setTimeout(() => {
-      const next = (index + 1) % count;
-      ready(slides[next].artwork).then(() => {
-        if (cancelled) return;
-        mount(next);
-        setPrev(index);
-        setIndex(next);
-      });
-    }, wait);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [index, still, onScreen, paused, count, slides]);
+  const playing = !still && onScreen && !paused && count > 1;
+  const advance = () => {
+    const next = (index + 1) % count;
+    ready(slides[next].artwork).then(() => {
+      mount(next);
+      setPrev(index);
+      setIndex(next);
+      setCycle((c) => ({ key: c.key + 1, ms: SCENE }));
+    });
+  };
 
   const go = (i: number) => {
     const to = (i + count) % count;
     if (to === index) return;
-    heldUntil.current = holdEnds();
+    setCycle((c) => ({ key: c.key + 1, ms: HOLD }));
     mount(to);
     ready(slides[to].artwork);
     setPrev(index);
@@ -231,7 +223,7 @@ export function CampaignCarousel({
               style={{ objectPosition: s.focus }}
               className={cn(
                 "absolute inset-0 h-full w-full object-cover will-change-transform",
-                "transition-opacity duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none",
+                "transition-opacity duration-[1200ms] ease-[cubic-bezier(.4,0,.2,1)] motion-reduce:transition-none",
                 i === index ? "z-[2] opacity-100" : i === prev ? "z-[1] opacity-100" : "z-0 opacity-0",
               )}
             />
@@ -266,10 +258,23 @@ export function CampaignCarousel({
                 >
                   <span
                     className={cn(
-                      "block h-1.5 rounded-full transition-all duration-500 ease-out motion-reduce:transition-none",
-                      i === index ? "w-5 bg-white" : "w-1.5 bg-white/55",
+                      "relative block h-1.5 overflow-hidden rounded-full transition-[width,background-color] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none",
+                      i === index ? "w-7 bg-white/40" : "w-1.5 bg-white/55",
                     )}
-                  />
+                  >
+                    {i === index ? (
+                      <span
+                        key={cycle.key}
+                        aria-hidden
+                        className="dot-fill absolute inset-0 rounded-full bg-white"
+                        style={{
+                          animationDuration: `${cycle.ms}ms`,
+                          animationPlayState: playing ? "running" : "paused",
+                        }}
+                        onAnimationEnd={playing ? advance : undefined}
+                      />
+                    ) : null}
+                  </span>
                 </button>
               ))}
             </div>
@@ -297,8 +302,10 @@ export function CampaignCarousel({
                 className={cn(
                   "col-start-1 row-start-1 flex flex-col items-start transition-[opacity,transform] motion-reduce:transition-none",
                   active
-                    ? "translate-y-0 opacity-100 delay-100 duration-500 ease-[cubic-bezier(.22,1,.36,1)]"
-                    : "pointer-events-none translate-y-1.5 opacity-0 duration-200 ease-in",
+                    ? "translate-y-0 opacity-100 delay-[280ms] duration-[750ms] ease-[cubic-bezier(.22,1,.36,1)]"
+                    : i === prev
+                      ? "pointer-events-none -translate-y-2 opacity-0 duration-[420ms] ease-[cubic-bezier(.4,0,.2,1)]"
+                      : "pointer-events-none translate-y-3 opacity-0 duration-0",
                 )}
               >
                 <h2 className="text-[21px] leading-[1.15] lg:text-[27px] lg:leading-[1.12]">{s.title}</h2>

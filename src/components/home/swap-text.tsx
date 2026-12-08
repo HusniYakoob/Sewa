@@ -33,7 +33,7 @@ export function SwapText({
 
   useEffect(() => {
     if (!leaving) return;
-    const timer = setTimeout(() => setLeaving(null), 320);
+    const timer = setTimeout(() => setLeaving(null), 480);
     return () => clearTimeout(timer);
   }, [leaving]);
 
