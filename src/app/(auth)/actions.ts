@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { allow, clientKey, tooMany } from "@/lib/server/rate-limit";
@@ -17,6 +18,28 @@ export interface AuthState {
 }
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://sewa-two.vercel.app";
+
+/**
+ * Sends the 6-digit email codes (sign-up confirmation, email code sign-in,
+ * resend). The cookie client always uses the PKCE link flow, and Supabase then
+ * stores the code in a form the plain 6-digit check (verifyOtp) refuses as
+ * "expired or invalid". Codes are therefore requested with the standard
+ * one-time-code flow; this client keeps no session of its own.
+ */
+function codeSender() {
+  return createPlainClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      auth: {
+        flowType: "implicit",
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    },
+  );
+}
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Dictionary = Awaited<ReturnType<typeof getDictionary>>;
@@ -166,7 +189,7 @@ export async function signIn(
     if (isBanned(error)) redirect("/banned");
     if (error.code === "email_not_confirmed") {
       // Only reached with the right password: send a fresh code and ask for it.
-      await supabase.auth.resend({
+      await codeSender().auth.resend({
         type: "signup",
         email,
         options: { emailRedirectTo: `${SITE}/auth/callback?next=/choose-role` },
@@ -216,8 +239,7 @@ export async function signUp(
   const problem = await passwordProblem(password);
   if (problem) return { error: problem };
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
+  const { data, error } = await codeSender().auth.signUp({
     email,
     password,
     options: {
@@ -235,6 +257,12 @@ export async function signUp(
   }
 
   if (data.session) {
+    // Email confirmation is off: keep the new session in the cookies.
+    const supabase = await createClient();
+    await supabase.auth.setSession({
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token,
+    });
     await recordSignIn();
     redirect("/home");
   }
@@ -263,9 +291,8 @@ export async function requestEmailCode(
   }
   if (!(await verifyTurnstile(formData))) return { error: t.auth.errors.botCheck };
 
-  const supabase = await createClient();
   // Errors are not shown: they would tell which emails have accounts.
-  await supabase.auth.signInWithOtp({
+  await codeSender().auth.signInWithOtp({
     email,
     options: { shouldCreateUser: false, emailRedirectTo: `${SITE}/auth/callback?next=/home` },
   });
@@ -292,7 +319,7 @@ export async function resendEmailCode(
     return { error: await tooMany() };
   }
 
-  const supabase = await createClient();
+  const supabase = codeSender();
   if (mode === "signup") {
     await supabase.auth.resend({
       type: "signup",
