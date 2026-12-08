@@ -91,9 +91,22 @@ export function GoogleSignIn() {
       };
       requestAnimationFrame(() => requestAnimationFrame(fit));
       setTimeout(fit, 400);
-      // Keep it covering Sewa's button when the window changes size.
+      // Keep it covering Sewa's button when the window changes size, and when
+      // Google resizes its own button a moment after drawing it (layout sizes
+      // ignore the stretch, so this never loops).
       resize = new ResizeObserver(fit);
       resize.observe(el);
+      const watch = () => {
+        const wrap = el.firstElementChild;
+        const frame = el.querySelector("iframe");
+        if (wrap) resize?.observe(wrap);
+        if (frame) resize?.observe(frame);
+      };
+      watch();
+      new MutationObserver((_, mo) => {
+        watch();
+        if (el.querySelector("iframe")) mo.disconnect();
+      }).observe(el, { childList: true, subtree: true });
     });
     return () => {
       cancelled = true;
