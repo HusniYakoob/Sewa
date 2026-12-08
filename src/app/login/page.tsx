@@ -3,18 +3,18 @@
 import { Suspense, useActionState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { signIn, signInWithGoogle, type AuthState } from "@/app/(auth)/actions";
+import { signIn, type AuthState } from "@/app/(auth)/actions";
 import {
   AuthShell,
   AuthHeader,
   FieldLabel,
   FormError,
-  GoogleButton,
   AuthDivider,
   AgreeLine,
 } from "@/app/(auth)/parts";
 import { HERO_CLEANING } from "@/app/(auth)/heroes";
 import { useT } from "@/i18n/client";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import { Icon } from "@/components/ui/icon";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { IconInput } from "@/components/ui/input";
@@ -73,9 +73,7 @@ export default function LoginPage() {
 
         <AuthDivider />
         <div className="flex flex-col gap-3">
-          <form action={signInWithGoogle}>
-            <GoogleButton>{t.auth.shared.continueGoogle}</GoogleButton>
-          </form>
+          <GoogleSignIn />
           <Link href="/email-code" className={buttonVariants({ variant: "secondary", block: true })}>
             <Icon name="mail" />
             {t.auth.login.emailCode}

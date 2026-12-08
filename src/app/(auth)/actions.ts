@@ -377,6 +377,36 @@ export async function signOut(): Promise<void> {
 }
 
 /** Start Google OAuth. Requires the Google provider enabled in Supabase Auth. */
+/**
+ * Google's own sign-in button (Google Identity Services): Google hands the
+ * browser a signed ID token for Sewa's client ID, and Supabase checks it
+ * (signature, audience, expiry and the nonce we made for this attempt)
+ * before signing the person in. Google's screen then names Sewa and this
+ * site, not the Supabase project address.
+ */
+export async function signInWithGoogleIdToken(credential: string, nonce: string): Promise<AuthState> {
+  const t = await getDictionary();
+  if (
+    typeof credential !== "string" ||
+    typeof nonce !== "string" ||
+    credential.length < 20 ||
+    credential.length > 8000 ||
+    !/^[A-Za-z0-9_-]{16,128}$/.test(nonce)
+  ) {
+    return { error: t.auth.login.googleFailed };
+  }
+  if (!(await allow(`google:${await clientKey()}`, 20, 900))) return { error: await tooMany() };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token: credential, nonce });
+  if (error) {
+    if (isBanned(error)) redirect("/banned");
+    return { error: authMessage(error, t, t.auth.login.googleFailed) };
+  }
+  await recordSignIn();
+  redirect("/home");
+}
+
 export async function signInWithGoogle(): Promise<void> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { preload } from "react-dom";
 import { Icon } from "@/components/ui/icon";
 import { buttonVariants } from "@/components/ui/button";
-import { signInWithGoogle } from "@/app/(auth)/actions";
-import { AuthShell, AuthHeader, GoogleButton, AuthDivider, AgreeLine } from "@/app/(auth)/parts";
+import { AuthShell, AuthHeader, AuthDivider, AgreeLine } from "@/app/(auth)/parts";
 import { ALL_HEROES, HERO_WEEKEND } from "@/app/(auth)/heroes";
 import { useT } from "@/i18n/client";
+import { GoogleSignIn } from "@/components/google-sign-in";
 
 /**
  * Welcome. A client screen (words from the language already loaded), so it
@@ -42,9 +42,7 @@ export function WelcomeScreen() {
         </div>
 
         <AuthDivider />
-        <form action={signInWithGoogle}>
-          <GoogleButton>{t.auth.shared.continueGoogle}</GoogleButton>
-        </form>
+        <GoogleSignIn />
         <p className="mt-5 text-center text-xs leading-relaxed text-muted-foreground">
           <AgreeLine />
         </p>
