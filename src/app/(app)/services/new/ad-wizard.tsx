@@ -15,7 +15,9 @@ import { Field, Input } from "@/components/ui/input";
 import { formatLKR, priceMark } from "@/lib/pricing";
 import { categoryArt } from "@/lib/category-art";
 import { cn } from "@/lib/utils";
-import { useT } from "@/i18n/client";
+import { useLocale, useT } from "@/i18n/client";
+import { PlaceChooser } from "@/components/places/place-chooser";
+import { placeName, type PlaceOption } from "@/lib/place-names";
 import { fill } from "@/i18n/format";
 
 type Subcategory = { id: string; name: string; category_id: string };
@@ -36,6 +38,7 @@ const FIELD =
 
 export function AdWizard({ categories, guides = [] }: { categories: Category[]; guides?: Guide[] }) {
   const t = useT();
+  const locale = useLocale();
   const w = t.seller.wizard;
   const STEPS = [w.stepBasics, w.stepPhotos, w.stepPricing, w.stepReview];
   const INTROS = [w.introBasics, w.introPhotos, w.introPricing, w.introReview];
@@ -55,7 +58,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
   const [subcategoryId, setSubcategoryId] = useState("");
   const [description, setDescription] = useState("");
-  const [locationArea, setLocationArea] = useState("");
+  const [place, setPlace] = useState<PlaceOption | null>(null);
   const [prices, setPrices] = useState<Record<(typeof TIERS)[number], string>>({
     basic: "",
     standard: "",
@@ -140,7 +143,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
   const cover = photos[0]?.src ?? categoryArt(categoryName, subcategoryName, title);
 
   const canNext = [
-    Boolean(title && categoryId),
+    Boolean(title && categoryId && place),
     !preparing,
     TIERS.every((tier) => Number(prices[tier]) > 0),
     true,
@@ -152,7 +155,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
       <input type="hidden" name="category_id" value={categoryId} />
       <input type="hidden" name="subcategory_id" value={subcategoryId} />
       <input type="hidden" name="description" value={description} />
-      <input type="hidden" name="location_area" value={locationArea} />
+      <input type="hidden" name="place_id" value={place?.id ?? ""} />
       {TIERS.map((tier) => (
         <input key={tier} type="hidden" name={`${tier}_price`} value={prices[tier]} />
       ))}
@@ -248,11 +251,37 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
             </Field>
           ) : null}
           <Field label={w.area} htmlFor="ad-area">
-            <Input
-              id="ad-area"
-              value={locationArea}
-              onChange={(e) => setLocationArea(e.target.value)}
-              placeholder={w.areaPlaceholder}
+            <PlaceChooser
+              selectedIds={[place?.id ?? null]}
+              onChoose={(p) => {
+                if (p) setPlace(p);
+              }}
+              title={w.chooseArea}
+              body={w.chooseAreaBody}
+              popoverClassName="w-full sm:w-[360px]"
+              trigger={({ ref, open, toggle }) => (
+                <button
+                  ref={ref}
+                  id="ad-area"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded={open}
+                  onClick={toggle}
+                  className={cn(
+                    "flex min-h-12 w-full items-center gap-3 rounded-xl border bg-surface-muted px-4 text-left text-sm font-semibold transition-colors hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30",
+                    open ? "border-foreground" : "border-border",
+                  )}
+                >
+                  <Icon name="location_on" className="flex-none text-[1.2rem] text-muted-foreground" />
+                  <span className={cn("min-w-0 flex-1 truncate", !place && "font-medium text-muted-foreground")}>
+                    {place ? placeName(place, locale) : w.areaPlaceholder}
+                  </span>
+                  <Icon
+                    name="expand_more"
+                    className={cn("flex-none text-[18px] transition-transform duration-200", open && "rotate-180")}
+                  />
+                </button>
+              )}
             />
           </Field>
           <Field label={w.description} htmlFor="ad-description">
@@ -342,7 +371,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
             <p className="mt-1 text-xs text-muted-foreground">
               {categoryName}
               {subcategoryName ? ` · ${subcategoryName}` : ""}
-              {locationArea ? ` · ${locationArea}` : ""}
+              {place ? ` · ${placeName(place, locale)}` : ""}
             </p>
             {description ? (
               <p className="mt-1.5 line-clamp-3 whitespace-pre-line text-[13px] text-muted-foreground">

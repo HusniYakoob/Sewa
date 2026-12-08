@@ -128,6 +128,10 @@ export interface Service extends Timestamps {
   price: number; // "starting from" cache = cheapest active package's price
   price_unit: string;
   location_area: string | null;
+  /** The chosen place (src/lib/places.ts) and its centre; written by the server only (0019). */
+  place_id?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   status: ServiceStatus;
   rating: number;
   total_bookings: number;

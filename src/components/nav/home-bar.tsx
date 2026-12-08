@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/icon";
 import { NotificationBell } from "@/components/notification-bell";
 import { LocationPicker } from "@/components/home/location-picker";
 import { getDictionary } from "@/i18n/server";
+import type { PlaceOption } from "@/lib/place-names";
 
 /**
  * Phone-only top row on Home, like a native app: your photo (opens Account)
@@ -15,12 +16,12 @@ export async function HomeBar({
   name,
   avatarUrl,
   context,
-  areaId = null,
+  place = null,
 }: {
   name?: string | null;
   avatarUrl?: string | null;
   context: "buyer" | "seller";
-  areaId?: string | null;
+  place?: PlaceOption | null;
 }) {
   const t = await getDictionary();
   return (
@@ -29,7 +30,7 @@ export async function HomeBar({
         <Avatar avatarUrl={avatarUrl} name={name} size="md" className="rounded-full" />
       </Link>
       <div className="min-w-0 flex-1">
-        {context === "buyer" ? <LocationPicker areaId={areaId} /> : null}
+        {context === "buyer" ? <LocationPicker place={place} /> : null}
       </div>
       <div className="flex flex-none items-center gap-2">
         {context === "buyer" ? (

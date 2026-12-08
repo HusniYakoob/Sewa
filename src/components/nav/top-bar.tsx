@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { Logo } from "@/components/brand/logo";
 import { Icon } from "@/components/ui/icon";
 import { NotificationBell } from "@/components/notification-bell";
@@ -7,7 +6,7 @@ import { getDictionary } from "@/i18n/server";
 import { AccountMenu } from "./account-menu";
 import { TopNavLinks } from "./top-nav-links";
 import { LocationPicker } from "@/components/home/location-picker";
-import { AREA_COOKIE, areaById } from "@/components/home/areas";
+import { getBuyerPlace, toOption } from "@/lib/places";
 
 /**
  * Logo bar for the web app on wider screens: the Sewa logo, the Location pill
@@ -27,9 +26,9 @@ export async function TopBar({
   avatarUrl?: string | null;
 }) {
   const t = await getDictionary();
-  // The area chosen with the Location pill (buyers): shown here on every page,
-  // as the phone shows it in Home's top row.
-  const area = context === "buyer" ? areaById((await cookies()).get(AREA_COOKIE)?.value) : null;
+  // The place chosen with the Location pill (buyers): shown here on every
+  // page, as the phone shows it in Home's top row.
+  const place = context === "buyer" ? await getBuyerPlace() : null;
   return (
     <div className="sticky top-0 z-30 hidden border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 sm:block">
       <div className="mx-auto flex min-h-[60px] w-full max-w-md items-center justify-between gap-2 px-3 pt-[env(safe-area-inset-top)] sm:max-w-xl lg:min-h-[68px] lg:max-w-[1280px] lg:gap-4 lg:px-6 xl:gap-6 xl:px-13">
@@ -43,7 +42,7 @@ export async function TopBar({
         </div>
         <div className="flex min-w-0 items-center gap-1.5 lg:gap-2">
           {context === "buyer" ? (
-            <LocationPicker areaId={area?.id ?? null} className="min-w-0 max-w-[220px] lg:max-w-[180px] xl:mr-1 xl:max-w-[260px]" />
+            <LocationPicker place={place ? toOption(place) : null} align="right" className="min-w-0 max-w-[220px] lg:max-w-[180px] xl:mr-1 xl:max-w-[260px]" />
           ) : null}
           {context === "buyer" ? (
             <Link

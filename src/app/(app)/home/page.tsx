@@ -1,6 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { getCurrentProfile, getCurrentSellerProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/ui/icon";
@@ -12,7 +11,7 @@ import { HomeBar } from "@/components/nav/home-bar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CampaignCarousel } from "./campaign-carousel";
 import { HomeSearch } from "@/components/home/home-search";
-import { AREA_COOKIE, areaById, areaFilter } from "@/components/home/areas";
+import { getBuyerPlace, placeAreaFilter, toOption } from "@/lib/places";
 import { categoryArt, CAMPAIGN_ART } from "@/lib/category-art";
 import { coverPhotos } from "@/lib/server/service-covers";
 import { sponsoredServiceIds } from "@/lib/server/sponsored";
@@ -133,10 +132,13 @@ export default async function HomePage() {
     seller: { profile: { full_name: string; avatar_url: string | null } | null } | null;
   } | null;
 
-  // The area chosen with the Location pill: its ads lead, and the best of
-  // the rest fill the row, so Home is never empty because of the choice.
-  const area = areaById((await cookies()).get(AREA_COOKIE)?.value);
-  const [{ data: gigData }, { data: localData }] = await Promise.all([
+  // The place chosen with the Location pill: the nearest ads lead (ads with
+  // a place, by distance), then ads whose typed area names the place, then
+  // the best of the rest, so Home is never empty because of the choice.
+  // Before migration 0019 runs, services_near fails and the typed area
+  // alone decides.
+  const place = await getBuyerPlace();
+  const [{ data: gigData }, near, { data: localData }] = await Promise.all([
     supabase
       .from("services")
       .select(GIG_SELECT)
@@ -144,20 +146,33 @@ export default async function HomePage() {
       .order("rank_score", { ascending: false })
       .order("rating", { ascending: false })
       .limit(4),
-    area
+    place
+      ? supabase.rpc("services_near", { p_lat: place.lat, p_lng: place.lng, p_km: null }).limit(4)
+      : Promise.resolve({ data: null, error: null }),
+    place
       ? supabase
           .from("services")
           .select(GIG_SELECT)
           .eq("status", "active")
-          .or(areaFilter(area))
+          .or(placeAreaFilter(place))
           .order("rank_score", { ascending: false })
           .order("rating", { ascending: false })
           .limit(4)
       : Promise.resolve({ data: null }),
   ]);
-  const local = (localData ?? []) as unknown as GigRow[];
-  const localIds = new Set(local.map((g) => g.id));
-  const ranked = [...local, ...((gigData ?? []) as unknown as GigRow[]).filter((g) => !localIds.has(g.id))].slice(0, 4);
+  const nearIds = near.error ? [] : ((near.data ?? []) as { id: string }[]).map((r) => r.id).filter(Boolean);
+  const { data: nearData } = nearIds.length
+    ? await supabase.from("services").select(GIG_SELECT).eq("status", "active").in("id", nearIds)
+    : { data: null };
+  const nearRows = new Map(((nearData ?? []) as unknown as GigRow[]).map((g) => [g.id, g]));
+  const ranked: GigRow[] = [];
+  for (const g of [
+    ...nearIds.map((id) => nearRows.get(id)),
+    ...((localData ?? []) as unknown as GigRow[]),
+    ...((gigData ?? []) as unknown as GigRow[]),
+  ]) {
+    if (g && ranked.length < 4 && !ranked.some((r) => r.id === g.id)) ranked.push(g);
+  }
   // One boosted ad leads the row, marked Sponsored (only while boosts are on).
   const boostedIds = await sponsoredServiceIds(1);
   let sponsoredId: string | null = null;
@@ -202,7 +217,7 @@ export default async function HomePage() {
 
   return (
     <div className="px-5 pb-6 pt-4 sm:pt-6 lg:pb-10 lg:pt-10">
-      <HomeBar name={profile?.full_name} avatarUrl={profile?.avatar_url} context="buyer" areaId={area?.id ?? null} />
+      <HomeBar name={profile?.full_name} avatarUrl={profile?.avatar_url} context="buyer" place={place ? toOption(place) : null} />
       {/* Computer: greeting and search on the left, the campaign on the right,
           then every category in one row. Phone: one column, as in the app. */}
       <div className="lg:grid lg:grid-cols-2 lg:items-center lg:gap-x-12">

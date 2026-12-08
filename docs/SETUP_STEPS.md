@@ -168,6 +168,16 @@ New in this build: sign-up confirms the email with a 6-digit code, Sign In has *
 3. **Account**, **Settings**, **Phone Number**: enter your mobile number, **Send Code**, type the SMS code. (Needs Text.lk, Part 7.)
 4. **Settings**, **Password and Security**: change your password. A second browser where you were signed in is signed out.
 
+## Part 7d. Places and Nearest Ads (10 minutes)
+
+Areas are now chosen from a list of about 18,000 Sri Lankan places (GeoNames, free under CC BY 4.0, plus Colombo 01 to 15) instead of typed. The list lives in the app (`src/data/lk-places.json`); nothing to sign up for.
+
+1. Supabase, **SQL Editor**, **+ New query**, paste all of `supabase/migrations/0019_places.sql`, **Run**. Wait for **Success. No rows returned**. It is safe to run twice.
+2. Once the new version is live, open https://<your Sewa address>/admin/places (signed in as admin). It lists the older ads, the place each typed area matches and the ones that match nothing.
+3. Check the matches, then press **Fill In Places**. Older ads now sort by distance too. Ads under **No Match** keep their typed area and show after nearer ads. You can run it again at any time; it only touches ads without a place.
+
+Until step 1 is done, Home falls back to matching the typed area, as before.
+
 ## Part 8. Console Settings Before Launch
 
 1. `/admin/prices`: Low and High for every launch category.

@@ -237,8 +237,16 @@ export function AgreeLine() {
       text={t.auth.shared.agreeContinue}
       parts={{
         br: <br />,
-        terms: <b className="text-foreground underline">{t.auth.shared.terms}</b>,
-        privacy: <b className="text-foreground underline">{t.auth.shared.privacy}</b>,
+        terms: (
+          <Link href="/terms" className="font-extrabold text-foreground underline">
+            {t.auth.shared.terms}
+          </Link>
+        ),
+        privacy: (
+          <Link href="/privacy" className="font-extrabold text-foreground underline">
+            {t.auth.shared.privacy}
+          </Link>
+        ),
       }}
     />
   );

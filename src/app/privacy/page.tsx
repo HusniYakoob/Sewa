@@ -1,0 +1,155 @@
+import type { Metadata } from "next";
+import { LegalPage, Section } from "@/components/legal/legal-page";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy · Sewa",
+  description: "How Sewa collects, uses and protects your personal data.",
+};
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage
+      title="Privacy Policy"
+      updated="8 December 2026"
+      intro={
+        <p>
+          This policy explains what personal data Sewa collects, why, who it is shared with, how long it is kept and
+          the choices you have. Sewa follows Sri Lanka&apos;s Personal Data Protection Act, No. 9 of 2022. Sewa is
+          operated by Half Motion Ltd (&quot;we&quot;).
+        </p>
+      }
+    >
+      <Section title="1. What We Collect">
+        <ul>
+          <li>
+            <strong>Account details:</strong> your name, email address, mobile number and password (stored only as a
+            secure hash by our sign-in provider). If you sign in with Google, we receive your name, email address and
+            profile picture from Google.
+          </li>
+          <li>
+            <strong>Profile:</strong> your photo, a short description, your language, and for sellers the services you
+            offer, the areas you serve and the photos of your work.
+          </li>
+          <li>
+            <strong>Identity checks for sellers:</strong> photos of your National Identity Card are used only to check
+            who you are and are deleted after the decision. We keep a coded, one-way record of the NIC number and its
+            last four digits so that one person cannot open several seller accounts or return after a ban.
+          </li>
+          <li>
+            <strong>Payout details for sellers:</strong> your bank account name, number, bank and branch, visible only
+            to you and to our payouts team.
+          </li>
+          <li>
+            <strong>Bookings and payments:</strong> what you booked or provided, dates, addresses you enter for a job,
+            amounts, fees, refunds and payouts. Card payments are made on PayHere&apos;s secure page; we never see or
+            store your card number.
+          </li>
+          <li>
+            <strong>Messages and reviews:</strong> chat messages and photos you send to the other person in a booking,
+            and reviews you write.
+          </li>
+          <li>
+            <strong>Sign-in and security records:</strong> the kind of device and browser you sign in from, the
+            approximate town given by the network, and the times of sign-in, so we can alert you to a sign-in from a
+            new device and let you sign out other devices. We also keep counts of attempts to stop misuse.
+          </li>
+          <li>
+            <strong>Location:</strong> the area you choose with the Location button is kept in a cookie on your device.
+            If you tap Use My Location, your device&apos;s approximate position is sent once to find the nearest town and
+            is not stored.
+          </li>
+        </ul>
+      </Section>
+
+      <Section title="2. Why We Use It">
+        <ul>
+          <li>To create and secure your account, and to let you sign in.</li>
+          <li>To show services, take bookings, hold payments until a job is done, pay sellers and handle refunds.</li>
+          <li>To let buyers and sellers talk about a booking and to show reviews.</li>
+          <li>To check sellers&apos; identity and keep the marketplace safe, including handling reports and bans.</li>
+          <li>To send you messages about your bookings, account and security by email, SMS or in the app. You can
+            turn off optional messages in Settings.</li>
+          <li>To meet our legal duties, such as keeping payment records.</li>
+        </ul>
+        <p>
+          We use your data because it is needed to provide the service you asked for, because the law requires it, or
+          because it is in our legitimate interest to keep Sewa safe. Where we rely on your consent, you can withdraw
+          it at any time.
+        </p>
+      </Section>
+
+      <Section title="3. Who Sees Your Data">
+        <ul>
+          <li>
+            <strong>The other person in a booking:</strong> sellers see a buyer&apos;s name and the job details; phone
+            numbers and exact addresses are shared only after a booking is paid and accepted.
+          </li>
+          <li>
+            <strong>Everyone using Sewa:</strong> a seller&apos;s public profile, ads, photos of work, service areas,
+            ratings and reviews. Reviews show the reviewer&apos;s name.
+          </li>
+          <li>
+            <strong>Our service providers</strong>, only to run Sewa for us: Supabase (database and sign-in, hosted in
+            India), Vercel (website hosting), PayHere (card payments), Text.lk (SMS codes and alerts), Resend (email),
+            Google (Google sign-in, if you use it) and Cloudflare (a check that stops automated sign-ups). If you tap
+            Translate in a chat, the message text opens in Google Translate.
+          </li>
+          <li>
+            <strong>Authorities</strong>, when the law requires it or to protect people from harm.
+          </li>
+        </ul>
+        <p>We do not sell your personal data and we do not use advertising trackers.</p>
+      </Section>
+
+      <Section title="4. How Long We Keep It">
+        <p>
+          We keep your data while your account is open. When you delete your account in Settings, we remove your
+          name, photo, phone number, email address, description, bank details, NIC record and photos, saved ads and
+          company memberships. Booking, payment and payout records are kept without your name, because the law
+          requires them for accounting. Messages you sent stay in the other person&apos;s chat under &quot;Deleted
+          account&quot;. An account cannot be deleted while a job is open or money is still owed to you.
+        </p>
+      </Section>
+
+      <Section title="5. Keeping It Safe">
+        <p>
+          Data is encrypted in transit, access to personal data inside Sewa is limited to the person it belongs to
+          and the staff who need it, every uploaded photo is cleaned of hidden location data, and sign-in is protected
+          by attempt limits, codes and alerts. No system is perfectly secure; if we learn of a breach that affects
+          you, we will tell you and the authorities as the law requires.
+        </p>
+      </Section>
+
+      <Section title="6. Your Choices and Rights">
+        <ul>
+          <li>See and correct your details in Account and Settings.</li>
+          <li>Delete your account in Settings.</li>
+          <li>Turn optional notifications on or off in Settings.</li>
+          <li>
+            Ask us for a copy of your data, to correct or erase it, or to stop a use you object to, by writing to
+            support@sewa.lk. We will reply within the time the law allows.
+          </li>
+          <li>If you are not satisfied with our answer, you may complain to the Data Protection Authority of Sri Lanka.</li>
+        </ul>
+      </Section>
+
+      <Section title="7. Cookies">
+        <p>
+          Sewa uses only the cookies and device storage it needs to work: to keep you signed in, to remember your
+          language, theme and chosen area, and to protect sign-in forms. We do not use advertising cookies.
+        </p>
+      </Section>
+
+      <Section title="8. Age">
+        <p>Sewa is for people aged 18 and over.</p>
+      </Section>
+
+      <Section title="9. Changes">
+        <p>
+          If we change this policy, we will update the date above, and tell you in the app or by email when a change
+          matters to how your data is used.
+        </p>
+      </Section>
+    </LegalPage>
+  );
+}

@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getPlace } from "@/lib/places";
 import { serviceLimitFor } from "@/lib/pricing";
 import { allow, tooMany } from "@/lib/server/rate-limit";
 import { maintenanceMessage } from "@/lib/server/settings";
@@ -25,7 +27,9 @@ export async function createService(
   const description = String(formData.get("description") ?? "").trim();
   const categoryId = String(formData.get("category_id") ?? "");
   const subcategoryId = String(formData.get("subcategory_id") ?? "") || null;
-  const locationArea = String(formData.get("location_area") ?? "").trim();
+  // The area is a place from the places list, chosen in the wizard; its
+  // name is kept as the ad's area and its centre is written below.
+  const place = await getPlace(String(formData.get("place_id") ?? "").slice(0, 24));
   const publish = formData.get("publish") === "on";
   // The wizard uploads its chosen photos one by one once the ad exists.
   const photosPending = formData.get("photos_pending") === "1";
@@ -41,11 +45,12 @@ export async function createService(
   if (!title || !categoryId) {
     return { error: e.errTitleCategory };
   }
+  if (!place) return { error: e.errPlace };
   if (packages.some((p) => !Number.isFinite(p.price) || p.price <= 0 || p.price >= 10_000_000)) {
     return { error: e.errPrice };
   }
   if (title.length < 3 || title.length > 120) return { error: e.errTitleLength };
-  if (description.length > 5000 || locationArea.length > 80) {
+  if (description.length > 5000) {
     return { error: e.errShortenDescription };
   }
   if (packages.some((p) => p.name.length > 60 || p.description.length > 1000)) {
@@ -91,7 +96,7 @@ export async function createService(
       description,
       price: basicPrice,
       price_unit: "job",
-      location_area: locationArea || null,
+      location_area: place.name,
       status: publish ? "active" : "draft",
     })
     .select("id")
@@ -100,6 +105,15 @@ export async function createService(
     // The database refuses to publish for a seller whose NIC is not verified yet.
     return { error: error?.code === "P0001" ? t.common.nicFirst : e.errCreate };
   }
+
+  // The place and its coordinates: browsers cannot set these (migration
+  // 0019), so the server writes them after checking the place id above.
+  // Before 0019 runs this update fails quietly and the ad keeps its area name.
+  await createAdminClient()
+    .from("services")
+    .update({ place_id: place.id, lat: place.lat, lng: place.lng })
+    .eq("id", service.id)
+    .eq("seller_id", seller.id);
 
   const { error: pkgError } = await supabase.from("service_packages").insert(
     packages.map((p, i) => ({

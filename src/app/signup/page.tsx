@@ -66,8 +66,16 @@ export default function SignupPage() {
             <Rich
               text={t.auth.signup.agree}
               parts={{
-                terms: <b className="text-foreground underline">{t.auth.shared.terms}</b>,
-                privacy: <b className="text-foreground underline">{t.auth.shared.privacy}</b>,
+                terms: (
+                  <a href="/terms" target="_blank" rel="noopener" className="font-extrabold text-foreground underline">
+                    {t.auth.shared.terms}
+                  </a>
+                ),
+                privacy: (
+                  <a href="/privacy" target="_blank" rel="noopener" className="font-extrabold text-foreground underline">
+                    {t.auth.shared.privacy}
+                  </a>
+                ),
               }}
             />
           </span>

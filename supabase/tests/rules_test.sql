@@ -210,3 +210,49 @@ set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
 update profiles set phone = '+94770000000' where id = auth.uid();
 reset role;
+
+-- 0019: an ad's place is written by the server only; services_near
+\echo '--- T90 seller inserts an ad with a place of their own (expect place_id, lat, lng all empty)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+insert into services (id, seller_id, category_id, title, price, status, place_id, lat, lng)
+  select '00000000-0000-0000-0000-0000000000e2', id, '00000000-0000-0000-0000-0000000000c1', 'Garden care', 4000, 'active', 'colombo-03', 6.9, 79.85
+  from seller_profiles where user_id = auth.uid()
+  returning place_id is null as no_place, lat is null as no_lat, lng is null as no_lng;
+reset role;
+\echo '--- T91 the server sets places (expect 2 rows updated)'
+set role service_role;
+update services set place_id = 'colombo-03', lat = 6.90056, lng = 79.85333 where id = '00000000-0000-0000-0000-0000000000e1';
+update services set place_id = 'gn-1241622', lat = 7.2906, lng = 80.6336 where id = '00000000-0000-0000-0000-0000000000e2';
+reset role;
+\echo '--- T92 seller moves their ad to made-up coordinates (expect colombo-03 6.90056 79.85333, and Deep move title)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+update services set place_id = 'gn-1', lat = 6.0, lng = 80.0, title = 'Deep move' where id = '00000000-0000-0000-0000-0000000000e1'
+  returning place_id, lat, lng, title;
+reset role;
+\echo '--- T93 a bad place id or a point outside Sri Lanka, even from the server (expect check violation twice)'
+update services set place_id = 'x;drop' where id = '00000000-0000-0000-0000-0000000000e1';
+update services set lat = 51.5, lng = -0.12 where id = '00000000-0000-0000-0000-0000000000e1';
+\echo '--- T94 anon: ads near Kollupitiya, nearest first (expect e1 at about 0 km, then e2 at about 97 km)'
+set role anon;
+select id, round(km::numeric, 0) as km from services_near(6.9, 79.85);
+\echo '--- T95 within 10 km only (expect e1 only)'
+select id from services_near(6.9, 79.85, 10);
+reset role;
+\echo '--- T96 drafts and suspended sellers are left out (expect e2 only, then 0 rows)'
+update services set status = 'draft' where id = '00000000-0000-0000-0000-0000000000e1';
+set role anon;
+select id from services_near(6.9, 79.85);
+reset role;
+update seller_profiles set suspended = true where user_id = '00000000-0000-0000-0000-00000000000b';
+set role anon;
+select count(*) as near_suspended from services_near(6.9, 79.85);
+reset role;
+update seller_profiles set suspended = false where user_id = '00000000-0000-0000-0000-00000000000b';
+update services set status = 'active' where id = '00000000-0000-0000-0000-0000000000e1';
+\echo '--- T97 the 0012 rules still hold for services (expect rating 0 after a seller sets 5)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+update services set rating = 5 where id = '00000000-0000-0000-0000-0000000000e2' returning rating;
+reset role;
