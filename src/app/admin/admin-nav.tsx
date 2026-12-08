@@ -10,6 +10,7 @@ const LINKS: [string, string][] = [
   ["/admin/refunds", "Refunds"],
   ["/admin/nic", "NIC"],
   ["/admin/sellers", "Sellers"],
+  ["/admin/users", "Users"],
   ["/admin/companies", "Companies"],
   ["/admin/prices", "Prices"],
   ["/admin/boosts", "Boosts"],

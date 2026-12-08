@@ -37,6 +37,12 @@ const en = {
     jobs: "Jobs",
     wallet: "Wallet",
   },
+  web: {
+    selectChat: "Select a Conversation",
+    selectChatBody: "Choose a chat from the list to read and reply.",
+    previousPhoto: "Previous Photo",
+    nextPhoto: "Next Photo",
+  },
   language: {
     title: "Language",
     intro: "Choose the language for Sewa on this device.",
@@ -93,6 +99,12 @@ const si: typeof en = {
     jobs: "කාර්යයන්",
     wallet: "පසුම්බිය",
   },
+  web: {
+    selectChat: "සංවාදයක් තෝරන්න",
+    selectChatBody: "කියවීමට සහ පිළිතුරු දීමට ලැයිස්තුවෙන් කතාබහක් තෝරන්න.",
+    previousPhoto: "පෙර ඡායාරූපය",
+    nextPhoto: "ඊළඟ ඡායාරූපය",
+  },
   language: {
     title: "භාෂාව",
     intro: "මෙම උපාංගයේ Sewa සඳහා භාෂාව තෝරන්න.",
@@ -148,6 +160,12 @@ const ta: typeof en = {
     myAds: "எனது விளம்பரங்கள்",
     jobs: "வேலைகள்",
     wallet: "பணப்பை",
+  },
+  web: {
+    selectChat: "ஒரு உரையாடலைத் தேர்ந்தெடுக்கவும்",
+    selectChatBody: "படிக்கவும் பதிலளிக்கவும் பட்டியலிலிருந்து ஒரு அரட்டையைத் தேர்ந்தெடுக்கவும்.",
+    previousPhoto: "முந்தைய புகைப்படம்",
+    nextPhoto: "அடுத்த புகைப்படம்",
   },
   language: {
     title: "மொழி",

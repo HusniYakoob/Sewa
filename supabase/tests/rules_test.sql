@@ -136,3 +136,77 @@ select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b'
 select count(*) as owner_visible from service_photos;
 reset role;
 update services set status = 'active' where id = '00000000-0000-0000-0000-0000000000e1';
+
+-- 0017: signed-in devices and bans. A has sessions a1 (current) and a2; B has b1.
+insert into auth.sessions (id, user_id, user_agent, ip) values
+ ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-00000000000a', 'Mozilla/5.0 (Linux; Android 14) Chrome/131.0 Mobile Safari/537.36', '203.0.113.5'),
+ ('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-00000000000a', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile/15E148 Safari/604.1', '203.0.113.6'),
+ ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-00000000000b', 'Mozilla/5.0 (Windows NT 10.0) Chrome/131.0', '203.0.113.7');
+insert into auth.refresh_tokens (token, user_id, session_id) values
+ ('t-a2', '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000a2'),
+ ('t-b1', '00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-0000000000b1');
+insert into known_devices (user_id, device_hash, label) values
+ ('00000000-0000-0000-0000-00000000000a', repeat('a', 64), 'Chrome on Android'),
+ ('00000000-0000-0000-0000-00000000000b', repeat('b', 64), 'Chrome on Windows');
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select set_config('request.jwt.claims','{"session_id":"00000000-0000-0000-0000-0000000000a1"}', false);
+\echo '--- T60 my_sessions lists only my sessions (expect 2 rows, ...a1 and ...a2)'
+select id from my_sessions() order by id;
+\echo '--- T61 reading auth.sessions directly (expect permission denied)'
+select count(*) from auth.sessions;
+\echo '--- T62 known_devices: only my rows (expect 1), no writes (expect permission denied twice)'
+select count(*) as my_devices from known_devices;
+insert into known_devices (user_id, device_hash, label) values (auth.uid(), repeat('c', 64), 'x');
+update known_devices set label = 'x';
+\echo '--- T63 revoke another user''s session (expect f) and my current one (expect f)'
+select revoke_my_session('00000000-0000-0000-0000-0000000000b1') as revoked_other_user;
+select revoke_my_session('00000000-0000-0000-0000-0000000000a1') as revoked_current;
+\echo '--- T64 revoke my other session (expect t)'
+select revoke_my_session('00000000-0000-0000-0000-0000000000a2') as revoked_mine;
+\echo '--- T65 ending all sessions of a user is server-only (expect permission denied)'
+select end_user_sessions('00000000-0000-0000-0000-00000000000b');
+reset role;
+\echo '--- T66 after T63 to T65 (expect a1 and b1 kept, a2 gone with its refresh token: 2 sessions, 1 token)'
+select count(*) as sessions from auth.sessions;
+select count(*) as tokens from auth.refresh_tokens;
+\echo '--- T67 anon cannot list or revoke sessions (expect permission denied twice)'
+set role anon;
+select * from my_sessions();
+select revoke_my_session('00000000-0000-0000-0000-0000000000b1');
+reset role;
+
+update profiles set banned_at = now(), banned_reason = 'Test ban' where id = '00000000-0000-0000-0000-00000000000a';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+\echo '--- T68 a banned user lifts their own ban (expect permission denied twice)'
+update profiles set banned_at = null where id = auth.uid();
+update profiles set banned_reason = null, banned_reason_public = true where id = auth.uid();
+\echo '--- T69 reading ban columns from the browser (expect permission denied)'
+select banned_at from profiles where id = auth.uid();
+reset role;
+\echo '--- T70 still banned after T68 (expect t, Test ban)'
+select banned_at is not null as banned, banned_reason from profiles where id = '00000000-0000-0000-0000-00000000000a';
+\echo '--- T71 the server ends all of B''s sessions (expect 1, then 0 left)'
+set role service_role;
+select end_user_sessions('00000000-0000-0000-0000-00000000000b') as ended;
+reset role;
+select count(*) as b_sessions from auth.sessions where user_id = '00000000-0000-0000-0000-00000000000b';
+update profiles set banned_at = null, banned_reason = null where id = '00000000-0000-0000-0000-00000000000a';
+\echo '--- T72 the profile guard keeps ban columns even if a column grant slipped in (expect t, Guard test)'
+update profiles set banned_at = now(), banned_reason = 'Guard test' where id = '00000000-0000-0000-0000-00000000000a';
+grant update (banned_at, banned_reason) on profiles to authenticated;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+update profiles set banned_at = null, banned_reason = null where id = auth.uid();
+reset role;
+revoke update (banned_at, banned_reason) on profiles from authenticated;
+select banned_at is not null as banned, banned_reason from profiles where id = '00000000-0000-0000-0000-00000000000a';
+update profiles set banned_at = null, banned_reason = null where id = '00000000-0000-0000-0000-00000000000a';
+
+-- 0018: a browser cannot set its profile phone
+\echo '--- T80 browser sets own phone (expect permission denied)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+update profiles set phone = '+94770000000' where id = auth.uid();
+reset role;

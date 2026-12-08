@@ -6,6 +6,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { allow, clientKey, tooMany } from "@/lib/server/rate-limit";
 import { blockedBy, getSettings } from "@/lib/server/settings";
 import { getDictionary } from "@/i18n/server";
+import { recordSignIn } from "@/lib/server/devices";
+import { meetsPasswordRules, passwordProblem } from "@/lib/server/passwords";
+import { grantResendPass, hasResendPass, verifyTurnstile } from "@/lib/server/turnstile";
 import type { UserRole } from "@/lib/supabase/types";
 
 export interface AuthState {
@@ -14,26 +17,93 @@ export interface AuthState {
 }
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://sewa-two.vercel.app";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Send a password reset email that links back to /reset-password. */
+type Dictionary = Awaited<ReturnType<typeof getDictionary>>;
+type AuthFailure = { code?: string; message?: string; status?: number } | null | undefined;
+
+function cleanEmail(value: FormDataEntryValue | null): string {
+  return String(value ?? "").trim().toLowerCase();
+}
+
+function validEmail(email: string): boolean {
+  return email.length <= 254 && EMAIL_RE.test(email);
+}
+
+/** Supabase's own ban (set from the console) on any sign-in path. */
+function isBanned(error: AuthFailure): boolean {
+  return Boolean(error && (error.code === "user_banned" || /banned/i.test(error.message ?? "")));
+}
+
+function isRateLimited(error: AuthFailure): boolean {
+  return Boolean(
+    error &&
+      (error.status === 429 ||
+        error.code === "over_request_rate_limit" ||
+        error.code === "over_email_send_rate_limit" ||
+        error.code === "over_sms_send_rate_limit"),
+  );
+}
+
+/**
+ * A translated message for a Supabase Auth error. Supabase's own text is
+ * never shown: it can be technical, English only, or say too much.
+ */
+function authMessage(error: AuthFailure, t: Dictionary, fallback: string): string {
+  if (isRateLimited(error)) return t.common.tooMany;
+  switch (error?.code) {
+    case "weak_password":
+      return t.auth.errors.passwordRules;
+    case "same_password":
+      return t.auth.errors.samePassword;
+    case "otp_expired":
+      return t.auth.errors.wrongCode;
+    case "invalid_credentials":
+      return t.auth.errors.wrongLogin;
+    case "signup_disabled":
+      return t.common.paused.signups;
+    default:
+      return fallback;
+  }
+}
+
+function verifyEmailUrl(email: string, mode: "signup" | "signin"): string {
+  return `/verify-email?mode=${mode}&email=${encodeURIComponent(email)}`;
+}
+
+/**
+ * Send a password reset email that links back to /reset-password. Whether or
+ * not the email has an account, the same "Check Your Email" screen follows.
+ */
 export async function requestPasswordReset(
   _prev: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
   const t = await getDictionary();
-  const email = String(formData.get("email") ?? "").trim();
+  const email = cleanEmail(formData.get("email"));
   if (!email) return { error: t.auth.errors.enterEmail };
-  if (!(await allow(`reset:${await clientKey()}`, 5, 3600))) return { error: await tooMany() };
+  if (!validEmail(email)) return { error: t.auth.errors.invalidEmail };
+  if (
+    !(await allow(`reset:${await clientKey()}`, 5, 3600)) ||
+    !(await allow(`reset:${email}`, 3, 3600))
+  ) {
+    return { error: await tooMany() };
+  }
+  if (!(await verifyTurnstile(formData))) return { error: t.auth.errors.botCheck };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+  // Errors (no such account, too many emails) are not shown: the answer is
+  // the same for every address.
+  await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${SITE}/auth/callback?next=/reset-password`,
   });
-  if (error) return { error: error.message };
   redirect(`/forgot-password/sent?email=${encodeURIComponent(email)}`);
 }
 
-/** Set a new password (called with an active recovery session). */
+/**
+ * Set a new password (called with an active recovery session), then sign out
+ * every other device.
+ */
 export async function updatePassword(
   _prev: AuthState,
   formData: FormData,
@@ -41,12 +111,11 @@ export async function updatePassword(
   const t = await getDictionary();
   const password = String(formData.get("password") ?? "");
   const confirmPassword = String(formData.get("confirm_password") ?? "");
-  if (password.length < 8) {
-    return { error: t.auth.errors.passwordShort };
-  }
   if (password !== confirmPassword) {
     return { error: t.auth.errors.passwordMismatch };
   }
+  if (!(await allow(`pwreset:${await clientKey()}`, 10, 900))) return { error: await tooMany() };
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -54,9 +123,19 @@ export async function updatePassword(
   if (!user) {
     return { error: t.auth.errors.resetExpired };
   }
+  if (!(await allow(`pwreset:${user.id}`, 5, 900))) return { error: await tooMany() };
+  const problem = await passwordProblem(password);
+  if (problem) return { error: problem };
+
   const { error } = await supabase.auth.updateUser({ password });
-  if (error) return { error: error.message };
-  redirect("/home");
+  if (error) {
+    if (error.code === "reauthentication_needed" || error.code === "session_not_found") {
+      return { error: t.auth.errors.resetExpired };
+    }
+    return { error: authMessage(error, t, t.common.genericError) };
+  }
+  await supabase.auth.signOut({ scope: "others" });
+  redirect("/reset-password/done");
 }
 
 /** Sign in with email + password, then send the user to their area. */
@@ -65,24 +144,40 @@ export async function signIn(
   formData: FormData,
 ): Promise<AuthState> {
   const t = await getDictionary();
-  const email = String(formData.get("email") ?? "").trim();
+  const email = cleanEmail(formData.get("email"));
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password) {
     return { error: t.auth.errors.enterEmailPassword };
   }
+  if (!validEmail(email)) return { error: t.auth.errors.invalidEmail };
   const ip = await clientKey();
   if (
     !(await allow(`signin:${ip}`, 20, 900)) ||
-    !(await allow(`signin:${email.toLowerCase()}`, 10, 900))
+    !(await allow(`signin:${email}`, 10, 900))
   ) {
     return { error: await tooMany() };
   }
+  if (!(await verifyTurnstile(formData))) return { error: t.auth.errors.botCheck };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: t.auth.errors.wrongLogin };
+  if (error) {
+    if (isBanned(error)) redirect("/banned");
+    if (error.code === "email_not_confirmed") {
+      // Only reached with the right password: send a fresh code and ask for it.
+      await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: `${SITE}/auth/callback?next=/choose-role` },
+      });
+      await grantResendPass(`email:${email}`);
+      redirect(verifyEmailUrl(email, "signup"));
+    }
+    return { error: authMessage(error, t, t.auth.errors.wrongLogin) };
+  }
 
+  await recordSignIn();
   redirect("/home");
 }
 
@@ -91,6 +186,11 @@ export async function signIn(
  * handle_new_user trigger leaves onboarding_completed=false when no role is
  * in the auth metadata, so every new email account lands on /choose-role
  * just like a phone signup would.
+ *
+ * With email confirmation on (Supabase), no session comes back: the person
+ * goes to the Verify Email screen and types the 6-digit code from the email.
+ * An email that already has an account gets the same screen, so this form
+ * never tells anyone which emails are registered.
  */
 export async function signUp(
   _prev: AuthState,
@@ -98,29 +198,148 @@ export async function signUp(
 ): Promise<AuthState> {
   const t = await getDictionary();
   const fullName = String(formData.get("full_name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
+  const email = cleanEmail(formData.get("email"));
   const password = String(formData.get("password") ?? "");
 
   if (!fullName || !email || !password) {
     return { error: t.auth.errors.signupRequired };
   }
-  if (password.length < 8) {
-    return { error: t.auth.errors.passwordShort };
-  }
   if (fullName.length > 80) return { error: t.auth.errors.nameTooLong };
+  if (!validEmail(email)) return { error: t.auth.errors.invalidEmail };
+  if (!meetsPasswordRules(password)) {
+    return { error: (await passwordProblem(password)) ?? t.auth.errors.passwordRules };
+  }
   const paused = await blockedBy("signups");
   if (paused) return { error: paused };
   if (!(await allow(`signup:${await clientKey()}`, 5, 3600))) return { error: await tooMany() };
+  if (!(await verifyTurnstile(formData))) return { error: t.auth.errors.botCheck };
+  const problem = await passwordProblem(password);
+  if (problem) return { error: problem };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName } },
+    options: {
+      data: { full_name: fullName },
+      emailRedirectTo: `${SITE}/auth/callback?next=/choose-role`,
+    },
   });
-  if (error) return { error: error.message };
+  if (error) {
+    if (error.code === "user_already_exists" || error.code === "email_exists") {
+      await grantResendPass(`email:${email}`);
+      redirect(verifyEmailUrl(email, "signup"));
+    }
+    if (isBanned(error)) redirect("/banned");
+    return { error: authMessage(error, t, t.common.genericError) };
+  }
 
-  redirect("/home");
+  if (data.session) {
+    await recordSignIn();
+    redirect("/home");
+  }
+  await grantResendPass(`email:${email}`);
+  redirect(verifyEmailUrl(email, "signup"));
+}
+
+/**
+ * Password-free sign-in: email a 6-digit code to an existing account. Never
+ * creates an account, and the answer is the same whether or not the email
+ * has one ("If an account exists, we sent a code").
+ */
+export async function requestEmailCode(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const t = await getDictionary();
+  const email = cleanEmail(formData.get("email"));
+  if (!email) return { error: t.auth.errors.enterEmail };
+  if (!validEmail(email)) return { error: t.auth.errors.invalidEmail };
+  if (
+    !(await allow(`emailcode:${await clientKey()}`, 10, 3600)) ||
+    !(await allow(`emailcode:${email}`, 3, 900))
+  ) {
+    return { error: await tooMany() };
+  }
+  if (!(await verifyTurnstile(formData))) return { error: t.auth.errors.botCheck };
+
+  const supabase = await createClient();
+  // Errors are not shown: they would tell which emails have accounts.
+  await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: false, emailRedirectTo: `${SITE}/auth/callback?next=/home` },
+  });
+  await grantResendPass(`email:${email}`);
+  redirect(verifyEmailUrl(email, "signin"));
+}
+
+/** Send the email code again (Verify Email screen), at most once a minute. */
+export async function resendEmailCode(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const email = cleanEmail(formData.get("email"));
+  const mode = formData.get("mode") === "signup" ? "signup" : "signin";
+  if (!validEmail(email)) redirect("/email-code");
+  // The screen has no bot check of its own; it relies on the one passed on
+  // the way in. After 20 minutes, ask again on the code request screen.
+  if (!(await hasResendPass(`email:${email}`))) redirect("/email-code");
+  if (
+    !(await allow(`resend60:${email}`, 1, 60)) ||
+    !(await allow(`emailcode:${email}`, 5, 3600)) ||
+    !(await allow(`emailcode:${await clientKey()}`, 10, 3600))
+  ) {
+    return { error: await tooMany() };
+  }
+
+  const supabase = await createClient();
+  if (mode === "signup") {
+    await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${SITE}/auth/callback?next=/choose-role` },
+    });
+  } else {
+    await supabase.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false, emailRedirectTo: `${SITE}/auth/callback?next=/home` },
+    });
+  }
+  return { sent: true };
+}
+
+/**
+ * Check the 6-digit email code: confirms a new account (sign-up) or signs in
+ * an existing one (email code). New accounts go on to choose a role.
+ */
+export async function verifyEmailCode(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const t = await getDictionary();
+  const email = cleanEmail(formData.get("email"));
+  const token = String(formData.get("token") ?? "").trim();
+  const mode = formData.get("mode") === "signup" ? "signup" : "signin";
+  if (!/^\d{6}$/.test(token)) return { error: t.auth.errors.enterCode };
+  if (!validEmail(email)) return { error: t.auth.errors.wrongCode };
+  if (
+    !(await allow(`otp:${email}`, 6, 900)) ||
+    !(await allow(`otp:${await clientKey()}`, 30, 900))
+  ) {
+    return { error: await tooMany() };
+  }
+
+  const supabase = await createClient();
+  // "email" covers both the sign-up confirmation code and the sign-in code
+  // ("signup" and "magiclink" are deprecated names for the same check).
+  const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+  if (error) {
+    if (isBanned(error)) redirect("/banned");
+    return { error: authMessage(error, t, t.auth.errors.wrongCode) };
+  }
+
+  await recordSignIn();
+  redirect(mode === "signup" ? "/choose-role" : "/home");
 }
 
 /** Sign out and return to the landing page. */
@@ -143,29 +362,15 @@ export async function signInWithGoogle(): Promise<void> {
   redirect(data.url);
 }
 
-/**
- * Text a one-time code to a Sri Lankan mobile number, then go to the phone
- * OTP screen. Requires an SMS provider (e.g. Twilio) enabled in Supabase
- * Auth — until then this errors gracefully with Supabase's own message.
- */
-export async function sendPhoneCode(
-  _prev: AuthState,
-  formData: FormData,
-): Promise<AuthState> {
-  const t = await getDictionary();
-  const phone = String(formData.get("phone") ?? "").trim();
-  if (!/^\+94\d{9}$/.test(phone)) {
-    return { error: t.auth.errors.invalidPhone };
-  }
-  const settings = await getSettings();
-  if (settings.maintenance) return { error: t.common.paused.maintenance };
+/** Rate limits shared by the first phone code and Resend. */
+async function smsAllowed(phone: string): Promise<boolean> {
   const ip = await clientKey();
-  if (
-    !(await allow(`sms:${ip}`, 5, 3600)) ||
-    !(await allow(`sms:${phone}`, 3, 900))
-  ) {
-    return { error: await tooMany() };
-  }
+  return (await allow(`sms:${ip}`, 5, 3600)) && (await allow(`sms:${phone}`, 3, 900));
+}
+
+async function textSignInCode(phone: string): Promise<AuthState | null> {
+  const t = await getDictionary();
+  const settings = await getSettings();
   const supabase = await createClient();
   // While sign-ups are paused, existing accounts can still sign in.
   const { error } = await supabase.auth.signInWithOtp({
@@ -173,13 +378,54 @@ export async function sendPhoneCode(
     options: { shouldCreateUser: settings.signups },
   });
   if (error) {
+    if (isRateLimited(error)) return { error: t.common.tooMany };
     return {
-      error: settings.signups
-        ? t.auth.errors.codeNotSent
-        : t.common.paused.signups,
+      error: settings.signups ? t.auth.errors.codeNotSent : t.common.paused.signups,
     };
   }
+  return null;
+}
+
+/**
+ * Text a one-time code to a Sri Lankan mobile number, then go to the phone
+ * OTP screen. The SMS goes out through the Send SMS hook (Text.lk).
+ */
+export async function sendPhoneCode(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const t = await getDictionary();
+  const phone = String(formData.get("phone") ?? "").trim();
+  if (!/^\+947\d{8}$/.test(phone)) {
+    return { error: t.auth.errors.invalidPhone };
+  }
+  const settings = await getSettings();
+  if (settings.maintenance) return { error: t.common.paused.maintenance };
+  if (!(await smsAllowed(phone))) return { error: await tooMany() };
+  if (!(await verifyTurnstile(formData))) return { error: t.auth.errors.botCheck };
+
+  const failed = await textSignInCode(phone);
+  if (failed) return failed;
+  await grantResendPass(`sms:${phone}`);
   redirect(`/verify-phone?phone=${encodeURIComponent(phone)}`);
+}
+
+/** Resend on the phone code screen (no widget there: relies on the check passed on /phone). */
+export async function resendPhoneCode(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const t = await getDictionary();
+  const phone = String(formData.get("phone") ?? "").trim();
+  if (!/^\+947\d{8}$/.test(phone)) redirect("/phone");
+  if (!(await hasResendPass(`sms:${phone}`))) redirect("/phone");
+  const settings = await getSettings();
+  if (settings.maintenance) return { error: t.common.paused.maintenance };
+  if (!(await allow(`smsresend:${phone}`, 1, 30)) || !(await smsAllowed(phone))) {
+    return { error: await tooMany() };
+  }
+  const failed = await textSignInCode(phone);
+  return failed ?? { sent: true };
 }
 
 /**
@@ -194,11 +440,20 @@ export async function verifyPhoneCode(
   const token = String(formData.get("token") ?? "").trim();
   const t = await getDictionary();
   if (!/^\d{6}$/.test(token)) return { error: t.auth.errors.enterCode };
-  if (!(await allow(`otp:${phone}`, 6, 900))) return { error: await tooMany() };
+  if (!/^\+947\d{8}$/.test(phone)) return { error: t.auth.errors.invalidPhone };
+  if (
+    !(await allow(`otp:${phone}`, 6, 900)) ||
+    !(await allow(`otp:${await clientKey()}`, 30, 900))
+  ) {
+    return { error: await tooMany() };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
-  if (error) return { error: t.auth.errors.wrongCode };
+  if (error) {
+    if (isBanned(error)) redirect("/banned");
+    return { error: authMessage(error, t, t.auth.errors.wrongCode) };
+  }
 
   const {
     data: { user },
@@ -213,6 +468,8 @@ export async function verifyPhoneCode(
       .update({ phone: `+${user.phone.replace(/^\+/, "")}`, phone_verified: true })
       .eq("id", user.id);
   }
+
+  await recordSignIn();
 
   const { data: profile } = await supabase
     .from("profiles")

@@ -6,6 +6,7 @@ import { AuthShell, AuthHeader, FieldLabel, FormError } from "@/app/(auth)/parts
 import { HERO_COOLING } from "@/app/(auth)/heroes";
 import { Button } from "@/components/ui/button";
 import { IconInput } from "@/components/ui/input";
+import { Turnstile } from "@/components/turnstile";
 import { useT } from "@/i18n/client";
 
 export default function ForgotPasswordPage() {
@@ -24,6 +25,8 @@ export default function ForgotPasswordPage() {
           <FieldLabel htmlFor="forgot-email">{t.auth.shared.email}</FieldLabel>
           <IconInput id="forgot-email" icon="mail" name="email" type="email" autoComplete="email" required />
         </div>
+
+        <Turnstile resetKey={state} />
 
         <FormError message={state.error} />
 

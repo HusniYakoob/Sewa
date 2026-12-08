@@ -42,19 +42,19 @@ export default async function SubcategoriesPage({
         backLabel={t.nav.services}
       />
 
-      <div className="px-5 pb-6 pt-[18px]">
+      <div className="px-5 pb-6 pt-[18px] lg:pt-8">
         {cover ? (
           <img
             src={cover}
             alt=""
-            className="h-[210px] w-full rounded-xl bg-surface-muted object-cover"
+            className="h-[210px] w-full rounded-xl bg-surface-muted object-cover lg:h-[320px]"
             style={{ objectPosition: "center 35%" }}
           />
         ) : null}
 
-        <section className={cover ? "mt-[22px]" : undefined}>
-          <h2 className="mb-[11px] text-[23px]">{tc.subcategories}</h2>
-          <div className="grid grid-cols-2 gap-[13px]">
+        <section className={cover ? "mt-[22px] lg:mt-10" : undefined}>
+          <h2 className="mb-[11px] text-[23px] lg:mb-5 lg:text-[28px]">{tc.subcategories}</h2>
+          <div className="grid grid-cols-2 gap-[13px] lg:grid-cols-4 lg:gap-x-5 lg:gap-y-7">
             {subcategories.map((s) => {
               // Own art only, so the tiles do not repeat the cover above.
               const art = categoryArt(s.slug, s.name);
@@ -68,14 +68,14 @@ export default async function SubcategoriesPage({
                     <img
                       src={art}
                       alt=""
-                      className="mb-[7px] h-[108px] w-full rounded-lg bg-surface-muted object-cover group-hover:brightness-[.92]"
+                      className="mb-[7px] h-[108px] w-full rounded-lg bg-surface-muted object-cover group-hover:brightness-[.92] lg:mb-2.5 lg:h-[170px] lg:rounded-xl"
                     />
                   ) : (
-                    <span className="mb-[7px] flex h-[108px] w-full items-center justify-center rounded-lg bg-surface-muted group-hover:bg-hover">
+                    <span className="mb-[7px] flex h-[108px] w-full items-center justify-center rounded-lg bg-surface-muted group-hover:bg-hover lg:mb-2.5 lg:h-[170px] lg:rounded-xl">
                       <Icon name={s.icon ?? category.icon ?? "category"} className="text-[30px]" />
                     </span>
                   )}
-                  <span className="block break-words text-[15px] font-extrabold leading-[1.3]">{s.name}</span>
+                  <span className="block break-words text-[15px] font-extrabold leading-[1.3] lg:text-[17px]">{s.name}</span>
                 </Link>
               );
             })}

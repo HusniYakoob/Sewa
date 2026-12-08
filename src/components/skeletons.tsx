@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils";
 /**
  * Loading skeletons shown the moment a page is opened (loading.tsx files),
  * so taps feel instant while the page's data arrives. Shapes follow the real
- * layouts; the shimmer stops when Reduce Motion is on (globals.css).
+ * layouts (on a computer too: wider grids, the home hero, two columns); the
+ * shimmer stops when Reduce Motion is on (globals.css).
  */
 function Bone({ className }: { className?: string }) {
   return <span aria-hidden className={cn("skeleton block rounded-lg", className)} />;
@@ -11,7 +12,7 @@ function Bone({ className }: { className?: string }) {
 
 function Frame({ children, label = "Loading" }: { children: React.ReactNode; label?: string }) {
   return (
-    <div role="status" aria-live="polite" className="px-5 pb-6 pt-4">
+    <div role="status" aria-live="polite" className="px-5 pb-6 pt-4 lg:pt-10">
       <span className="sr-only">{label}</span>
       {children}
     </div>
@@ -22,10 +23,10 @@ function Frame({ children, label = "Loading" }: { children: React.ReactNode; lab
 export function ListPageSkeleton({ rows = 6, back = true }: { rows?: number; back?: boolean }) {
   return (
     <Frame>
-      {back ? <Bone className="mb-3 h-11 w-11 rounded-full" /> : null}
-      <Bone className="h-8 w-2/3" />
-      <Bone className="mt-3 h-4 w-1/2" />
-      <div className="mt-6 flex flex-col">
+      {back ? <Bone className="mb-3 h-11 w-11 rounded-full lg:mb-5" /> : null}
+      <Bone className="h-8 w-2/3 lg:h-11 lg:w-1/2" />
+      <Bone className="mt-3 h-4 w-1/2 lg:w-1/3" />
+      <div className="mt-6 flex flex-col lg:mt-8">
         {Array.from({ length: rows }, (_, i) => (
           <div key={i} className="flex items-center gap-3 border-b border-border py-3">
             <Bone className="h-10 w-10 flex-none rounded-full" />
@@ -44,24 +45,27 @@ export function ListPageSkeleton({ rows = 6, back = true }: { rows?: number; bac
 export function GridPageSkeleton({ hero = false, back = false }: { hero?: boolean; back?: boolean }) {
   return (
     <Frame>
-      {back ? <Bone className="mb-3 h-11 w-11 rounded-full" /> : null}
-      <Bone className="h-3 w-24" />
-      <Bone className="mt-2 h-8 w-3/4" />
-      <Bone className="mt-4 h-12 w-full rounded-xl" />
-      {hero ? (
-        <>
-          <div className="mt-4 grid grid-cols-4 gap-2">
-            {Array.from({ length: 4 }, (_, i) => (
-              <Bone key={i} className="h-14" />
+      {back ? <Bone className="mb-3 h-11 w-11 rounded-full lg:mb-5" /> : null}
+      {/* Computer home: greeting and search beside the campaign, then a row of categories. */}
+      <div className={cn(hero && "lg:grid lg:grid-cols-2 lg:items-center lg:gap-x-12")}>
+        <div>
+          <Bone className="h-3 w-24" />
+          <Bone className={cn("mt-2 h-8 w-3/4", hero ? "lg:mt-3 lg:h-28" : "lg:h-11 lg:w-1/2")} />
+          <Bone className={cn("mt-4 h-12 w-full rounded-xl", hero ? "lg:mt-7 lg:h-14" : "lg:mt-8 lg:w-[380px]")} />
+        </div>
+        {hero ? (
+          <div className="mt-4 grid grid-cols-4 gap-2 lg:col-span-2 lg:row-start-2 lg:mt-10 lg:grid-cols-8 lg:gap-3">
+            {Array.from({ length: 8 }, (_, i) => (
+              <Bone key={i} className={cn("h-14 lg:h-24", i >= 4 && "hidden lg:block")} />
             ))}
           </div>
-          <Bone className="mt-4 h-44 w-full rounded-xl" />
-        </>
-      ) : null}
-      <div className="mt-6 grid grid-cols-2 gap-3">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="overflow-hidden rounded-xl border border-border">
-            <Bone className="h-[114px] rounded-none" />
+        ) : null}
+        {hero ? <Bone className="mt-4 h-44 w-full rounded-xl lg:col-start-2 lg:row-start-1 lg:mt-0 lg:h-[340px]" /> : null}
+      </div>
+      <div className="mt-6 grid grid-cols-2 gap-3 lg:mt-12 lg:grid-cols-4 lg:gap-5">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className={cn("overflow-hidden rounded-xl border border-border", i >= 4 && "hidden lg:block")}>
+            <Bone className="h-[114px] rounded-none lg:h-[168px]" />
             <div className="p-2.5">
               <Bone className="h-3 w-3/4" />
               <Bone className="mt-3 h-4 w-full" />
@@ -78,9 +82,9 @@ export function GridPageSkeleton({ hero = false, back = false }: { hero?: boolea
 export function DetailPageSkeleton({ cover = false }: { cover?: boolean }) {
   return (
     <Frame>
-      <Bone className="mb-3 h-11 w-11 rounded-full" />
+      <Bone className="mb-3 h-11 w-11 rounded-full lg:mb-5" />
       {cover ? <Bone className="mb-4 h-52 w-full rounded-xl" /> : null}
-      <Bone className="h-8 w-3/4" />
+      <Bone className="h-8 w-3/4 lg:h-11 lg:w-1/2" />
       <Bone className="mt-3 h-4 w-1/2" />
       <div className="mt-5 rounded-xl border border-border p-4">
         {Array.from({ length: 4 }, (_, i) => (
@@ -100,16 +104,24 @@ export function DashboardSkeleton() {
   return (
     <Frame>
       <Bone className="h-3 w-24" />
-      <Bone className="mt-2 h-8 w-2/3" />
-      <div className="mt-5 grid grid-cols-3 gap-2.5">
+      <Bone className="mt-2 h-8 w-2/3 lg:h-11 lg:w-1/3" />
+      <div className="mt-5 grid grid-cols-3 gap-2.5 lg:mt-8 lg:gap-4">
         {Array.from({ length: 3 }, (_, i) => (
-          <Bone key={i} className="h-24 rounded-xl" />
+          <Bone key={i} className="h-24 rounded-xl lg:h-36" />
         ))}
       </div>
-      <Bone className="mt-4 h-48 w-full rounded-xl" />
-      <div className="mt-4 flex flex-col gap-3">
-        <Bone className="h-14 w-full rounded-xl" />
-        <Bone className="h-14 w-full rounded-xl" />
+      {/* Computer: the chart beside the stats, then two lists side by side. */}
+      <div className="lg:mt-4 lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-4">
+        <Bone className="mt-4 h-48 w-full rounded-xl lg:mt-0 lg:h-[300px]" />
+        <div className="hidden grid-cols-2 gap-4 lg:grid">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Bone key={i} className="h-full min-h-[120px] rounded-xl" />
+          ))}
+        </div>
+      </div>
+      <div className="mt-4 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-4">
+        <Bone className="h-14 w-full rounded-xl lg:h-48" />
+        <Bone className="h-14 w-full rounded-xl lg:h-48" />
       </div>
     </Frame>
   );

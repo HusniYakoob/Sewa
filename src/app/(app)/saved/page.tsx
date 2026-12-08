@@ -50,7 +50,7 @@ export default async function SavedPage() {
     <div>
       <AppHeader title={tsv.title} subtitle={tsv.subtitle} backHref="/account" backLabel={t.nav.account} />
 
-      <div className="px-5 pb-6 pt-[18px]">
+      <div className="px-5 pb-6 pt-[18px] lg:pt-8">
         {services.length === 0 ? (
           <EmptyState
             icon="favorite"
@@ -64,7 +64,7 @@ export default async function SavedPage() {
           />
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-[13px]">
+            <div className="grid grid-cols-2 gap-[13px] lg:grid-cols-4 lg:gap-5">
               {services.map((s) => (
                 <ServiceCard
                   key={s.id}
@@ -85,7 +85,7 @@ export default async function SavedPage() {
                 />
               ))}
             </div>
-            <p className="mt-4 px-1 text-center text-xs leading-relaxed text-muted-foreground">{tsv.footer}</p>
+            <p className="mt-4 px-1 text-center text-xs leading-relaxed text-muted-foreground lg:mt-8">{tsv.footer}</p>
           </>
         )}
       </div>

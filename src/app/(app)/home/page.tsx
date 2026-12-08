@@ -17,6 +17,7 @@ import type { BookingStatus } from "@/lib/supabase/types";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { dateTag, fill } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { cn } from "@/lib/utils";
 
 const PROMOS = [
   { icon: "workspace_premium", title: "promoSellerTitle", subtitle: "promoSellerBody", href: "/become-seller" },
@@ -52,7 +53,7 @@ function greetingFor(hour: number, t: Dictionary) {
 function SectionTop({ title, href, label }: { title: string; href?: string; label?: string }) {
   return (
     <div className="mb-[11px] flex items-center justify-between gap-3">
-      <h2 className="text-[23px]">{title}</h2>
+      <h2 className="text-[23px] lg:text-[28px]">{title}</h2>
       {href ? (
         <Link
           href={href}
@@ -170,84 +171,94 @@ export default async function HomePage() {
 
   const hour = new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "Asia/Colombo" });
   const cardLabels = { ...t.browse.card, sponsored: t.browse.common.sponsored };
+  const sideBySide = Boolean(upcoming) || topPros.length > 0;
 
   return (
-    <div className="px-5 pb-6 pt-4 sm:pt-6">
+    <div className="px-5 pb-6 pt-4 sm:pt-6 lg:pb-10 lg:pt-10">
       <HomeBar name={profile?.full_name} avatarUrl={profile?.avatar_url} context="buyer" />
-      {/* Intro */}
-      <p className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground">
-        {fill(th.greetingName, { greeting: greetingFor(Number(hour), t), name: firstName })}
-      </p>
-      <h1 className="mt-1 text-[34px]">{th.headline}</h1>
+      {/* Computer: greeting and search on the left, the campaign on the right,
+          then every category in one row. Phone: one column, as in the app. */}
+      <div className="lg:grid lg:grid-cols-2 lg:items-center lg:gap-x-12">
+        {/* Intro */}
+        <div className="lg:col-start-1 lg:row-start-1">
+          <p className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground lg:text-[13px]">
+            {fill(th.greetingName, { greeting: greetingFor(Number(hour), t), name: firstName })}
+          </p>
+          <h1 className="mt-1 text-[34px] lg:mt-3 lg:max-w-[520px] lg:text-[56px]">{th.headline}</h1>
 
-      <Link
-        href="/browse"
-        className="mt-3 flex min-h-[49px] items-center gap-[9px] rounded-xl border border-border bg-surface-muted pl-3 pr-1 hover:bg-hover"
-      >
-        <Icon name="search" className="text-lg" />
-        <span className="flex-1 text-sm text-muted-foreground">{th.search}</span>
-        <span className="flex h-11 w-11 items-center justify-center">
-          <Icon name="arrow_forward" className="text-lg" />
-        </span>
-      </Link>
-
-      {/* Category tiles */}
-      {categories.length > 0 ? (
-        <nav aria-label={th.browseByCategory} className="my-[15px] grid grid-cols-4 gap-2">
-          {categories.slice(0, 4).map((c) => {
-            const art = categoryArt(c.slug, c.name);
-            return (
-              <Link
-                key={c.id}
-                href={`/browse?category=${c.slug}`}
-                className="group min-w-0 rounded-lg text-center text-[11px] font-extrabold leading-[1.3]"
-              >
-                {art ? (
-                  <img
-                    src={art}
-                    alt=""
-                    className="mb-[5px] h-14 w-full rounded-lg bg-surface-muted object-cover group-hover:brightness-[.92]"
-                  />
-                ) : (
-                  <span className="mb-[5px] flex h-14 w-full items-center justify-center rounded-lg bg-surface-muted group-hover:bg-hover">
-                    <Icon name={c.icon ?? "category"} className="text-[22px]" />
-                  </span>
-                )}
-                <span className="block break-words">{c.name}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      ) : null}
-
-      {/* Campaign */}
-      <Link
-        href={cleaning ? `/browse?category=${cleaning.slug}` : "/categories"}
-        className="group relative grid min-h-[179px] grid-cols-2 overflow-hidden rounded-xl bg-surface-muted text-foreground"
-      >
-        <div className="z-[1] flex flex-col items-start justify-center py-4 pl-3.5">
-          <h2 className="mb-1.5 mt-1 max-w-[210px] text-[24px] sm:text-[28px]">
-            {th.campaignTitle}
-          </h2>
-          <p className="mb-[9px] text-[11px]">{th.campaignBody}</p>
-          <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-brand px-[11px] py-[5px] text-[12px] font-extrabold text-brand-foreground group-tap active:scale-[.97]">
-            {cleaning ? th.exploreCleaning : th.exploreServices}
-            <Icon name="arrow_forward" className="text-sm" />
-          </span>
+          <Link
+            href="/browse"
+            className="mt-3 flex min-h-[49px] items-center gap-[9px] rounded-xl border border-border bg-surface-muted pl-3 pr-1 hover:bg-hover lg:mt-7 lg:min-h-[58px] lg:max-w-[520px] lg:pl-4 lg:pr-1.5"
+          >
+            <Icon name="search" className="text-lg" />
+            <span className="flex-1 text-sm text-muted-foreground lg:text-[15px]">{th.search}</span>
+            <span className="flex h-11 w-11 items-center justify-center lg:rounded-lg lg:bg-brand lg:text-brand-foreground">
+              <Icon name="arrow_forward" className="text-lg" />
+            </span>
+          </Link>
         </div>
-        <img
-          src={CAMPAIGN_ART.weekend}
-          alt=""
-          className="h-full w-full object-cover"
-          style={{ objectPosition: "51% 50%" }}
-        />
-      </Link>
+
+        {/* Category tiles: four on the phone, up to eight in one row on a computer */}
+        {categories.length > 0 ? (
+          <nav
+            aria-label={th.browseByCategory}
+            className="my-[15px] grid grid-cols-4 gap-2 lg:col-span-2 lg:row-start-2 lg:mb-0 lg:mt-10 lg:grid-flow-col lg:grid-cols-none lg:auto-cols-fr lg:gap-3"
+          >
+            {categories.slice(0, 8).map((c, i) => {
+              const art = categoryArt(c.slug, c.name);
+              return (
+                <Link
+                  key={c.id}
+                  href={`/browse?category=${c.slug}`}
+                  className={`group min-w-0 rounded-lg text-center text-[11px] font-extrabold leading-[1.3] lg:text-[13px] ${i >= 4 ? "hidden lg:block" : ""}`}
+                >
+                  {art ? (
+                    <img
+                      src={art}
+                      alt=""
+                      className="mb-[5px] h-14 w-full rounded-lg bg-surface-muted object-cover group-hover:brightness-[.92] lg:mb-2 lg:h-24"
+                    />
+                  ) : (
+                    <span className="mb-[5px] flex h-14 w-full items-center justify-center rounded-lg bg-surface-muted group-hover:bg-hover lg:mb-2 lg:h-24">
+                      <Icon name={c.icon ?? "category"} className="text-[22px] lg:text-[28px]" />
+                    </span>
+                  )}
+                  <span className="block break-words">{c.name}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        ) : null}
+
+        {/* Campaign */}
+        <Link
+          href={cleaning ? `/browse?category=${cleaning.slug}` : "/categories"}
+          className="group relative grid min-h-[179px] grid-cols-2 overflow-hidden rounded-xl bg-surface-muted text-foreground lg:col-start-2 lg:row-start-1 lg:min-h-[340px]"
+        >
+          <div className="z-[1] flex flex-col items-start justify-center py-4 pl-3.5 lg:py-8 lg:pl-7">
+            <h2 className="mb-1.5 mt-1 max-w-[210px] text-[24px] sm:text-[28px] lg:max-w-[260px] lg:text-[34px]">
+              {th.campaignTitle}
+            </h2>
+            <p className="mb-[9px] text-[11px] lg:mb-4 lg:text-[13px]">{th.campaignBody}</p>
+            <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-brand px-[11px] py-[5px] text-[12px] font-extrabold text-brand-foreground group-tap group-hover:bg-brand-hover active:scale-[.97] lg:min-h-11 lg:px-4 lg:text-[14px]">
+              {cleaning ? th.exploreCleaning : th.exploreServices}
+              <Icon name="arrow_forward" className="text-sm" />
+            </span>
+          </div>
+          <img
+            src={CAMPAIGN_ART.weekend}
+            alt=""
+            className="h-full w-full object-cover"
+            style={{ objectPosition: "51% 50%" }}
+          />
+        </Link>
+      </div>
 
       {/* Active job */}
       {active ? (
         <Link
           href={`/booking/${active.id}`}
-          className="mt-[22px] flex items-center gap-3 rounded-xl border border-border bg-surface p-3 hover:bg-formula"
+          className="mt-[22px] flex items-center gap-3 rounded-xl border border-border bg-surface p-3 hover:bg-formula lg:mt-10 lg:p-4"
         >
           <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-accent text-accent-foreground">
             <Icon name="cleaning_services" className="text-lg" />
@@ -264,12 +275,12 @@ export default async function HomePage() {
       ) : null}
 
       {/* Featured service ads */}
-      <section className="mt-[22px]">
+      <section className="mt-[22px] lg:mt-12">
         <SectionTop title={th.featured} href="/browse" label={th.seeAll} />
         {gigs.length === 0 ? (
           <p className="text-sm text-muted-foreground">{th.noGigs}</p>
         ) : (
-          <div className="grid grid-cols-2 gap-[13px]">
+          <div className="grid grid-cols-2 gap-[13px] lg:grid-cols-4 lg:gap-5">
             {gigs.map((g) => (
               <ServiceCard
                 key={g.id}
@@ -294,105 +305,110 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* Upcoming */}
-      {upcoming ? (
-        <section className="mt-[22px]">
-          <SectionTop title={th.upcoming} href="/bookings" label={th.seeAll} />
-          <Link
-            href={`/booking/${upcoming.id}`}
-            className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3 hover:bg-formula"
-          >
-            <Avatar
-              avatarUrl={upcoming.seller?.profile?.avatar_url}
-              name={upcoming.seller?.profile?.full_name}
-              size="md"
-            />
-            <span className="min-w-0 flex-1">
-              <b className="block text-sm">
-                {upcoming.seller?.profile?.full_name ?? t.browse.common.sewaPro}
-              </b>
-              <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1">
-                  <Icon name="calendar_month" className="text-[13px]" />
-                  {new Date(upcoming.scheduled_at).toLocaleDateString(dateTag(locale), {
-                    weekday: "short",
-                    day: "numeric",
-                    month: "short",
-                  })}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Icon name="schedule" className="text-[13px]" />
-                  {new Date(upcoming.scheduled_at).toLocaleTimeString(dateTag(locale), {
-                    hour: "numeric",
-                    minute: "2-digit",
-                  })}
-                </span>
-              </span>
-            </span>
-            <Badge variant="success">{t.status.accepted}</Badge>
-            <Icon name="chevron_right" className="text-lg text-muted-foreground" />
-          </Link>
-        </section>
-      ) : null}
-
-      {/* Top pros near you */}
-      {topPros.length > 0 ? (
-        <section className="mt-[22px]">
-          <SectionTop title={th.topPros} />
-          <div className="border-t border-border">
-            {topPros.map((g) => (
+      {/* Computer: upcoming and top pros beside the reasons to use Sewa */}
+      <div className={sideBySide ? "lg:mt-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12" : undefined}>
+        <div>
+          {/* Upcoming */}
+          {upcoming ? (
+            <section className="mt-[22px]">
+              <SectionTop title={th.upcoming} href="/bookings" label={th.seeAll} />
               <Link
-                key={g.id}
-                href={`/service/${g.id}`}
-                className="flex min-h-[58px] items-center gap-3 border-b border-border py-2.5 hover:bg-formula"
+                href={`/booking/${upcoming.id}`}
+                className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3 hover:bg-formula"
               >
                 <Avatar
-                  avatarUrl={g.seller?.profile?.avatar_url}
-                  name={g.seller?.profile?.full_name}
-                  size="sm"
-                  className="h-[37px] w-[37px]"
+                  avatarUrl={upcoming.seller?.profile?.avatar_url}
+                  name={upcoming.seller?.profile?.full_name}
+                  size="md"
                 />
                 <span className="min-w-0 flex-1">
-                  <b className="flex items-center gap-1 text-sm">
-                    {g.seller?.profile?.full_name ?? t.browse.common.sewaPro}
-                    {g.seller?.nic_verified ? (
-                      <Icon name="verified" label={t.browse.card.verified} className="text-sm text-success" />
-                    ) : null}
+                  <b className="block text-sm">
+                    {upcoming.seller?.profile?.full_name ?? t.browse.common.sewaPro}
                   </b>
-                  <small className="block truncate text-xs text-muted-foreground">{g.title}</small>
-                </span>
-                {(g.seller?.total_reviews ?? 0) > 0 ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-extrabold">
-                    <Icon name="star" filled className="text-[13px]" />
-                    {(g.seller?.rating ?? 0).toFixed(1)}
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <Icon name="calendar_month" className="text-[13px]" />
+                      {new Date(upcoming.scheduled_at).toLocaleDateString(dateTag(locale), {
+                        weekday: "short",
+                        day: "numeric",
+                        month: "short",
+                      })}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Icon name="schedule" className="text-[13px]" />
+                      {new Date(upcoming.scheduled_at).toLocaleTimeString(dateTag(locale), {
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })}
+                    </span>
                   </span>
-                ) : null}
+                </span>
+                <Badge variant="success">{t.status.accepted}</Badge>
                 <Icon name="chevron_right" className="text-lg text-muted-foreground" />
               </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
+            </section>
+          ) : null}
 
-      {/* Why Sewa: becoming a seller, verified pros, payment protection */}
-      <section className="mt-[22px] border-t border-border">
-        {PROMOS.map((p) => (
-          <Link
-            key={p.href}
-            href={p.href}
-            className="flex min-h-[58px] items-center gap-3 border-b border-border py-2.5 hover:bg-formula"
-          >
-            <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
-              <Icon name={p.icon} className="text-lg" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <b className="block text-sm">{th[p.title]}</b>
-              <small className="block text-xs text-muted-foreground">{th[p.subtitle]}</small>
-            </span>
-            <Icon name="chevron_right" className="text-lg text-muted-foreground" />
-          </Link>
-        ))}
-      </section>
+          {/* Top pros near you */}
+          {topPros.length > 0 ? (
+            <section className="mt-[22px]">
+              <SectionTop title={th.topPros} />
+              <div className="border-t border-border">
+                {topPros.map((g) => (
+                  <Link
+                    key={g.id}
+                    href={`/service/${g.id}`}
+                    className="flex min-h-[58px] items-center gap-3 border-b border-border py-2.5 hover:bg-formula"
+                  >
+                    <Avatar
+                      avatarUrl={g.seller?.profile?.avatar_url}
+                      name={g.seller?.profile?.full_name}
+                      size="sm"
+                      className="h-[37px] w-[37px]"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <b className="flex items-center gap-1 text-sm">
+                        {g.seller?.profile?.full_name ?? t.browse.common.sewaPro}
+                        {g.seller?.nic_verified ? (
+                          <Icon name="verified" label={t.browse.card.verified} className="text-sm text-success" />
+                        ) : null}
+                      </b>
+                      <small className="block truncate text-xs text-muted-foreground">{g.title}</small>
+                    </span>
+                    {(g.seller?.total_reviews ?? 0) > 0 ? (
+                      <span className="inline-flex items-center gap-1 text-xs font-extrabold">
+                        <Icon name="star" filled className="text-[13px]" />
+                        {(g.seller?.rating ?? 0).toFixed(1)}
+                      </span>
+                    ) : null}
+                    <Icon name="chevron_right" className="text-lg text-muted-foreground" />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </div>
+
+        {/* Why Sewa: becoming a seller, verified pros, payment protection */}
+        <section className={cn("mt-[22px] border-t border-border", sideBySide && "lg:mt-[77px]")}>
+          {PROMOS.map((p) => (
+            <Link
+              key={p.href}
+              href={p.href}
+              className="flex min-h-[58px] items-center gap-3 border-b border-border py-2.5 hover:bg-formula"
+            >
+              <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                <Icon name={p.icon} className="text-lg" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-sm">{th[p.title]}</b>
+                <small className="block text-xs text-muted-foreground">{th[p.subtitle]}</small>
+              </span>
+              <Icon name="chevron_right" className="text-lg text-muted-foreground" />
+            </Link>
+          ))}
+        </section>
+      </div>
     </div>
   );
 }
@@ -562,16 +578,16 @@ async function SellerHome({
   ];
 
   return (
-    <div className="px-5 pb-6 pt-4 sm:pt-6">
+    <div className="px-5 pb-6 pt-4 sm:pt-6 lg:pb-10 lg:pt-10">
       <HomeBar name={name} avatarUrl={avatarUrl} context="seller" />
       {/* Header */}
-      <div className="mb-[17px] flex items-center justify-between gap-3">
+      <div className="mb-[17px] flex items-center justify-between gap-3 lg:mb-8">
         <div className="min-w-0">
           <p className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground">
             {fill(t.browse.home.greetingName, { greeting: greetingFor(Number(hour), t), name: firstName })}
           </p>
-          <h1 className="mt-1 text-[31px] sm:text-[36px]">{tt.title}</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">{tt.subtitle}</p>
+          <h1 className="mt-1 text-[31px] sm:text-[36px] lg:text-[44px]">{tt.title}</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground lg:text-[15px]">{tt.subtitle}</p>
         </div>
         <Link href="/services/new" className={buttonVariants({ className: "flex-none whitespace-nowrap px-3" })}>
           <Icon name="add" />
@@ -580,14 +596,14 @@ async function SellerHome({
       </div>
 
       {/* Wallet snapshot */}
-      <Link href="/earnings" className="mb-[13px] grid grid-cols-3 gap-[9px]">
+      <Link href="/earnings" className="mb-[13px] grid grid-cols-3 gap-[9px] lg:mb-4 lg:gap-4">
         {wallet.map((w, i) => (
           <span
             key={w.label}
             className={
               i === 0
-                ? "grid min-w-0 gap-[3px] rounded-xl border border-accent bg-accent px-2 py-2 text-accent-foreground sm:px-3 sm:py-2.5"
-                : "grid min-w-0 gap-[3px] rounded-xl border border-border bg-surface-muted px-2 py-2 sm:px-3 sm:py-2.5"
+                ? "grid min-w-0 gap-[3px] rounded-xl border border-accent bg-accent px-2 py-2 text-accent-foreground sm:px-3 sm:py-2.5 lg:gap-1 lg:p-5"
+                : "grid min-w-0 gap-[3px] rounded-xl border border-border bg-surface-muted px-2 py-2 sm:px-3 sm:py-2.5 lg:gap-1 lg:p-5 lg:hover:bg-hover"
             }
           >
             <span
@@ -599,98 +615,103 @@ async function SellerHome({
             >
               <Icon name={w.icon} className="text-[17px]" />
             </span>
-            <span className="text-[11px] font-extrabold">{w.label}</span>
-            <b className="text-[16px] leading-[1.1] tracking-[-.05em] [overflow-wrap:anywhere] sm:text-[22px]">
+            <span className="text-[11px] font-extrabold lg:text-[13px]">{w.label}</span>
+            <b className="text-[16px] leading-[1.1] tracking-[-.05em] [overflow-wrap:anywhere] sm:text-[22px] lg:text-[30px]">
               {formatLKR(w.value).replace(/\.00$/, "")}
             </b>
-            <small className={i === 0 ? "text-[10px]" : "text-[10px] text-muted-foreground"}>{w.note}</small>
+            <small className={i === 0 ? "text-[10px] lg:text-[12px]" : "text-[10px] text-muted-foreground lg:text-[12px]"}>
+              {w.note}
+            </small>
           </span>
         ))}
       </Link>
 
-      {/* Earnings overview: last 7 days */}
-      <section className="rounded-xl border border-border bg-surface p-[13px]">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h2 className="text-[17px] sm:text-[19px]">{tt.myIncome}</h2>
-            <p className="mt-[3px] text-[11px] text-muted-foreground">{tt.last7}</p>
+      {/* Computer: the income chart beside the four stats */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-stretch lg:gap-4">
+        {/* Earnings overview: last 7 days */}
+        <section className="rounded-xl border border-border bg-surface p-[13px] lg:p-5">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="text-[17px] sm:text-[19px]">{tt.myIncome}</h2>
+              <p className="mt-[3px] text-[11px] text-muted-foreground">{tt.last7}</p>
+            </div>
           </div>
-        </div>
-        <div className="mb-[7px] mt-3.5 flex items-end justify-between gap-2">
-          <p className="text-[30px] font-extrabold leading-none tracking-[-.06em] sm:text-[36px]">
-            {formatLKR(weekTotal).replace(/\.00$/, "")}
-          </p>
-        </div>
-        <div className="mb-0.5 mt-2 flex justify-between gap-1 text-xs text-muted-foreground">
-          <span>
-            {today.date.toLocaleDateString(dateTag(locale), { day: "numeric", month: "short" })}
-          </span>
-          <strong className="text-foreground">{formatLKR(today.total)}</strong>
-        </div>
-        <div className="relative flex gap-[5px] pt-[3px]">
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[3px] h-[117px]">
-            {[0, 1, 2, 3].map((n) => (
-              <span key={n} className="absolute inset-x-0 h-px bg-border" style={{ top: `${n * 30 + 29}px` }} />
-            ))}
+          <div className="mb-[7px] mt-3.5 flex items-end justify-between gap-2">
+            <p className="text-[30px] font-extrabold leading-none tracking-[-.06em] sm:text-[36px]">
+              {formatLKR(weekTotal).replace(/\.00$/, "")}
+            </p>
           </div>
-          {dayBuckets.map((b, i) => {
-            const isToday = i === dayBuckets.length - 1;
-            return (
-              <div
-                key={i}
-                className={
-                  isToday
-                    ? "relative grid min-w-0 flex-1 gap-[5px] px-[3px] pt-1 text-center text-[10px] font-extrabold text-foreground"
-                    : "relative grid min-w-0 flex-1 gap-[5px] px-[3px] pt-1 text-center text-[10px] text-muted-foreground"
-                }
-              >
-                <span className="flex h-[113px] items-end justify-center">
-                  <span
-                    className={
-                      isToday
-                        ? "w-[min(34px,88%)] rounded-[5px_5px_1px_1px] bg-paid"
-                        : "w-[min(34px,88%)] rounded-[5px_5px_1px_1px] bg-available/55"
-                    }
-                    style={{ height: `${Math.max(3, (b.total / maxDay) * 113)}px` }}
-                  />
-                </span>
-                <span>
-                  {b.date.toLocaleDateString(dateTag(locale), { weekday: "short" })}
-                  <span className="sr-only">: {formatLKR(b.total)}</span>
-                </span>
-              </div>
-            );
-          })}
-        </div>
-        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-border pt-2.5">
-          <span className="text-xs text-muted-foreground">{tt.earningsMonth}</span>
-          <span className="text-sm font-extrabold">{formatLKR(monthEarnings)}</span>
-          {trendPct !== null ? (
-            <span className="flex w-full items-center gap-1.5 text-[11.5px] text-muted-foreground">
-              <Icon name={trendPct >= 0 ? "trending_up" : "trending_down"} className="text-sm text-foreground" />
-              {fill(tt.trend, { change: `${trendPct >= 0 ? "+" : ""}${trendPct}%` })}
+          <div className="mb-0.5 mt-2 flex justify-between gap-1 text-xs text-muted-foreground">
+            <span>
+              {today.date.toLocaleDateString(dateTag(locale), { day: "numeric", month: "short" })}
             </span>
-          ) : null}
-        </div>
-      </section>
+            <strong className="text-foreground">{formatLKR(today.total)}</strong>
+          </div>
+          <div className="relative flex gap-[5px] pt-[3px]">
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[3px] h-[117px]">
+              {[0, 1, 2, 3].map((n) => (
+                <span key={n} className="absolute inset-x-0 h-px bg-border" style={{ top: `${n * 30 + 29}px` }} />
+              ))}
+            </div>
+            {dayBuckets.map((b, i) => {
+              const isToday = i === dayBuckets.length - 1;
+              return (
+                <div
+                  key={i}
+                  className={
+                    isToday
+                      ? "relative grid min-w-0 flex-1 gap-[5px] px-[3px] pt-1 text-center text-[10px] font-extrabold text-foreground"
+                      : "relative grid min-w-0 flex-1 gap-[5px] px-[3px] pt-1 text-center text-[10px] text-muted-foreground"
+                  }
+                >
+                  <span className="flex h-[113px] items-end justify-center">
+                    <span
+                      className={
+                        isToday
+                          ? "w-[min(34px,88%)] rounded-[5px_5px_1px_1px] bg-paid"
+                          : "w-[min(34px,88%)] rounded-[5px_5px_1px_1px] bg-available/55"
+                      }
+                      style={{ height: `${Math.max(3, (b.total / maxDay) * 113)}px` }}
+                    />
+                  </span>
+                  <span>
+                    {b.date.toLocaleDateString(dateTag(locale), { weekday: "short" })}
+                    <span className="sr-only">: {formatLKR(b.total)}</span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-border pt-2.5">
+            <span className="text-xs text-muted-foreground">{tt.earningsMonth}</span>
+            <span className="text-sm font-extrabold">{formatLKR(monthEarnings)}</span>
+            {trendPct !== null ? (
+              <span className="flex w-full items-center gap-1.5 text-[11.5px] text-muted-foreground">
+                <Icon name={trendPct >= 0 ? "trending_up" : "trending_down"} className="text-sm text-foreground" />
+                {fill(tt.trend, { change: `${trendPct >= 0 ? "+" : ""}${trendPct}%` })}
+              </span>
+            ) : null}
+          </div>
+        </section>
 
-      {/* Stats */}
-      <div className="mt-3 grid grid-cols-2 gap-[9px] sm:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border border-border bg-surface p-3">
-            <span className="flex h-[31px] w-[31px] items-center justify-center rounded-full bg-surface-muted">
-              <Icon name={s.icon} className="text-[17px]" />
-            </span>
-            <p className="mt-2 text-[11px] font-extrabold text-muted-foreground">{s.label}</p>
-            <p className="mt-0.5 text-[19px] font-extrabold leading-tight">{s.value}</p>
-          </div>
-        ))}
+        {/* Stats */}
+        <div className="mt-3 grid grid-cols-2 gap-[9px] sm:grid-cols-4 lg:mt-0 lg:grid-cols-2 lg:gap-4">
+          {stats.map((s) => (
+            <div key={s.label} className="rounded-xl border border-border bg-surface p-3 lg:flex lg:flex-col lg:justify-center lg:p-5">
+              <span className="flex h-[31px] w-[31px] items-center justify-center rounded-full bg-surface-muted">
+                <Icon name={s.icon} className="text-[17px]" />
+              </span>
+              <p className="mt-2 text-[11px] font-extrabold text-muted-foreground">{s.label}</p>
+              <p className="mt-0.5 text-[19px] font-extrabold leading-tight lg:text-[24px]">{s.value}</p>
+            </div>
+          ))}
+        </div>
       </div>
 
       {profileIncomplete ? (
         <Link
           href="/seller-profile"
-          className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-surface-muted p-3 hover:bg-hover"
+          className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-surface-muted p-3 hover:bg-hover lg:mt-4 lg:p-4"
         >
           <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-background">
             <Icon name="edit_note" className="text-lg" />
@@ -703,84 +724,87 @@ async function SellerHome({
         </Link>
       ) : null}
 
-      {/* Upcoming work */}
-      <section className="mt-3 rounded-xl border border-border bg-surface p-[13px]">
-        <h2 className="mb-2 text-[17px] sm:text-[19px]">{tt.upcomingWork}</h2>
-        {upcomingWork.length === 0 ? (
-          <p className="border-t border-border pt-3 text-sm text-muted-foreground">{tt.noUpcoming}</p>
-        ) : (
-          <div className="border-t border-border">
-            {upcomingWork.map((b) => (
-              <Link
-                key={b.id}
-                href={`/booking/${b.id}`}
-                className="flex min-h-[58px] items-center gap-3 border-b border-border py-2.5 hover:bg-formula"
-              >
-                <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
-                  <Icon name={b.status === "pending" ? "work" : "calendar_month"} className="text-lg" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <b className="block truncate text-sm">{b.service?.title ?? t.browse.common.job}</b>
-                  <small className="block text-xs text-muted-foreground">
-                    {new Date(b.scheduled_at).toLocaleDateString(dateTag(locale), {
-                      day: "numeric",
-                      month: "long",
-                    })}
-                    {" · "}
-                    {new Date(b.scheduled_at).toLocaleTimeString(dateTag(locale), {
-                      hour: "numeric",
-                      minute: "2-digit",
-                    })}
-                  </small>
-                </span>
-                {statusBadge(b.status)}
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Recent payouts */}
-      {recent.length > 0 ? (
-        <section className="mt-3 rounded-xl border border-border bg-surface p-[13px]">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 className="text-[17px] sm:text-[19px]">{tt.recentPayouts}</h2>
-            <Link
-              href="/earnings"
-              className="inline-flex min-h-11 items-center text-[13px] font-extrabold underline underline-offset-4"
-            >
-              {t.browse.home.seeAll}
-            </Link>
-          </div>
-          <div className="border-t border-border">
-            {recent.map((r) => (
-              <div key={r.id} className="flex min-h-[58px] items-center gap-3 border-b border-border py-2.5">
-                <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
-                  <Icon name="add_card" className="text-lg" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <b className="block truncate text-sm">{r.service?.title ?? t.browse.common.job}</b>
-                  <small className="block text-xs text-muted-foreground">
-                    {r.completed_at
-                      ? new Date(r.completed_at).toLocaleDateString(dateTag(locale), {
-                          weekday: "short",
-                          day: "numeric",
-                          month: "short",
-                        })
-                      : ""}
-                  </small>
-                </span>
-                <span className="text-sm font-extrabold tabular-nums">{formatLKR(r.seller_net)}</span>
-              </div>
-            ))}
-          </div>
+      {/* Computer: upcoming work beside recent payouts */}
+      <div className={cn(recent.length > 0 && "lg:grid lg:grid-cols-2 lg:items-start lg:gap-4")}>
+        {/* Upcoming work */}
+        <section className="mt-3 rounded-xl border border-border bg-surface p-[13px] lg:mt-4 lg:p-5">
+          <h2 className="mb-2 text-[17px] sm:text-[19px]">{tt.upcomingWork}</h2>
+          {upcomingWork.length === 0 ? (
+            <p className="border-t border-border pt-3 text-sm text-muted-foreground">{tt.noUpcoming}</p>
+          ) : (
+            <div className="border-t border-border">
+              {upcomingWork.map((b) => (
+                <Link
+                  key={b.id}
+                  href={`/booking/${b.id}`}
+                  className="flex min-h-[58px] items-center gap-3 border-b border-border py-2.5 hover:bg-formula"
+                >
+                  <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                    <Icon name={b.status === "pending" ? "work" : "calendar_month"} className="text-lg" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <b className="block truncate text-sm">{b.service?.title ?? t.browse.common.job}</b>
+                    <small className="block text-xs text-muted-foreground">
+                      {new Date(b.scheduled_at).toLocaleDateString(dateTag(locale), {
+                        day: "numeric",
+                        month: "long",
+                      })}
+                      {" · "}
+                      {new Date(b.scheduled_at).toLocaleTimeString(dateTag(locale), {
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })}
+                    </small>
+                  </span>
+                  {statusBadge(b.status)}
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
-      ) : null}
+
+        {/* Recent payouts */}
+        {recent.length > 0 ? (
+          <section className="mt-3 rounded-xl border border-border bg-surface p-[13px] lg:mt-4 lg:p-5">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 className="text-[17px] sm:text-[19px]">{tt.recentPayouts}</h2>
+              <Link
+                href="/earnings"
+                className="inline-flex min-h-11 items-center text-[13px] font-extrabold underline underline-offset-4"
+              >
+                {t.browse.home.seeAll}
+              </Link>
+            </div>
+            <div className="border-t border-border">
+              {recent.map((r) => (
+                <div key={r.id} className="flex min-h-[58px] items-center gap-3 border-b border-border py-2.5">
+                  <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                    <Icon name="add_card" className="text-lg" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <b className="block truncate text-sm">{r.service?.title ?? t.browse.common.job}</b>
+                    <small className="block text-xs text-muted-foreground">
+                      {r.completed_at
+                        ? new Date(r.completed_at).toLocaleDateString(dateTag(locale), {
+                            weekday: "short",
+                            day: "numeric",
+                            month: "short",
+                          })
+                        : ""}
+                    </small>
+                  </span>
+                  <span className="text-sm font-extrabold tabular-nums">{formatLKR(r.seller_net)}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+      </div>
 
       {/* Your ads */}
-      <section className="mt-3 rounded-xl border border-border bg-surface p-[13px]">
+      <section className="mt-3 rounded-xl border border-border bg-surface p-[13px] lg:mt-4 lg:p-5">
         <h2 className="mb-2 text-[17px] sm:text-[19px]">{tt.yourAds}</h2>
-        <div className="border-t border-border">
+        <div className="border-t border-border lg:grid lg:grid-cols-2 lg:gap-x-8">
           {adLinks.map((l) => (
             <Link
               key={l.href}

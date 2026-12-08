@@ -7,7 +7,8 @@ import { useT } from "@/i18n/client";
 /**
  * Page header, app style: a round back button, then the page title in the
  * large heading style, with an optional subtitle and one round trailing
- * action. On a computer the logo bar sits above it (components/nav/top-bar).
+ * action. On a computer the logo bar sits above it (components/nav/top-bar)
+ * and the title is set larger, as a website page heading.
  */
 export function AppHeader({
   title,
@@ -24,20 +25,20 @@ export function AppHeader({
 }) {
   const t = useT();
   return (
-    <header className="px-5 pt-4">
+    <header className="px-5 pt-4 lg:pt-10">
       {backHref ? (
         <Link
           href={backHref}
           aria-label={backLabel ?? t.common.back}
-          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95"
+          className="mb-3 inline-flex h-11 w-11 items-center lg:mb-5 justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95"
         >
           <Icon name="arrow_back" className="text-[20px]" />
         </Link>
       ) : null}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-[31px] sm:text-[36px]">{title}</h1>
-          {subtitle ? <p className="mt-2 text-muted-foreground">{subtitle}</p> : null}
+          <h1 className="text-[31px] sm:text-[36px] lg:text-[44px]">{title}</h1>
+          {subtitle ? <p className="mt-2 text-muted-foreground lg:max-w-[640px] lg:text-[15px]">{subtitle}</p> : null}
         </div>
         {action ? (
           <Link

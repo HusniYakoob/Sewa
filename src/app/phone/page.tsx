@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { sendPhoneCode, type AuthState } from "../(auth)/actions";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
+import { Turnstile } from "@/components/turnstile";
 import { AuthShell, AuthHeader, FormError } from "../(auth)/parts";
 import { HERO_ELECTRICAL } from "@/app/(auth)/heroes";
 import { useT } from "@/i18n/client";
@@ -59,6 +60,7 @@ export default function PhonePage() {
         <div className="mt-3">
           <FormError message={state.error} />
         </div>
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{t.auth.phone.haveAccount}</p>
       </div>
 
       <div className="flex-1" />
@@ -83,6 +85,7 @@ export default function PhonePage() {
 
       <form action={action} className="px-5 pt-4">
         <input type="hidden" name="phone" value={`+94${digits}`} />
+        <Turnstile resetKey={state} className="mb-3" />
         <Button type="submit" block disabled={!isValid || pending}>
           {pending ? t.auth.shared.sending : t.auth.phone.sendCode}
           <Icon name="arrow_forward" />

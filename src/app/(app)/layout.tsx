@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
 import { BottomNav } from "@/components/nav/bottom-nav";
 import { TopBar } from "@/components/nav/top-bar";
+import { PageFrame } from "@/components/nav/page-frame";
 import { Icon } from "@/components/ui/icon";
 import { maintenanceMessage } from "@/lib/server/settings";
 import { getDictionary } from "@/i18n/server";
@@ -18,6 +19,8 @@ export default async function AppLayout({
     getDictionary(),
   ]);
   if (!profile) redirect("/welcome");
+  // A suspended account (console, Users) sees only the Suspended screen.
+  if ((profile as { banned_at?: string | null }).banned_at) redirect("/banned");
   if (profile.role === "admin") redirect("/admin");
   if (!profile.onboarding_completed) redirect("/choose-role");
 
@@ -36,10 +39,8 @@ export default async function AppLayout({
 
   return (
     <div className="flex min-h-dvh flex-col bg-background pt-[env(safe-area-inset-top)] sm:pt-0">
-      <TopBar context={profile.active_context} />
-      <div className="mx-auto w-full max-w-md flex-1 pb-[calc(76px+max(12px,env(safe-area-inset-bottom))+20px)] sm:max-w-xl">
-        {children}
-      </div>
+      <TopBar context={profile.active_context} name={profile.full_name} avatarUrl={profile.avatar_url} />
+      <PageFrame>{children}</PageFrame>
       <BottomNav context={profile.active_context} words={t.nav} />
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
@@ -21,9 +22,22 @@ export interface ChatRow {
   when: string;
 }
 
-/** Chats list with a search box that filters by the other person's name, on the phone. */
-export function ChatList({ rows, safety }: { rows: ChatRow[]; safety: React.ReactNode }) {
+/**
+ * Chats list with a search box that filters by the other person's name, on the
+ * phone. On a computer the same list is the left pane beside the open chat
+ * (pane), with the open chat marked.
+ */
+export function ChatList({
+  rows,
+  safety,
+  pane = false,
+}: {
+  rows: ChatRow[];
+  safety: React.ReactNode;
+  pane?: boolean;
+}) {
   const t = useT();
+  const pathname = usePathname();
   const w = t.account.chats;
   const [query, setQuery] = useState("");
   const q = query.trim().toLocaleLowerCase();
@@ -32,13 +46,13 @@ export function ChatList({ rows, safety }: { rows: ChatRow[]; safety: React.Reac
   return (
     <>
       <div role="search" className="mb-3">
-        <label htmlFor="chat-search" className="sr-only">
+        <label htmlFor={pane ? "chat-search-pane" : "chat-search"} className="sr-only">
           {w.search}
         </label>
         <div className="flex min-h-[49px] items-center gap-[9px] rounded-xl border border-border bg-surface-muted px-3 focus-within:border-foreground focus-within:bg-surface focus-within:ring-2 focus-within:ring-ring/30">
           <Icon name="search" className="text-lg text-muted-foreground" />
           <input
-            id="chat-search"
+            id={pane ? "chat-search-pane" : "chat-search"}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -59,11 +73,17 @@ export function ChatList({ rows, safety }: { rows: ChatRow[]; safety: React.Reac
         <ul>
           {shown.map((c) => {
             const unread = c.unread > 0;
+            const open = pathname === `/chats/${c.id}` || pathname.startsWith(`/chats/${c.id}/`);
             return (
               <li key={c.id}>
                 <Link
                   href={`/chats/${c.id}`}
-                  className="flex min-h-[76px] items-center gap-3.5 border-b border-border py-3 tap hover:bg-hover active:scale-[.98]"
+                  aria-current={open ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-[76px] items-center gap-3.5 border-b border-border py-3 tap hover:bg-hover active:scale-[.98]",
+                    pane && "rounded-lg border-transparent px-2.5 active:scale-100",
+                    pane && open && "bg-surface-muted",
+                  )}
                 >
                   <Avatar
                     avatarUrl={c.avatarUrl}

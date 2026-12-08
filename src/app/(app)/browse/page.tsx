@@ -99,30 +99,33 @@ export default async function BrowsePage({
         backLabel={t.nav.services}
       />
 
-      <div className="px-5 pb-6 pt-[18px]">
-        <div className="flex min-h-[49px] items-center gap-[9px] rounded-xl border border-border bg-surface-muted px-3">
-          <Icon name="search" className="text-lg" />
-          <span className="flex-1 text-sm text-muted-foreground">{tb.search}</span>
+      <div className="px-5 pb-6 pt-[18px] lg:pt-8">
+        {/* Computer: the search box and the filters in one row above the grid */}
+        <div className="lg:flex lg:items-center lg:gap-4">
+          <div className="flex min-h-[49px] items-center gap-[9px] rounded-xl border border-border bg-surface-muted px-3 lg:w-[380px] lg:flex-none">
+            <Icon name="search" className="text-lg" />
+            <span className="flex-1 text-sm text-muted-foreground">{tb.search}</span>
+          </div>
+
+          <div className="my-3 flex flex-wrap gap-[7px] lg:my-0">
+            <span className="inline-flex min-h-[41px] items-center gap-1.5 rounded-full bg-brand px-[13px] py-[7px] text-xs font-extrabold text-brand-foreground">
+              {tb.recommended}
+              <Icon name="expand_more" className="text-[15px]" />
+            </span>
+            <span className="inline-flex min-h-[41px] items-center rounded-full bg-surface-muted px-[13px] py-[7px] text-xs font-extrabold">
+              {tb.price}
+            </span>
+            <span className="inline-flex min-h-[41px] items-center rounded-full bg-surface-muted px-[13px] py-[7px] text-xs font-extrabold">
+              {tb.rating}
+            </span>
+            <span className="inline-flex min-h-[41px] items-center gap-1.5 rounded-full bg-surface-muted px-[13px] py-[7px] text-xs font-extrabold">
+              <Icon name="verified" className="text-[15px]" />
+              {tb.verifiedOnly}
+            </span>
+          </div>
         </div>
 
-        <div className="my-3 flex flex-wrap gap-[7px]">
-          <span className="inline-flex min-h-[41px] items-center gap-1.5 rounded-full bg-brand px-[13px] py-[7px] text-xs font-extrabold text-brand-foreground">
-            {tb.recommended}
-            <Icon name="expand_more" className="text-[15px]" />
-          </span>
-          <span className="inline-flex min-h-[41px] items-center rounded-full bg-surface-muted px-[13px] py-[7px] text-xs font-extrabold">
-            {tb.price}
-          </span>
-          <span className="inline-flex min-h-[41px] items-center rounded-full bg-surface-muted px-[13px] py-[7px] text-xs font-extrabold">
-            {tb.rating}
-          </span>
-          <span className="inline-flex min-h-[41px] items-center gap-1.5 rounded-full bg-surface-muted px-[13px] py-[7px] text-xs font-extrabold">
-            <Icon name="verified" className="text-[15px]" />
-            {tb.verifiedOnly}
-          </span>
-        </div>
-
-        <p className="mb-3 text-xs font-bold text-muted-foreground">
+        <p className="mb-3 text-xs font-bold text-muted-foreground lg:mb-4 lg:mt-6 lg:text-[13px]">
           {services.length === 1 ? tb.countOne : fill(tb.countMany, { count: services.length })}
         </p>
         {services.length === 0 ? (
@@ -137,7 +140,7 @@ export default async function BrowsePage({
             }
           />
         ) : (
-          <div className="grid grid-cols-2 gap-[13px]">
+          <div className="grid grid-cols-2 gap-[13px] lg:grid-cols-4 lg:gap-5">
             {services.map((s) => (
               <ServiceCard
                 key={s.id}

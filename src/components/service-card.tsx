@@ -56,7 +56,7 @@ export function ServiceCard({
       )}
     >
       <Link href={`/service/${id}`} className="block">
-        <div className="relative h-[114px] bg-surface-muted">
+        <div className="relative h-[114px] bg-surface-muted lg:h-[168px]">
           {art ? (
             <img src={art} alt="" className="h-full w-full object-cover" style={{ objectPosition: "center 29%" }} />
           ) : (
@@ -75,21 +75,21 @@ export function ServiceCard({
             </span>
           ) : null}
         </div>
-        <div className="p-[9px]">
+        <div className="p-[9px] lg:p-3">
           <div className="flex items-center gap-1.5 border-b border-border pb-[7px]">
             <Avatar avatarUrl={sellerAvatar} name={sellerName} size="sm" className="h-[29px] w-[29px] text-[10px]" />
             <span className="min-w-0 flex-1">
-              <b className="block break-words text-[11px] leading-tight">{sellerName}</b>
-              {sellerArea ? <small className="block text-[9px] leading-snug text-muted-foreground">{sellerArea}</small> : null}
+              <b className="block break-words text-[11px] leading-tight lg:text-[12px]">{sellerName}</b>
+              {sellerArea ? <small className="block text-[9px] leading-snug text-muted-foreground lg:text-[11px]">{sellerArea}</small> : null}
             </span>
             {verified ? <Icon name="verified" label={labels.verified} className="text-[14px] text-success" /> : null}
           </div>
           <div className="min-h-[53px] pt-2">
-            <h3 className="text-[16px]">{title}</h3>
-            {subtitle ? <span className="block text-[10px] text-muted-foreground">{subtitle}</span> : null}
+            <h3 className="text-[16px] lg:text-[17px]">{title}</h3>
+            {subtitle ? <span className="block text-[10px] text-muted-foreground lg:mt-0.5 lg:text-[12px]">{subtitle}</span> : null}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-1 text-[11px]">
-            <strong className="text-[13px]">
+          <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] lg:text-[12px]">
+            <strong className="text-[13px] lg:text-[15px]">
               <span className="sr-only">{labels.from} </span>
               {formatLKR(price).replace(/\.00$/, "")}
             </strong>

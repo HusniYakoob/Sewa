@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 import type { Dictionary } from "@/i18n/dictionaries";
 
-type Tab = { href: string; label: string; icon: string };
+export type Tab = { href: string; label: string; icon: string };
 type NavWords = Dictionary["nav"];
 
 const buyerTabs = (t: NavWords): Tab[] => [
@@ -26,20 +26,31 @@ const sellerTabs = (t: NavWords): Tab[] => [
   { href: "/account", label: t.account, icon: "person" },
 ];
 
+/** The main sections, shared by the bottom tab bar and the computer top bar. */
+export function navTabs(context: "buyer" | "seller", words: NavWords): Tab[] {
+  return context === "seller" ? sellerTabs(words) : buyerTabs(words);
+}
+
+/** The current section: its own page or any page under it. */
+export function isActiveTab(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(href + "/");
+}
+
 /**
  * Bottom tab bar, app style: a floating pill with a round button per tab.
  * The current tab is a filled ink circle; every tab keeps a small label so
  * the destinations are clear. Tabs follow the Buying and Selling switch.
+ * Phones and tablets only: on a computer the top bar carries the sections.
  */
 export function BottomNav({ context, words }: { context: "buyer" | "seller"; words: NavWords }) {
   const pathname = usePathname();
-  const tabs = context === "seller" ? sellerTabs(words) : buyerTabs(words);
+  const tabs = navTabs(context, words);
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+    <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
       <ul className="mx-auto grid max-w-[460px] auto-cols-fr grid-flow-col rounded-full border border-border bg-dock px-1.5 py-1.5 shadow-float backdrop-blur-xl">
         {tabs.map((tab) => {
-          const active = pathname === tab.href || pathname.startsWith(tab.href + "/");
+          const active = isActiveTab(pathname, tab.href);
           return (
             <li key={tab.href} className="flex min-w-0 justify-center">
               <Link

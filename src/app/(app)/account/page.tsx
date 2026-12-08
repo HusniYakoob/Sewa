@@ -85,60 +85,73 @@ export default async function AccountPage() {
     <div>
       <AppHeader title={t.account.home.title} backHref="/home" backLabel={t.nav.home} />
 
-      <div className="px-5 pt-4">
-        <section className="rounded-xl border border-border bg-surface p-3.5">
-          <div className="flex items-center gap-3">
-            <Avatar avatarUrl={profile?.avatar_url} name={profile?.full_name} size="lg" />
-            <div className="min-w-0 flex-1">
-              <h2 className="flex items-center gap-1.5 text-[19px]">
-                <span className="min-w-0 break-words">{profile?.full_name || t.account.home.you}</span>
-                {selling && seller?.nic_verified ? (
-                  <Icon name="verified" className="text-base text-success" />
+      {/* Computer: the profile card on the left, the menu on the right. */}
+      <div className="px-5 pt-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-10 lg:pt-8">
+        <div className="lg:sticky lg:top-[100px]">
+          <section className="rounded-xl border border-border bg-surface p-3.5 lg:p-5">
+            <div className="flex items-center gap-3">
+              <Avatar avatarUrl={profile?.avatar_url} name={profile?.full_name} size="lg" />
+              <div className="min-w-0 flex-1">
+                <h2 className="flex items-center gap-1.5 text-[19px]">
+                  <span className="min-w-0 break-words">{profile?.full_name || t.account.home.you}</span>
+                  {selling && seller?.nic_verified ? (
+                    <Icon name="verified" className="text-base text-success" />
+                  ) : null}
+                </h2>
+                {profile?.email ? (
+                  <p className="mt-1 break-all text-xs text-muted-foreground">{profile.email}</p>
                 ) : null}
-              </h2>
-              {profile?.email ? (
-                <p className="mt-1 break-all text-xs text-muted-foreground">{profile.email}</p>
-              ) : null}
-              <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-                <span>
-                  {selling ? planName : t.account.home.buyer}
-                  {location ? ` · ${location}` : ""}
-                </span>
-                {selling && seller ? (
-                  <span className="inline-flex items-center gap-0.5 text-foreground">
-                    <Icon name="star" filled className="text-[13px]" />
-                    {seller.rating.toFixed(1)}
+                <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                  <span>
+                    {selling ? planName : t.account.home.buyer}
+                    {location ? ` · ${location}` : ""}
                   </span>
-                ) : null}
-              </p>
+                  {selling && seller ? (
+                    <span className="inline-flex items-center gap-0.5 text-foreground">
+                      <Icon name="star" filled className="text-[13px]" />
+                      {seller.rating.toFixed(1)}
+                    </span>
+                  ) : null}
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="mt-3.5 flex flex-wrap gap-2">
-            <Link href="/account/edit" className={buttonVariants({ variant: "secondary" })}>
-              <Icon name="edit" />
-              {t.account.edit.title}
-            </Link>
-            {hasSeller ? (
-              <form action={setActiveContext}>
-                <input type="hidden" name="context" value={selling ? "buyer" : "seller"} />
-                <Button type="submit" variant="outline">
-                  <Icon name="swap_horiz" />
-                  {selling ? t.account.home.switchToBuying : t.account.home.switchToSelling}
-                </Button>
-              </form>
-            ) : null}
-          </div>
-        </section>
+            <div className="mt-3.5 flex flex-wrap gap-2">
+              <Link href="/account/edit" className={buttonVariants({ variant: "secondary" })}>
+                <Icon name="edit" />
+                {t.account.edit.title}
+              </Link>
+              {hasSeller ? (
+                <form action={setActiveContext}>
+                  <input type="hidden" name="context" value={selling ? "buyer" : "seller"} />
+                  <Button type="submit" variant="outline">
+                    <Icon name="swap_horiz" />
+                    {selling ? t.account.home.switchToBuying : t.account.home.switchToSelling}
+                  </Button>
+                </form>
+              ) : null}
+            </div>
+          </section>
 
-        {selling ? (
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            <StatChip value={formatLKR(monthEarnings).replace("LKR ", "")} label={t.account.home.statMonth} />
-            <StatChip value={String(seller?.total_bookings ?? 0)} label={t.account.home.statJobs} />
-            <StatChip value={(seller?.rating ?? 0).toFixed(1)} label={t.account.home.statRating} />
-          </div>
-        ) : null}
+          {selling ? (
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              <StatChip value={formatLKR(monthEarnings).replace("LKR ", "")} label={t.account.home.statMonth} />
+              <StatChip value={String(seller?.total_bookings ?? 0)} label={t.account.home.statJobs} />
+              <StatChip value={(seller?.rating ?? 0).toFixed(1)} label={t.account.home.statRating} />
+            </div>
+          ) : null}
 
-        <nav aria-label={t.account.home.title} className="mt-4 border-t border-border">
+          <form action={signOut} className="mt-4 hidden lg:block">
+            <Button type="submit" variant="outline" block className="text-danger">
+              <Icon name="logout" />
+              {t.account.home.signOut}
+            </Button>
+          </form>
+        </div>
+
+        <nav
+          aria-label={t.account.home.title}
+          className="mt-4 border-t border-border lg:mt-0 lg:grid lg:grid-cols-2 lg:gap-x-8"
+        >
           {!hasSeller ? (
             <MenuRow
               href="/become-seller"
@@ -165,7 +178,7 @@ export default async function AccountPage() {
           ))}
         </nav>
 
-        <form action={signOut} className="mt-6">
+        <form action={signOut} className="mt-6 lg:hidden">
           <Button type="submit" variant="outline" block className="text-danger">
             <Icon name="logout" />
             {t.account.home.signOut}

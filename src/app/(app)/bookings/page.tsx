@@ -76,7 +76,10 @@ export default async function BookingsPage({
       <AppHeader title={isSeller ? t.nav.jobs : t.nav.bookings} />
 
       {/* Segmented control: two links, the current one raised on a white tile. */}
-      <nav aria-label={w.tabsLabel} className="mx-5 mt-4 grid grid-cols-2 gap-1 rounded-xl bg-surface-muted p-1">
+      <nav
+        aria-label={w.tabsLabel}
+        className="mx-5 mt-4 grid grid-cols-2 gap-1 rounded-xl bg-surface-muted p-1 lg:mt-8 lg:max-w-[420px]"
+      >
         {tabs.map((tb) => (
           <Link
             key={tb.href}
@@ -94,7 +97,7 @@ export default async function BookingsPage({
         ))}
       </nav>
 
-      <div className="px-5 pt-3">
+      <div className="px-5 pt-3 lg:pt-5">
         {isCompleted && bookings.length > 0 ? (
           <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3.5">
             <span className="text-xs font-extrabold text-muted-foreground">{w.totalSpent}</span>

@@ -6,6 +6,7 @@ import { signUp, type AuthState } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
 import { IconInput } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { Turnstile } from "@/components/turnstile";
 import { AuthShell, AuthHeader, FieldLabel, FormError, Rich } from "@/app/(auth)/parts";
 import { HERO_PAINTING } from "@/app/(auth)/heroes";
 import { useT } from "@/i18n/client";
@@ -44,6 +45,7 @@ export default function SignupPage() {
               autoComplete="new-password"
               placeholder={t.auth.signup.passwordPlaceholder}
               minLength={8}
+              maxLength={72}
               required
               aria-describedby="signup-password-hint"
             />
@@ -70,6 +72,8 @@ export default function SignupPage() {
             />
           </span>
         </label>
+
+        <Turnstile resetKey={state} className="mt-2" />
 
         <div className="mt-2">
           <FormError message={state.error} />

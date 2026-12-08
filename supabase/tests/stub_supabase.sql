@@ -20,3 +20,8 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 grant execute on all functions in schema auth to anon, authenticated, service_role;
 grant select on storage.objects, storage.buckets to anon, authenticated;
+-- 0017: sessions and refresh tokens (the columns the devices page reads), and auth.jwt().
+create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid not null, created_at timestamptz default now(), updated_at timestamptz default now(), refreshed_at timestamp, user_agent text, ip inet, not_after timestamptz);
+create table auth.refresh_tokens (id bigserial primary key, token text, user_id varchar(255), revoked boolean default false, session_id uuid references auth.sessions(id) on delete cascade);
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+grant execute on function auth.jwt() to anon, authenticated, service_role;

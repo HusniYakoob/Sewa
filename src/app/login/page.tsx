@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { signIn, signInWithGoogle, type AuthState } from "@/app/(auth)/actions";
 import {
   AuthShell,
@@ -18,6 +19,16 @@ import { Icon } from "@/components/ui/icon";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { IconInput } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { Turnstile } from "@/components/turnstile";
+
+/** A message for ?error= from the Google start or an expired email link. */
+function LinkError() {
+  const t = useT();
+  const error = useSearchParams().get("error");
+  if (error === "google") return <FormError message={t.auth.login.googleFailed} />;
+  if (error === "link_expired") return <FormError message={t.auth.login.linkExpired} />;
+  return null;
+}
 
 export default function LoginPage() {
   const t = useT();
@@ -38,7 +49,15 @@ export default function LoginPage() {
             <PasswordInput id="login-password" name="password" autoComplete="current-password" required />
           </div>
 
-          <FormError message={state.error} />
+          <Turnstile resetKey={state} />
+
+          {state.error ? (
+            <FormError message={state.error} />
+          ) : (
+            <Suspense>
+              <LinkError />
+            </Suspense>
+          )}
 
           <Button type="submit" block disabled={pending} className="mt-1.5">
             {pending ? t.auth.login.signingIn : t.auth.shared.signIn}
@@ -57,6 +76,10 @@ export default function LoginPage() {
           <form action={signInWithGoogle}>
             <GoogleButton>{t.auth.shared.continueGoogle}</GoogleButton>
           </form>
+          <Link href="/email-code" className={buttonVariants({ variant: "secondary", block: true })}>
+            <Icon name="mail" />
+            {t.auth.login.emailCode}
+          </Link>
           <Link href="/phone" className={buttonVariants({ variant: "secondary", block: true })}>
             <Icon name="call" />
             {t.auth.login.continuePhone}

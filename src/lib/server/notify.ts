@@ -75,7 +75,10 @@ export function renderNotice(locale: Locale, kind: string, data: NoticeData) {
   const t = DICTIONARIES[locale].notify;
   const words = (t.kinds as Record<string, { title: string; body: string; sms?: string }>)[kind];
   if (!words) return null;
-  const when = typeof data.scheduled_at === "string" ? new Date(data.scheduled_at) : null;
+  // Booking notices carry the job's time; a new sign-in carries its own time.
+  const at = typeof data.scheduled_at === "string" ? data.scheduled_at : typeof data.at === "string" ? data.at : null;
+  const when = at ? new Date(at) : null;
+  const place = noticePlace(locale, data);
   const vars: Record<string, string> = {
     service: String(data.service ?? ""),
     date: when
@@ -95,6 +98,8 @@ export function renderNotice(locale: Locale, kind: string, data: NoticeData) {
     reference: String(data.reference ?? ""),
     reason: String(data.reason ?? ""),
     company: String(data.company ?? ""),
+    device: noticeDevice(t.ui, data),
+    place: place ? fill(t.ui.place, { place }) : "",
   };
   return {
     title: fill(words.title, vars),
@@ -102,6 +107,29 @@ export function renderNotice(locale: Locale, kind: string, data: NoticeData) {
     sms: words.sms ? fill(words.sms, vars) : null,
     ui: t.ui,
   };
+}
+
+/** "Chrome on Android" in the reader's language (a new sign-in notice). */
+function noticeDevice(ui: { device: string; unknownDevice: string }, data: NoticeData): string {
+  const browser = typeof data.browser === "string" && data.browser ? data.browser : null;
+  const os = typeof data.os === "string" && data.os ? data.os : null;
+  if (browser && os) return fill(ui.device, { browser, os });
+  return os ?? browser ?? ui.unknownDevice;
+}
+
+/** "Colombo, Sri Lanka" with the country named in the reader's language, or "" when unknown. */
+function noticePlace(locale: Locale, data: NoticeData): string {
+  const city = typeof data.city === "string" ? data.city.trim() : "";
+  const code = typeof data.country === "string" && /^[A-Z]{2}$/.test(data.country) ? data.country : "";
+  let country = code;
+  if (code) {
+    try {
+      country = new Intl.DisplayNames([dateTag(locale), "en"], { type: "region" }).of(code) ?? code;
+    } catch {
+      country = code;
+    }
+  }
+  return [city, country].filter(Boolean).join(", ");
 }
 
 type OutboxRow = {

@@ -160,12 +160,13 @@ export function ChatThread({
   const readAt = otherLastReadAt ? new Date(otherLastReadAt).getTime() : 0;
 
   return (
-    <div className="flex min-h-[calc(100dvh_-_108px_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] flex-col sm:min-h-[calc(100dvh_-_169px)]">
-      <header className="flex items-center gap-3 px-5 pt-4">
+    <div className="flex min-h-[calc(100dvh_-_108px_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] flex-col sm:min-h-[calc(100dvh_-_169px)] lg:min-h-full">
+      {/* On a computer the list is beside the chat, so the header stays at the top of the pane without a back button. */}
+      <header className="flex items-center gap-3 px-5 pt-4 lg:sticky lg:top-0 lg:z-10 lg:border-b lg:border-border lg:bg-surface lg:pb-4">
         <Link
           href="/chats"
           aria-label={t.account.chats.title}
-          className={cn(roundButton, "bg-surface-muted hover:bg-hover")}
+          className={cn(roundButton, "bg-surface-muted hover:bg-hover lg:hidden")}
         >
           <Icon name="arrow_back" className="text-[20px]" />
         </Link>
@@ -283,7 +284,7 @@ export function ChatThread({
                 ) : (
                   <div
                     className={cn(
-                      "max-w-[86%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-sm leading-snug",
+                      "max-w-[86%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-sm leading-snug lg:max-w-[70%]",
                       mine ? "bg-brand text-brand-foreground" : "border border-border bg-surface text-foreground",
                     )}
                   >
@@ -319,7 +320,7 @@ export function ChatThread({
         })}
       </div>
 
-      <div className="sticky bottom-[calc(76px+max(12px,env(safe-area-inset-bottom)))] z-10 bg-background px-5 pb-2 pt-2">
+      <div className="sticky bottom-[calc(76px+max(12px,env(safe-area-inset-bottom)))] z-10 bg-background px-5 pb-2 pt-2 lg:bottom-0 lg:border-t lg:border-border lg:bg-surface lg:pb-4 lg:pt-3">
         <div role="group" aria-label={w.quickReplies} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2">
           {QUICK_REPLIES.map(([label, sentence]) => (
             <button
@@ -384,7 +385,7 @@ export function ChatThread({
           </button>
         </form>
       </div>
-      <div ref={bottomRef} className="scroll-mb-32" />
+      <div ref={bottomRef} className="scroll-mb-32 lg:scroll-mb-0" />
     </div>
   );
 }

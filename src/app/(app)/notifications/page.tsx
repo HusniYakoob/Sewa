@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 const ICON: Record<string, string> = {
   booking_request: "event_available",
+  new_sign_in: "shield",
   request_expiring: "timer",
   request_missed: "event_busy",
   booking_accepted: "check_circle",

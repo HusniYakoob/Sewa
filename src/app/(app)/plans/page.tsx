@@ -31,7 +31,7 @@ export default async function PlansPage() {
       <AppHeader title={p.title} subtitle={p.intro} backHref="/account" backLabel={t.nav.account} />
 
       <div className="px-5 pt-4">
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-3 lg:gap-4">
           {plans.map((plan) => {
             const isCurrent = plan.id === seller.plan_id;
             const totalFee = Number(plan.commission_rate);
@@ -39,7 +39,7 @@ export default async function PlansPage() {
               <section
                 key={plan.id}
                 className={cn(
-                  "rounded-xl border p-3.5",
+                  "rounded-xl border p-3.5 lg:p-5",
                   isCurrent ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface",
                 )}
               >

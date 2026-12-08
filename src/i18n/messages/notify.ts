@@ -2,7 +2,7 @@
  * Notification words: the in-app list, emails and text messages.
  * Each kind has a title (also the email subject), a body (list and email) and,
  * for urgent kinds, an sms. Placeholders: {name} the other person, {service},
- * {date}, {amount}, {reference}, {reason}, {company}.
+ * {date}, {amount}, {reference}, {reason}, {company}, {device}, {place}.
  * Text messages stay short (one SMS is 160 Latin or 70 Sinhala/Tamil letters).
  */
 type Notice = { title: string; body: string; sms?: string };
@@ -20,6 +20,9 @@ const en = {
     footer: "You get these emails about your activity on Sewa. To change them, open Settings, then Notifications, in the app.",
     bell: "Notifications",
     unread: "{count} unread",
+    device: "{browser} on {os}",
+    unknownDevice: "an unknown device",
+    place: "Approximate place: {place}.",
   },
   kinds: {
     booking_request: {
@@ -131,6 +134,10 @@ const en = {
       title: "New Message",
       body: "{name} sent you a message on Sewa.",
     },
+    new_sign_in: {
+      title: "New Sign-In to Your Sewa Account",
+      body: "There was a new sign-in to your Sewa account from {device} on {date}. {place} If this was not you, change your password and sign out of other devices in Settings, Signed-In Devices.",
+    },
   } satisfies Record<string, Notice>,
 };
 
@@ -147,6 +154,9 @@ const si: typeof en = {
     footer: "Sewa හි ඔබේ ක්‍රියාකාරකම් ගැන ඔබට මෙම ඊමේල් ලැබේ. ඒවා වෙනස් කිරීමට, යෙදුමේ සැකසුම් තුළ දැනුම්දීම් විවෘත කරන්න.",
     bell: "දැනුම්දීම්",
     unread: "නොකියවූ {count}",
+    device: "{os} හි {browser}",
+    unknownDevice: "නොදන්නා උපාංගයක්",
+    place: "ආසන්න ස්ථානය: {place}.",
   },
   kinds: {
     booking_request: {
@@ -258,6 +268,10 @@ const si: typeof en = {
       title: "නව පණිවිඩයක්",
       body: "{name} Sewa හි ඔබට පණිවිඩයක් එවා ඇත.",
     },
+    new_sign_in: {
+      title: "ඔබේ Sewa ගිණුමට නව පිවිසීමක්",
+      body: "{date} දින {device} මගින් ඔබේ Sewa ගිණුමට පිවිසී ඇත. {place} මෙය ඔබ නොවේ නම්, ඔබේ මුරපදය වෙනස් කර, සැකසුම් තුළ පිවිසී ඇති උපාංග වෙතින් අනෙක් උපාංගවලින් ඉවත් වන්න.",
+    },
   },
 };
 
@@ -274,6 +288,9 @@ const ta: typeof en = {
     footer: "Sewa-வில் உங்கள் செயல்பாடுகள் பற்றி இந்த மின்னஞ்சல்கள் உங்களுக்கு வருகின்றன. மாற்ற, செயலியில் அமைப்புகள், பின்னர் அறிவிப்புகளைத் திறக்கவும்.",
     bell: "அறிவிப்புகள்",
     unread: "{count} படிக்கப்படாதவை",
+    device: "{os}-இல் {browser}",
+    unknownDevice: "அறியப்படாத சாதனம்",
+    place: "தோராயமான இடம்: {place}.",
   },
   kinds: {
     booking_request: {
@@ -384,6 +401,10 @@ const ta: typeof en = {
     new_message: {
       title: "புதிய செய்தி",
       body: "{name} Sewa-வில் உங்களுக்கு ஒரு செய்தி அனுப்பியுள்ளார்.",
+    },
+    new_sign_in: {
+      title: "உங்கள் Sewa கணக்கில் புதிய உள்நுழைவு",
+      body: "{date} அன்று {device} மூலம் உங்கள் Sewa கணக்கில் உள்நுழைவு நடந்தது. {place} இது நீங்கள் இல்லையென்றால், உங்கள் கடவுச்சொல்லை மாற்றி, அமைப்புகளில் உள்நுழைந்த சாதனங்கள் பகுதியில் மற்ற சாதனங்களிலிருந்து வெளியேறுங்கள்.",
     },
   },
 };

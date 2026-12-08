@@ -119,6 +119,47 @@ Sewa tells people what happened in three ways: the bell list in the app (works a
 
 **4. Text message alerts (optional, cost money).** After Text.lk is set up (Part 7): console, **Switches**, **Text Message Alerts**, **Turn On**. Only people with a verified phone receive them.
 
+## Part 7c. Safer Sign-In (email codes, bot check, phone on email accounts)
+
+New in this build: sign-up confirms the email with a 6-digit code, Sign In has **Email Me a Code**, a bot check sits on the sign-in forms, breached passwords are refused, and **Settings, Phone Number** adds a number to an email or Google account.
+
+**1. Emails that carry the code (Supabase, 10 minutes).**
+1. Supabase, **Authentication**, **Sign In / Providers**, **Email**. Check that **Confirm email** is on, **Email OTP Length** is `6` and **Email OTP Expiration** is `3600`. While there, set **Minimum password length** to `8` and **Password Requirements** to **Letters and digits**. **Save**.
+2. **Authentication**, **Emails**, **Templates**, **Confirm signup**. **Subject**: `Your Sewa Code`. Replace the whole **Body** with:
+   ```html
+   <h2>Confirm Your Email</h2>
+   <p>Your Sewa code is:</p>
+   <p style="font-size:28px;font-weight:800;letter-spacing:6px">{{ .Token }}</p>
+   <p>Type it on the Check Your Email screen. It works for one hour. If you did not sign up for Sewa, you can ignore this email.</p>
+   ```
+   **Save changes**.
+3. Same page, **Magic Link**. **Subject**: `Your Sewa Sign-In Code`. **Body**:
+   ```html
+   <h2>Sign In to Sewa</h2>
+   <p>Your sign-in code is:</p>
+   <p style="font-size:28px;font-weight:800;letter-spacing:6px">{{ .Token }}</p>
+   <p>Type it on the Check Your Email screen. It works for one hour. Sewa will never ask you for this code. If you did not ask for it, you can ignore this email.</p>
+   ```
+   **Save changes**.
+4. Supabase's own email sender only reaches your team's addresses and a few emails an hour. For real people: **Authentication**, **Emails**, **SMTP Settings**, turn on **Enable custom SMTP**. Host `smtp.resend.com`, port `465`, username `resend`, password: a Resend API key (Part 7b), sender email `no-reply@your-domain` (a domain verified in Resend), sender name `Sewa`. **Save**. Then **Authentication**, **Rate Limits**: set **Rate limit for sending emails** to about `100` per hour. **Save**.
+5. Leave **Authentication**, **Attack Protection**, **Enable Captcha protection** off: Sewa checks the bot test itself.
+6. **Authentication**, **URL Configuration**, **Redirect URLs**: check that `https://sewa-two.vercel.app/**` is listed (add it with **Add URL** if not).
+
+**2. Bot check (Cloudflare Turnstile, free, 10 minutes).**
+1. Sign up or sign in at https://dash.cloudflare.com. Left menu **Turnstile** (under Application Security), **Add widget**.
+2. **Widget name** `Sewa`. **Hostname Management**, **Add Hostnames**: `sewa-two.vercel.app` (and your own domain later). **Widget Mode**: **Managed**. **Pre-clearance**: **No**. **Create**.
+3. Copy the **Site Key** and the **Secret Key**.
+4. Vercel, **Settings**, **Environment Variables**, add both (tick Production, Preview, Development):
+   - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: the site key (not Sensitive; it is shown in the page).
+   - `TURNSTILE_SECRET_KEY`: the secret key, **Sensitive**.
+5. Redeploy as in Part 3, step 7. Add both keys or neither: until both are in, the check stays off.
+
+**3. Test.**
+1. Sign up with a new email: you land on **Check Your Email**, the email shows a 6-digit code, typing it takes you to **How Will You Use Sewa?**
+2. Sign out. **Sign In**, **Email Me a Code**, your email, **Send Code**, type the code: you are signed in.
+3. **Account**, **Settings**, **Phone Number**: enter your mobile number, **Send Code**, type the SMS code. (Needs Text.lk, Part 7.)
+4. **Settings**, **Password and Security**: change your password. A second browser where you were signed in is signed out.
+
 ## Part 8. Console Settings Before Launch
 
 1. `/admin/prices`: Low and High for every launch category.

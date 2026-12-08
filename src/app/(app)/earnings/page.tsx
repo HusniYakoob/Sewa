@@ -150,22 +150,22 @@ export default async function EarningsPage() {
   }
   activity.sort((a, b) => b.at - a.at);
 
-  const tile = "flex min-w-0 flex-col gap-[3px] rounded-xl border p-3 pb-2.5 max-[389px]:p-2";
+  const tile = "flex min-w-0 flex-col gap-[3px] rounded-xl border p-3 pb-2.5 max-[389px]:p-2 lg:gap-1 lg:p-5";
   const tileIcon = "mb-1.5 flex h-[31px] w-[31px] items-center justify-center rounded-full";
 
   return (
     <div className="pb-24">
       <AppHeader title={e.title} subtitle={e.subtitle} />
 
-      <div className="px-5 pt-4">
+      <div className="px-5 pt-4 lg:pt-8">
         {/* Wallet: available on moss, then held and paid */}
-        <div className="grid grid-cols-3 gap-[9px]">
+        <div className="grid grid-cols-3 gap-[9px] lg:gap-4">
           <div className={`${tile} border-accent bg-accent text-accent-foreground`}>
             <span className={`${tileIcon} bg-accent-foreground/10`}>
               <Icon name="account_balance_wallet" className="text-[17px]" />
             </span>
-            <span className="text-[11px] font-extrabold">{e.available}</span>
-            <b className="break-words text-[16px] font-extrabold leading-tight tracking-tight">
+            <span className="text-[11px] font-extrabold lg:text-[13px]">{e.available}</span>
+            <b className="break-words text-[16px] font-extrabold leading-tight tracking-tight lg:text-[26px]">
               {formatLKR(available)}
             </b>
             <small className="text-[10px]">{e.availableSub}</small>
@@ -174,8 +174,8 @@ export default async function EarningsPage() {
             <span className={`${tileIcon} bg-surface`}>
               <Icon name="schedule" className="text-[17px]" />
             </span>
-            <span className="text-[11px] font-extrabold">{e.held}</span>
-            <b className="break-words text-[16px] font-extrabold leading-tight tracking-tight">
+            <span className="text-[11px] font-extrabold lg:text-[13px]">{e.held}</span>
+            <b className="break-words text-[16px] font-extrabold leading-tight tracking-tight lg:text-[26px]">
               {formatLKR(held)}
             </b>
             {releaseLabel ? (
@@ -188,95 +188,98 @@ export default async function EarningsPage() {
             <span className={`${tileIcon} bg-surface`}>
               <Icon name="check" className="text-[17px]" />
             </span>
-            <span className="text-[11px] font-extrabold">{e.paid}</span>
-            <b className="break-words text-[16px] font-extrabold leading-tight tracking-tight">
+            <span className="text-[11px] font-extrabold lg:text-[13px]">{e.paid}</span>
+            <b className="break-words text-[16px] font-extrabold leading-tight tracking-tight lg:text-[26px]">
               {formatLKR(paid)}
             </b>
             <small className="text-[10px] text-muted-foreground">{e.paidSub}</small>
           </div>
         </div>
 
-        {/* Payout schedule and bank account */}
-        <section className="mt-3 rounded-xl border border-border bg-surface p-3.5">
-          <h3 className="text-[17px]">{e.payoutSchedule}</h3>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{payoutNote}</p>
-          {hasBank ? (
-            <Link
-              href="/earnings/bank"
-              className="mt-3 flex min-h-[55px] items-center gap-[11px] border-t border-border pt-[11px] hover:bg-formula"
-            >
-              <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
-                <Icon name="account_balance" className="text-[17px]" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <b className="block font-extrabold leading-snug">
-                  {account?.bank_name} ···· {(account?.account_number ?? "").slice(-4)}
-                </b>
-                {account?.verified_at ? (
-                  <Badge variant="success" className="mt-1">
-                    <Icon name="verified" /> {e.nameMatches}
-                  </Badge>
-                ) : null}
-              </span>
-              <Icon name="chevron_right" className="text-[15px]" />
-            </Link>
-          ) : (
-            <Link
-              href={seller?.nic_verified ? "/earnings/bank" : "/verify-nic"}
-              className={buttonVariants({ variant: "secondary", className: "mt-3" })}
-            >
-              <Icon name={seller?.nic_verified ? "account_balance" : "verified_user"} />
-              {seller?.nic_verified ? e.addBank : e.verifyNic}
-            </Link>
-          )}
-        </section>
+        {/* Computer: the payout schedule beside the activity list */}
+        <div className="lg:mt-4 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-4">
+          {/* Payout schedule and bank account */}
+          <section className="mt-3 rounded-xl border border-border bg-surface p-3.5 lg:mt-0 lg:p-5">
+            <h3 className="text-[17px]">{e.payoutSchedule}</h3>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{payoutNote}</p>
+            {hasBank ? (
+              <Link
+                href="/earnings/bank"
+                className="mt-3 flex min-h-[55px] items-center gap-[11px] border-t border-border pt-[11px] hover:bg-formula"
+              >
+                <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                  <Icon name="account_balance" className="text-[17px]" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <b className="block font-extrabold leading-snug">
+                    {account?.bank_name} ···· {(account?.account_number ?? "").slice(-4)}
+                  </b>
+                  {account?.verified_at ? (
+                    <Badge variant="success" className="mt-1">
+                      <Icon name="verified" /> {e.nameMatches}
+                    </Badge>
+                  ) : null}
+                </span>
+                <Icon name="chevron_right" className="text-[15px]" />
+              </Link>
+            ) : (
+              <Link
+                href={seller?.nic_verified ? "/earnings/bank" : "/verify-nic"}
+                className={buttonVariants({ variant: "secondary", className: "mt-3" })}
+              >
+                <Icon name={seller?.nic_verified ? "account_balance" : "verified_user"} />
+                {seller?.nic_verified ? e.addBank : e.verifyNic}
+              </Link>
+            )}
+          </section>
 
-        {/* Activity */}
-        <section className="mt-3 rounded-xl border border-border bg-surface p-3.5">
-          <h3 className="text-[17px]">{e.activity}</h3>
-          {activity.length === 0 ? (
-            <p className="mt-1 text-xs text-muted-foreground">{e.empty}</p>
-          ) : (
-            <ul className="mt-2 border-t border-border">
-              {activity.map((a) => {
-                const content = (
-                  <>
-                    <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
-                      <Icon name={a.icon} className="text-[17px]" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <b className="block font-extrabold leading-snug">{a.title}</b>
-                      <small className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                        {a.sub}
-                        {a.badge ? <Badge variant={a.badge.variant}>{a.badge.label}</Badge> : null}
-                      </small>
-                    </span>
-                    <span
-                      className={`whitespace-nowrap text-right text-[13px] font-extrabold tabular-nums ${a.positive ? "text-success" : "text-foreground"}`}
-                    >
-                      {a.amount}
-                    </span>
-                    {a.bookingId ? <Icon name="chevron_right" className="text-[15px]" /> : null}
-                  </>
-                );
-                return (
-                  <li key={a.key} className="border-b border-border last:border-b-0">
-                    {a.bookingId ? (
-                      <Link
-                        href={`/booking/${a.bookingId}`}
-                        className="flex min-h-[55px] items-center gap-[11px] py-[11px] hover:bg-formula"
+          {/* Activity */}
+          <section className="mt-3 rounded-xl border border-border bg-surface p-3.5 lg:mt-0 lg:p-5">
+            <h3 className="text-[17px]">{e.activity}</h3>
+            {activity.length === 0 ? (
+              <p className="mt-1 text-xs text-muted-foreground">{e.empty}</p>
+            ) : (
+              <ul className="mt-2 border-t border-border">
+                {activity.map((a) => {
+                  const content = (
+                    <>
+                      <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                        <Icon name={a.icon} className="text-[17px]" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <b className="block font-extrabold leading-snug">{a.title}</b>
+                        <small className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                          {a.sub}
+                          {a.badge ? <Badge variant={a.badge.variant}>{a.badge.label}</Badge> : null}
+                        </small>
+                      </span>
+                      <span
+                        className={`whitespace-nowrap text-right text-[13px] font-extrabold tabular-nums ${a.positive ? "text-success" : "text-foreground"}`}
                       >
-                        {content}
-                      </Link>
-                    ) : (
-                      <div className="flex min-h-[55px] items-center gap-[11px] py-[11px]">{content}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
+                        {a.amount}
+                      </span>
+                      {a.bookingId ? <Icon name="chevron_right" className="text-[15px]" /> : null}
+                    </>
+                  );
+                  return (
+                    <li key={a.key} className="border-b border-border last:border-b-0">
+                      {a.bookingId ? (
+                        <Link
+                          href={`/booking/${a.bookingId}`}
+                          className="flex min-h-[55px] items-center gap-[11px] py-[11px] hover:bg-formula"
+                        >
+                          {content}
+                        </Link>
+                      ) : (
+                        <div className="flex min-h-[55px] items-center gap-[11px] py-[11px]">{content}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );

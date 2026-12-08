@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { sendSms } from "@/lib/server/sms";
+import { isExpectedPhoneChange } from "@/app/(app)/settings/phone/marker";
 
 export const runtime = "nodejs";
 
@@ -50,9 +51,25 @@ export async function POST(req: Request) {
   let phone = "";
   let otp = "";
   try {
-    const body = JSON.parse(payload) as { user?: { phone?: string }; sms?: { otp?: string } };
+    const body = JSON.parse(payload) as {
+      user?: { id?: string; phone?: string; new_phone?: string };
+      sms?: { otp?: string };
+    };
     phone = String(body.user?.phone ?? "");
     otp = String(body.sms?.otp ?? "");
+    // Adding or changing a number (Settings > Phone Number): Supabase puts the
+    // new number in new_phone. Send there only when the account owner asked
+    // for exactly this number moments ago (server-side marker), so a sign-in
+    // code never goes to a number nobody has confirmed.
+    const newPhone = String(body.user?.new_phone ?? "");
+    if (
+      newPhone &&
+      body.user?.id &&
+      newPhone.replace(/\D/g, "") !== phone.replace(/\D/g, "") &&
+      (await isExpectedPhoneChange(body.user.id, newPhone))
+    ) {
+      phone = newPhone;
+    }
   } catch {
     return hookError(400, "Invalid payload");
   }

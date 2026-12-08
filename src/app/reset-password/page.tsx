@@ -38,7 +38,7 @@ export default function ResetPasswordPage() {
   ][score];
   const color = score >= 3 ? "bg-success" : score === 2 ? "bg-warning" : "bg-danger";
   const hasMinLength = password.length >= 8;
-  const hasNumberOrSymbol = /[0-9]/.test(password) || /[^A-Za-z0-9]/.test(password);
+  const hasLetterAndNumber = /\p{L}/u.test(password) && /\p{N}/u.test(password);
   const mismatch = confirm.length > 0 && password !== confirm;
 
   return (
@@ -54,6 +54,7 @@ export default function ResetPasswordPage() {
             autoComplete="new-password"
             required
             minLength={8}
+            maxLength={72}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -107,9 +108,9 @@ export default function ResetPasswordPage() {
           <li className="flex items-center gap-2 text-xs text-muted-foreground">
             <Icon
               name="check_circle"
-              className={cn("text-base", hasNumberOrSymbol ? "text-success" : "text-border-strong")}
+              className={cn("text-base", hasLetterAndNumber ? "text-success" : "text-border-strong")}
             />
-            {t.auth.reset.ruleSymbol}
+            {t.auth.reset.ruleLetterNumber}
           </li>
         </ul>
 
@@ -117,7 +118,7 @@ export default function ResetPasswordPage() {
           <FormError message={state.error} />
         </div>
 
-        <Button type="submit" block className="mt-3" disabled={pending || mismatch || password.length < 8}>
+        <Button type="submit" block className="mt-3" disabled={pending || mismatch || !hasMinLength || !hasLetterAndNumber}>
           {pending ? t.auth.reset.saving : t.auth.reset.submit}
         </Button>
       </form>

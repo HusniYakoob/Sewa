@@ -555,3 +555,79 @@ export async function decideCompany(formData: FormData) {
   revalidatePath("/admin/companies");
   back("/admin/companies", "Saved.");
 }
+
+// ---------------------------------------------------------------------------
+// Users: ban and lift bans (any account except admins and yourself)
+// ---------------------------------------------------------------------------
+
+/** The seller pause reason a ban sets, so lifting the ban lifts only that pause. */
+const BAN_PAUSE_REASON = "Account banned";
+
+/** Supabase Auth's longest practical ban (100 years); "none" lifts it. */
+const BAN_FOREVER = "876000h";
+
+/**
+ * Ban an account: Supabase Auth refuses its sign-in and token refresh, its
+ * sessions end, the profile is flagged (the app shows /banned), and a
+ * seller's account is paused so their ads disappear.
+ */
+export async function banUser(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const page = "/admin/users";
+  const userId = str(formData, "user_id", 40);
+  const reason = str(formData, "reason", 300);
+  const showReason = str(formData, "show_reason", 5) === "1";
+  if (!isUuid(userId)) back(page);
+  if (!reason) back(page, "Enter a reason for the ban.");
+  if (!confirmed(formData, "BAN")) back(page, "Type BAN to confirm.");
+  if (userId === ctx.adminId) back(page, "You cannot ban your own account.");
+  const { data: target } = await ctx.admin.from("profiles").select("role").eq("id", userId).maybeSingle();
+  if (!target) back(page, "Account not found.");
+  if (target.role === "admin") back(page, "Admin accounts cannot be banned here.");
+
+  const { error: authError } = await ctx.admin.auth.admin.updateUserById(userId, { ban_duration: BAN_FOREVER });
+  if (authError) back(page, "Supabase Auth did not accept the ban. Nothing was changed.");
+  const { error: flagError } = await ctx.admin
+    .from("profiles")
+    .update({ banned_at: new Date().toISOString(), banned_reason: reason, banned_reason_public: showReason })
+    .eq("id", userId);
+  await ctx.admin.rpc("end_user_sessions", { p_user: userId });
+  await ctx.admin
+    .from("seller_profiles")
+    .update({ suspended: true, suspended_reason: BAN_PAUSE_REASON })
+    .eq("user_id", userId)
+    .eq("suspended", false);
+  await audit(ctx.admin, ctx.adminId, "banned_user", "profile", userId, {
+    note: reason,
+    changes: { show_reason: showReason },
+  });
+  revalidatePath(page);
+  back(
+    page,
+    flagError
+      ? "Sign-in is blocked, but the profile flag was not saved. Please try again."
+      : "Account banned and signed out.",
+  );
+}
+
+/** Lift a ban: sign-in works again, and a pause the ban set is lifted. */
+export async function unbanUser(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const page = "/admin/users";
+  const userId = str(formData, "user_id", 40);
+  if (!isUuid(userId)) back(page);
+  const { error: authError } = await ctx.admin.auth.admin.updateUserById(userId, { ban_duration: "none" });
+  if (authError) back(page, "Supabase Auth did not lift the ban. Nothing was changed.");
+  await ctx.admin
+    .from("profiles")
+    .update({ banned_at: null, banned_reason: null, banned_reason_public: false })
+    .eq("id", userId);
+  await ctx.admin
+    .from("seller_profiles")
+    .update({ suspended: false, suspended_reason: null })
+    .eq("user_id", userId)
+    .eq("suspended_reason", BAN_PAUSE_REASON);
+  await audit(ctx.admin, ctx.adminId, "unbanned_user", "profile", userId);
+  revalidatePath(page);
+  back(page, "Ban lifted.");
+}

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { SaveButton } from "@/components/save-button";
 import { categoryArt } from "@/lib/category-art";
 import { servicePhotoUrl } from "@/app/(app)/services/photo-url";
-import { PackagePicker, type PackageOption } from "./package-picker";
+import { BookingCard, PackageChoice, PackagePicker, type PackageOption } from "./package-picker";
 import { PhotoCarousel, type Slide } from "./photo-carousel";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { dateTag, fill } from "@/i18n/format";
@@ -129,11 +129,11 @@ export default async function ServiceDetailPage({
 
   const reviewList =
     reviews.length > 0 ? (
-      <section className="mt-6" aria-labelledby="reviews-title">
-        <h2 id="reviews-title" className={`mb-2.5 ${LABEL}`}>
+      <section className="mt-6 lg:mt-10" aria-labelledby="reviews-title">
+        <h2 id="reviews-title" className={`mb-2.5 ${LABEL} lg:mb-4 lg:text-[13px]`}>
           {fill(ts.reviewsTitle, { count: s.seller?.total_reviews ?? reviews.length })}
         </h2>
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-2 lg:gap-3">
           {reviews.map((r) => (
             <article key={r.id} className="rounded-xl border border-border bg-surface p-3.5">
               <div className="flex items-center gap-2.5">
@@ -163,107 +163,120 @@ export default async function ServiceDetailPage({
     ) : null;
 
   return (
-    <div className="pb-6">
-      {/* Photos, with back, save and the Pro Seller badge on top */}
-      {slides.length ? (
-        <PhotoCarousel slides={slides} label={ts.photos}>
-          {overlay}
-        </PhotoCarousel>
-      ) : (
-        <div className="relative flex h-[260px] items-center justify-center bg-surface-muted sm:h-[300px]">
-          <Icon name="home_repair_service" className="text-[40px] text-muted-foreground" />
-          {overlay}
-        </div>
-      )}
+    <PackageChoice serviceId={s.id} packages={packages}>
+      {/* Computer: photos and the service on the left, the booking card on the
+          right, staying in view. Phone: one column with the Continue bar. */}
+      <div className="pb-6 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-12 lg:px-5 lg:pb-12 lg:pt-8">
+        <div className="min-w-0">
+          {/* Photos, with back, save and the Pro Seller badge on top */}
+          {slides.length ? (
+            <PhotoCarousel slides={slides} label={ts.photos}>
+              {overlay}
+            </PhotoCarousel>
+          ) : (
+            <div className="relative flex h-[260px] items-center justify-center bg-surface-muted sm:h-[300px] lg:h-[480px] lg:rounded-xl">
+              <Icon name="home_repair_service" className="text-[40px] text-muted-foreground" />
+              {overlay}
+            </div>
+          )}
 
-      <div className="px-5">
-        {/* Heading */}
-        <h1 className="mt-4 text-[31px] leading-tight sm:text-[36px]">{s.title}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-          {totalReviews > 0 ? (
-            <span className="inline-flex items-center gap-1">
-              <Icon name="star" filled className="text-[15px] text-foreground" />
-              <b className="text-foreground">{(s.seller?.rating ?? 0).toFixed(1)}</b>
-              {totalReviews === 1 ? ts.reviewsOne : fill(ts.reviewsMany, { count: totalReviews })}
-            </span>
-          ) : null}
-          {s.category?.name ? <span>{s.category.name}</span> : null}
-          {s.location_area ? (
-            <span className="inline-flex items-center gap-1">
-              <Icon name="location_on" className="text-[15px]" />
-              {s.location_area}
-            </span>
-          ) : null}
-        </div>
-
-        {/* Seller */}
-        <Link
-          href={s.seller ? `/chats/start?seller=${s.seller.id}` : "#"}
-          className="mt-4 flex items-center gap-3 rounded-xl border border-border bg-surface p-3.5 tap hover:bg-hover active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Avatar
-            avatarUrl={s.seller?.profile?.avatar_url}
-            name={s.seller?.profile?.full_name}
-            size="md"
-          />
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-1.5">
-              <b className="truncate text-base">{s.seller?.profile?.full_name}</b>
-              {s.seller?.nic_verified ? (
-                <Icon name="verified" label={t.browse.card.verified} className="flex-none text-[15px] text-success" />
+          <div className="px-5 lg:px-0">
+            {/* Heading */}
+            <h1 className="mt-4 text-[31px] leading-tight sm:text-[36px] lg:mt-7 lg:text-[44px]">{s.title}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground lg:mt-3 lg:text-[15px]">
+              {totalReviews > 0 ? (
+                <span className="inline-flex items-center gap-1">
+                  <Icon name="star" filled className="text-[15px] text-foreground" />
+                  <b className="text-foreground">{(s.seller?.rating ?? 0).toFixed(1)}</b>
+                  {totalReviews === 1 ? ts.reviewsOne : fill(ts.reviewsMany, { count: totalReviews })}
+                </span>
               ) : null}
-            </span>
-            <small className="mt-0.5 block text-xs leading-snug text-muted-foreground">
-              {(s.seller?.total_bookings ?? 0) === 1
-                ? fill(ts.statsOne, { year: memberSince })
-                : fill(ts.statsMany, { count: s.seller?.total_bookings ?? 0, year: memberSince })}
-            </small>
-          </span>
-          <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface-muted">
-            <Icon name="chat" label={ts.chatSeller} className="text-lg" />
-          </span>
-        </Link>
+              {s.category?.name ? <span>{s.category.name}</span> : null}
+              {s.location_area ? (
+                <span className="inline-flex items-center gap-1">
+                  <Icon name="location_on" className="text-[15px]" />
+                  {s.location_area}
+                </span>
+              ) : null}
+            </div>
 
-        {/* About */}
-        {s.description ? (
-          <section className="mt-6" aria-labelledby="about-title">
-            <h2 id="about-title" className={`mb-2 ${LABEL}`}>
-              {ts.about}
-            </h2>
-            <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{s.description}</p>
-          </section>
-        ) : null}
+            {/* Seller */}
+            <Link
+              href={s.seller ? `/chats/start?seller=${s.seller.id}` : "#"}
+              className="mt-4 flex items-center gap-3 rounded-xl border border-border bg-surface p-3.5 tap hover:bg-hover active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:mt-6 lg:max-w-[560px] lg:p-4"
+            >
+              <Avatar
+                avatarUrl={s.seller?.profile?.avatar_url}
+                name={s.seller?.profile?.full_name}
+                size="md"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5">
+                  <b className="truncate text-base">{s.seller?.profile?.full_name}</b>
+                  {s.seller?.nic_verified ? (
+                    <Icon name="verified" label={t.browse.card.verified} className="flex-none text-[15px] text-success" />
+                  ) : null}
+                </span>
+                <small className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                  {(s.seller?.total_bookings ?? 0) === 1
+                    ? fill(ts.statsOne, { year: memberSince })
+                    : fill(ts.statsMany, { count: s.seller?.total_bookings ?? 0, year: memberSince })}
+                </small>
+              </span>
+              <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface-muted">
+                <Icon name="chat" label={ts.chatSeller} className="text-lg" />
+              </span>
+            </Link>
 
-        {/* What is included */}
-        <section className="mt-4 rounded-xl border border-border bg-surface p-3.5" aria-labelledby="included-title">
-          <h2 id="included-title" className={LABEL}>
-            {ts.included}
-          </h2>
-          <ul className="mt-2.5 flex flex-col gap-2">
-            {INCLUDED.map((item) => (
-              <li key={item} className="flex items-start gap-2 text-[13px] leading-snug text-muted-foreground">
-                <Icon name="check_circle" className="mt-px flex-none text-base text-success" />
-                {ts[item]}
-              </li>
-            ))}
-          </ul>
-        </section>
+            {/* About */}
+            {s.description ? (
+              <section className="mt-6 lg:mt-10" aria-labelledby="about-title">
+                <h2 id="about-title" className={`mb-2 ${LABEL} lg:mb-3 lg:text-[13px]`}>
+                  {ts.about}
+                </h2>
+                <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground lg:max-w-[680px] lg:text-[15px]">
+                  {s.description}
+                </p>
+              </section>
+            ) : null}
 
-        {/* Packages, reviews and the Continue bar */}
-        {packages.length > 0 ? (
-          <PackagePicker serviceId={s.id} packages={packages}>
-            {reviewList}
-          </PackagePicker>
-        ) : (
-          <>
-            <p className="mt-6 rounded-xl border border-border p-3.5 text-sm text-muted-foreground">
-              {ts.noPackages}
-            </p>
-            {reviewList}
-          </>
-        )}
+            {/* What is included */}
+            <section
+              className="mt-4 rounded-xl border border-border bg-surface p-3.5 lg:mt-6 lg:p-5"
+              aria-labelledby="included-title"
+            >
+              <h2 id="included-title" className={`${LABEL} lg:text-[13px]`}>
+                {ts.included}
+              </h2>
+              <ul className="mt-2.5 flex flex-col gap-2 lg:grid lg:grid-cols-3 lg:gap-4">
+                {INCLUDED.map((item) => (
+                  <li key={item} className="flex items-start gap-2 text-[13px] leading-snug text-muted-foreground">
+                    <Icon name="check_circle" className="mt-px flex-none text-base text-success" />
+                    {ts[item]}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {/* Packages, reviews and the Continue bar (on a computer, the booking card instead) */}
+            {packages.length > 0 ? (
+              <PackagePicker>{reviewList}</PackagePicker>
+            ) : (
+              <>
+                <p className="mt-6 rounded-xl border border-border p-3.5 text-sm text-muted-foreground lg:hidden">
+                  {ts.noPackages}
+                </p>
+                {reviewList}
+              </>
+            )}
+          </div>
+        </div>
+
+        <aside className="hidden lg:sticky lg:top-[100px] lg:block">
+          <BookingCard noPackages={ts.noPackages} />
+        </aside>
       </div>
-    </div>
+    </PackageChoice>
   );
 }
 

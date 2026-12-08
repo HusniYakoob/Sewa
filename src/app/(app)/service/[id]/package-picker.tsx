@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { buttonVariants } from "@/components/ui/button";
@@ -19,96 +19,135 @@ export interface PackageOption {
   delivery_days: number | null;
 }
 
+type Choice = {
+  serviceId: string;
+  packages: PackageOption[];
+  selected: string | undefined;
+  setSelected: (id: string) => void;
+  active: PackageOption | undefined;
+};
+
+const ChoiceContext = createContext<Choice | null>(null);
+
+function useChoice(): Choice {
+  const choice = useContext(ChoiceContext);
+  if (!choice) throw new Error("PackagePicker and BookingCard need a PackageChoice around them.");
+  return choice;
+}
+
 /**
- * Choose a Package: one full card per package (a radio group, so it works
- * with the keyboard and screen readers), then whatever the page passes as
- * children (the reviews), then a bar that stays above the bottom tab bar with
- * the chosen package, its price and the Continue button.
+ * Holds the chosen package for the page, so the phone list (PackagePicker)
+ * and the computer booking card (BookingCard) always show the same choice.
+ * Standard is chosen first when the seller has one.
  */
-export function PackagePicker({
+export function PackageChoice({
   serviceId,
   packages,
   children,
 }: {
   serviceId: string;
   packages: PackageOption[];
-  children?: React.ReactNode;
+  children: React.ReactNode;
 }) {
-  const t = useT();
-  const w = t.browse.packages;
   const standardIdx = packages.findIndex((p) => p.tier === "standard");
   const [selected, setSelected] = useState(packages[standardIdx >= 0 ? standardIdx : 0]?.id);
   const active = packages.find((p) => p.id === selected) ?? packages[0];
+  return (
+    <ChoiceContext.Provider value={{ serviceId, packages, selected, setSelected, active }}>
+      {children}
+    </ChoiceContext.Provider>
+  );
+}
+
+/** One full card per package: a radio group, so it works with the keyboard and screen readers. */
+function PackageOptions({ name, labelledBy }: { name: string; labelledBy: string }) {
+  const t = useT();
+  const w = t.browse.packages;
+  const { packages, selected, setSelected } = useChoice();
+  return (
+    <div role="radiogroup" aria-labelledby={labelledBy} className="grid gap-2.5">
+      {packages.map((p) => {
+        const isActive = p.id === selected;
+        const lines = p.description
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean);
+        return (
+          <label
+            key={p.id}
+            className={cn(
+              "block cursor-pointer rounded-xl border p-3.5 tap active:scale-[.98] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
+              isActive ? "border-foreground bg-surface-muted" : "border-border bg-surface hover:bg-hover",
+            )}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={p.id}
+              checked={isActive}
+              onChange={() => setSelected(p.id)}
+              className="sr-only"
+            />
+            <span className="flex items-center gap-3">
+              <span
+                aria-hidden
+                className={cn(
+                  "h-[22px] w-[22px] flex-none rounded-full",
+                  isActive ? "border-[6px] border-foreground bg-surface" : "border-2 border-border-strong",
+                )}
+              />
+              <b className="min-w-0 flex-1 text-base capitalize">{p.name}</b>
+              <b className="flex-none text-[17px]">{formatLKR(p.price)}</b>
+            </span>
+            {p.delivery_days || lines.length ? (
+              <span className="mt-2 flex flex-col gap-1.5 pl-[34px]">
+                {p.delivery_days ? (
+                  <span className="flex items-center gap-2 text-[13px] text-muted-foreground">
+                    <Icon name="schedule" className="flex-none text-[15px]" />
+                    {p.delivery_days === 1 ? w.deliveryOne : fill(w.deliveryMany, { count: p.delivery_days })}
+                  </span>
+                ) : null}
+                {lines.map((line, i) => (
+                  <span key={i} className="flex items-start gap-2 text-[13px] leading-snug text-muted-foreground">
+                    <Icon name="check" className="mt-px flex-none text-[15px] text-foreground" />
+                    <span className="min-w-0 break-words">{line}</span>
+                  </span>
+                ))}
+              </span>
+            ) : null}
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Choose a Package on phones and tablets: the package cards, then whatever
+ * the page passes as children (the reviews), then a bar that stays above the
+ * bottom tab bar with the chosen package, its price and the Continue button.
+ * On a computer the cards and the bar give way to the BookingCard beside the
+ * page; the children stay where they are.
+ */
+export function PackagePicker({ children }: { children?: React.ReactNode }) {
+  const t = useT();
+  const w = t.browse.packages;
+  const { serviceId, active } = useChoice();
 
   return (
     <>
-      <section className="mt-6" aria-labelledby="choose-package">
+      <section className="mt-6 lg:hidden" aria-labelledby="choose-package">
         <h2 id="choose-package" className="mb-2.5 text-[11px] font-extrabold uppercase text-muted-foreground">
           {w.choose}
         </h2>
-        <div role="radiogroup" aria-labelledby="choose-package" className="grid gap-2.5">
-          {packages.map((p) => {
-            const isActive = p.id === selected;
-            const lines = p.description
-              .split("\n")
-              .map((l) => l.trim())
-              .filter(Boolean);
-            return (
-              <label
-                key={p.id}
-                className={cn(
-                  "block cursor-pointer rounded-xl border p-3.5 tap active:scale-[.98] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
-                  isActive ? "border-foreground bg-surface-muted" : "border-border bg-surface hover:bg-hover",
-                )}
-              >
-                <input
-                  type="radio"
-                  name="package"
-                  value={p.id}
-                  checked={isActive}
-                  onChange={() => setSelected(p.id)}
-                  className="sr-only"
-                />
-                <span className="flex items-center gap-3">
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "h-[22px] w-[22px] flex-none rounded-full",
-                      isActive ? "border-[6px] border-foreground bg-surface" : "border-2 border-border-strong",
-                    )}
-                  />
-                  <b className="min-w-0 flex-1 text-base capitalize">{p.name}</b>
-                  <b className="flex-none text-[17px]">{formatLKR(p.price)}</b>
-                </span>
-                {p.delivery_days || lines.length ? (
-                  <span className="mt-2 flex flex-col gap-1.5 pl-[34px]">
-                    {p.delivery_days ? (
-                      <span className="flex items-center gap-2 text-[13px] text-muted-foreground">
-                        <Icon name="schedule" className="flex-none text-[15px]" />
-                        {p.delivery_days === 1
-                          ? w.deliveryOne
-                          : fill(w.deliveryMany, { count: p.delivery_days })}
-                      </span>
-                    ) : null}
-                    {lines.map((line, i) => (
-                      <span key={i} className="flex items-start gap-2 text-[13px] leading-snug text-muted-foreground">
-                        <Icon name="check" className="mt-px flex-none text-[15px] text-foreground" />
-                        <span className="min-w-0 break-words">{line}</span>
-                      </span>
-                    ))}
-                  </span>
-                ) : null}
-              </label>
-            );
-          })}
-        </div>
+        <PackageOptions name="package" labelledBy="choose-package" />
       </section>
 
       {children}
 
       {/* Stays in view above the floating tab bar; at the end of the page it
           settles in place, so it never hides the last of the content. */}
-      <div className="sticky bottom-[calc(80px+max(12px,env(safe-area-inset-bottom)))] z-30 mt-6">
+      <div className="sticky bottom-[calc(80px+max(12px,env(safe-area-inset-bottom)))] z-30 mt-6 lg:hidden">
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-3 pl-4 shadow-float">
           <span className="min-w-0">
             <small className="block truncate text-xs text-muted-foreground">
@@ -126,5 +165,46 @@ export function PackagePicker({
         </div>
       </div>
     </>
+  );
+}
+
+/**
+ * The booking card beside the service on a computer: the package choice, the
+ * chosen price and Continue, staying in view while the page scrolls. Without
+ * packages it says so, as the phone page does.
+ */
+export function BookingCard({ noPackages }: { noPackages: string }) {
+  const t = useT();
+  const w = t.browse.packages;
+  const { serviceId, packages, active } = useChoice();
+
+  return (
+    <section aria-labelledby="choose-package-desk" className="rounded-xl border border-border bg-surface p-5 shadow-card">
+      <h2 id="choose-package-desk" className="text-[22px]">
+        {w.choose}
+      </h2>
+      {packages.length === 0 ? (
+        <p className="mt-3 text-sm text-muted-foreground">{noPackages}</p>
+      ) : (
+        <>
+          <div className="mt-4">
+            <PackageOptions name="package-desk" labelledBy="choose-package-desk" />
+          </div>
+          <div className="mt-5 border-t border-border pt-4">
+            <small className="block truncate text-xs text-muted-foreground">
+              {w.selected} · <span className="capitalize">{active?.name}</span>
+            </small>
+            <strong className="block text-[26px] leading-tight">{formatLKR(active?.price ?? 0)}</strong>
+          </div>
+          <Link
+            href={`/book/${serviceId}?package=${active?.id}`}
+            className={cn(buttonVariants({ variant: "primary", size: "lg", block: true }), "mt-4")}
+          >
+            {w.continue}
+            <Icon name="arrow_forward" className="text-lg" />
+          </Link>
+        </>
+      )}
+    </section>
   );
 }
