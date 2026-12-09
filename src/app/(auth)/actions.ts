@@ -567,30 +567,37 @@ export async function completeRoleChoice(formData: FormData): Promise<void> {
   } = await supabase.auth.getUser();
   if (!user) redirect("/welcome");
 
-  await supabase
-    .from("profiles")
-    .update({ role, active_context: role, onboarding_completed: true })
-    .eq("id", user.id);
-
+  // The seller account comes first, so a profile is never marked as selling
+  // without one. It is made on the server with Starter values, as in
+  // becomeSeller, so nothing the browser sends can pick a plan.
   if (role === "seller") {
-    const { data: existing } = await supabase
+    const admin = createAdminClient();
+    const { data: existing } = await admin
       .from("seller_profiles")
       .select("id")
       .eq("user_id", user.id)
       .maybeSingle();
     if (!existing) {
-      const { data: starterPlan } = await supabase
+      const { data: starter } = await admin
         .from("plans")
         .select("id, commission_rate")
         .eq("key", "starter")
         .maybeSingle();
-      await supabase.from("seller_profiles").insert({
+      if (!starter) redirect("/choose-role?error=failed");
+      const { error } = await admin.from("seller_profiles").insert({
         user_id: user.id,
-        plan_id: starterPlan?.id,
-        commission_rate: starterPlan?.commission_rate ?? 0.1,
+        plan_id: starter.id,
+        commission_rate: starter.commission_rate,
       });
+      if (error && error.code !== "23505") redirect("/choose-role?error=failed");
     }
   }
+
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .update({ role, active_context: role, onboarding_completed: true })
+    .eq("id", user.id);
+  if (profileError) redirect("/choose-role?error=failed");
 
   redirect("/notifications-permission");
 }

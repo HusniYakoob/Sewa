@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { deviceHash, deviceLabel, parseUserAgent } from "@/lib/server/devices";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { dateTag, fill } from "@/i18n/format";
+import { fill, formatDateTime, timeTag } from "@/i18n/format";
 import type { Locale } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import { signOutDevice, signOutOtherDevices, type DevicesStatus } from "./actions";
@@ -38,17 +38,10 @@ function isStatus(v: unknown): v is DevicesStatus {
   return typeof v === "string" && v in STATUSES;
 }
 
-/** "7 Dec 2026, 10:30 am" in Sri Lanka time. */
+/** "7 Dec 2026 · 10:30 AM" in Sri Lanka time. */
 function when(locale: Locale, iso: string | null): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleString(dateTag(locale), {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "Asia/Colombo",
-  });
+  return formatDateTime(iso, locale, { day: "numeric", month: "short", year: "numeric" });
 }
 
 /** "Colombo, Sri Lanka", with the country named in the reader's language. */
@@ -57,7 +50,7 @@ function placeName(locale: Locale, device: KnownDevice | undefined): string {
   let country = device.country ?? "";
   if (country) {
     try {
-      country = new Intl.DisplayNames([dateTag(locale), "en"], { type: "region" }).of(country) ?? country;
+      country = new Intl.DisplayNames([timeTag(locale), "en"], { type: "region" }).of(country) ?? country;
     } catch {
       // Keep the two-letter code.
     }

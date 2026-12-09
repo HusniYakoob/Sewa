@@ -18,7 +18,7 @@ import { payhereEnv, formatAmount, generateCheckoutHash } from "@/lib/payhere";
 import { formatLKR } from "@/lib/pricing";
 import { blockedBy } from "@/lib/server/settings";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { dateTag, fill } from "@/i18n/format";
+import { fill, formatDateTime } from "@/i18n/format";
 
 export default async function PayPage({
   params,
@@ -29,7 +29,7 @@ export default async function PayPage({
   const supabase = await createClient();
   const profile = await getCurrentProfile();
   const t = await getDictionary();
-  const tag = dateTag(await getLocale());
+  const locale = await getLocale();
   const f = t.booking.form;
   const p = t.booking.pay;
   const u = t.booking.ui;
@@ -38,7 +38,7 @@ export default async function PayPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, scheduled_at, location, service_amount, buyer_fee, total_charged, buyer_id, paid_at, service:services(title), seller:seller_profiles(rating, total_reviews, total_bookings, profile:profiles(full_name))",
+      "id, status, scheduled_at, location, service_amount, buyer_fee, total_charged, buyer_id, paid_at, service:services(title), seller:seller_profiles(rating, total_reviews, total_bookings, nic_verified, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -57,6 +57,7 @@ export default async function PayPage({
     seller: {
       rating: number;
       total_reviews: number;
+      nic_verified: boolean;
       total_bookings: number;
       profile: { full_name: string } | null;
     } | null;
@@ -95,7 +96,7 @@ export default async function PayPage({
   };
 
   const sellerName = booking.seller?.profile?.full_name ?? f.sewaPro;
-  const reviews = booking.seller?.total_bookings ?? 0;
+  const jobs = booking.seller?.total_bookings ?? 0;
 
   return (
     <div className="pb-24">
@@ -108,12 +109,20 @@ export default async function PayPage({
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 text-[15px] font-extrabold tracking-tight">
                 {sellerName}
-                <Icon name="verified" className="text-sm" />
+                {booking.seller?.nic_verified ? (
+                  <Icon name="verified" label={t.browse.card.verified} className="text-sm text-success" />
+                ) : null}
               </p>
               <p className="text-xs text-muted-foreground">
-                <Icon name="star" filled className="inline align-[-2px] text-xs" />{" "}
-                {(booking.seller?.rating ?? 0).toFixed(1)}{" "}
-                {reviews === 1 ? p.jobsOne : fill(p.jobsMany, { count: reviews })}
+                {(booking.seller?.total_reviews ?? 0) > 0 ? (
+                  <>
+                    <Icon name="star" filled className="inline align-[-2px] text-xs" />{" "}
+                    {Number(booking.seller?.rating ?? 0).toFixed(1)}{" "}
+                  </>
+                ) : (
+                  <>{t.browse.card.newSeller} </>
+                )}
+                {jobs === 1 ? p.jobsOne : fill(p.jobsMany, { count: jobs })}
               </p>
             </div>
           </div>
@@ -121,12 +130,12 @@ export default async function PayPage({
             <DetailRow
               icon="calendar_month"
               label={u.scheduledTime}
-              sub={`${scheduled.toLocaleDateString(tag, {
+              sub={formatDateTime(scheduled, locale, {
                 weekday: "long",
                 day: "numeric",
                 month: "short",
                 year: "numeric",
-              })} · ${scheduled.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" })}`}
+              })}
             />
             {booking.location ? (
               <DetailRow icon="location_on" label={u.serviceAddress} sub={booking.location} />

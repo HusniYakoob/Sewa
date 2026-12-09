@@ -22,7 +22,7 @@ import {
   SlotChips,
 } from "@/app/(app)/booking/[id]/booking-ui";
 import { useT, useLocale } from "@/i18n/client";
-import { dateTag, fill } from "@/i18n/format";
+import { dateTag, fill, timeTag } from "@/i18n/format";
 
 const AM_SLOTS = ["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM"];
 const PM_SLOTS = ["12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM"];
@@ -34,9 +34,9 @@ function weekdayLetters(tag: string): string[] {
 }
 
 /** A slot such as "8:00 AM" written the local way. */
-function slotLabel(slot: string, tag: string): string {
+function slotLabel(slot: string, clock: string): string {
   const [h, m] = to24Hour(slot).split(":").map(Number);
-  return new Date(2026, 0, 1, h, m).toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" });
+  return new Date(2026, 0, 1, h, m).toLocaleTimeString(clock, { hour: "numeric", minute: "2-digit" });
 }
 
 function buildMonth(monthOffset: number, tag: string) {
@@ -86,7 +86,9 @@ export function BookingForm({
 }) {
   const t = useT();
   const w = t.booking.form;
-  const tag = dateTag(useLocale());
+  const locale = useLocale();
+  const tag = dateTag(locale);
+  const clock = timeTag(locale);
   const included = [w.included1, w.included2, w.included3];
   const firstName = sellerName.split(" ")[0];
   const [step, setStep] = useState<"schedule" | "review">("schedule");
@@ -160,8 +162,14 @@ export function BookingForm({
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {packageName ? `${packageName} · ` : ""}
-                  <Icon name="star" filled className="inline align-[-2px] text-xs" />{" "}
-                  {sellerRating.toFixed(1)} ({sellerReviews})
+                  {sellerReviews > 0 ? (
+                    <>
+                      <Icon name="star" filled className="inline align-[-2px] text-xs" />{" "}
+                      {Number(sellerRating).toFixed(1)} ({sellerReviews})
+                    </>
+                  ) : (
+                    t.browse.card.newSeller
+                  )}
                 </p>
               </div>
             </div>
@@ -174,7 +182,7 @@ export function BookingForm({
                   day: "numeric",
                   month: "short",
                   year: "numeric",
-                })} · ${scheduledAt.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" })}`}
+                })} · ${scheduledAt.toLocaleTimeString(clock, { hour: "numeric", minute: "2-digit" })}`}
               />
               <DetailRow icon="location_on" label={sched.serviceAddress} sub={location} />
             </RowList>
@@ -208,7 +216,7 @@ export function BookingForm({
                 <PriceRow
                   label={fill(w.before, {
                     date: cancelDeadline.toLocaleDateString(tag, { weekday: "short", day: "numeric", month: "short" }),
-                    time: cancelDeadline.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" }),
+                    time: cancelDeadline.toLocaleTimeString(clock, { hour: "numeric", minute: "2-digit" }),
                   })}
                   value={<Badge variant="success">{w.free}</Badge>}
                 />
@@ -279,14 +287,14 @@ export function BookingForm({
           slots={AM_SLOTS}
           value={time}
           onPick={setTime}
-          format={(slot) => slotLabel(slot, tag)}
+          format={(slot) => slotLabel(slot, clock)}
         />
         <SlotChips
           label={w.afternoon}
           slots={PM_SLOTS}
           value={time}
           onPick={setTime}
-          format={(slot) => slotLabel(slot, tag)}
+          format={(slot) => slotLabel(slot, clock)}
         />
 
         <div className="flex flex-col gap-1">

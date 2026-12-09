@@ -1,9 +1,10 @@
 "use client";
 
+import { use } from "react";
 import { useFormStatus } from "react-dom";
 import { completeRoleChoice } from "../(auth)/actions";
 import { Icon } from "@/components/ui/icon";
-import { AuthShell, AuthHeader } from "@/app/(auth)/parts";
+import { AuthShell, AuthHeader, FormError } from "@/app/(auth)/parts";
 import { HERO_HOME } from "@/app/(auth)/heroes";
 import { useT } from "@/i18n/client";
 
@@ -51,8 +52,13 @@ function RoleRows() {
   );
 }
 
-export default function ChooseRolePage() {
+export default function ChooseRolePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   const t = useT();
+  const { error } = use(searchParams);
 
   return (
     <AuthShell hero={HERO_HOME} backHref="/verify-phone">
@@ -63,6 +69,11 @@ export default function ChooseRolePage() {
       />
 
       <form action={completeRoleChoice} className="px-5 pt-5">
+        {error ? (
+          <div className="mb-4">
+            <FormError message={t.auth.role.failed} />
+          </div>
+        ) : null}
         <RoleRows />
       </form>
 

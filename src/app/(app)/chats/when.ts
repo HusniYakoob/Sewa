@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/dictionaries";
-import { dateTag } from "@/i18n/format";
+import { dateTag, formatTime } from "@/i18n/format";
 
 /**
  * Chat times, always in Sri Lanka time so the server render and the phone
@@ -17,9 +17,9 @@ function todayAndYesterday(): { today: string; yesterday: string } {
   return { today: chatDay(new Date(now)), yesterday: chatDay(new Date(now - 86_400_000)) };
 }
 
-/** "9:02 am" in the reader's language. */
+/** "9:02 AM" in the reader's language. */
 export function chatTime(at: string, locale: Locale): string {
-  return new Date(at).toLocaleTimeString(dateTag(locale), { hour: "numeric", minute: "2-digit", timeZone: TZ });
+  return formatTime(at, locale);
 }
 
 /** Day separator in a thread: "Today", "Yesterday" or "2 Jul" (with the year when it is not this year). */

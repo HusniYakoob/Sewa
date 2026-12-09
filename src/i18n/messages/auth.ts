@@ -106,6 +106,7 @@ const en = {
       "Pros complete a quick NIC verification, and every payment is held safely until the job is done.",
     continueBuyer: "Continue as a Buyer",
     continueSeller: "Continue as a Seller",
+    failed: "We could not save your choice. Please try again.",
   },
   notify: {
     title: "Stay Informed",
@@ -312,6 +313,7 @@ const si: typeof en = {
       "වෘත්තිකයන් ඉක්මන් NIC තහවුරු කිරීමක් සම්පූර්ණ කරයි. සෑම ගෙවීමක්ම වැඩය අවසන් වන තුරු ආරක්ෂිතව තබා ගනී.",
     continueBuyer: "සේවා ලබන්නෙකු ලෙස ඉදිරියට",
     continueSeller: "සේවා සපයන්නෙකු ලෙස ඉදිරියට",
+    failed: "ඔබේ තේරීම සුරැකීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.",
   },
   notify: {
     title: "දැනුවත්ව සිටින්න",
@@ -518,6 +520,7 @@ const ta: typeof en = {
       "நிபுணர்கள் விரைவான NIC சரிபார்ப்பை முடிக்கிறார்கள். வேலை முடியும் வரை ஒவ்வொரு கட்டணமும் பாதுகாப்பாக வைக்கப்படும்.",
     continueBuyer: "வாடிக்கையாளராகத் தொடரவும்",
     continueSeller: "சேவை வழங்குநராகத் தொடரவும்",
+    failed: "உங்கள் தேர்வைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
   },
   notify: {
     title: "தகவலறிந்து இருங்கள்",

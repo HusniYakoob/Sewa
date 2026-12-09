@@ -11,7 +11,7 @@ import { servicePhotoUrl } from "@/app/(app)/services/photo-url";
 import { BookingCard, PackageChoice, PackagePicker, type PackageOption } from "./package-picker";
 import { PhotoCarousel, type Slide } from "./photo-carousel";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { dateTag, fill } from "@/i18n/format";
+import { fill, formatDate } from "@/i18n/format";
 
 type ServiceDetail = {
   id: string;
@@ -106,7 +106,6 @@ export default async function ServiceDetailPage({
   const isPro = s.seller?.plan?.key && s.seller.plan.key !== "starter";
   const totalReviews = s.seller?.total_reviews ?? 0;
   const art = categoryArt(s.category?.slug, s.category?.name, s.title);
-  const tag = dateTag(locale);
 
   // The seller's portfolio photos; without any, the category picture.
   const slides: Slide[] = photoPaths.length
@@ -146,11 +145,7 @@ export default async function ServiceDetailPage({
                   </span>
                 </span>
                 <time dateTime={r.created_at} className="flex-none text-xs text-muted-foreground">
-                  {new Date(r.created_at).toLocaleDateString(tag, {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
+                  {formatDate(r.created_at, locale)}
                 </time>
               </div>
               {r.comment ? (

@@ -6,7 +6,7 @@ import { allow, tooMany } from "@/lib/server/rate-limit";
 import { sendEmail, emailLayout } from "@/lib/server/email";
 import { formatLKR } from "@/lib/pricing";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { dateTag, fill } from "@/i18n/format";
+import { fill, formatDate } from "@/i18n/format";
 
 export interface ReceiptEmailState {
   ok?: boolean;
@@ -69,7 +69,7 @@ export async function emailReceipt(bookingId: string): Promise<ReceiptEmailState
     if (!to) return { error: w.noEmail };
     if (!process.env.RESEND_API_KEY) return { error: w.emailFailed };
 
-    const tag = dateTag(await getLocale());
+    const locale = await getLocale();
     const ref = `SW-${b.id.slice(0, 5).toUpperCase()}`;
     const service = b.service?.title ?? t.booking.form.service;
     const { html, text } = emailLayout({
@@ -79,7 +79,7 @@ export async function emailReceipt(bookingId: string): Promise<ReceiptEmailState
       body: fill(w.emailBody, {
         ref,
         name: b.seller?.profile?.full_name ?? "",
-        date: new Date(b.completed_at ?? b.scheduled_at).toLocaleDateString(tag, { dateStyle: "medium" }),
+        date: formatDate(b.completed_at ?? b.scheduled_at, locale),
         amount: formatLKR(b.service_amount),
         fee: formatLKR(b.buyer_fee),
         total: formatLKR(b.total_charged),

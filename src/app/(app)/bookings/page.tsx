@@ -13,7 +13,7 @@ import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { dateTag, fill } from "@/i18n/format";
+import { fill, formatDateTime } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 type BookingRow = {
@@ -41,7 +41,7 @@ export default async function BookingsPage({
   const isSeller = profile?.active_context === "seller";
   const t = await getDictionary();
   const w = t.booking.list;
-  const tag = dateTag(await getLocale());
+  const locale = await getLocale();
 
   const supabase = await createClient();
   const { data } = await supabase
@@ -128,13 +128,7 @@ export default async function BookingsPage({
               const live = b.status === "in_progress";
               const other = isSeller ? b.buyer?.full_name : b.seller?.profile?.full_name;
               const sellerFirst = b.seller?.profile?.full_name?.split(" ")[0] ?? t.booking.requested.yourPro;
-              const when = new Date(b.scheduled_at).toLocaleString(tag, {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-                hour: "numeric",
-                minute: "2-digit",
-              });
+              const when = formatDateTime(b.scheduled_at, locale);
               const [fundsBefore, fundsAfter] = t.booking.detail.fundsRelease.split("{pin}");
               return (
                 <li

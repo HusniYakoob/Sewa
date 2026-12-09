@@ -10,7 +10,7 @@ import { sendMessage, sendPhotoMessage } from "./actions";
 import { shrinkPhoto } from "@/lib/client-images";
 import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/i18n/client";
-import { dateTag, fill } from "@/i18n/format";
+import { fill, formatDateTime } from "@/i18n/format";
 import { chatDay, chatDayLabel, chatTime } from "../when";
 
 export interface Msg {
@@ -214,14 +214,7 @@ export function ChatThread({
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-extrabold leading-snug">{bookingContext.title}</span>
             <span className="mt-0.5 block text-xs text-muted-foreground">
-              {new Date(bookingContext.scheduled_at).toLocaleString(dateTag(locale), {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-                hour: "numeric",
-                minute: "2-digit",
-                timeZone: "Asia/Colombo",
-              })}
+              {formatDateTime(bookingContext.scheduled_at, locale)}
             </span>
           </span>
           <Icon name="chevron_right" className="text-[15px] text-muted-foreground" />

@@ -10,6 +10,7 @@ const en = {
     verified: "Verified Seller",
     from: "From",
     pro: "Pro",
+    newSeller: "New",
   },
   places: {
     useMyLocation: "Use My Location",
@@ -253,6 +254,7 @@ const si: typeof en = {
     verified: "තහවුරු කළ සේවා සපයන්නා",
     from: "ආරම්භක මිල",
     pro: "Pro",
+    newSeller: "නව",
   },
   places: {
     useMyLocation: "මගේ ස්ථානය භාවිත කරන්න",
@@ -496,6 +498,7 @@ const ta: typeof en = {
     verified: "சரிபார்க்கப்பட்ட வழங்குநர்",
     from: "தொடக்க விலை",
     pro: "Pro",
+    newSeller: "புதியவர்",
   },
   places: {
     useMyLocation: "எனது இருப்பிடத்தைப் பயன்படுத்து",

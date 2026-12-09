@@ -30,7 +30,7 @@ import { RefundForm } from "./refund-form";
 import { formatLKR, cancellationFee } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { dateTag, fill } from "@/i18n/format";
+import { fill, formatDate, formatTime } from "@/i18n/format";
 
 export default async function BookingPage({
   params,
@@ -218,18 +218,11 @@ export default async function BookingPage({
           refund: formatLKR(booking.total_charged - buyerFee),
         })
       : w.fullRefundNote;
-  const tag = dateTag(await getLocale());
+  const locale = await getLocale();
 
   const sched = new Date(booking.scheduled_at);
-  const dateStr = sched.toLocaleDateString(tag, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
-  const timeStr = sched.toLocaleTimeString(tag, {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const dateStr = formatDate(sched, locale, { weekday: "short", day: "numeric", month: "short" });
+  const timeStr = formatTime(sched, locale);
   const ref = `SW-${id.slice(0, 5).toUpperCase()}`;
   const sellerName = booking.seller?.profile?.full_name ?? "";
 

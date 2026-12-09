@@ -19,7 +19,7 @@ import { getSellerBalance } from "@/lib/wallet";
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { dateTag, fill } from "@/i18n/format";
+import { fill, formatDate, formatDateTime, formatTime, slAddDays, slAddMonths, slDayKey, slDayStart } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import { artImg } from "@/lib/art-image";
@@ -396,18 +396,11 @@ export default async function HomePage() {
                   <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
                       <Icon name="calendar_month" className="text-[13px]" />
-                      {new Date(upcoming.scheduled_at).toLocaleDateString(dateTag(locale), {
-                        weekday: "short",
-                        day: "numeric",
-                        month: "short",
-                      })}
+                      {formatDate(upcoming.scheduled_at, locale, { weekday: "short", day: "numeric", month: "short" })}
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <Icon name="schedule" className="text-[13px]" />
-                      {new Date(upcoming.scheduled_at).toLocaleTimeString(dateTag(locale), {
-                        hour: "numeric",
-                        minute: "2-digit",
-                      })}
+                      {formatTime(upcoming.scheduled_at, locale)}
                     </span>
                   </span>
                 </span>
@@ -446,7 +439,7 @@ export default async function HomePage() {
                     {(g.seller?.total_reviews ?? 0) > 0 ? (
                       <span className="inline-flex items-center gap-1 text-xs font-extrabold">
                         <Icon name="star" filled className="text-[13px]" />
-                        {(g.seller?.rating ?? 0).toFixed(1)}
+                        {Number(g.seller?.rating ?? 0).toFixed(1)}
                       </span>
                     ) : null}
                     <Icon name="chevron_right" className="text-lg text-muted-foreground" />
@@ -501,14 +494,12 @@ async function SellerHome({
   const profileIncomplete =
     !seller?.description?.trim() || (seller?.service_areas?.length ?? 0) === 0;
 
-  const monthStart = new Date();
-  monthStart.setDate(1);
-  monthStart.setHours(0, 0, 0, 0);
-  const weekStart = new Date();
-  weekStart.setDate(weekStart.getDate() - 6);
-  weekStart.setHours(0, 0, 0, 0);
-  const lastMonthStart = new Date(monthStart);
-  lastMonthStart.setMonth(lastMonthStart.getMonth() - 1);
+  // Days and months are Sri Lanka days, whatever clock the server keeps.
+  const todayKey = slDayKey();
+  const monthStart = slDayStart(slAddMonths(todayKey, 0));
+  const lastMonthStart = slDayStart(slAddMonths(todayKey, -1));
+  const weekStartKey = slAddDays(todayKey, -6);
+  const weekStart = slDayStart(weekStartKey);
 
   const [
     { data: earningsRows },
@@ -597,13 +588,12 @@ async function SellerHome({
     .slice(0, 3);
 
   const dayBuckets = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(weekStart);
-    d.setDate(d.getDate() + i);
-    return { date: d, total: 0 };
+    const key = slAddDays(weekStartKey, i);
+    return { key, date: slDayStart(key), total: 0 };
   });
   for (const row of weekRows ?? []) {
-    const d = new Date(row.created_at);
-    const idx = dayBuckets.findIndex((b) => b.date.toDateString() === d.toDateString());
+    const key = slDayKey(row.created_at);
+    const idx = dayBuckets.findIndex((b) => b.key === key);
     if (idx >= 0) dayBuckets[idx].total += Number(row.amount);
   }
   const maxDay = Math.max(1, ...dayBuckets.map((b) => b.total));
@@ -619,7 +609,11 @@ async function SellerHome({
 
   const stats = [
     { icon: "task_alt", label: tt.jobsCompleted, value: String(seller?.total_bookings ?? 0) },
-    { icon: "star", label: tt.rating, value: (seller?.rating ?? 0).toFixed(1) },
+    {
+      icon: "star",
+      label: tt.rating,
+      value: (seller?.total_reviews ?? 0) > 0 ? Number(seller?.rating ?? 0).toFixed(1) : t.browse.card.newSeller,
+    },
     { icon: "campaign", label: tt.activeAds, value: String(adsCount) },
     {
       icon: "verified_user",
@@ -711,7 +705,7 @@ async function SellerHome({
           </div>
           <div className="mb-0.5 mt-2 flex justify-between gap-1 text-xs text-muted-foreground">
             <span>
-              {today.date.toLocaleDateString(dateTag(locale), { day: "numeric", month: "short" })}
+              {formatDate(today.date, locale, { day: "numeric", month: "short" })}
             </span>
             <strong className="text-foreground">{formatLKR(today.total)}</strong>
           </div>
@@ -743,7 +737,7 @@ async function SellerHome({
                     />
                   </span>
                   <span>
-                    {b.date.toLocaleDateString(dateTag(locale), { weekday: "short" })}
+                    {formatDate(b.date, locale, { weekday: "short" })}
                     <span className="sr-only">: {formatLKR(b.total)}</span>
                   </span>
                 </div>
@@ -813,15 +807,7 @@ async function SellerHome({
                   <span className="min-w-0 flex-1">
                     <b className="block truncate text-sm">{b.service?.title ?? t.browse.common.job}</b>
                     <small className="block text-xs text-muted-foreground">
-                      {new Date(b.scheduled_at).toLocaleDateString(dateTag(locale), {
-                        day: "numeric",
-                        month: "long",
-                      })}
-                      {" · "}
-                      {new Date(b.scheduled_at).toLocaleTimeString(dateTag(locale), {
-                        hour: "numeric",
-                        minute: "2-digit",
-                      })}
+                      {formatDateTime(b.scheduled_at, locale, { day: "numeric", month: "long" })}
                     </small>
                   </span>
                   {statusBadge(b.status)}
@@ -853,11 +839,7 @@ async function SellerHome({
                     <b className="block truncate text-sm">{r.service?.title ?? t.browse.common.job}</b>
                     <small className="block text-xs text-muted-foreground">
                       {r.completed_at
-                        ? new Date(r.completed_at).toLocaleDateString(dateTag(locale), {
-                            weekday: "short",
-                            day: "numeric",
-                            month: "short",
-                          })
+                        ? formatDate(r.completed_at, locale, { weekday: "short", day: "numeric", month: "short" })
                         : ""}
                     </small>
                   </span>

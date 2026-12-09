@@ -6,10 +6,9 @@ import { AppHeader } from "@/components/nav/app-header";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { formatLKR } from "@/lib/pricing";
-import { setActiveContext } from "./actions";
+import { ModeSwitch } from "./mode-switch";
 import { getDictionary } from "@/i18n/server";
-import { fill } from "@/i18n/format";
+import { fill, slAddMonths, slDayKey, slDayStart } from "@/i18n/format";
 
 type MenuKey =
   | "myBookings"
@@ -60,9 +59,8 @@ export default async function AccountPage() {
 
   let monthEarnings = 0;
   if (selling && seller) {
-    const monthStart = new Date();
-    monthStart.setDate(1);
-    monthStart.setHours(0, 0, 0, 0);
+    // The month as Sri Lanka counts it, whatever clock the server keeps.
+    const monthStart = slDayStart(slAddMonths(slDayKey(), 0));
     const { data: rows } = await supabase
       .from("wallet_entries")
       .select("amount")
@@ -109,34 +107,43 @@ export default async function AccountPage() {
                   {selling && seller ? (
                     <span className="inline-flex items-center gap-0.5 text-foreground">
                       <Icon name="star" filled className="text-[13px]" />
-                      {seller.rating.toFixed(1)}
+                      {seller.total_reviews > 0 ? Number(seller.rating).toFixed(1) : t.browse.card.newSeller}
                     </span>
                   ) : null}
                 </p>
               </div>
-            </div>
-            <div className="mt-3.5 flex flex-wrap gap-2">
-              <Link href="/account/edit" className={buttonVariants({ variant: "secondary" })}>
-                <Icon name="edit" />
-                {t.account.edit.title}
+              <Link
+                href="/account/edit"
+                aria-label={t.account.edit.title}
+                title={t.account.edit.title}
+                className={buttonVariants({ variant: "secondary", size: "icon", className: "self-start" })}
+              >
+                <Icon name="edit" className="text-[18px]" />
               </Link>
-              {hasSeller ? (
-                <form action={setActiveContext}>
-                  <input type="hidden" name="context" value={selling ? "buyer" : "seller"} />
-                  <Button type="submit" variant="outline">
-                    <Icon name="swap_horiz" />
-                    {selling ? t.account.home.switchToBuying : t.account.home.switchToSelling}
-                  </Button>
-                </form>
-              ) : null}
             </div>
+            {profile?.role !== "admin" ? (
+              <div className="mt-3.5">
+                <ModeSwitch
+                  mode={selling ? "seller" : "buyer"}
+                  hasSeller={hasSeller}
+                  labels={{
+                    group: t.account.home.mode,
+                    buying: t.account.home.buying,
+                    selling: t.account.home.selling,
+                  }}
+                />
+              </div>
+            ) : null}
           </section>
 
           {selling ? (
             <div className="mt-3 grid grid-cols-3 gap-2">
-              <StatChip value={formatLKR(monthEarnings).replace("LKR ", "")} label={t.account.home.statMonth} />
+              <StatChip value={Math.round(monthEarnings).toLocaleString("en-LK")} label={t.account.home.statMonth} />
               <StatChip value={String(seller?.total_bookings ?? 0)} label={t.account.home.statJobs} />
-              <StatChip value={(seller?.rating ?? 0).toFixed(1)} label={t.account.home.statRating} />
+              <StatChip
+                value={seller && seller.total_reviews > 0 ? Number(seller.rating).toFixed(1) : t.browse.card.newSeller}
+                label={t.account.home.statRating}
+              />
             </div>
           ) : null}
 
@@ -210,9 +217,9 @@ function MenuRow({ href, icon, title, note }: { href: string; icon: string; titl
 
 function StatChip({ value, label }: { value: string; label: string }) {
   return (
-    <div className="rounded-xl bg-surface-muted p-3">
-      <p className="text-[11px] text-muted-foreground">{label}</p>
-      <p className="mt-0.5 text-[20px] font-extrabold tracking-tight">{value}</p>
+    <div className="flex flex-col justify-between gap-1 rounded-xl bg-surface-muted p-3">
+      <p className="text-[11px] leading-snug text-muted-foreground">{label}</p>
+      <p className="text-[20px] font-extrabold leading-tight tracking-tight">{value}</p>
     </div>
   );
 }

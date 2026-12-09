@@ -14,7 +14,7 @@ import {
 } from "@/app/(app)/booking/[id]/booking-ui";
 import { cn } from "@/lib/utils";
 import { useT, useLocale } from "@/i18n/client";
-import { dateTag } from "@/i18n/format";
+import { dateTag, formatDateTime, timeTag } from "@/i18n/format";
 import { FieldLabel } from "@/components/ui/input";
 
 const AM_SLOTS = ["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM"];
@@ -27,9 +27,9 @@ function weekdayLetters(tag: string): string[] {
 }
 
 /** A slot such as "8:00 AM" written the local way. */
-function slotLabel(slot: string, tag: string): string {
+function slotLabel(slot: string, clock: string): string {
   const [h, m] = to24Hour(slot).split(":").map(Number);
-  return new Date(2026, 0, 1, h, m).toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" });
+  return new Date(2026, 0, 1, h, m).toLocaleTimeString(clock, { hour: "numeric", minute: "2-digit" });
 }
 
 function buildMonth(monthOffset: number, tag: string) {
@@ -64,7 +64,9 @@ export function RescheduleForm({
   const t = useT();
   const w = t.booking.reschedule;
   const f = t.booking.form;
-  const tag = dateTag(useLocale());
+  const locale = useLocale();
+  const tag = dateTag(locale);
+  const clock = timeTag(locale);
   const [monthOffset, setMonthOffset] = useState(0);
   const [date, setDate] = useState<Date | null>(null);
   const [time, setTime] = useState<string | null>(null);
@@ -85,13 +87,7 @@ export function RescheduleForm({
     ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
     : "";
 
-  const original = new Date(originalTime).toLocaleString(tag, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  const original = formatDateTime(originalTime, locale);
 
   return (
     <form action={action} className="pb-24">
@@ -128,14 +124,14 @@ export function RescheduleForm({
           slots={AM_SLOTS}
           value={time}
           onPick={setTime}
-          format={(slot) => slotLabel(slot, tag)}
+          format={(slot) => slotLabel(slot, clock)}
         />
         <SlotChips
           label={f.afternoon}
           slots={PM_SLOTS}
           value={time}
           onPick={setTime}
-          format={(slot) => slotLabel(slot, tag)}
+          format={(slot) => slotLabel(slot, clock)}
         />
 
         <div className="flex flex-col gap-1">

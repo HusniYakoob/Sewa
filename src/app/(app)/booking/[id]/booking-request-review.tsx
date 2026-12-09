@@ -16,7 +16,7 @@ import {
 } from "./booking-ui";
 import { formatLKR } from "@/lib/pricing";
 import { useT, useLocale } from "@/i18n/client";
-import { dateTag, fill } from "@/i18n/format";
+import { fill, formatDate, formatTime } from "@/i18n/format";
 
 export function BookingRequestReview({
   bookingId,
@@ -47,7 +47,7 @@ export function BookingRequestReview({
 }) {
   const t = useT();
   const r = t.booking.request;
-  const tag = dateTag(useLocale());
+  const locale = useLocale();
   const [approveState, approveAction, approving] = useActionState<JobState, FormData>(
     approveBookingRequest,
     {},
@@ -61,7 +61,7 @@ export function BookingRequestReview({
   const end = new Date(start.getTime() + durationHours * 3_600_000);
   const buyerFirstName = buyerName.split(" ")[0];
   const joinedLabel = buyerSince
-    ? new Date(buyerSince).toLocaleDateString(tag, { month: "short", year: "numeric" })
+    ? formatDate(buyerSince, locale, { month: "short", year: "numeric" })
     : null;
   const area = location?.split(",").pop()?.trim() || location;
 
@@ -96,9 +96,9 @@ export function BookingRequestReview({
             <DetailRow
               icon="calendar_month"
               label={t.booking.ui.scheduledTime}
-              sub={`${start.toLocaleDateString(tag, { weekday: "long", day: "numeric", month: "short", year: "numeric" })} · ${fill(r.timeRange, {
-                start: start.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" }),
-                end: end.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" }),
+              sub={`${formatDate(start, locale, { weekday: "long", day: "numeric", month: "short", year: "numeric" })} · ${fill(r.timeRange, {
+                start: formatTime(start, locale),
+                end: formatTime(end, locale),
               })}`}
             />
             <DetailRow

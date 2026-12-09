@@ -117,10 +117,10 @@ const MATERIAL_TO_SEWA: Record<string, string> = {
   autorenew: "arrows",
   swap_horiz: "arrows",
   login: "login",
-  logout: "login",
+  logout: "logout",
   menu_book: "book",
   campaign: "spark",
-  workspace_premium: "spark",
+  workspace_premium: "medal",
   auto_awesome: "spark",
 };
 

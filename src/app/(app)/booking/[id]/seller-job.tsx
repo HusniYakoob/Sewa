@@ -28,7 +28,7 @@ import {
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { useT, useLocale } from "@/i18n/client";
-import { dateTag, fill } from "@/i18n/format";
+import { fill, formatDateTime, formatTime } from "@/i18n/format";
 
 export function SellerJob({
   bookingId,
@@ -65,7 +65,7 @@ export function SellerJob({
 }) {
   const t = useT();
   const j = t.booking.job;
-  const tag = dateTag(useLocale());
+  const locale = useLocale();
   const buyerFirstName = buyerName.split(" ")[0];
   const showBuyerCard = ["accepted", "arrived", "in_progress"].includes(status);
 
@@ -124,7 +124,7 @@ export function SellerJob({
               <DetailRow
                 icon="calendar_month"
                 label={t.booking.ui.scheduledTime}
-                sub={new Date(scheduledAt).toLocaleString(tag, { dateStyle: "medium", timeStyle: "short" })}
+                sub={formatDateTime(scheduledAt, locale, { day: "numeric", month: "short", year: "numeric" })}
               />
               {location ? (
                 <DetailRow icon="location_on" label={t.booking.ui.serviceAddress} sub={location} />
@@ -191,7 +191,7 @@ export function SellerJob({
 
 function LiveTimer({ startedAt }: { startedAt: string | null }) {
   const t = useT();
-  const tag = dateTag(useLocale());
+  const locale = useLocale();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -223,7 +223,7 @@ function LiveTimer({ startedAt }: { startedAt: string | null }) {
           <div className="flex flex-col items-end gap-1.5 text-right">
             <p className="text-xs text-muted-foreground">
               {fill(t.booking.job.started, {
-                time: new Date(startedAt).toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" }),
+                time: formatTime(startedAt, locale),
               })}
             </p>
             <Badge variant="success">
@@ -321,7 +321,7 @@ function CompletedJob({
 }) {
   const t = useT();
   const j = t.booking.job;
-  const tag = dateTag(useLocale());
+  const locale = useLocale();
   const ref = `SW-${bookingId.slice(0, 5).toUpperCase()}`;
   const badge =
     walletStatus === "withdrawn"
@@ -361,7 +361,7 @@ function CompletedJob({
             <DetailRow
               icon="calendar_month"
               label={t.booking.ui.scheduledTime}
-              sub={new Date(scheduledAt).toLocaleString(tag, { dateStyle: "medium", timeStyle: "short" })}
+              sub={formatDateTime(scheduledAt, locale, { day: "numeric", month: "short", year: "numeric" })}
             />
             {location ? (
               <DetailRow icon="location_on" label={t.booking.ui.serviceAddress} sub={location} />

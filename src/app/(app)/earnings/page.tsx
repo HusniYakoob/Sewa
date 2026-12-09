@@ -9,7 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatLKR, MIN_PAYOUT } from "@/lib/pricing";
 import { nextPayoutDay } from "@/lib/server/money";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { dateTag, fill } from "@/i18n/format";
+import { fill, formatDate } from "@/i18n/format";
 
 type Activity = {
   key: string;
@@ -37,13 +37,7 @@ export default async function EarningsPage() {
   const t = await getDictionary();
   const e = t.seller.earnings;
   const locale = await getLocale();
-  const formatDay = (d: Date) =>
-    d.toLocaleDateString(dateTag(locale), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "Asia/Colombo",
-    });
+  const formatDay = (d: Date) => formatDate(d, locale);
   const sellerId = seller?.id ?? "";
 
   const { held, available } = await getSellerBalance(supabase, sellerId);
@@ -73,7 +67,7 @@ export default async function EarningsPage() {
     .limit(1)
     .maybeSingle();
   const releaseLabel = nextRelease?.available_at
-    ? new Date(nextRelease.available_at).toLocaleDateString(dateTag(locale), { weekday: "short" })
+    ? formatDate(nextRelease.available_at, locale, { weekday: "short" })
     : null;
 
   const [{ data: entryRows }, { data: payoutRows }, { data: paidRows }] = await Promise.all([
@@ -93,8 +87,7 @@ export default async function EarningsPage() {
   ]);
   const paid = ((paidRows ?? []) as { amount: number }[]).reduce((sum, r) => sum + Number(r.amount), 0);
 
-  const fmtDate = (s: string) =>
-    new Date(s).toLocaleDateString(dateTag(locale), { day: "numeric", month: "short" });
+  const fmtDate = (s: string) => formatDate(s, locale, { day: "numeric", month: "short" });
 
   const payoutStatus: Record<string, string> = {
     pending: e.payoutPending,

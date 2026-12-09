@@ -11,7 +11,7 @@ import { DetailRow, Notice, Panel, RowList, Timeline } from "../booking-ui";
 import { formatLKR } from "@/lib/pricing";
 import { WithdrawButton } from "./withdraw-button";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { dateTag, fill } from "@/i18n/format";
+import { fill, formatDateTime } from "@/i18n/format";
 
 export default async function BookingRequestedPage({
   params,
@@ -26,7 +26,7 @@ export default async function BookingRequestedPage({
   if (!profile) redirect("/welcome");
   const t = await getDictionary();
   const w = t.booking.requested;
-  const tag = dateTag(await getLocale());
+  const locale = await getLocale();
 
   const supabase = await createClient();
   const { data } = await supabase
@@ -96,11 +96,7 @@ export default async function BookingRequestedPage({
             <DetailRow
               icon="calendar_month"
               label={u.scheduledTime}
-              sub={`${scheduled.toLocaleDateString(tag, {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-              })}, ${scheduled.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" })}`}
+              sub={formatDateTime(scheduled, locale)}
             />
             <DetailRow
               icon="payments"

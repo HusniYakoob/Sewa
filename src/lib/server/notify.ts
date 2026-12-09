@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DICTIONARIES, isLocale, type Locale } from "@/i18n/dictionaries";
 import type { NoticeKind } from "@/i18n/messages/notify";
-import { dateTag, fill } from "@/i18n/format";
+import { dateTag, fill, formatDateTime } from "@/i18n/format";
 import { formatLKR } from "@/lib/pricing";
 import { sendEmail, emailLayout } from "./email";
 import { sendSms } from "./sms";
@@ -82,14 +82,7 @@ export function renderNotice(locale: Locale, kind: string, data: NoticeData) {
   const vars: Record<string, string> = {
     service: String(data.service ?? ""),
     date: when
-      ? when.toLocaleString(dateTag(locale), {
-          weekday: "short",
-          day: "numeric",
-          month: "short",
-          hour: "numeric",
-          minute: "2-digit",
-          timeZone: "Asia/Colombo",
-        })
+      ? formatDateTime(when, locale)
       : "",
     name: String(
       data.name ?? (TO_BUYER.has(kind as NoticeKind) ? data.seller_name : data.buyer_name) ?? "",

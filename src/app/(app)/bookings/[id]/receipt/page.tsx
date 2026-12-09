@@ -19,7 +19,7 @@ import { categoryArt } from "@/lib/category-art";
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { dateTag, fill } from "@/i18n/format";
+import { fill, formatDate, formatTime } from "@/i18n/format";
 import { ReceiptActions } from "./receipt-actions";
 
 /**
@@ -42,7 +42,7 @@ export default async function ReceiptPage({
   const t = await getDictionary();
   const w = t.booking.receipt;
   const d = t.booking.detail;
-  const tag = dateTag(await getLocale());
+  const locale = await getLocale();
   const supabase = await createClient();
   const {
     data: { user },
@@ -154,9 +154,9 @@ export default async function ReceiptPage({
             <dl className="grid grid-cols-3 gap-2.5">
               <TicketField
                 label={d.date}
-                value={when.toLocaleDateString(tag, { weekday: "short", day: "numeric", month: "short" })}
+                value={formatDate(when, locale, { weekday: "short", day: "numeric", month: "short" })}
               />
-              <TicketField label={d.time} value={when.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" })} />
+              <TicketField label={d.time} value={formatTime(when, locale)} />
               <TicketField label={d.paid} value={formatLKR(b.total_charged)} />
             </dl>
             {b.location || payment?.payment_method ? (

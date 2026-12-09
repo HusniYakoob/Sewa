@@ -3,7 +3,7 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { dateTag } from "@/i18n/format";
+import { formatDateTime } from "@/i18n/format";
 import { renderNotice } from "@/lib/server/notify";
 import { AppHeader } from "@/components/nav/app-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -90,13 +90,7 @@ export default async function NotificationsPage() {
               const words = renderNotice(locale, r.kind, r.data);
               if (!words) return null;
               const unread = !r.read_at;
-              const when = new Date(r.created_at).toLocaleString(dateTag(locale), {
-                day: "numeric",
-                month: "short",
-                hour: "numeric",
-                minute: "2-digit",
-                timeZone: "Asia/Colombo",
-              });
+              const when = formatDateTime(r.created_at, locale, { day: "numeric", month: "short" });
               return (
                 <li key={r.id}>
                   <Link
