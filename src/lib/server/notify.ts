@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DICTIONARIES, isLocale, type Locale } from "@/i18n/dictionaries";
 import type { NoticeKind } from "@/i18n/messages/notify";
-import { dateTag, fill, formatDateTime } from "@/i18n/format";
+import { dateTag, fill, formatDateTime, formatTime } from "@/i18n/format";
 import { formatLKR } from "@/lib/pricing";
 import { sendEmail, emailLayout } from "./email";
 import { sendSms } from "./sms";
@@ -23,6 +23,11 @@ const TO_BUYER = new Set<NoticeKind>([
   "refund_sent",
   "dispute_refunded",
   "dispute_closed",
+  "booking_running_late",
+  "booking_provider_late",
+  "booking_no_show",
+  "booking_customer_absent",
+  "job_confirm_done",
 ]);
 
 const SITE = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://sewa-two.vercel.app").replace(/\/$/, "");
@@ -89,6 +94,11 @@ export function renderNotice(locale: Locale, kind: string, data: NoticeData) {
     ),
     amount: formatLKR(Number(data.amount ?? data.total ?? 0)),
     reference: String(data.reference ?? ""),
+    eta: typeof data.eta === "string" ? formatTime(data.eta, locale) : "",
+    proposed: typeof data.proposed_at === "string" ? formatDateTime(data.proposed_at, locale) : "",
+    fee: formatLKR(Number(data.fee ?? 0)),
+    count: String(data.count ?? ""),
+    plan: String(data.plan ?? ""),
     reason: String(data.reason ?? ""),
     company: String(data.company ?? ""),
     device: noticeDevice(t.ui, data),

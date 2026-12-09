@@ -173,6 +173,24 @@ export async function markRefundSent(formData: FormData) {
  * default) and takes the seller's earning back in proportion; "Reject" closes
  * it and the seller's payment is released as normal.
  */
+/**
+ * Put a disputed booking back to what it was before the dispute: completed
+ * for a finished job, cancelled for a Customer Not Available fee.
+ */
+async function endDispute(admin: Ctx["admin"], bookingId: string) {
+  const { data } = await admin
+    .from("bookings")
+    .select("status_before_dispute")
+    .eq("id", bookingId)
+    .maybeSingle();
+  const before = (data as { status_before_dispute: string | null } | null)?.status_before_dispute;
+  await admin
+    .from("bookings")
+    .update({ status: before === "cancelled" ? "cancelled" : "completed" })
+    .eq("id", bookingId)
+    .eq("status", "disputed");
+}
+
 export async function decideDispute(formData: FormData) {
   const ctx = await ctxOrBack();
   const id = str(formData, "refund_id", 40);
@@ -201,7 +219,7 @@ export async function decideDispute(formData: FormData) {
       .update({ status: "rejected", approved_by: ctx.adminId, approved_at: now, approval_notes: note || null })
       .eq("id", id)
       .eq("status", "pending");
-    await ctx.admin.from("bookings").update({ status: "completed" }).eq("id", refund.booking_id).eq("status", "disputed");
+    await endDispute(ctx.admin, refund.booking_id);
     const { data: bkRow } = await ctx.admin.from("bookings").select("seller_id").eq("id", refund.booking_id).maybeSingle();
     await notify(refund.requester_id, "dispute_closed", { bookingId: refund.booking_id });
     await notify(await sellerUserId(bkRow?.seller_id), "dispute_closed_seller", { bookingId: refund.booking_id });
@@ -250,7 +268,7 @@ export async function decideDispute(formData: FormData) {
       }
     }
   }
-  await ctx.admin.from("bookings").update({ status: "completed" }).eq("id", refund.booking_id).eq("status", "disputed");
+  await endDispute(ctx.admin, refund.booking_id);
   await notify(refund.requester_id, "dispute_refunded", { bookingId: refund.booking_id, data: { amount } });
   await notify(await sellerUserId(booking?.seller_id), "dispute_refunded_seller", {
     bookingId: refund.booking_id,

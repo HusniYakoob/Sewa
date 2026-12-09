@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import {
   Kicker,
   Notice,
@@ -27,7 +28,8 @@ import { BookingRequestReview } from "./booking-request-review";
 import { ReviewForm } from "./review-form";
 import { CancelForm } from "./cancel-form";
 import { RefundForm } from "./refund-form";
-import { formatLKR, cancellationFee } from "@/lib/pricing";
+import { formatLKR, cancellationFee, sellerIsLate, withinHold } from "@/lib/pricing";
+import { ConfirmDone, CustomerAbsent, ProviderLate, RunningLate, TimeChange } from "./booking-endings";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill, formatDate, formatTime } from "@/i18n/format";
@@ -51,7 +53,7 @@ export default async function BookingPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, total_charged, seller_net, seller_commission, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, package:service_packages(name), service:services(title, category:categories(name, slug)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
+      "id, status, total_charged, seller_net, seller_commission, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, cancelled_at, cancellation_fee, outcome, late_reported_at, late_eta_at, reschedule_proposed_at, reschedule_requested_by, reschedule_note, package:service_packages(name), service:services(title, category:categories(name, slug)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -73,6 +75,14 @@ export default async function BookingPage({
     paid_at: string | null;
     started_at: string | null;
     arrived_at: string | null;
+    cancelled_at: string | null;
+    cancellation_fee: number | null;
+    outcome: string | null;
+    late_reported_at: string | null;
+    late_eta_at: string | null;
+    reschedule_proposed_at: string | null;
+    reschedule_requested_by: "buyer" | "seller" | null;
+    reschedule_note: string | null;
     package: { name: string } | null;
     service: { title: string; category: { name: string; slug: string } | null } | null;
     seller: { nic_verified: boolean; profile: { full_name: string } | null } | null;
@@ -120,9 +130,23 @@ export default async function BookingPage({
       }
     }
 
+    const buyerName = booking.buyer?.full_name ?? w.customer;
+    const timeChange =
+      booking.reschedule_proposed_at && ["pending", "accepted"].includes(booking.status) ? (
+        <TimeChange
+          bookingId={booking.id}
+          answering={booking.reschedule_requested_by !== "seller"}
+          otherName={buyerName}
+          currentAt={booking.scheduled_at}
+          proposedAt={booking.reschedule_proposed_at}
+          note={booking.reschedule_note}
+        />
+      ) : null;
+
     if (booking.status === "pending" && !booking.seller_approved_at) {
       return (
         <BookingRequestReview
+          top={timeChange}
           bookingId={booking.id}
           buyerName={booking.buyer?.full_name ?? w.newCustomer}
           buyerSince={booking.buyer?.created_at ?? null}
@@ -155,8 +179,36 @@ export default async function BookingPage({
       walletStatus = walletRow?.status ?? null;
     }
 
+    const total = Number(booking.total_charged);
+    const absentFee = Math.round(total * 0.5 * 100) / 100;
+    const actions =
+      booking.status === "accepted" ? (
+        <RunningLate
+          bookingId={booking.id}
+          buyerName={buyerName}
+          scheduledAt={booking.scheduled_at}
+          lateEtaAt={booking.late_eta_at}
+        />
+      ) : booking.status === "arrived" ? (
+        <CustomerAbsent
+          bookingId={booking.id}
+          buyerName={buyerName}
+          from={new Date(
+            Math.max(
+              new Date(booking.arrived_at ?? booking.scheduled_at).getTime(),
+              new Date(booking.scheduled_at).getTime(),
+            ) + 30 * 60_000,
+          ).toISOString()}
+          refund={total - absentFee}
+          share={total > 0 ? Math.round(absentFee * (Number(booking.seller_net) / total) * 100) / 100 : 0}
+        />
+      ) : null;
+
     return (
       <SellerJob
+        top={timeChange}
+        actions={actions}
+        closedNote={booking.outcome === "customer_absent" ? t.booking.endings.absentDone : undefined}
         bookingId={booking.id}
         status={booking.status}
         sellerApprovedAt={booking.seller_approved_at}
@@ -200,6 +252,7 @@ export default async function BookingPage({
     .from("refunds")
     .select("status, amount")
     .eq("booking_id", id)
+    .eq("kind", "dispute")
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -207,9 +260,11 @@ export default async function BookingPage({
 
   const isPaid = Boolean(booking.paid_at) && !["pending", "cancelled", "declined"].includes(booking.status);
   const cancellable = ["pending", "accepted", "arrived"].includes(booking.status);
+  const late = sellerIsLate(booking);
   const buyerFee = cancellationFee(booking.total_charged, new Date(booking.scheduled_at).getTime(), {
     arrived: booking.status === "arrived",
     bySeller: false,
+    sellerLate: late,
   });
   const cancelNote =
     buyerFee > 0
@@ -225,6 +280,26 @@ export default async function BookingPage({
   const timeStr = formatTime(sched, locale);
   const ref = `SW-${id.slice(0, 5).toUpperCase()}`;
   const sellerName = booking.seller?.profile?.full_name ?? "";
+  const closed = booking.status === "cancelled" || booking.status === "declined";
+  const e = t.booking.endings;
+  const fee = Number(booking.cancellation_fee ?? 0);
+  const outcomeKey =
+    booking.outcome === "buyer_cancelled" && fee > 0
+      ? "buyer_cancelled_fee"
+      : (booking.outcome as keyof typeof e.outcome | null);
+  const outcomeNote =
+    closed && outcomeKey && outcomeKey in e.outcome
+      ? fill(e.outcome[outcomeKey], {
+          fee: formatLKR(fee),
+          refund: formatLKR(Number(booking.total_charged) - fee),
+        })
+      : null;
+  // A Customer Not Available fee can be disputed while the seller's share is held.
+  const absentDisputable =
+    booking.status === "cancelled" &&
+    booking.outcome === "customer_absent" &&
+    fee > 0 &&
+    withinHold(booking.cancelled_at);
 
   const u = t.booking.ui;
   const steps = [u.stepRequested, u.stepConfirmed, u.stepArrived, u.stepInProgress, u.stepComplete];
@@ -250,8 +325,16 @@ export default async function BookingPage({
   return (
     <div className="pb-24">
       <AppHeader
-        title={paid || isPaid ? w.confirmed : w.almostThere}
-        subtitle={isPaid ? w.paidHeld : w.completePayment}
+        title={
+          booking.status === "cancelled"
+            ? w.cancelledTitle
+            : booking.status === "declined"
+              ? w.declinedTitle
+              : paid || isPaid
+                ? w.confirmed
+                : w.almostThere
+        }
+        subtitle={closed ? undefined : isPaid ? w.paidHeld : w.completePayment}
         backHref="/bookings"
       />
 
@@ -302,11 +385,13 @@ export default async function BookingPage({
                 {booking.location}
               </p>
             ) : null}
-            <Notice icon="lock" className="mt-3">
-              {fundsBefore}
-              <b className="text-foreground">{w.endPinWord}</b>
-              {fundsAfter}
-            </Notice>
+            {!closed ? (
+              <Notice icon="lock" className="mt-3">
+                {fundsBefore}
+                <b className="text-foreground">{w.endPinWord}</b>
+                {fundsAfter}
+              </Notice>
+            ) : null}
           </div>
 
           <TicketCut />
@@ -323,14 +408,48 @@ export default async function BookingPage({
                   <RevealPin label={w.endPin} pin={pins.end_pin} />
                 </div>
               </>
-            ) : (
+            ) : !closed ? (
               <p className="py-1 text-center text-[13px] text-muted-foreground">{w.pinsLater}</p>
-            )}
-            <p className="mt-3.5 text-center font-mono text-[11px] tracking-wide text-muted-foreground">
+            ) : null}
+            <p
+              className={cn(
+                "text-center font-mono text-[11px] tracking-wide text-muted-foreground",
+                !closed && "mt-3.5",
+              )}
+            >
               {t.booking.receipt.refLabel}: {ref}
             </p>
           </div>
         </TicketCard>
+
+        {outcomeNote ? (
+          <Notice tone={booking.outcome === "customer_absent" ? "warning" : "neutral"} icon="info">
+            {outcomeNote}
+          </Notice>
+        ) : null}
+
+        {booking.reschedule_proposed_at && booking.status === "accepted" ? (
+          <TimeChange
+            bookingId={booking.id}
+            answering={booking.reschedule_requested_by === "seller"}
+            otherName={sellerName || t.booking.detail.customer}
+            currentAt={booking.scheduled_at}
+            proposedAt={booking.reschedule_proposed_at}
+            note={booking.reschedule_note}
+          />
+        ) : null}
+
+        {booking.status === "accepted" && !booking.arrived_at ? (
+          <ProviderLate
+            bookingId={booking.id}
+            sellerName={sellerName}
+            due={booking.late_eta_at ?? booking.scheduled_at}
+            lateEtaAt={booking.late_eta_at}
+            total={Number(booking.total_charged)}
+          />
+        ) : null}
+
+        {booking.status === "in_progress" ? <ConfirmDone bookingId={booking.id} sellerName={sellerName} /> : null}
 
         {currentStep !== undefined ? (
           <Panel title={u.progress}>
@@ -364,7 +483,7 @@ export default async function BookingPage({
 
         {cancellable ? <CancelForm bookingId={booking.id} note={cancelNote} /> : null}
 
-        {booking.status === "completed" ? (
+        {booking.status === "completed" || booking.status === "disputed" || absentDisputable ? (
           refund ? (
             <Panel>
               <div className="flex items-center gap-[11px]">
@@ -379,8 +498,8 @@ export default async function BookingPage({
                 </span>
               </div>
             </Panel>
-          ) : (
-            <RefundForm bookingId={booking.id} />
+          ) : booking.status === "disputed" ? null : (
+            <RefundForm bookingId={booking.id} fee={absentDisputable} />
           )
         ) : null}
 

@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { updateProfile, type EditProfileState } from "./actions";
 import { AppHeader } from "@/components/nav/app-header";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Input, FieldLabel } from "@/components/ui/input";
 import { AvatarUpload } from "@/components/avatar-upload";
@@ -71,14 +72,26 @@ export function EditProfileForm({
             <FieldLabel htmlFor="edit-email">
               {t.account.edit.email}
             </FieldLabel>
-            <Input
-              id="edit-email"
-              name="email"
-              type="email"
-              defaultValue={email}
-              autoComplete="email"
-              placeholder={t.ph.email}
-            />
+            <div className="flex items-center gap-2">
+              <Input
+                id="edit-email"
+                type="email"
+                value={email || t.auth.emailSettings.none}
+                readOnly
+                disabled
+                aria-describedby="edit-email-note"
+                className="min-w-0 flex-1"
+              />
+              <Link
+                href="/settings/email"
+                className={buttonVariants({ variant: "secondary", className: "flex-none" })}
+              >
+                {t.account.edit.change}
+              </Link>
+            </div>
+            <p id="edit-email-note" className="mt-1.5 text-xs text-muted-foreground">
+              {t.account.edit.emailNote}
+            </p>
           </div>
         </div>
 

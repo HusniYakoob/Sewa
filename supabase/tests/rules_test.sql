@@ -256,3 +256,234 @@ set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
 update services set rating = 5 where id = '00000000-0000-0000-0000-0000000000e2' returning rating;
 reset role;
+
+-- ===========================================================================
+-- 0020 booking endings, late rules and timers
+-- ===========================================================================
+-- A clean seller B (earlier checks gave B strikes), an admin, and a helper
+-- that makes a paid booking in any state. LKR 5,000 job: total 5,250,
+-- seller gets 4,500.
+delete from seller_strikes;
+update seller_profiles set strikes = 0, suspended = false, suspended_reason = null
+ where user_id = '00000000-0000-0000-0000-00000000000b';
+insert into auth.users (id, email, phone, raw_user_meta_data) values
+ ('00000000-0000-0000-0000-0000000000ad','admin@x','+94773333333','{"full_name":"Admin"}');
+update profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000000ad';
+create function pg_temp.mk(p_status booking_status, p_at interval, p_extra text default '')
+returns uuid language plpgsql as $f$
+declare v uuid := gen_random_uuid();
+begin
+  insert into bookings (id, buyer_id, seller_id, service_id, scheduled_at, service_amount, buyer_fee,
+    total_charged, seller_commission, seller_net, platform_net, status, paid_at, accepted_at)
+  select v, '00000000-0000-0000-0000-00000000000a', sp.id, '00000000-0000-0000-0000-0000000000e1',
+    now() + p_at, 5000, 250, 5250, 500, 4500, 618.75, 'pending', now() - interval '2 days', null
+  from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+  insert into payments (booking_id, buyer_id, seller_id, amount, status)
+  select id, buyer_id, seller_id, 5250, 'succeeded' from bookings where id = v;
+  if p_status <> 'pending' then
+    update bookings set status = 'accepted', accepted_at = now() - interval '1 day' where id = v;
+  end if;
+  if p_status in ('arrived', 'in_progress') then
+    update bookings set status = 'arrived', arrived_at = now() where id = v;
+  end if;
+  if p_status = 'in_progress' then
+    update bookings set status = 'in_progress', started_at = now() where id = v;
+  end if;
+  if p_extra <> '' then
+    execute format('update bookings set %s where id = %L', p_extra, v);
+  end if;
+  return v;
+end;
+$f$;
+create temp table t (name text primary key, id uuid);
+grant all on t to authenticated;
+
+\echo '--- T100 timeline: a new paid, accepted booking (expect requested, paid, accepted)'
+insert into t select 'a', pg_temp.mk('accepted', interval '3 days');
+select kind, actor from booking_events where booking_id = (select id from t where name = 'a') order by id;
+
+\echo '--- T101 buyer cancels 3 hours before (expect fee 1312.50, refund 3937.50, buyer_cancelled, seller share 1125.00)'
+insert into t select 'b', pg_temp.mk('accepted', interval '3 hours');
+select cancel_booking((select id from t where name = 'b'), '00000000-0000-0000-0000-00000000000a', 'Plans changed') - 'strikes';
+select amount from wallet_entries where booking_id = (select id from t where name = 'b');
+
+\echo '--- T102 THE BUG: buyer cancels 20 minutes after the time, seller not there (expect fee 0, refund 5250, seller_late, 1 late mark)'
+insert into t select 'c', pg_temp.mk('accepted', interval '-20 minutes');
+select cancel_booking((select id from t where name = 'c'), '00000000-0000-0000-0000-00000000000a', null) - 'strikes';
+select count(*) as late_marks from seller_late_marks where booking_id = (select id from t where name = 'c');
+
+\echo '--- T103 a stranger cancels (expect not_yours); a seller cancels a request (expect use_decline)'
+insert into t select 'd', pg_temp.mk('pending', interval '2 days');
+select cancel_booking((select id from t where name = 'd'), '00000000-0000-0000-0000-0000000000ad', null);
+select cancel_booking((select id from t where name = 'd'), '00000000-0000-0000-0000-00000000000b', null);
+
+\echo '--- T104 seller cancels an accepted job (expect refund 5250, seller_cancelled, strikes 1)'
+insert into t select 'e', pg_temp.mk('accepted', interval '2 days');
+select cancel_booking((select id from t where name = 'e'), '00000000-0000-0000-0000-00000000000b', 'Sick');
+
+\echo '--- T105 Running Late: bad minutes, then 30, then again (expect bad_minutes, ok, already_reported)'
+insert into t select 'f', pg_temp.mk('accepted', interval '10 minutes');
+select report_running_late((select id from t where name = 'f'), '00000000-0000-0000-0000-00000000000b', 20) ->> 'error' as first;
+select report_running_late((select id from t where name = 'f'), '00000000-0000-0000-0000-00000000000b', 30) ? 'ok' as second;
+select report_running_late((select id from t where name = 'f'), '00000000-0000-0000-0000-00000000000b', 30) ->> 'error' as third;
+\echo '--- T106 after Running Late the buyer cancels before the time, free (expect fee 0, seller_late, still 1 late mark for it)'
+select cancel_booking((select id from t where name = 'f'), '00000000-0000-0000-0000-00000000000a', null) - 'strikes';
+select count(*) as late_marks from seller_late_marks where booking_id = (select id from t where name = 'f');
+
+\echo '--- T107 Provider Did Not Come: 10 minutes after (expect too_early), 40 minutes after (expect ok, refund 5250 no_show, strikes 2)'
+insert into t select 'g', pg_temp.mk('accepted', interval '-10 minutes');
+select provider_no_show((select id from t where name = 'g'), 'buyer', '00000000-0000-0000-0000-00000000000a') ->> 'error' as early;
+update bookings set scheduled_at = now() - interval '40 minutes' where id = (select id from t where name = 'g');
+select provider_no_show((select id from t where name = 'g'), 'buyer', '00000000-0000-0000-0000-00000000000a');
+select kind, amount, reason from refunds where booking_id = (select id from t where name = 'g');
+select outcome from bookings where id = (select id from t where name = 'g');
+
+\echo '--- T108 the seller cannot call it on themselves (expect not_yours)'
+insert into t select 'h', pg_temp.mk('accepted', interval '-50 minutes');
+select provider_no_show((select id from t where name = 'h'), 'seller', '00000000-0000-0000-0000-00000000000b') ->> 'error';
+
+\echo '--- T109 timers: 40 minutes late is flagged, 7 hours late is closed (expect h flagged; i cancelled provider_no_show by system)'
+insert into t select 'i', pg_temp.mk('accepted', interval '-7 hours');
+select watch_jobs() > 0 as did_something;
+select name, status, outcome, cancelled_by, no_show_alerted_at is not null as flagged
+from bookings b join t on t.id = b.id where name in ('h', 'i') order by name;
+select count(*) as provider_late_notices from notifications
+where kind = 'booking_provider_late' and data ->> 'booking_id' = (select id::text from t where name = 'h');
+
+\echo '--- T110 strikes now 3 (e, g, i): suspended (expect 3, t)'
+select strikes, suspended from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';
+update seller_profiles set strikes = 0, suspended = false, suspended_reason = null
+ where user_id = '00000000-0000-0000-0000-00000000000b';
+delete from seller_strikes;
+
+\echo '--- T111 Customer Not Available: after 10 minutes (expect too_early), after 35 (expect fee 2625, refund 2625, seller share 2250)'
+insert into t select 'j', pg_temp.mk('arrived', interval '-35 minutes', 'arrived_at = now() - interval ''10 minutes''');
+select customer_not_available((select id from t where name = 'j'), '00000000-0000-0000-0000-00000000000b') ->> 'error';
+update bookings set arrived_at = now() - interval '35 minutes' where id = (select id from t where name = 'j');
+select customer_not_available((select id from t where name = 'j'), '00000000-0000-0000-0000-00000000000b');
+select amount from wallet_entries where booking_id = (select id from t where name = 'j');
+\echo '--- T112 arriving early does not start the clock (expect too_early: arrived 2 hours ago for a job 10 minutes ago)'
+insert into t select 'k', pg_temp.mk('arrived', interval '-10 minutes', 'arrived_at = now() - interval ''2 hours''');
+select customer_not_available((select id from t where name = 'k'), '00000000-0000-0000-0000-00000000000b') ->> 'error';
+
+\echo '--- T113 a dispute remembers where the booking was (expect cancelled)'
+update bookings set status = 'disputed' where id = (select id from t where name = 'j');
+select status_before_dispute from bookings where id = (select id from t where name = 'j');
+
+\echo '--- T114 time change: the asker cannot answer (expect not_yours); seller accepts (expect moved, proposal cleared, event)'
+insert into t select 'l', pg_temp.mk('accepted', interval '2 days',
+  'reschedule_proposed_at = now() + interval ''4 days'', reschedule_requested_by = ''buyer''');
+select answer_time_change((select id from t where name = 'l'), '00000000-0000-0000-0000-00000000000a', true) ->> 'error';
+select answer_time_change((select id from t where name = 'l'), '00000000-0000-0000-0000-00000000000b', true);
+select scheduled_at > now() + interval '3 days' as moved, reschedule_proposed_at is null as cleared
+from bookings where id = (select id from t where name = 'l');
+select kind from booking_events where booking_id = (select id from t where name = 'l') and kind like 'time%' order by id;
+\echo '--- T115 seller declines a time change (expect time stays, proposal cleared, buyer told)'
+insert into t select 'm', pg_temp.mk('accepted', interval '2 days',
+  'reschedule_proposed_at = now() + interval ''5 days'', reschedule_requested_by = ''buyer''');
+select answer_time_change((select id from t where name = 'm'), '00000000-0000-0000-0000-00000000000b', false);
+select scheduled_at < now() + interval '3 days' as kept, reschedule_proposed_at is null as cleared
+from bookings where id = (select id from t where name = 'm');
+select count(*) as told from notifications where kind = 'booking_time_declined';
+
+\echo '--- T116 no End PIN: asked after 12 hours past the end, completed 48 hours later (expect asked, then completed auto_completed, earning 4500)'
+insert into t select 'n', pg_temp.mk('in_progress', interval '-20 hours', 'started_at = now() - interval ''14 hours''');
+select watch_jobs() >= 1 as ran;
+select end_asked_at is not null as asked, status from bookings where id = (select id from t where name = 'n');
+update bookings set end_asked_at = now() - interval '49 hours' where id = (select id from t where name = 'n');
+select watch_jobs() >= 1 as ran;
+select status, outcome, completed_by from bookings where id = (select id from t where name = 'n');
+select amount, status from wallet_entries where booking_id = (select id from t where name = 'n');
+
+\echo '--- T117 the buyer confirms done (expect confirmed); twice is harmless (expect already)'
+insert into t select 'o', pg_temp.mk('in_progress', interval '-2 hours');
+select complete_booking((select id from t where name = 'o'), 'buyer', '00000000-0000-0000-0000-00000000000a') ->> 'outcome';
+select complete_booking((select id from t where name = 'o'), 'buyer', '00000000-0000-0000-0000-00000000000a') ->> 'already';
+select count(*) as one_earning from wallet_entries where booking_id = (select id from t where name = 'o');
+
+\echo '--- T118 arrived but not started in 3 hours: both and the admin told once (expect 3 notices, then still 3)'
+insert into t select 'p', pg_temp.mk('arrived', interval '-4 hours', 'arrived_at = now() - interval ''4 hours''');
+select watch_jobs() >= 1 as ran;
+select count(*) as notices from notifications
+where data ->> 'booking_id' = (select id::text from t where name = 'p') and kind in ('job_not_started', 'admin_job_stuck');
+select watch_jobs() >= 0 as ran_again;
+select count(*) as notices from notifications
+where data ->> 'booking_id' = (select id::text from t where name = 'p') and kind in ('job_not_started', 'admin_job_stuck');
+
+\echo '--- T119 console cancel: not an admin (expect not_admin); admin keeps 1,250 (expect refund 4000 kind admin, seller share 1071.43, strike)'
+insert into t select 'q', pg_temp.mk('accepted', interval '1 day');
+select admin_cancel_booking((select id from t where name = 'q'), '00000000-0000-0000-0000-00000000000a', 0, 'x') ->> 'error';
+select admin_cancel_booking((select id from t where name = 'q'), '00000000-0000-0000-0000-0000000000ad', 4000, 'Seller unreachable', true);
+select kind, amount from refunds where booking_id = (select id from t where name = 'q');
+select amount from wallet_entries where booking_id = (select id from t where name = 'q');
+select count(*) as strikes from seller_strikes where booking_id = (select id from t where name = 'q');
+
+\echo '--- T120 three late marks make one strike (expect late marks c, f and a new one linked to 1 strike "Late 3 times in 90 days")'
+insert into t select 'r', pg_temp.mk('accepted', interval '1 day');
+select add_late_mark((select seller_id from bookings where id = (select id from t where name = 'r')),
+  (select id from t where name = 'r'), 'Test');
+select count(*) filter (where strike_id is not null) as linked, count(distinct strike_id) as strikes
+from seller_late_marks;
+select reason from seller_strikes where booking_id is null;
+
+\echo '--- T121 paid plan: reminded 3 days before, back to Starter after (expect reminded, then starter, not pro)'
+update seller_profiles set plan_id = (select id from plans where key = 'pro'), is_pro = true,
+  plan_renews_at = now() + interval '2 days'
+ where user_id = '00000000-0000-0000-0000-00000000000b';
+select expire_paid_plans() as expired;
+select plan_reminded_at is not null as reminded from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';
+update seller_profiles set plan_renews_at = now() - interval '1 minute'
+ where user_id = '00000000-0000-0000-0000-00000000000b';
+select expire_paid_plans() as expired;
+select p.key, sp.is_pro, sp.commission_rate = p.commission_rate as starter_rate
+from seller_profiles sp join plans p on p.id = sp.plan_id
+where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+select count(*) as notices from notifications where kind in ('plan_expiring', 'plan_expired');
+
+\echo '--- T122 losing NIC verification pauses live ads (expect paused)'
+update seller_profiles set nic_verified = false where user_id = '00000000-0000-0000-0000-00000000000b';
+select status from services where id = '00000000-0000-0000-0000-0000000000e1';
+update seller_profiles set nic_verified = true where user_id = '00000000-0000-0000-0000-00000000000b';
+update services set status = 'active' where id = '00000000-0000-0000-0000-0000000000e1';
+
+\echo '--- T123 the browser cannot call the new functions (expect permission denied 4 times)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select cancel_booking((select id from t where name = 'a'), auth.uid(), null);
+select provider_no_show((select id from t where name = 'a'), 'buyer', auth.uid());
+select complete_booking((select id from t where name = 'a'), 'buyer', auth.uid());
+select watch_jobs();
+\echo '--- T124 the buyer reads their own timeline (expect 3) and cannot write it (expect row-level security error)'
+select count(*) from booking_events where booking_id = (select id from t where name = 'a');
+insert into booking_events (booking_id, actor, kind) select id, 'buyer', 'fake' from t where name = 'a';
+reset role;
+
+\echo '--- T125 search_path is set on the functions the advisor named (expect 3 rows with search_path, 0 old guards)'
+select proname, proconfig from pg_proc
+where proname in ('set_updated_at', 'set_seller_commission_on_insert', 'notification_channels') order by proname;
+select count(*) as old_guards from pg_proc where proname in ('guard_seller_plan', 'guard_seller_is_pro');
+
+\echo '--- T126 full cycle in the 10-minute job still works (expect a number, no error)'
+select expire_stale_requests() >= 0 as ok;
+
+\echo '--- T127 console finds a booking by its SW reference (expect true, then 0 for junk, then permission denied)'
+select (select id from t where name = 'a') in (select bookings_by_ref(left((select id from t where name = 'a')::text, 5))) as found;
+select count(*) as junk from bookings_by_ref('zz''; --');
+set role authenticated;
+select bookings_by_ref('0000');
+reset role;
+
+\echo '--- T128 email change: a browser cannot write the email or read codes (expect 2 permission denied)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+update profiles set email = 'stolen@example.com' where id = auth.uid();
+select count(*) from email_change_codes;
+reset role;
+
+\echo '--- T129 email_in_use sees other accounts, not your own (expect t, f, f, then permission denied)'
+select email_in_use((select email from auth.users where id = '00000000-0000-0000-0000-00000000000b'), '00000000-0000-0000-0000-00000000000a') as other;
+select email_in_use((select email from auth.users where id = '00000000-0000-0000-0000-00000000000a'), '00000000-0000-0000-0000-00000000000a') as own;
+select email_in_use('nobody-here@example.com', '00000000-0000-0000-0000-00000000000a') as unused;
+set role authenticated;
+select email_in_use('x@example.com', auth.uid());
+reset role;

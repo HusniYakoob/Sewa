@@ -58,12 +58,8 @@ export async function updateProfile(
 ): Promise<EditProfileState> {
   const t = await getDictionary();
   const fullName = String(formData.get("full_name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
   if (!fullName) return { error: t.account.edit.nameRequired };
   if (fullName.length > 80) return { error: t.account.edit.nameTooLong };
-  if (email && (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
-    return { error: t.account.edit.emailInvalid };
-  }
 
   const supabase = await createClient();
   const {
@@ -73,7 +69,7 @@ export async function updateProfile(
 
   const { error } = await supabase
     .from("profiles")
-    .update({ full_name: fullName, email: email || null })
+    .update({ full_name: fullName })
     .eq("id", user.id);
   if (error) return { error: t.account.edit.notSaved };
 

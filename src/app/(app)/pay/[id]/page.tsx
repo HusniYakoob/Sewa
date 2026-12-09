@@ -122,7 +122,7 @@ export default async function PayPage({
                 ) : (
                   <>{t.browse.card.newSeller} </>
                 )}
-                {jobs === 1 ? p.jobsOne : fill(p.jobsMany, { count: jobs })}
+                {jobs === 0 ? null : jobs === 1 ? p.jobsOne : fill(p.jobsMany, { count: jobs })}
               </p>
             </div>
           </div>

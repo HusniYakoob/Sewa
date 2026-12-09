@@ -11,7 +11,11 @@ import { useT } from "@/i18n/client";
 
 const REASONS = ["quality", "incomplete", "no_show", "other"] as const;
 
-export function RefundForm({ bookingId }: { bookingId: string }) {
+/**
+ * Report a problem with a finished job, or (fee) dispute the Customer Not
+ * Available fee: then there is no reason to pick, only what happened.
+ */
+export function RefundForm({ bookingId, fee = false }: { bookingId: string; fee?: boolean }) {
   const w = useT().booking.refund;
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<ActionState, FormData>(
@@ -31,7 +35,7 @@ export function RefundForm({ bookingId }: { bookingId: string }) {
     return (
       <Button type="button" variant="outline" block onClick={() => setOpen(true)}>
         <Icon name="help" />
-        {w.request}
+        {fee ? w.disputeFee : w.request}
       </Button>
     );
   }
@@ -39,19 +43,24 @@ export function RefundForm({ bookingId }: { bookingId: string }) {
   return (
     <form action={action} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3.5">
       <input type="hidden" name="booking_id" value={bookingId} />
-      <h3 className="text-[17px] tracking-tight">{w.request}</h3>
-      <Select name="reason" defaultValue="quality" aria-label={w.request}>
-        {REASONS.map((r) => (
-          <option key={r} value={r}>
-            {w.reasons[r]}
-          </option>
-        ))}
-      </Select>
+      <h3 className="text-[17px] tracking-tight">{fee ? w.disputeFee : w.request}</h3>
+      {fee ? (
+        <input type="hidden" name="reason" value="other" />
+      ) : (
+        <Select name="reason" defaultValue="quality" aria-label={w.request}>
+          {REASONS.map((r) => (
+            <option key={r} value={r}>
+              {w.reasons[r]}
+            </option>
+          ))}
+        </Select>
+      )}
       <textarea
         name="explanation"
         rows={3}
-        placeholder={w.explainPlaceholder}
-        aria-label={w.explainPlaceholder}
+        required={fee}
+        placeholder={fee ? w.disputeFeePlaceholder : w.explainPlaceholder}
+        aria-label={fee ? w.disputeFeePlaceholder : w.explainPlaceholder}
         className={cn(fieldClass, "min-h-[85px]")}
       />
       {state.error ? <ErrorLine text={state.error} /> : null}

@@ -1,0 +1,384 @@
+import { notFound, redirect } from "next/navigation";
+import { requireAdmin, isUuid } from "@/lib/server/guards";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { formatLKR } from "@/lib/pricing";
+import { formatDateTime, formatTime } from "@/i18n/format";
+import type { BookingStatus } from "@/lib/supabase/types";
+import {
+  CardHeading,
+  Labelled,
+  Notice,
+  PageTitle,
+  SectionTitle,
+  TypedConfirm,
+  field,
+  rowButton,
+} from "../../ui";
+import {
+  ACTOR,
+  ALERT,
+  EVENT,
+  OUTCOME,
+  REFUND_KIND,
+  STATUS,
+  bookingRef,
+  nowMs,
+  stuckReason,
+  type WatchedBooking,
+} from "../shared";
+import { adminAddNote, adminCancelBooking, adminCompleteBooking, adminProviderNoShow } from "../actions";
+
+type Booking = WatchedBooking & {
+  id: string;
+  buyer_id: string;
+  seller_id: string;
+  location: string | null;
+  notes: string | null;
+  total_charged: number | string;
+  service_amount: number | string;
+  buyer_fee: number | string;
+  seller_commission: number | string;
+  seller_net: number | string;
+  cancellation_fee: number | string | null;
+  cancel_reason: string | null;
+  outcome: string | null;
+  late_reported_at: string | null;
+  reschedule_proposed_at: string | null;
+  created_at: string;
+  service: { title: string } | null;
+};
+
+type EventRow = { id: number; actor: string; kind: string; data: Record<string, unknown>; created_at: string };
+type Person = { id: string; full_name: string | null; email: string | null; phone: string | null };
+
+const when = (at: string) => formatDateTime(at, "en", { day: "numeric", month: "short", year: "numeric" });
+
+/** One line of detail under a timeline event, from what the database logged. */
+function eventDetail(e: EventRow): string | null {
+  const d = e.data ?? {};
+  const parts: string[] = [];
+  if (typeof d.outcome === "string" && OUTCOME[d.outcome]) parts.push(OUTCOME[d.outcome]);
+  if (typeof d.reason === "string") parts.push(e.kind === "alert" ? (ALERT[d.reason] ?? d.reason) : d.reason);
+  if (d.fee != null) parts.push(`fee ${formatLKR(Number(d.fee))}`);
+  if (d.total != null && e.kind === "paid") parts.push(formatLKR(Number(d.total)));
+  if (typeof d.eta === "string") parts.push(`expects to arrive by ${formatTime(d.eta, "en")}`);
+  if (typeof d.to === "string") parts.push(`to ${when(d.to)}`);
+  if (typeof d.note === "string") parts.push(`"${d.note}"`);
+  if (typeof d.text === "string") parts.push(d.text);
+  return parts.length ? parts.join(" · ") : null;
+}
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[11px] font-bold text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 text-[13px] font-semibold [overflow-wrap:anywhere]">{children}</dd>
+    </div>
+  );
+}
+
+export default async function AdminBookingPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ msg?: string }>;
+}) {
+  const { id } = await params;
+  const { msg } = await searchParams;
+  const ctx = await requireAdmin();
+  if (!ctx) redirect("/home");
+  if (!isUuid(id)) notFound();
+
+  const { data } = await ctx.admin
+    .from("bookings")
+    .select(
+      "id, status, scheduled_at, duration_hours, paid_at, arrived_at, started_at, late_eta_at, late_reported_at, request_expires_at, reschedule_proposed_at, buyer_id, seller_id, location, notes, total_charged, service_amount, buyer_fee, seller_commission, seller_net, cancellation_fee, cancel_reason, outcome, created_at, service:services(title)",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  const b = data as unknown as Booking | null;
+  if (!b) notFound();
+
+  const [{ data: sp }, { data: events }, { data: refunds }, { data: wallet }, { data: payment }] = await Promise.all([
+    ctx.admin.from("seller_profiles").select("user_id").eq("id", b.seller_id).maybeSingle(),
+    ctx.admin
+      .from("booking_events")
+      .select("id, actor, kind, data, created_at")
+      .eq("booking_id", id)
+      .order("created_at")
+      .order("id"),
+    ctx.admin.from("refunds").select("id, kind, amount, status, created_at").eq("booking_id", id).order("created_at"),
+    ctx.admin
+      .from("wallet_entries")
+      .select("id, type, amount, status, available_at, note")
+      .eq("booking_id", id)
+      .order("created_at"),
+    ctx.admin
+      .from("payments")
+      .select("payhere_payment_id, escrow_status, payment_method")
+      .eq("booking_id", id)
+      .eq("status", "succeeded")
+      .maybeSingle(),
+  ]);
+  const sellerUserId = (sp as { user_id: string } | null)?.user_id ?? null;
+  const { data: people } = await ctx.admin
+    .from("profiles")
+    .select("id, full_name, email, phone")
+    .in("id", [b.buyer_id, sellerUserId].filter(Boolean) as string[]);
+  const byId = new Map(((people ?? []) as Person[]).map((p) => [p.id, p]));
+  const buyer = byId.get(b.buyer_id);
+  const seller = sellerUserId ? byId.get(sellerUserId) : undefined;
+
+  const status = b.status as BookingStatus;
+  const live = ["pending", "accepted", "arrived", "in_progress"].includes(status);
+  const canComplete = ["accepted", "arrived", "in_progress"].includes(status) && !!b.paid_at;
+  const canNoShow = status === "accepted" && !b.arrived_at;
+  const why = stuckReason(b, nowMs());
+  const total = Number(b.total_charged);
+  const timeline = (events ?? []) as EventRow[];
+
+  return (
+    <div>
+      <Notice msg={msg} />
+      <PageTitle back={{ href: "/admin/bookings", label: "All Bookings" }} sub={b.service?.title ?? "Service"}>
+        {bookingRef(b.id)}
+      </PageTitle>
+
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <Badge variant={STATUS[status].variant}>{STATUS[status].label}</Badge>
+        {b.outcome && OUTCOME[b.outcome] ? <Badge variant="neutral">{OUTCOME[b.outcome]}</Badge> : null}
+        {b.late_reported_at ? <Badge variant="warning">Provider said late</Badge> : null}
+        {b.reschedule_proposed_at ? <Badge variant="info">New time asked for</Badge> : null}
+      </div>
+      {why ? (
+        <p className="mb-5 rounded-xl border border-warning-bg bg-warning-bg px-3.5 py-3 text-[13px] font-bold text-warning">
+          {why}
+        </p>
+      ) : null}
+
+      <div className="grid gap-3 md:grid-cols-2">
+        <Card className="p-[15px]">
+          <CardHeading>People</CardHeading>
+          <dl className="mt-3 grid gap-3">
+            <Fact label="Customer">
+              {buyer?.full_name || "No name"}
+              <span className="block text-xs font-medium text-muted-foreground">
+                {[buyer?.phone, buyer?.email].filter(Boolean).join(" · ") || "No contact"}
+              </span>
+            </Fact>
+            <Fact label="Provider">
+              {seller?.full_name || "No name"}
+              <span className="block text-xs font-medium text-muted-foreground">
+                {[seller?.phone, seller?.email].filter(Boolean).join(" · ") || "No contact"}
+              </span>
+            </Fact>
+          </dl>
+        </Card>
+        <Card className="p-[15px]">
+          <CardHeading>Job</CardHeading>
+          <dl className="mt-3 grid grid-cols-2 gap-3">
+            <Fact label="Booked For">{when(b.scheduled_at)}</Fact>
+            <Fact label="Length">{Number(b.duration_hours)} hours</Fact>
+            <Fact label="Made">{when(b.created_at)}</Fact>
+            <Fact label="Paid">{b.paid_at ? when(b.paid_at) : "Not paid"}</Fact>
+            <div className="col-span-2">
+              <Fact label="Address">{b.location || "Not given"}</Fact>
+            </div>
+            {b.notes ? (
+              <div className="col-span-2">
+                <Fact label="Customer's Note">{b.notes}</Fact>
+              </div>
+            ) : null}
+          </dl>
+        </Card>
+        <Card className="p-[15px]">
+          <CardHeading>Money</CardHeading>
+          <dl className="mt-3 grid grid-cols-2 gap-3">
+            <Fact label="Customer Paid">{formatLKR(total)}</Fact>
+            <Fact label="Service Price">{formatLKR(Number(b.service_amount))}</Fact>
+            <Fact label="Service Fee (Customer)">{formatLKR(Number(b.buyer_fee))}</Fact>
+            <Fact label="Commission (Provider)">{formatLKR(Number(b.seller_commission))}</Fact>
+            <Fact label="Provider Gets">{formatLKR(Number(b.seller_net))}</Fact>
+            {Number(b.cancellation_fee ?? 0) > 0 ? (
+              <Fact label="Kept on Cancelling">{formatLKR(Number(b.cancellation_fee))}</Fact>
+            ) : null}
+          </dl>
+        </Card>
+        <Card className="p-[15px]">
+          <CardHeading>Payment</CardHeading>
+          <dl className="mt-3 grid grid-cols-2 gap-3">
+            <Fact label="PayHere Payment">{payment?.payhere_payment_id ?? "None"}</Fact>
+            <Fact label="Held Money">
+              <span className="capitalize">{payment?.escrow_status ?? "None"}</span>
+            </Fact>
+            {b.cancel_reason ? (
+              <div className="col-span-2">
+                <Fact label="Reason for Cancelling">{b.cancel_reason}</Fact>
+              </div>
+            ) : null}
+          </dl>
+        </Card>
+      </div>
+
+      <SectionTitle>Timeline</SectionTitle>
+      {timeline.length === 0 ? (
+        <EmptyState icon="event_busy" title="Nothing logged yet" />
+      ) : (
+        <ol className="relative ml-2 border-l border-border pl-5">
+          {timeline.map((e) => {
+            const detail = eventDetail(e);
+            return (
+              <li key={e.id} className="relative pb-4 last:pb-0">
+                <span
+                  aria-hidden="true"
+                  className={`absolute -left-[26px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-background ${
+                    e.kind === "alert" ? "bg-warning" : e.kind === "note" ? "bg-info" : "bg-foreground"
+                  }`}
+                />
+                <p className="text-[13px] font-extrabold">
+                  {EVENT[e.kind] ?? e.kind.replace(/_/g, " ")}
+                  <span className="font-semibold text-muted-foreground"> · {ACTOR[e.actor] ?? e.actor}</span>
+                </p>
+                <p className="text-xs text-muted-foreground">{when(e.created_at)}</p>
+                {detail ? <p className="mt-0.5 text-xs [overflow-wrap:anywhere]">{detail}</p> : null}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      <SectionTitle>Refunds and Earnings</SectionTitle>
+      {(refunds ?? []).length === 0 && (wallet ?? []).length === 0 ? (
+        <EmptyState icon="receipt_long" title="No refunds or earnings yet" />
+      ) : (
+        <ul className="flex flex-col">
+          {((refunds ?? []) as { id: string; kind: string; amount: number; status: string; created_at: string }[]).map(
+            (r) => (
+              <li key={r.id} className="flex items-center justify-between gap-3 border-b border-border py-2.5 text-[13px]">
+                <span>
+                  <span className="font-extrabold">Refund to customer</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {REFUND_KIND[r.kind] ?? r.kind} · <span className="capitalize">{r.status}</span> · {when(r.created_at)}
+                  </span>
+                </span>
+                <span className="whitespace-nowrap font-extrabold tabular-nums">{formatLKR(Number(r.amount))}</span>
+              </li>
+            ),
+          )}
+          {(
+            (wallet ?? []) as {
+              id: string;
+              type: string;
+              amount: number;
+              status: string;
+              available_at: string | null;
+              note: string | null;
+            }[]
+          ).map((w) => (
+            <li key={w.id} className="flex items-center justify-between gap-3 border-b border-border py-2.5 text-[13px]">
+              <span>
+                <span className="font-extrabold">
+                  {w.type === "earning" ? "Provider earning" : w.type === "refund_clawback" ? "Taken back from provider" : w.type}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {[w.note, w.status, w.available_at ? `free ${when(w.available_at)}` : null]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </span>
+              <span className="whitespace-nowrap font-extrabold tabular-nums">{formatLKR(Number(w.amount))}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <SectionTitle>Actions</SectionTitle>
+      <div className="grid gap-3 md:grid-cols-2">
+        {canComplete ? (
+          <Card className="p-[15px]">
+            <CardHeading sub="Releases the payment. The provider's share is held for 72 hours, and the customer can still report a problem.">
+              Mark Done
+            </CardHeading>
+            <form action={adminCompleteBooking} className="mt-3 flex flex-wrap items-end gap-[9px]">
+              <input type="hidden" name="booking_id" value={b.id} />
+              <Labelled label="Note (Optional)" className="min-w-0 flex-1">
+                <input name="note" maxLength={500} placeholder="Why it is done" className={`${field} w-full`} />
+              </Labelled>
+              <TypedConfirm word="DONE" />
+              <Button size="sm" type="submit" className={rowButton}>
+                Mark Done
+              </Button>
+            </form>
+          </Card>
+        ) : null}
+
+        {canNoShow ? (
+          <Card className="p-[15px]">
+            <CardHeading sub="Full refund to the customer and a strike for the provider.">Provider Did Not Come</CardHeading>
+            <form action={adminProviderNoShow} className="mt-3 flex flex-wrap items-end gap-[9px]">
+              <input type="hidden" name="booking_id" value={b.id} />
+              <TypedConfirm word="NOSHOW" />
+              <Button size="sm" variant="destructive" type="submit" className={rowButton}>
+                Close as No-Show
+              </Button>
+            </form>
+          </Card>
+        ) : null}
+
+        {live ? (
+          <Card className="p-[15px] md:col-span-2">
+            <CardHeading sub="Choose how much goes back to the customer. Anything kept is shared like a normal job. Both see the reason.">
+              Cancel With Refund
+            </CardHeading>
+            <form action={adminCancelBooking} className="mt-3 flex flex-wrap items-end gap-[9px]">
+              <input type="hidden" name="booking_id" value={b.id} />
+              <Labelled label="Refund (LKR)">
+                <input
+                  name="refund"
+                  inputMode="decimal"
+                  required
+                  defaultValue={b.paid_at ? total.toFixed(2) : "0.00"}
+                  aria-label="Refund to the customer in LKR"
+                  className={`${field} w-36 tabular-nums`}
+                />
+              </Labelled>
+              <Labelled label="Reason" className="min-w-[200px] flex-1">
+                <input name="reason" required maxLength={500} placeholder="Shown to both" className={`${field} w-full`} />
+              </Labelled>
+              <label className="flex min-h-11 items-center gap-2 text-[13px] font-bold">
+                <input type="checkbox" name="strike" className="h-5 w-5 flex-none accent-[var(--brand)]" />
+                Give the provider a strike
+              </label>
+              <TypedConfirm word="CANCEL" />
+              <Button size="sm" variant="destructive" type="submit" className={rowButton}>
+                Cancel Booking
+              </Button>
+            </form>
+          </Card>
+        ) : null}
+
+        <Card className="p-[15px] md:col-span-2">
+          <CardHeading sub="Only admins see notes. They go on the timeline and in the log.">Add a Note</CardHeading>
+          <form action={adminAddNote} className="mt-3 flex flex-wrap items-end gap-[9px]">
+            <input type="hidden" name="booking_id" value={b.id} />
+            <input
+              name="note"
+              required
+              maxLength={500}
+              placeholder="For example: called the provider, on the way"
+              aria-label="Note"
+              className={`${field} min-w-[200px] flex-1`}
+            />
+            <Button size="sm" variant="secondary" type="submit" className={rowButton}>
+              Add Note
+            </Button>
+          </form>
+        </Card>
+      </div>
+    </div>
+  );
+}

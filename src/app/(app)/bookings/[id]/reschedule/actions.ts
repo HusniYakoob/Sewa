@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getDictionary } from "@/i18n/server";
+import { notify, sellerUserId } from "@/lib/server/notify";
 
 export interface RescheduleState {
   error?: string;
@@ -27,7 +28,9 @@ export async function requestReschedule(
   }
   if (note.length > 500) return { error: w.shortenNote };
   const proposed = new Date(`${date}T${time}:00+05:30`);
-  if (Number.isNaN(proposed.getTime()) || proposed.getTime() < Date.now()) {
+  // At least 2 hours ahead, so the pro has time to answer (an answer is only
+  // accepted while the new time is an hour or more away).
+  if (Number.isNaN(proposed.getTime()) || proposed.getTime() < Date.now() + 2 * 3600_000) {
     return { error: w.future };
   }
 
@@ -41,7 +44,7 @@ export async function requestReschedule(
   // buyer and that the booking is still upcoming, then records the proposal.
   const { data: own } = await supabase
     .from("bookings")
-    .select("id, status")
+    .select("id, status, seller_id")
     .eq("id", bookingId)
     .eq("buyer_id", user.id)
     .maybeSingle();
@@ -58,6 +61,10 @@ export async function requestReschedule(
     .eq("id", bookingId)
     .eq("buyer_id", user.id);
   if (error) return { error: t.common.genericError };
+  await notify(await sellerUserId(own.seller_id), "booking_time_proposed", {
+    bookingId,
+    data: { proposed_at: proposed.toISOString() },
+  });
 
   revalidatePath(`/booking/${bookingId}`);
   revalidatePath("/bookings");

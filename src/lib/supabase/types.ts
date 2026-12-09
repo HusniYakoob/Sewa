@@ -195,6 +195,41 @@ export interface Booking extends Timestamps {
   paid_at: string | null;
   request_expires_at: string | null;
   company_id: string | null;
+  late_reported_at: string | null;
+  late_eta_at: string | null;
+  no_show_alerted_at: string | null;
+  stuck_alerted_at: string | null;
+  end_asked_at: string | null;
+  completed_by: Actor | null;
+  status_before_dispute: BookingStatus | null;
+  outcome: BookingOutcome | null;
+}
+
+/** How a booking ended (bookings.outcome, migration 0020). */
+export type BookingOutcome =
+  | "done"
+  | "confirmed"
+  | "auto_completed"
+  | "admin_completed"
+  | "withdrawn"
+  | "declined"
+  | "expired"
+  | "unpaid"
+  | "buyer_cancelled"
+  | "seller_late"
+  | "seller_cancelled"
+  | "provider_no_show"
+  | "customer_absent"
+  | "admin_cancelled";
+
+export interface BookingEvent {
+  id: number;
+  booking_id: string;
+  actor: Actor;
+  actor_id: string | null;
+  kind: string;
+  data: Record<string, unknown>;
+  created_at: string;
 }
 
 export interface SavedService {
@@ -292,7 +327,15 @@ export interface Refund extends Timestamps {
   sent_at: string | null;
 }
 
-export type RefundKind = "dispute" | "cancellation" | "decline" | "expiry" | "late_payment";
+export type RefundKind =
+  | "dispute"
+  | "cancellation"
+  | "decline"
+  | "expiry"
+  | "late_payment"
+  | "no_show"
+  | "customer_absent"
+  | "admin";
 
 export interface SellerPayoutAccount {
   seller_id: string;

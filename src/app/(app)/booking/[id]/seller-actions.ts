@@ -5,12 +5,12 @@ import crypto from "crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { HOLD_WINDOW_HOURS } from "@/lib/pricing";
 import { createAutoRefund } from "@/lib/server/refunds";
 import { allow, tooMany } from "@/lib/server/rate-limit";
-import { getDictionary } from "@/i18n/server";
+import { getDictionary, getLocale } from "@/i18n/server";
 import { fill } from "@/i18n/format";
-import { notify, sellerUserId } from "@/lib/server/notify";
+import { notify, sendSoon } from "@/lib/server/notify";
+import { bookingRpcError, type RpcResult } from "./rpc-result";
 
 export interface JobState {
   error?: string;
@@ -51,7 +51,7 @@ async function requireSellerBooking(bookingId: string) {
   if (!booking || booking.seller_id !== sellerId) {
     return { error: t.booking.errors.notYourJob };
   }
-  return { admin, booking, e: t.booking.errors } as const;
+  return { admin, booking, e: t.booking.errors, userId: user.id } as const;
 }
 
 /**
@@ -107,7 +107,12 @@ export async function declineBookingRequest(
   }
   const { data: done } = await admin
     .from("bookings")
-    .update({ status: "declined", cancelled_at: new Date().toISOString(), cancelled_by: "seller" })
+    .update({
+      status: "declined",
+      cancelled_at: new Date().toISOString(),
+      cancelled_by: "seller",
+      outcome: "declined",
+    })
     .eq("id", bookingId)
     .eq("status", "pending")
     .select("id");
@@ -242,64 +247,74 @@ export async function verifyEndPin(
   const check = await checkPin(admin, bookingId, "end", pin);
   if (check.error) return { error: check.error };
 
-  const now = new Date();
-  // Complete the booking (only once, even if the button is pressed twice).
-  const { data: completed } = await admin
-    .from("bookings")
-    .update({ status: "completed", completed_at: now.toISOString() })
-    .eq("id", bookingId)
-    .eq("status", "in_progress")
-    .select("id");
-  if (!completed?.length) return { ok: true };
-
-  // Release escrow on the payment.
-  await admin
-    .from("payments")
-    .update({ escrow_status: "released", released_at: now.toISOString() })
-    .eq("booking_id", bookingId);
-
-  // Credit the seller's wallet, held until the dispute window closes.
-  const availableAt = new Date(
-    now.getTime() + HOLD_WINDOW_HOURS * 3600 * 1000,
-  ).toISOString();
-  await admin.from("wallet_entries").insert({
-    seller_id: booking.seller_id,
-    booking_id: bookingId,
-    type: "earning",
-    amount: Number(booking.seller_net ?? 0),
-    status: "pending",
-    available_at: availableAt,
-    note: "Job completed",
+  // Completes once, even if the button is pressed twice: releases the
+  // payment, holds the seller's share for 72 hours and tells both sides.
+  const { data, error } = await admin.rpc("complete_booking", {
+    p_booking: bookingId,
+    p_by: "seller",
+    p_user: res.userId,
   });
-
-  // Job counters shown on profiles and ads.
-  const { data: counts } = await admin
-    .from("seller_profiles")
-    .select("total_bookings")
-    .eq("id", booking.seller_id as string)
-    .maybeSingle();
-  await admin
-    .from("seller_profiles")
-    .update({ total_bookings: Number(counts?.total_bookings ?? 0) + 1 })
-    .eq("id", booking.seller_id as string);
-  const { data: svc } = await admin
-    .from("services")
-    .select("total_bookings")
-    .eq("id", booking.service_id as string)
-    .maybeSingle();
-  await admin
-    .from("services")
-    .update({ total_bookings: Number(svc?.total_bookings ?? 0) + 1 })
-    .eq("id", booking.service_id as string);
-
-  await notify(booking.buyer_id as string, "job_completed", { bookingId });
-  await notify(await sellerUserId(booking.seller_id as string), "job_completed_seller", {
-    bookingId,
-    data: { amount: Number(booking.seller_net ?? 0) },
-    link: "/earnings",
-  });
-
+  const done = (data ?? {}) as RpcResult;
+  if (error || done.error) {
+    const t = await getDictionary();
+    return { error: error ? t.common.genericError : bookingRpcError(done.error!, t, await getLocale(), done) };
+  }
+  sendSoon();
   revalidatePath(`/booking/${bookingId}`);
+  revalidatePath("/earnings");
+  return { ok: true };
+}
+
+/**
+ * Tell the customer you are running late, once, from 3 hours before the job
+ * until 15 minutes after the time. It counts as a late mark, but far less
+ * than not warning them: 3 marks in 90 days make a strike.
+ */
+export async function reportRunningLate(
+  _prev: JobState,
+  formData: FormData,
+): Promise<JobState> {
+  const bookingId = String(formData.get("booking_id") ?? "");
+  const minutes = Number(formData.get("minutes"));
+  const res = await requireSellerBooking(bookingId);
+  if ("error" in res) return { error: res.error };
+  const t = await getDictionary();
+  if (![15, 30, 45, 60].includes(minutes)) return { error: t.booking.errors.lateNotNow };
+  const { data, error } = await res.admin.rpc("report_running_late", {
+    p_booking: bookingId,
+    p_user: res.userId,
+    p_minutes: minutes,
+  });
+  const out = (data ?? {}) as RpcResult;
+  if (error) return { error: t.common.genericError };
+  if (out.error) return { error: bookingRpcError(out.error, t, await getLocale(), out) };
+  sendSoon();
+  revalidatePath(`/booking/${bookingId}`);
+  return { ok: true };
+}
+
+/**
+ * The seller arrived and waited 30 minutes, and the customer was not there.
+ * The customer gets half back; the other half is shared like a normal job.
+ */
+export async function customerNotAvailable(
+  _prev: JobState,
+  formData: FormData,
+): Promise<JobState> {
+  const bookingId = String(formData.get("booking_id") ?? "");
+  const res = await requireSellerBooking(bookingId);
+  if ("error" in res) return { error: res.error };
+  const t = await getDictionary();
+  const { data, error } = await res.admin.rpc("customer_not_available", {
+    p_booking: bookingId,
+    p_user: res.userId,
+  });
+  const out = (data ?? {}) as RpcResult;
+  if (error) return { error: t.common.genericError };
+  if (out.error) return { error: bookingRpcError(out.error, t, await getLocale(), out, "absent") };
+  sendSoon();
+  revalidatePath(`/booking/${bookingId}`);
+  revalidatePath("/bookings");
   revalidatePath("/earnings");
   return { ok: true };
 }

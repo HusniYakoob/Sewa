@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/guards";
 import { formatDay } from "@/lib/server/money";
@@ -19,14 +20,9 @@ import {
   td,
   th,
 } from "../ui";
+import { REFUND_KIND, bookingRef } from "../bookings/shared";
 
-const KIND: Record<string, string> = {
-  decline: "Provider declined",
-  expiry: "No answer in time",
-  cancellation: "Cancelled",
-  late_payment: "Paid after the request closed",
-  dispute: "Dispute",
-};
+const KIND = REFUND_KIND;
 
 type RefundRow = {
   id: string;
@@ -126,7 +122,10 @@ export default async function AdminRefundsPage({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-2 text-base font-extrabold">
-                      Booking {r.booking_id.slice(0, 8).toUpperCase()} <Badge variant="warning">{r.reason}</Badge>
+                      <Link href={`/admin/bookings/${r.booking_id}`} className="underline-offset-2 hover:underline">
+                        Booking {bookingRef(r.booking_id)}
+                      </Link>{" "}
+                      <Badge variant="warning">{r.reason}</Badge>
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">Reported {formatDay(r.created_at)}</p>
                     {r.explanation ? <p className="mt-2 text-[13px]">{r.explanation}</p> : null}

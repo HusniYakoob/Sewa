@@ -31,6 +31,9 @@ import { useT, useLocale } from "@/i18n/client";
 import { fill, formatDateTime, formatTime } from "@/i18n/format";
 
 export function SellerJob({
+  top,
+  actions,
+  closedNote,
   bookingId,
   status,
   sellerApprovedAt,
@@ -47,6 +50,12 @@ export function SellerJob({
   review,
   walletStatus,
 }: {
+  /** Shown first, under the header: a new time waiting for an answer. */
+  top?: React.ReactNode;
+  /** Shown after the step's main button: Running Late, Customer Not Available. */
+  actions?: React.ReactNode;
+  /** Replaces the plain "closed" line for a cancelled job. */
+  closedNote?: string;
   bookingId: string;
   status: BookingStatus;
   sellerApprovedAt: string | null;
@@ -96,6 +105,7 @@ export function SellerJob({
       />
 
       <div className="mt-4 flex flex-col gap-[11px] px-5">
+        {top}
         {showBuyerCard ? (
           <Panel>
             <div className="flex items-center gap-[11px]">
@@ -173,9 +183,11 @@ export function SellerJob({
           </>
         ) : null}
 
+        {actions}
+
         {status === "cancelled" || status === "declined" ? (
-          <Notice tone="danger" icon="cancel">
-            {j.closed}
+          <Notice tone={closedNote ? "warning" : "danger"} icon={closedNote ? "receipt_long" : "cancel"}>
+            {closedNote ?? j.closed}
           </Notice>
         ) : null}
 

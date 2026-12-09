@@ -46,6 +46,12 @@ export default async function SettingsPage() {
             note={t.auth.phoneSettings.rowNote}
           />
           <SettingsRow
+            href="/settings/email"
+            icon="mail"
+            title={t.auth.emailSettings.rowTitle}
+            note={t.auth.emailSettings.rowNote}
+          />
+          <SettingsRow
             href="/account/delete"
             icon="delete_forever"
             title={t.account.settings.deleteTitle}

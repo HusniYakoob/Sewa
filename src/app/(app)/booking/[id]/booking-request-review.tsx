@@ -19,6 +19,7 @@ import { useT, useLocale } from "@/i18n/client";
 import { fill, formatDate, formatTime } from "@/i18n/format";
 
 export function BookingRequestReview({
+  top,
   bookingId,
   buyerName,
   buyerSince,
@@ -32,6 +33,8 @@ export function BookingRequestReview({
   sellerNet,
   planLabel,
 }: {
+  /** Shown first: a new time the customer asked for. */
+  top?: React.ReactNode;
   bookingId: string;
   buyerName: string;
   buyerSince: string | null;
@@ -70,6 +73,7 @@ export function BookingRequestReview({
       <AppHeader title={r.title} backHref="/bookings" />
 
       <div className="mt-4 flex flex-col gap-[11px] px-5">
+        {top}
         <Panel>
           <div className="flex items-center gap-[11px]">
             <Avatar name={buyerName} />

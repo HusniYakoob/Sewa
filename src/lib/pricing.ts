@@ -94,14 +94,40 @@ export function computeFees(
 export function cancellationFee(
   totalCharged: number,
   scheduledAtMs: number,
-  opts: { arrived: boolean; bySeller: boolean },
+  opts: { arrived: boolean; bySeller: boolean; sellerLate?: boolean },
 ): number {
-  if (opts.bySeller) return 0;
+  // Kept in step with buyer_cancel_fee() in the database, which decides.
+  if (opts.bySeller || opts.sellerLate) return 0;
   if (opts.arrived) return round2(totalCharged * 0.5);
   const hours = (scheduledAtMs - Date.now()) / 3_600_000;
   if (hours >= 24) return 0;
   if (hours >= 2) return round2(totalCharged * 0.25);
   return round2(totalCharged * 0.5);
+}
+
+/** Still inside the hold window after a job ended, when it can be disputed. */
+export function withinHold(endedAt: string | null): boolean {
+  return !!endedAt && Date.now() < new Date(endedAt).getTime() + HOLD_WINDOW_HOURS * 3_600_000;
+}
+
+/** Minutes of grace before a seller counts as late (seller_is_late() in the database). */
+export const LATE_GRACE_MINUTES = 15;
+
+/**
+ * The seller is late: they said so, or more than 15 minutes have passed since
+ * the time (or the new time they gave) without them arriving. The buyer may
+ * then cancel free.
+ */
+export function sellerIsLate(b: {
+  status: string;
+  scheduled_at: string;
+  late_reported_at?: string | null;
+  late_eta_at?: string | null;
+}): boolean {
+  if (b.status !== "accepted") return false;
+  if (b.late_reported_at) return true;
+  const due = new Date(b.late_eta_at ?? b.scheduled_at).getTime();
+  return Date.now() > due + LATE_GRACE_MINUTES * 60_000;
 }
 
 /** Format an LKR amount for display, e.g. 5000 -> "LKR 5,000.00". */
