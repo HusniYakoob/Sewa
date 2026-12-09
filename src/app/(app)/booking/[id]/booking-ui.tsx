@@ -2,6 +2,7 @@ import * as React from "react";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import { artImg } from "@/lib/art-image";
+import { FIELD_CLASS } from "@/components/ui/input";
 
 /**
  * Small Design V2 building blocks shared by the booking and payment screens
@@ -315,8 +316,8 @@ export function SlotChips({
 }) {
   return (
     <div>
-      <p className="text-xs font-extrabold">{label}</p>
-      <div className="mt-2 flex flex-wrap gap-[7px]">
+      <p className="text-[13px] font-extrabold">{label}</p>
+      <div className="mt-1.5 flex flex-wrap gap-[7px]">
         {slots.map((slot) => {
           const on = value === slot;
           return (
@@ -339,9 +340,8 @@ export function SlotChips({
   );
 }
 
-/** Field shell matching Input: quiet fill, 8px corners. For textareas and selects. */
-export const fieldClass =
-  "w-full rounded-lg border border-border bg-surface-muted px-3 py-2.5 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
+/** Field shell matching Input, for text areas. */
+export const fieldClass = cn(FIELD_CLASS, "block py-3 leading-relaxed");
 
 /**
  * Ticket card (booking confirmed and receipt): a flat card whose top is an ink

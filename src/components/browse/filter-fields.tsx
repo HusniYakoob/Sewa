@@ -160,7 +160,7 @@ function PriceFields({
               (e.target as HTMLInputElement).blur();
             }
           }}
-          className="min-h-12 w-full rounded-xl border border-border bg-surface-muted pl-12 pr-3 text-sm font-semibold placeholder:font-medium placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+          className="min-h-12 w-full rounded-xl border border-border bg-surface-muted pl-12 pr-3 text-sm font-semibold placeholder:font-medium placeholder:text-muted-foreground/55 focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
         />
       </span>
     </label>

@@ -7,7 +7,7 @@ import { AppHeader } from "@/components/nav/app-header";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, FieldLabel } from "@/components/ui/input";
 import { formatLKR } from "@/lib/pricing";
 import { computeFees } from "@/lib/pricing";
 import {
@@ -290,9 +290,9 @@ export function BookingForm({
         />
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="location" className="text-xs font-extrabold">
+          <FieldLabel htmlFor="location">
             {w.address}
-          </label>
+          </FieldLabel>
           <Input
             id="location"
             value={location}

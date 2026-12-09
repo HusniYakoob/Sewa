@@ -117,7 +117,7 @@ export function Money({
 
 /** Quiet filled field (inputs and selects), 44px tall, 8px corners. */
 export const field =
-  "min-h-11 rounded-lg border border-border bg-surface-muted px-3 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
+  "min-h-11 rounded-lg border border-border bg-surface-muted px-3 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground/55 transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
 
 /** Buttons beside fields in a row match the 44px field height. */
 export const rowButton = "min-h-11";
@@ -148,7 +148,7 @@ export function Labelled({
 }) {
   return (
     <label className={cn("flex flex-col gap-1.5", className)}>
-      <span className="text-xs font-extrabold">{label}</span>
+      <span className="text-[13px] font-extrabold">{label}</span>
       {children}
     </label>
   );

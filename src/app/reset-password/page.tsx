@@ -52,6 +52,7 @@ export default function ResetPasswordPage() {
             id="reset-password"
             name="password"
             autoComplete="new-password"
+            placeholder={t.ph.newPassword}
             required
             minLength={8}
             maxLength={72}
@@ -87,13 +88,14 @@ export default function ResetPasswordPage() {
             id="reset-confirm"
             name="confirm_password"
             autoComplete="new-password"
+            placeholder={t.ph.confirmPassword}
             required
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             aria-invalid={mismatch || undefined}
           />
           {mismatch ? (
-            <p className="mt-1 text-[11px] font-bold text-danger">{t.auth.errors.passwordMismatch}</p>
+            <p role="alert" className="mt-1.5 text-xs font-bold text-danger">{t.auth.errors.passwordMismatch}</p>
           ) : null}
         </div>
 

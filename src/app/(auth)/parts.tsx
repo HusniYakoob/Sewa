@@ -139,13 +139,7 @@ export function AuthHeader({
 }
 
 /** Label above a form field: 12px extrabold, as in the Design V2 forms. */
-export function FieldLabel({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
-  return (
-    <label htmlFor={htmlFor} className="mb-1 block text-xs font-extrabold text-foreground">
-      {children}
-    </label>
-  );
-}
+export { FieldLabel } from "@/components/ui/input";
 
 /** Error line under a form, with the alert icon so it is not shown by colour alone. */
 export function FormError({ message }: { message?: string }) {

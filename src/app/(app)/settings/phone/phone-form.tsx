@@ -119,7 +119,7 @@ export function PhoneForm({ current, verified }: { current: string | null; verif
             </button>
           </p>
 
-          <p id="phone-code-label" className="mb-1 text-xs font-extrabold text-foreground">
+          <p id="phone-code-label" className="mb-1.5 text-[13px] font-extrabold text-foreground">
             {t.auth.verify.label}
           </p>
           <CodeBoxes

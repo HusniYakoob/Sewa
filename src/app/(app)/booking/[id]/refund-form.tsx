@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { requestRefund, type ActionState } from "./booking-actions";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { Select } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { ErrorLine, Notice, fieldClass } from "./booking-ui";
 import { useT } from "@/i18n/client";
@@ -39,18 +40,13 @@ export function RefundForm({ bookingId }: { bookingId: string }) {
     <form action={action} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3.5">
       <input type="hidden" name="booking_id" value={bookingId} />
       <h3 className="text-[17px] tracking-tight">{w.request}</h3>
-      <select
-        name="reason"
-        defaultValue="quality"
-        aria-label={w.request}
-        className={cn(fieldClass, "min-h-[46px]")}
-      >
+      <Select name="reason" defaultValue="quality" aria-label={w.request}>
         {REASONS.map((r) => (
           <option key={r} value={r}>
             {w.reasons[r]}
           </option>
         ))}
-      </select>
+      </Select>
       <textarea
         name="explanation"
         rows={3}

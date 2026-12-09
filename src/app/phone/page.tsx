@@ -35,7 +35,7 @@ export default function PhonePage() {
       <AuthHeader title={t.auth.phone.title} subtitle={t.auth.phone.intro} />
 
       <div className="px-5 pt-5">
-        <p id="phone-label" className="mb-1 text-xs font-extrabold text-foreground">
+        <p id="phone-label" className="mb-1.5 text-[13px] font-extrabold text-foreground">
           {t.auth.phone.label}
         </p>
         <div

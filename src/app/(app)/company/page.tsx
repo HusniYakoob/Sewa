@@ -11,6 +11,7 @@ import { formatLKR } from "@/lib/pricing";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CompanyApplyForm, AddMemberForm } from "./forms";
 import { removeCompanyMember } from "./actions";
+import { FieldLabel, Input } from "@/components/ui/input";
 
 /**
  * Company accounts: a business applies once, Sewa checks the registration,
@@ -171,16 +172,10 @@ export default async function CompanyPage({
             <h2 className="mt-7 text-[23px]">{t.account.company.statement}</h2>
             <form className="mt-3 flex items-end gap-2">
               <div className="min-w-0 flex-1">
-                <label htmlFor="company-month" className="mb-1.5 block text-xs font-extrabold">
+                <FieldLabel htmlFor="company-month">
                   {t.account.company.month}
-                </label>
-                <input
-                  id="company-month"
-                  type="month"
-                  name="month"
-                  defaultValue={month}
-                  className="min-h-[46px] w-full rounded-lg border border-border bg-surface-muted px-3 text-sm font-semibold text-foreground focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
-                />
+                </FieldLabel>
+                <Input id="company-month" type="month" name="month" defaultValue={month} />
               </div>
               <Button type="submit" variant="secondary">
                 {t.account.company.show}

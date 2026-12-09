@@ -11,7 +11,7 @@ import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/nav/app-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/input";
+import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { formatLKR, priceMark } from "@/lib/pricing";
 import { categoryArt } from "@/lib/category-art";
 import { cn } from "@/lib/utils";
@@ -31,10 +31,6 @@ type Guide = { category_id: string; subcategory_id: string | null; low: number; 
 type PickedPhoto = { key: string; file: File; src: string };
 
 type WizardState = ServiceFormState & { done?: boolean };
-
-/** Select and textarea share the Input look: a quiet filled field that turns white on focus. */
-const FIELD =
-  "w-full rounded-lg border border-border bg-surface-muted px-3 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
 
 export function AdWizard({ categories, guides = [] }: { categories: Category[]; guides?: Guide[] }) {
   const t = useT();
@@ -217,29 +213,27 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
             />
           </Field>
           <Field label={w.category} htmlFor="ad-category">
-            <select
+            <Select
               id="ad-category"
               value={categoryId}
               onChange={(e) => {
                 setCategoryId(e.target.value);
                 setSubcategoryId("");
               }}
-              className={cn(FIELD, "min-h-[46px]")}
             >
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           {subcategories.length > 0 ? (
             <Field label={w.subcategory} htmlFor="ad-subcategory">
-              <select
+              <Select
                 id="ad-subcategory"
                 value={subcategoryId}
                 onChange={(e) => setSubcategoryId(e.target.value)}
-                className={cn(FIELD, "min-h-[46px]")}
               >
                 <option value="">{w.general}</option>
                 {subcategories.map((s) => (
@@ -247,7 +241,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
                     {s.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
           ) : null}
           <Field label={w.area} htmlFor="ad-area">
@@ -273,7 +267,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
                   )}
                 >
                   <Icon name="location_on" className="flex-none text-[1.2rem] text-muted-foreground" />
-                  <span className={cn("min-w-0 flex-1 truncate", !place && "font-medium text-muted-foreground")}>
+                  <span className={cn("min-w-0 flex-1 truncate", !place && "font-medium text-muted-foreground/55")}>
                     {place ? placeName(place, locale) : w.areaPlaceholder}
                   </span>
                   <Icon
@@ -285,13 +279,13 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
             />
           </Field>
           <Field label={w.description} htmlFor="ad-description">
-            <textarea
+            <Textarea
               id="ad-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
               placeholder={w.descriptionPlaceholder}
-              className={cn(FIELD, "min-h-[85px] resize-y py-2.5 font-medium")}
+              className="min-h-[85px] resize-y"
             />
           </Field>
         </div>

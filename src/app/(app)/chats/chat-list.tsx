@@ -58,7 +58,7 @@ export function ChatList({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={w.search}
             autoComplete="off"
-            className="min-h-[47px] w-full min-w-0 flex-1 bg-transparent text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground focus:outline-none"
+            className="min-h-[47px] w-full min-w-0 flex-1 bg-transparent text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground/55 focus:outline-none"
           />
         </div>
       </div>

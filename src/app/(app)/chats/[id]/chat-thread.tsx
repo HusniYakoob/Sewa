@@ -374,7 +374,7 @@ export function ChatThread({
             enterKeyHint="send"
             autoComplete="off"
             maxLength={2000}
-            className="min-h-11 w-full min-w-0 flex-1 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+            className="min-h-11 w-full min-w-0 flex-1 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground/55 focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
           />
           <button
             type="submit"

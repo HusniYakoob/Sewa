@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useT, useLocale } from "@/i18n/client";
 import { dateTag } from "@/i18n/format";
+import { FieldLabel } from "@/components/ui/input";
 
 const AM_SLOTS = ["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM"];
 const PM_SLOTS = ["12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM"];
@@ -138,9 +139,9 @@ export function RescheduleForm({
         />
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="note" className="text-xs font-extrabold">
+          <FieldLabel htmlFor="note">
             {w.noteLabel}
-          </label>
+          </FieldLabel>
           <textarea
             id="note"
             name="note"

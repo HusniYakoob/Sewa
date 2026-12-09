@@ -23,7 +23,15 @@ export default function ForgotPasswordPage() {
       <form action={action} className="flex flex-col gap-3 px-5 pt-5">
         <div>
           <FieldLabel htmlFor="forgot-email">{t.auth.shared.email}</FieldLabel>
-          <IconInput id="forgot-email" icon="mail" name="email" type="email" autoComplete="email" required />
+          <IconInput
+            id="forgot-email"
+            icon="mail"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder={t.ph.email}
+            required
+          />
         </div>
 
         <Turnstile resetKey={state} />

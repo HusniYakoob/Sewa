@@ -42,11 +42,25 @@ export default function LoginPage() {
         <form action={action} className="flex flex-col gap-3">
           <div>
             <FieldLabel htmlFor="login-email">{t.auth.shared.email}</FieldLabel>
-            <IconInput id="login-email" icon="mail" name="email" type="email" autoComplete="email" required />
+            <IconInput
+              id="login-email"
+              icon="mail"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder={t.ph.email}
+              required
+            />
           </div>
           <div>
             <FieldLabel htmlFor="login-password">{t.auth.shared.password}</FieldLabel>
-            <PasswordInput id="login-password" name="password" autoComplete="current-password" required />
+            <PasswordInput
+              id="login-password"
+              name="password"
+              autoComplete="current-password"
+              placeholder={t.ph.password}
+              required
+            />
           </div>
 
           <Turnstile resetKey={state} />

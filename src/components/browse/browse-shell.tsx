@@ -248,7 +248,7 @@ export function BrowseShell({
                   enterKeyHint="search"
                   maxLength={80}
                   style={{ outline: "none" }}
-                  className="min-w-0 flex-1 bg-transparent py-3 text-sm font-semibold placeholder:font-medium placeholder:text-muted-foreground focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+                  className="min-w-0 flex-1 bg-transparent py-3 text-sm font-semibold placeholder:font-medium placeholder:text-muted-foreground/55 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
                 />
                 {text ? (
                   <button

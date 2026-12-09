@@ -76,7 +76,7 @@ function VerifyEmailForm() {
         <input type="hidden" name="email" value={email} />
         <input type="hidden" name="mode" value={mode} />
 
-        <p id="email-code-label" className="mb-1 text-xs font-extrabold text-foreground">
+        <p id="email-code-label" className="mb-1.5 text-[13px] font-extrabold text-foreground">
           {t.auth.verify.label}
         </p>
         <CodeBoxes

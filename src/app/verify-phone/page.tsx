@@ -62,7 +62,7 @@ function VerifyPhoneForm() {
       <form action={action} className="px-5 pt-5">
         <input type="hidden" name="phone" value={phone} />
 
-        <p id="code-label" className="mb-1 text-xs font-extrabold text-foreground">
+        <p id="code-label" className="mb-1.5 text-[13px] font-extrabold text-foreground">
           {t.auth.verify.label}
         </p>
         <CodeBoxes

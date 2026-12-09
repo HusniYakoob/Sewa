@@ -5,7 +5,7 @@ import { deleteAccount, type DeleteAccountState } from "./actions";
 import { AppHeader } from "@/components/nav/app-header";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { Input } from "@/components/ui/input";
+import { Input, FieldLabel } from "@/components/ui/input";
 import { useT } from "@/i18n/client";
 
 export function DeleteAccountForm() {
@@ -42,17 +42,18 @@ export function DeleteAccountForm() {
           </ul>
         </section>
 
-        <label htmlFor="delete-confirm" className="mb-1.5 mt-5 block text-xs font-extrabold">
+        <FieldLabel htmlFor="delete-confirm" className="mt-5">
           {confirmBefore}
           <span className="font-mono">DELETE</span>
           {confirmAfter}
-        </label>
+        </FieldLabel>
         <Input
           id="delete-confirm"
           name="confirm"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           autoComplete="off"
+          placeholder="DELETE"
           autoCapitalize="characters"
           spellCheck={false}
           className="tracking-wide"

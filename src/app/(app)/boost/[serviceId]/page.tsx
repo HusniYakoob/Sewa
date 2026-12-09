@@ -94,7 +94,7 @@ export default async function BoostPage({ params }: { params: Promise<{ serviceI
           <form action={startBoost} className="mt-4">
             <input type="hidden" name="service_id" value={service.id} />
             <fieldset disabled={!active}>
-              <legend className="mb-1.5 text-xs font-extrabold">{b.duration}</legend>
+              <legend className="mb-1.5 text-[13px] font-extrabold">{b.duration}</legend>
               <div className="flex flex-col gap-2">
                 {list.map((o, i) => (
                   <label

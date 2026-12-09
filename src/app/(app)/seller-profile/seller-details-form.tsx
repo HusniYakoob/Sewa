@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { updateSellerDetails, type SellerDetailsState } from "./actions";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/input";
+import { Field, Textarea } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
 import { PlaceChooser } from "@/components/places/place-chooser";
 import { useT } from "@/i18n/client";
@@ -37,13 +37,12 @@ export function SellerDetailsForm({
         htmlFor="description"
         hint={p.aboutHint}
       >
-        <textarea
+        <Textarea
           id="description"
           name="description"
           rows={5}
           defaultValue={description}
           placeholder={p.aboutPlaceholder}
-          className="min-h-[85px] w-full resize-y rounded-lg border border-border bg-surface-muted px-3 py-2.5 text-sm font-medium text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
         />
       </Field>
 

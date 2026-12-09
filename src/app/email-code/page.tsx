@@ -31,6 +31,7 @@ function EmailCodeForm() {
             type="email"
             autoComplete="email"
             defaultValue={email}
+            placeholder={t.ph.email}
             required
           />
         </div>

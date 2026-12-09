@@ -214,7 +214,7 @@ html:not([lang="en"]) h3 {
 }
 input::placeholder,
 textarea::placeholder {
-  color: var(--muted-foreground);
+  color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
   opacity: 1;
 }
 

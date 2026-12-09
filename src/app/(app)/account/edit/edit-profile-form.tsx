@@ -5,7 +5,7 @@ import { updateProfile, type EditProfileState } from "./actions";
 import { AppHeader } from "@/components/nav/app-header";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { Input } from "@/components/ui/input";
+import { Input, FieldLabel } from "@/components/ui/input";
 import { AvatarUpload } from "@/components/avatar-upload";
 import { useT } from "@/i18n/client";
 
@@ -40,21 +40,22 @@ export function EditProfileForm({
 
         <div className="mt-5 flex flex-col gap-3.5">
           <div>
-            <label htmlFor="edit-full-name" className="mb-1.5 block text-xs font-extrabold">
+            <FieldLabel htmlFor="edit-full-name">
               {t.account.edit.fullName}
-            </label>
+            </FieldLabel>
             <Input
               id="edit-full-name"
               name="full_name"
               defaultValue={fullName}
               autoComplete="name"
+              placeholder={t.ph.fullName}
               required
             />
           </div>
           <div>
-            <label htmlFor="edit-phone" className="mb-1.5 block text-xs font-extrabold">
+            <FieldLabel htmlFor="edit-phone">
               {t.account.edit.phone}
-            </label>
+            </FieldLabel>
             <Input
               id="edit-phone"
               type="tel"
@@ -67,15 +68,16 @@ export function EditProfileForm({
             </p>
           </div>
           <div>
-            <label htmlFor="edit-email" className="mb-1.5 block text-xs font-extrabold">
+            <FieldLabel htmlFor="edit-email">
               {t.account.edit.email}
-            </label>
+            </FieldLabel>
             <Input
               id="edit-email"
               name="email"
               type="email"
               defaultValue={email}
               autoComplete="email"
+              placeholder={t.ph.email}
             />
           </div>
         </div>

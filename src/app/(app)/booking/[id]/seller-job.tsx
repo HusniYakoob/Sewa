@@ -13,7 +13,7 @@ import { AppHeader } from "@/components/nav/app-header";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, FieldLabel } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
   DetailRow,
@@ -273,9 +273,9 @@ function PinForm({
   );
   return (
     <form action={formAction} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3.5">
-      <label htmlFor="pin" className="text-xs font-extrabold">
+      <FieldLabel htmlFor="pin">
         {label}
-      </label>
+      </FieldLabel>
       <input type="hidden" name="booking_id" value={bookingId} />
       <Input
         id="pin"

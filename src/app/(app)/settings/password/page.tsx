@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useT } from "@/i18n/client";
+import { FieldLabel } from "@/components/ui/input";
 
 export default function ChangePasswordPage() {
   const t = useT();
@@ -45,43 +46,46 @@ export default function ChangePasswordPage() {
       ) : (
         <form action={action} className="flex flex-col gap-3.5 px-5 pt-5">
           <div>
-            <label htmlFor="current-password" className="mb-1.5 block text-xs font-extrabold">
+            <FieldLabel htmlFor="current-password">
               {t.account.password.current}
-            </label>
+            </FieldLabel>
             <PasswordInput
               id="current-password"
               name="current_password"
               autoComplete="current-password"
+              placeholder={t.ph.currentPassword}
               required
             />
           </div>
 
           <div>
-            <label htmlFor="new-password" className="mb-1.5 block text-xs font-extrabold">
+            <FieldLabel htmlFor="new-password">
               {t.account.password.new}
-            </label>
+            </FieldLabel>
             <PasswordInput
               id="new-password"
               name="new_password"
               autoComplete="new-password"
+              placeholder={t.ph.newPassword}
               minLength={8}
               maxLength={72}
               required
               aria-describedby="new-password-hint"
             />
-            <p id="new-password-hint" className="mt-1.5 text-[11px] text-muted-foreground">
+            <p id="new-password-hint" className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               {t.auth.signup.passwordHint}
             </p>
           </div>
 
           <div>
-            <label htmlFor="confirm-password" className="mb-1.5 block text-xs font-extrabold">
+            <FieldLabel htmlFor="confirm-password">
               {t.account.password.confirm}
-            </label>
+            </FieldLabel>
             <PasswordInput
               id="confirm-password"
               name="confirm_password"
               autoComplete="new-password"
+              placeholder={t.ph.confirmPassword}
               required
             />
           </div>

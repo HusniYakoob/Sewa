@@ -5,7 +5,7 @@ import { fileReport, type ReportState } from "./actions";
 import { AppHeader } from "@/components/nav/app-header";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { Input } from "@/components/ui/input";
+import { Input, FieldLabel, Textarea } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 
@@ -35,7 +35,7 @@ export function ReportForm({ bookingId }: { bookingId: string | null }) {
         <input type="hidden" name="booking_id" value={bookingId ?? ""} />
 
         <fieldset>
-          <legend className="mb-2 text-xs font-extrabold">{t.account.report.category}</legend>
+          <legend className="mb-1.5 text-[13px] font-extrabold">{t.account.report.category}</legend>
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((c) => {
               const selected = category === c.value;
@@ -63,20 +63,19 @@ export function ReportForm({ bookingId }: { bookingId: string | null }) {
           </div>
         </fieldset>
 
-        <label htmlFor="report-subject" className="mb-1.5 mt-5 block text-xs font-extrabold">
+        <FieldLabel htmlFor="report-subject" className="mt-5">
           {t.account.report.subject}
-        </label>
+        </FieldLabel>
         <Input id="report-subject" name="subject" placeholder={t.account.report.subjectPlaceholder} />
 
-        <label htmlFor="report-details" className="mb-1.5 mt-3.5 block text-xs font-extrabold">
+        <FieldLabel htmlFor="report-details" className="mt-3.5">
           {t.account.report.details}
-        </label>
-        <textarea
+        </FieldLabel>
+        <Textarea
           id="report-details"
           name="details"
           rows={4}
           placeholder={t.account.report.detailsPlaceholder}
-          className="w-full rounded-lg border border-border bg-surface-muted px-3 py-2.5 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
         />
 
         {state.error ? (

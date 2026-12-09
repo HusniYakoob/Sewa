@@ -35,7 +35,15 @@ export default function SignupPage() {
           </div>
           <div>
             <FieldLabel htmlFor="signup-email">{t.auth.shared.email}</FieldLabel>
-            <IconInput id="signup-email" icon="mail" name="email" type="email" autoComplete="email" required />
+            <IconInput
+              id="signup-email"
+              icon="mail"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder={t.ph.email}
+              required
+            />
           </div>
           <div>
             <FieldLabel htmlFor="signup-password">{t.auth.shared.password}</FieldLabel>
@@ -49,7 +57,7 @@ export default function SignupPage() {
               required
               aria-describedby="signup-password-hint"
             />
-            <p id="signup-password-hint" className="mt-1 text-[11px] text-muted-foreground">
+            <p id="signup-password-hint" className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               {t.auth.signup.passwordHint}
             </p>
           </div>
