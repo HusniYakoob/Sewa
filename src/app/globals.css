@@ -536,3 +536,15 @@ html {
   width: 0;
   height: 0;
 }
+
+/* Number fields (prices, amounts) without the browser's up and down arrows:
+   people type the figure, and the arrows crowd the field on phones. */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}

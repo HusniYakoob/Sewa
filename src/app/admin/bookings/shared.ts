@@ -48,6 +48,12 @@ export const EVENT: Record<string, string> = {
   time_changed: "Time changed",
   alert: "Timer alert",
   note: "Note",
+  charge_requested: "Payment asked for on the day",
+  charge_withdrawn: "Request withdrawn",
+  charge_declined: "Request declined",
+  charge_paid: "Request paid",
+  charge_expired: "Request not answered in 12 hours",
+  billed: "Hours charged",
 };
 
 export const ACTOR: Record<string, string> = {
@@ -121,4 +127,6 @@ export const REFUND_KIND: Record<string, string> = {
   no_show: "Provider did not come",
   customer_absent: "Customer not available",
   admin: "Cancelled in the console",
+  unused_time: "Unused hours",
+  charge: "Paid after the request closed",
 };

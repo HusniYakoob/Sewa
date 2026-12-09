@@ -126,7 +126,9 @@ export interface Service extends Timestamps {
   title: string;
   description: string;
   price: number; // "starting from" cache = cheapest active package's price
-  price_unit: string;
+  price_unit: PriceUnit;
+  /** Hourly ads only: the fewest hours a booking may be for (0022). */
+  min_hours: number | null;
   location_area: string | null;
   /** The chosen place (src/lib/places.ts) and its centre; written by the server only (0019). */
   place_id?: string | null;
@@ -155,7 +157,7 @@ export interface ServicePackage {
   name: string;
   description: string;
   price: number;
-  price_unit: string;
+  price_unit: PriceUnit;
   delivery_days: number | null;
   sort_order: number;
   created_at: string;
@@ -203,6 +205,42 @@ export interface Booking extends Timestamps {
   completed_by: Actor | null;
   status_before_dispute: BookingStatus | null;
   outcome: BookingOutcome | null;
+  /** Priced by the job or by the hour (0022). Hourly bookings carry the rate and hours. */
+  price_unit: PriceUnit;
+  hourly_rate: number | null;
+  min_hours: number | null;
+  /** Hours paid for so far: the booking's hours plus any more time paid in the app. */
+  paid_hours: number | null;
+  /** Hours charged when the job ended (nearest 30 minutes, within the hours paid). */
+  billed_hours: number | null;
+  worked_minutes: number | null;
+  commission_rate: number;
+  final_service_amount: number | null;
+  final_seller_net: number | null;
+  /** Given back automatically for hours paid for but not used. */
+  unused_refund: number;
+}
+
+/** How an ad and a booking are priced. */
+export type PriceUnit = "job" | "hour";
+
+/** More time or an extra the seller asked for during a job (0022). */
+export interface BookingCharge {
+  id: string;
+  booking_id: string;
+  kind: "time" | "extra";
+  title: string | null;
+  hours: number | null;
+  service_amount: number;
+  buyer_fee: number;
+  total: number;
+  seller_commission: number;
+  seller_net: number;
+  status: "requested" | "paid" | "declined" | "withdrawn" | "expired";
+  requested_at: string;
+  answered_at: string | null;
+  paid_at: string | null;
+  created_at: string;
 }
 
 /** How a booking ended (bookings.outcome, migration 0020). */
@@ -335,7 +373,9 @@ export type RefundKind =
   | "late_payment"
   | "no_show"
   | "customer_absent"
-  | "admin";
+  | "admin"
+  | "unused_time"
+  | "charge";
 
 export interface SellerPayoutAccount {
   seller_id: string;

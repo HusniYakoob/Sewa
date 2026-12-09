@@ -158,17 +158,30 @@ export async function requestRefund(
   if (Date.now() > holdEnds) {
     return { error: e.refundTooLate };
   }
-  const disputed = absent ? Number(booking.cancellation_fee ?? 0) : Number(booking.total_charged);
-  if (!(disputed > 0)) return { error: e.refundCompletedOnly };
-
   const admin = createAdminClient();
   const { data: pay } = await admin
     .from("payments")
-    .select("id")
+    .select("id, amount")
     .eq("booking_id", bookingId)
     .eq("status", "succeeded")
+    .is("charge_id", null)
     .maybeSingle();
   if (!pay) return { error: e.paymentNotFound };
+
+  // A refund goes back through the payment it came from, so it can be no more
+  // than what that payment still holds: an hourly job may already have had
+  // unused time returned from it.
+  const { data: earlier } = await admin
+    .from("refunds")
+    .select("amount")
+    .eq("payment_id", pay.id)
+    .neq("status", "rejected");
+  const left =
+    Number(pay.amount) - ((earlier ?? []) as { amount: number }[]).reduce((n, r) => n + Number(r.amount), 0);
+  const disputed = Math.round(
+    Math.min(absent ? Number(booking.cancellation_fee ?? 0) : Number(booking.total_charged), left) * 100,
+  ) / 100;
+  if (!(disputed > 0)) return { error: e.refundCompletedOnly };
 
   const { error } = await admin.from("refunds").insert({
     payment_id: pay.id,

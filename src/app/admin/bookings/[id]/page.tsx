@@ -29,6 +29,7 @@ import {
   stuckReason,
   type WatchedBooking,
 } from "../shared";
+import { bookingMoney } from "@/lib/booking-money";
 import { adminAddNote, adminCancelBooking, adminCompleteBooking, adminProviderNoShow } from "../actions";
 
 type Booking = WatchedBooking & {
@@ -42,6 +43,15 @@ type Booking = WatchedBooking & {
   buyer_fee: number | string;
   seller_commission: number | string;
   seller_net: number | string;
+  price_unit: "job" | "hour";
+  hourly_rate: number | string | null;
+  min_hours: number | string | null;
+  paid_hours: number | string | null;
+  billed_hours: number | string | null;
+  worked_minutes: number | null;
+  final_service_amount: number | string | null;
+  final_seller_net: number | string | null;
+  unused_refund: number | string | null;
   cancellation_fee: number | string | null;
   cancel_reason: string | null;
   outcome: string | null;
@@ -63,7 +73,17 @@ function eventDetail(e: EventRow): string | null {
   if (typeof d.outcome === "string" && OUTCOME[d.outcome]) parts.push(OUTCOME[d.outcome]);
   if (typeof d.reason === "string") parts.push(e.kind === "alert" ? (ALERT[d.reason] ?? d.reason) : d.reason);
   if (d.fee != null) parts.push(`fee ${formatLKR(Number(d.fee))}`);
-  if (d.total != null && e.kind === "paid") parts.push(formatLKR(Number(d.total)));
+  if (e.kind.startsWith("charge_")) {
+    if (d.kind === "time" && d.hours != null) parts.push(`more time, ${Number(d.hours)} h`);
+    if (typeof d.title === "string") parts.push(d.title);
+  }
+  if (e.kind === "billed") {
+    if (d.minutes != null) parts.push(`worked ${Number(d.minutes)} min`);
+    if (d.paid_hours != null) parts.push(`paid for ${Number(d.paid_hours)} h`);
+    if (d.hours != null) parts.push(`charged ${Number(d.hours)} h`);
+    if (d.refund != null) parts.push(`${formatLKR(Number(d.refund))} returned`);
+  }
+  if (d.total != null && (e.kind === "paid" || e.kind.startsWith("charge_"))) parts.push(formatLKR(Number(d.total)));
   if (typeof d.eta === "string") parts.push(`expects to arrive by ${formatTime(d.eta, "en")}`);
   if (typeof d.to === "string") parts.push(`to ${when(d.to)}`);
   if (typeof d.note === "string") parts.push(`"${d.note}"`);
@@ -96,14 +116,14 @@ export default async function AdminBookingPage({
   const { data } = await ctx.admin
     .from("bookings")
     .select(
-      "id, status, scheduled_at, duration_hours, paid_at, arrived_at, started_at, late_eta_at, late_reported_at, request_expires_at, reschedule_proposed_at, buyer_id, seller_id, location, notes, total_charged, service_amount, buyer_fee, seller_commission, seller_net, cancellation_fee, cancel_reason, outcome, created_at, service:services(title)",
+      "id, status, scheduled_at, duration_hours, paid_at, arrived_at, started_at, late_eta_at, late_reported_at, request_expires_at, reschedule_proposed_at, buyer_id, seller_id, location, notes, total_charged, service_amount, buyer_fee, seller_commission, seller_net, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, final_service_amount, final_seller_net, unused_refund, cancellation_fee, cancel_reason, outcome, created_at, service:services(title)",
     )
     .eq("id", id)
     .maybeSingle();
   const b = data as unknown as Booking | null;
   if (!b) notFound();
 
-  const [{ data: sp }, { data: events }, { data: refunds }, { data: wallet }, { data: payment }] = await Promise.all([
+  const [{ data: sp }, { data: events }, { data: refunds }, { data: wallet }, { data: payment }, { data: chargeRows }] = await Promise.all([
     ctx.admin.from("seller_profiles").select("user_id").eq("id", b.seller_id).maybeSingle(),
     ctx.admin
       .from("booking_events")
@@ -122,8 +142,27 @@ export default async function AdminBookingPage({
       .select("payhere_payment_id, escrow_status, payment_method")
       .eq("booking_id", id)
       .eq("status", "succeeded")
+      .is("charge_id", null)
       .maybeSingle(),
+    ctx.admin
+      .from("booking_charges")
+      .select("id, kind, title, hours, service_amount, total, seller_net, status, requested_at")
+      .eq("booking_id", id)
+      .order("requested_at"),
   ]);
+  const charges = (chargeRows ?? []) as {
+    id: string;
+    kind: "time" | "extra";
+    title: string | null;
+    hours: number | null;
+    service_amount: number;
+    total: number;
+    seller_net: number;
+    status: string;
+    requested_at: string;
+  }[];
+  const paidCharges = charges.filter((c) => c.status === "paid");
+  const hourly = b.price_unit === "hour";
   const sellerUserId = (sp as { user_id: string } | null)?.user_id ?? null;
   const { data: people } = await ctx.admin
     .from("profiles")
@@ -138,7 +177,19 @@ export default async function AdminBookingPage({
   const canComplete = ["accepted", "arrived", "in_progress"].includes(status) && !!b.paid_at;
   const canNoShow = status === "accepted" && !b.arrived_at;
   const why = stuckReason(b, nowMs());
-  const total = Number(b.total_charged);
+  const money = bookingMoney(
+    { service_amount: Number(b.service_amount), buyer_fee: Number(b.buyer_fee), total_charged: Number(b.total_charged), unused_refund: Number(b.unused_refund ?? 0) },
+    paidCharges,
+  );
+  // Once done, the work is what was charged (hours billed and extras); before,
+  // the booking and the extras paid so far. The fee is the rest of what was paid.
+  const servicePrice =
+    b.final_service_amount !== null ? Number(b.final_service_amount) : money.service;
+  const customerFee = Math.round((money.total - servicePrice) * 100) / 100;
+  const sellerGets =
+    b.final_seller_net !== null
+      ? Number(b.final_seller_net)
+      : Number(b.seller_net) + paidCharges.reduce((n, c) => n + Number(c.seller_net), 0);
   const timeline = (events ?? []) as EventRow[];
 
   return (
@@ -182,7 +233,26 @@ export default async function AdminBookingPage({
           <CardHeading>Job</CardHeading>
           <dl className="mt-3 grid grid-cols-2 gap-3">
             <Fact label="Booked For">{when(b.scheduled_at)}</Fact>
-            <Fact label="Length">{Number(b.duration_hours)} hours</Fact>
+            <Fact label="Length">{Number(b.duration_hours)} {Number(b.duration_hours) === 1 ? "hour" : "hours"}</Fact>
+            {hourly ? (
+              <>
+                <Fact label="Charged By">
+                  The hour, {formatLKR(Number(b.hourly_rate))}
+                  <span className="block text-xs font-medium text-muted-foreground">
+                    Shortest booking {Number(b.min_hours)} hours
+                  </span>
+                </Fact>
+                <Fact label="Hours">
+                  {Number(b.paid_hours ?? 0)} paid for
+                  {b.billed_hours !== null ? (
+                    <span className="block text-xs font-medium text-muted-foreground">
+                      {Number(b.billed_hours)} charged
+                      {b.worked_minutes !== null ? `, ${b.worked_minutes} minutes worked` : ""}
+                    </span>
+                  ) : null}
+                </Fact>
+              </>
+            ) : null}
             <Fact label="Made">{when(b.created_at)}</Fact>
             <Fact label="Paid">{b.paid_at ? when(b.paid_at) : "Not paid"}</Fact>
             <div className="col-span-2">
@@ -198,11 +268,12 @@ export default async function AdminBookingPage({
         <Card className="p-[15px]">
           <CardHeading>Money</CardHeading>
           <dl className="mt-3 grid grid-cols-2 gap-3">
-            <Fact label="Customer Paid">{formatLKR(total)}</Fact>
-            <Fact label="Service Price">{formatLKR(Number(b.service_amount))}</Fact>
-            <Fact label="Service Fee (Customer)">{formatLKR(Number(b.buyer_fee))}</Fact>
-            <Fact label="Commission (Provider)">{formatLKR(Number(b.seller_commission))}</Fact>
-            <Fact label="Provider Gets">{formatLKR(Number(b.seller_net))}</Fact>
+            <Fact label="Customer Paid">{formatLKR(money.total)}</Fact>
+            <Fact label="Service Price">{formatLKR(servicePrice)}</Fact>
+            <Fact label="Service Fee (Customer)">{formatLKR(customerFee)}</Fact>
+            <Fact label="Commission (Provider)">{formatLKR(Math.round((servicePrice - sellerGets) * 100) / 100)}</Fact>
+            <Fact label="Provider Gets">{formatLKR(sellerGets)}</Fact>
+            {money.refund > 0 ? <Fact label="Unused Hours Returned">{formatLKR(money.refund)}</Fact> : null}
             {Number(b.cancellation_fee ?? 0) > 0 ? (
               <Fact label="Kept on Cancelling">{formatLKR(Number(b.cancellation_fee))}</Fact>
             ) : null}
@@ -223,6 +294,32 @@ export default async function AdminBookingPage({
           </dl>
         </Card>
       </div>
+
+      {charges.length > 0 ? (
+        <>
+          <SectionTitle>More Time and Extras</SectionTitle>
+          <ul className="flex flex-col">
+            {charges.map((c) => (
+              <li key={c.id} className="flex items-center justify-between gap-3 border-b border-border py-2.5 text-[13px]">
+                <span className="min-w-0">
+                  <span className="block font-extrabold [overflow-wrap:anywhere]">
+                    {c.kind === "time" ? `More time, ${Number(c.hours)} ${Number(c.hours) === 1 ? "hour" : "hours"}` : c.title}
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    <span className="capitalize">{c.status}</span> · asked {when(c.requested_at)} · provider gets{" "}
+                    {formatLKR(Number(c.seller_net))}
+                  </span>
+                </span>
+                <span
+                  className={`whitespace-nowrap font-extrabold tabular-nums ${c.status === "paid" ? "" : "text-muted-foreground line-through"}`}
+                >
+                  {formatLKR(Number(c.total))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
 
       <SectionTitle>Timeline</SectionTitle>
       {timeline.length === 0 ? (
@@ -341,7 +438,7 @@ export default async function AdminBookingPage({
                   name="refund"
                   inputMode="decimal"
                   required
-                  defaultValue={b.paid_at ? total.toFixed(2) : "0.00"}
+                  defaultValue={b.paid_at ? money.total.toFixed(2) : "0.00"}
                   aria-label="Refund to the customer in LKR"
                   className={`${field} w-36 tabular-nums`}
                 />

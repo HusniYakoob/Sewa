@@ -53,6 +53,22 @@ export function bookingRpcError(
       return e.notStarted;
     case "not_paid":
       return e.paymentNotFound;
+    case "charge_open":
+      return e.chargeOpen;
+    case "charge_closed":
+      return e.chargeClosed;
+    case "not_hourly":
+      return e.notHourly;
+    case "bad_hours":
+      return e.badHours;
+    case "too_many_hours":
+      return e.tooManyHours;
+    case "title_needed":
+      return e.titleNeeded;
+    case "bad_amount":
+      return e.badAmount;
+    case "too_many_extras":
+      return e.tooManyExtras;
     default:
       return t.common.genericError;
   }

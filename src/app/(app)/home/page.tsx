@@ -34,12 +34,13 @@ const PROMOS = [
 ] as const;
 
 const GIG_SELECT =
-  "id, title, price, location_area, category:categories(name, slug), seller:seller_profiles(rating, total_reviews, nic_verified, plan:plans(key), profile:profiles(full_name, avatar_url))";
+  "id, title, price, price_unit, location_area, category:categories(name, slug), seller:seller_profiles(rating, total_reviews, nic_verified, plan:plans(key), profile:profiles(full_name, avatar_url))";
 
 type GigRow = {
   id: string;
   title: string;
   price: number;
+  price_unit: string;
   location_area: string | null;
   category: { name: string; slug: string } | null;
   seller: {
@@ -356,6 +357,7 @@ export default async function HomePage() {
                 title={g.title}
                 subtitle={g.category?.name}
                 price={g.price}
+                perHour={g.price_unit === "hour"}
                 rating={g.seller?.rating}
                 reviews={g.seller?.total_reviews}
                 sellerName={g.seller?.profile?.full_name ?? t.browse.common.sewaPro}
@@ -540,7 +542,7 @@ async function SellerHome({
       : Promise.resolve({ data: null }),
     supabase
       .from("bookings")
-      .select("id, total_charged, seller_net, completed_at, service:services(title)")
+      .select("id, total_charged, seller_net, final_seller_net, completed_at, service:services(title)")
       .eq("seller_id", sellerId)
       .eq("status", "completed")
       .order("completed_at", { ascending: false })
@@ -571,6 +573,7 @@ async function SellerHome({
     id: string;
     total_charged: number;
     seller_net: number;
+    final_seller_net: number | null;
     completed_at: string | null;
     service: { title: string } | null;
   }[];
@@ -843,7 +846,7 @@ async function SellerHome({
                         : ""}
                     </small>
                   </span>
-                  <span className="text-sm font-extrabold tabular-nums">{formatLKR(r.seller_net)}</span>
+                  <span className="text-sm font-extrabold tabular-nums">{formatLKR(r.final_seller_net ?? r.seller_net)}</span>
                 </div>
               ))}
             </div>

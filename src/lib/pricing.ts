@@ -130,6 +130,31 @@ export function sellerIsLate(b: {
   return Date.now() > due + LATE_GRACE_MINUTES * 60_000;
 }
 
+/** Hourly ads: the minimum hours a seller may set, and the most a booking pays for up front. */
+export const MIN_HOURS_OPTIONS = [1, 2, 3, 4] as const;
+export const MAX_BOOKED_HOURS = 12;
+/** More time asked for during a job, in hours (database: request_charge). */
+export const MORE_TIME_OPTIONS = [0.5, 1, 1.5, 2, 3, 4] as const;
+/** An extra during a job: at least LKR 100 (database: request_charge). */
+export const MIN_EXTRA = 100;
+export const MAX_EXTRA = 1_000_000;
+
+/** The hours a buyer can book on an hourly ad: the minimum up to 12, in half hours. */
+export function hourChoices(minHours: number): number[] {
+  const out: number[] = [];
+  for (let h = Math.max(1, minHours); h <= MAX_BOOKED_HOURS; h += 0.5) out.push(h);
+  return out;
+}
+
+/**
+ * The hours charged for time worked: rounded to the nearest 30 minutes, at
+ * least the minimum, never more than paid for (complete_booking() decides).
+ */
+export function billedHours(workedMinutes: number, minHours: number, paidHours: number): number {
+  const rounded = Math.round(workedMinutes / 30) / 2;
+  return Math.min(paidHours, Math.max(minHours, rounded));
+}
+
 /** Format an LKR amount for display, e.g. 5000 -> "LKR 5,000.00". */
 export function formatLKR(amount: number): string {
   return `LKR ${amount.toLocaleString("en-LK", {

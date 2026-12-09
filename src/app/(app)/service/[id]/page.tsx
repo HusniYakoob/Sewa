@@ -18,6 +18,8 @@ type ServiceDetail = {
   title: string;
   description: string;
   location_area: string | null;
+  price_unit: "job" | "hour";
+  min_hours: number | null;
   category: { name: string; slug: string } | null;
   seller: {
     id: string;
@@ -52,7 +54,7 @@ export default async function ServiceDetailPage({
   const { data } = await supabase
     .from("services")
     .select(
-      "id, title, description, location_area, category:categories(name, slug), seller:seller_profiles(id, rating, total_reviews, total_bookings, nic_verified, created_at, plan:plans(key), profile:profiles(full_name, avatar_url))",
+      "id, title, description, location_area, price_unit, min_hours, category:categories(name, slug), seller:seller_profiles(id, rating, total_reviews, total_bookings, nic_verified, created_at, plan:plans(key), profile:profiles(full_name, avatar_url))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -158,7 +160,7 @@ export default async function ServiceDetailPage({
     ) : null;
 
   return (
-    <PackageChoice serviceId={s.id} packages={packages}>
+    <PackageChoice serviceId={s.id} minHours={s.price_unit === "hour" ? Number(s.min_hours ?? 1) : null} packages={packages}>
       {/* Computer: photos and the service on the left, the booking card on the
           right, staying in view. Phone: one column with the Continue bar. */}
       <div className="pb-6 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-12 lg:px-5 lg:pb-12 lg:pt-8">

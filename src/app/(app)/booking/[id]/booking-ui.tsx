@@ -301,6 +301,66 @@ export function CalendarCard({
 }
 
 /** A labelled group of 41px time chips; the picked chip is ink. */
+/**
+ * A number chosen with minus and plus buttons (the hours on an hourly
+ * booking), for a long run of steps that would be too many chips.
+ */
+export function Stepper({
+  label,
+  value,
+  options,
+  onChange,
+  format,
+  lessLabel,
+  moreLabel,
+}: {
+  label: string;
+  value: string;
+  options: string[];
+  onChange: (value: string) => void;
+  format: (value: string) => string;
+  lessLabel: string;
+  moreLabel: string;
+}) {
+  const i = Math.max(0, options.indexOf(value));
+  const step =
+    "inline-flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface text-foreground shadow-[0_0_0_1px_var(--border)] transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40";
+  return (
+    <div>
+      <p className="text-[13px] font-extrabold" id="stepper-label">
+        {label}
+      </p>
+      <div
+        role="group"
+        aria-labelledby="stepper-label"
+        className="mt-1.5 flex items-center justify-between gap-3 rounded-full bg-surface-muted p-[5px]"
+      >
+        <button
+          type="button"
+          className={step}
+          aria-label={lessLabel}
+          disabled={i === 0}
+          onClick={() => onChange(options[i - 1])}
+        >
+          <Icon name="remove" className="text-lg" />
+        </button>
+        <output aria-live="polite" className="text-[15px] font-extrabold tabular-nums">
+          {format(options[i])}
+        </output>
+        <button
+          type="button"
+          className={step}
+          aria-label={moreLabel}
+          disabled={i === options.length - 1}
+          onClick={() => onChange(options[i + 1])}
+        >
+          <Icon name="add" className="text-lg" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function SlotChips({
   label,
   slots,

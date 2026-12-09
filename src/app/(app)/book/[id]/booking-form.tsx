@@ -8,8 +8,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, FieldLabel } from "@/components/ui/input";
-import { formatLKR } from "@/lib/pricing";
-import { computeFees } from "@/lib/pricing";
+import { computeFees, formatLKR, hourChoices } from "@/lib/pricing";
 import {
   CalendarCard,
   DetailRow,
@@ -20,9 +19,10 @@ import {
   PriceTotal,
   RowList,
   SlotChips,
+  Stepper,
 } from "@/app/(app)/booking/[id]/booking-ui";
 import { useT, useLocale } from "@/i18n/client";
-import { dateTag, fill, timeTag } from "@/i18n/format";
+import { dateTag, fill, hoursLabel, timeTag } from "@/i18n/format";
 
 const AM_SLOTS = ["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM"];
 const PM_SLOTS = ["12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM"];
@@ -66,6 +66,8 @@ export function BookingForm({
   packageId,
   packageName,
   price,
+  unit = "job",
+  minHours = 1,
   sellerName,
   sellerVerified,
   sellerRating,
@@ -78,6 +80,9 @@ export function BookingForm({
   packageId: string | null;
   packageName: string | null;
   price: number;
+  /** An hourly ad: the price is per hour and the buyer chooses the hours. */
+  unit?: "job" | "hour";
+  minHours?: number;
   sellerName: string;
   sellerVerified: boolean;
   sellerRating: number;
@@ -97,6 +102,9 @@ export function BookingForm({
   const [time, setTime] = useState<string | null>(null);
   const [location, setLocation] = useState(area ?? "");
   const [forCompany, setForCompany] = useState(Boolean(companyName));
+  const hourly = unit === "hour";
+  const hourSlots = useMemo(() => hourChoices(minHours).map(String), [minHours]);
+  const [hours, setHours] = useState<string | null>(hourly ? String(Math.max(1, minHours)) : null);
   const [state, action, pending] = useActionState<BookingState, FormData>(
     createBooking,
     {},
@@ -114,7 +122,7 @@ export function BookingForm({
     ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
     : "";
   const time24 = time ? to24Hour(time) : "";
-  const canContinue = Boolean(date && time && location.trim());
+  const canContinue = Boolean(date && time && location.trim() && (!hourly || hours));
 
   const scheduledAt = useMemo(() => {
     if (!date || !time24) return null;
@@ -124,7 +132,8 @@ export function BookingForm({
     return d;
   }, [date, time24]);
 
-  const fees = useMemo(() => computeFees(price), [price]);
+  const fees = useMemo(() => computeFees(hourly ? price * Number(hours ?? 0) : price), [hourly, price, hours]);
+  const hoursText = hourly && hours ? hoursLabel(Number(hours), t.common) : null;
   const cancelDeadline = useMemo(() => {
     if (!scheduledAt) return null;
     const d = new Date(scheduledAt);
@@ -142,6 +151,7 @@ export function BookingForm({
         <input type="hidden" name="date" value={isoDate} />
         <input type="hidden" name="time" value={time24} />
         <input type="hidden" name="location" value={location} />
+        {hourly ? <input type="hidden" name="hours" value={hours ?? ""} /> : null}
         {companyName ? <input type="hidden" name="for_company" value={forCompany ? "on" : ""} /> : null}
 
         <AppHeader
@@ -201,10 +211,22 @@ export function BookingForm({
 
           <Panel title={w.priceBreakdown}>
             <div className="mt-1.5">
-              <PriceRow label={packageName ?? w.service} value={formatLKR(fees.serviceAmount)} />
+              <PriceRow
+                label={
+                  hoursText
+                    ? `${packageName ?? w.service} · ${fill(w.hoursLine, { hours: hoursText, rate: formatLKR(price) })}`
+                    : (packageName ?? w.service)
+                }
+                value={formatLKR(fees.serviceAmount)}
+              />
               <PriceRow label={w.serviceFee} value={formatLKR(fees.buyerFee)} />
               <PriceTotal label={w.total} value={formatLKR(fees.totalCharged)} />
             </div>
+            {hourly ? (
+              <Notice icon="schedule" className="mt-3">
+                {w.hoursNote}
+              </Notice>
+            ) : null}
             <Notice icon="info" className="mt-3">
               {fill(w.holdNote, { name: firstName })}
             </Notice>
@@ -296,6 +318,18 @@ export function BookingForm({
           onPick={setTime}
           format={(slot) => slotLabel(slot, clock)}
         />
+
+        {hourly ? (
+          <Stepper
+            label={w.hoursTitle}
+            options={hourSlots}
+            value={hours ?? hourSlots[0]}
+            onChange={setHours}
+            format={(h) => hoursLabel(Number(h), t.common)}
+            lessLabel={w.fewerHours}
+            moreLabel={w.moreHours}
+          />
+        ) : null}
 
         <div className="flex flex-col gap-1">
           <FieldLabel htmlFor="location">

@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatLKR } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
-import { fill } from "@/i18n/format";
+import { fill, hoursLabel } from "@/i18n/format";
 
 export interface PackageOption {
   id: string;
@@ -21,6 +21,8 @@ export interface PackageOption {
 
 type Choice = {
   serviceId: string;
+  /** Hourly ads: the shortest booking; null for an ad priced by the job. */
+  minHours: number | null;
   packages: PackageOption[];
   selected: string | undefined;
   setSelected: (id: string) => void;
@@ -42,10 +44,12 @@ function useChoice(): Choice {
  */
 export function PackageChoice({
   serviceId,
+  minHours = null,
   packages,
   children,
 }: {
   serviceId: string;
+  minHours?: number | null;
   packages: PackageOption[];
   children: React.ReactNode;
 }) {
@@ -53,9 +57,41 @@ export function PackageChoice({
   const [selected, setSelected] = useState(packages[standardIdx >= 0 ? standardIdx : 0]?.id);
   const active = packages.find((p) => p.id === selected) ?? packages[0];
   return (
-    <ChoiceContext.Provider value={{ serviceId, packages, selected, setSelected, active }}>
+    <ChoiceContext.Provider value={{ serviceId, minHours, packages, selected, setSelected, active }}>
       {children}
     </ChoiceContext.Provider>
+  );
+}
+
+/** A package price, with "/ hour" after it for an hourly ad. */
+function Price({ pkg, className }: { pkg: PackageOption | undefined; className?: string }) {
+  const t = useT();
+  return (
+    <span className={cn("whitespace-nowrap", className)}>
+      {formatLKR(pkg?.price ?? 0)}
+      {pkg?.price_unit === "hour" ? (
+        <span className="ml-1 text-[0.7em] font-bold text-muted-foreground">{t.browse.card.perHour}</span>
+      ) : null}
+    </span>
+  );
+}
+
+/** How an hourly ad is charged, above its packages. */
+function HourlyNote() {
+  const t = useT();
+  const w = t.browse.packages;
+  const { minHours, packages } = useChoice();
+  if (!packages.some((p) => p.price_unit === "hour")) return null;
+  return (
+    <div className="mb-2.5 flex items-start gap-2.5 rounded-xl bg-surface-muted p-3">
+      <Icon name="schedule" className="mt-px flex-none text-[17px]" />
+      <p className="min-w-0 text-xs leading-relaxed">
+        <b className="block text-[13px] font-extrabold">
+          {fill(w.hourly, { hours: hoursLabel(minHours ?? 1, t.common) })}
+        </b>
+        <span className="text-muted-foreground">{w.hourlyNote}</span>
+      </p>
+    </div>
   );
 }
 
@@ -97,7 +133,9 @@ function PackageOptions({ name, labelledBy }: { name: string; labelledBy: string
                 )}
               />
               <b className="min-w-0 flex-1 text-base capitalize">{p.name}</b>
-              <b className="flex-none text-[17px]">{formatLKR(p.price)}</b>
+              <b className="flex-none text-[17px]">
+                <Price pkg={p} />
+              </b>
             </span>
             {p.delivery_days || lines.length ? (
               <span className="mt-2 flex flex-col gap-1.5 pl-[34px]">
@@ -140,6 +178,7 @@ export function PackagePicker({ children }: { children?: React.ReactNode }) {
         <h2 id="choose-package" className="mb-2.5 text-[11px] font-extrabold uppercase text-muted-foreground">
           {w.choose}
         </h2>
+        <HourlyNote />
         <PackageOptions name="package" labelledBy="choose-package" />
       </section>
 
@@ -153,7 +192,9 @@ export function PackagePicker({ children }: { children?: React.ReactNode }) {
             <small className="block truncate text-xs text-muted-foreground">
               {w.selected} · <span className="capitalize">{active?.name}</span>
             </small>
-            <strong className="block text-[19px] leading-tight">{formatLKR(active?.price ?? 0)}</strong>
+            <strong className="block text-[19px] leading-tight">
+              <Price pkg={active} />
+            </strong>
           </span>
           <Link
             href={`/book/${serviceId}?package=${active?.id}`}
@@ -188,13 +229,16 @@ export function BookingCard({ noPackages }: { noPackages: string }) {
       ) : (
         <>
           <div className="mt-4">
+            <HourlyNote />
             <PackageOptions name="package-desk" labelledBy="choose-package-desk" />
           </div>
           <div className="mt-5 border-t border-border pt-4">
             <small className="block truncate text-xs text-muted-foreground">
               {w.selected} · <span className="capitalize">{active?.name}</span>
             </small>
-            <strong className="block text-[26px] leading-tight">{formatLKR(active?.price ?? 0)}</strong>
+            <strong className="block text-[26px] leading-tight">
+              <Price pkg={active} />
+            </strong>
           </div>
           <Link
             href={`/book/${serviceId}?package=${active?.id}`}

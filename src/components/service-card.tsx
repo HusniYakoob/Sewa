@@ -19,6 +19,7 @@ export function ServiceCard({
   title,
   subtitle,
   price,
+  perHour = false,
   rating,
   reviews,
   sellerName,
@@ -36,6 +37,8 @@ export function ServiceCard({
   title: string;
   subtitle?: string | null;
   price: number;
+  /** An hourly ad shows its rate with "/ hour". */
+  perHour?: boolean;
   rating?: number | null;
   reviews?: number | null;
   sellerName?: string | null;
@@ -46,7 +49,7 @@ export function ServiceCard({
   pro?: boolean;
   art?: string | null;
   saved?: boolean | null;
-  labels: { sponsored: string; verified: string; from: string; pro?: string };
+  labels: { sponsored: string; verified: string; from: string; pro?: string; perHour?: string };
   className?: string;
 }) {
   const hasRating = Boolean(reviews && reviews > 0 && rating);
@@ -101,6 +104,9 @@ export function ServiceCard({
               <strong className="text-[16px] font-extrabold tracking-tight sm:text-[15px]">
                 {formatLKR(price).replace(/\.00$/, "")}
               </strong>
+              {perHour && labels.perHour ? (
+                <span className="text-[11px] font-bold text-muted-foreground">{labels.perHour}</span>
+              ) : null}
             </span>
             {hasRating ? (
               <span className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-xs lg:text-[13px]">

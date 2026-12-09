@@ -487,3 +487,127 @@ select email_in_use('nobody-here@example.com', '00000000-0000-0000-0000-00000000
 set role authenticated;
 select email_in_use('x@example.com', auth.uid());
 reset role;
+
+-- ===========================================================================
+-- 0022 hourly ads, more time and extras
+-- ===========================================================================
+-- An hourly job: LKR 2,000 an hour, paid for p_hours, started p_started ago.
+-- 2 hours: service 4,000, fee 200, total 4,200, commission 400, seller 3,600.
+create function pg_temp.mkh(p_hours numeric, p_started interval)
+returns uuid language plpgsql as $f$
+declare v uuid := gen_random_uuid();
+begin
+  insert into bookings (id, buyer_id, seller_id, service_id, scheduled_at, service_amount, buyer_fee,
+    total_charged, seller_commission, seller_net, platform_net, status, paid_at,
+    price_unit, hourly_rate, min_hours, paid_hours, duration_hours, commission_rate)
+  select v, '00000000-0000-0000-0000-00000000000a', sp.id, '00000000-0000-0000-0000-0000000000e1',
+    now() - p_started, 2000 * p_hours, 100 * p_hours, 2100 * p_hours, 200 * p_hours, 1800 * p_hours, 0,
+    'pending', now() - interval '2 days', 'hour', 2000, 1, p_hours, p_hours, 0.1
+  from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+  insert into payments (booking_id, buyer_id, seller_id, amount, status)
+  select id, buyer_id, seller_id, total_charged, 'succeeded' from bookings where id = v;
+  update bookings set status = 'accepted', accepted_at = now() - interval '1 day' where id = v;
+  update bookings set status = 'arrived', arrived_at = now() - p_started where id = v;
+  update bookings set status = 'in_progress', started_at = now() - p_started where id = v;
+  return v;
+end;
+$f$;
+create function pg_temp.seller() returns uuid language sql as
+  $f$ select '00000000-0000-0000-0000-00000000000b'::uuid $f$;
+create function pg_temp.buyer() returns uuid language sql as
+  $f$ select '00000000-0000-0000-0000-00000000000a'::uuid $f$;
+
+\echo '--- T130 an hourly booking needs its rate and hours (expect check violation)'
+insert into bookings (buyer_id, seller_id, service_id, scheduled_at, service_amount, total_charged, price_unit)
+select pg_temp.buyer(), sp.id, '00000000-0000-0000-0000-0000000000e1', now(), 1000, 1050, 'hour'
+from seller_profiles sp where sp.user_id = pg_temp.seller();
+
+\echo '--- T131 2 hours paid, End PIN after 50 minutes: billed 1 hour (expect 1.0, refund 2100 unused_time, earning 1800, final 2000)'
+insert into t select 'h1', pg_temp.mkh(2, interval '50 minutes');
+select complete_booking((select id from t where name = 'h1'), 'seller', pg_temp.seller()) ->> 'billed_hours' as billed;
+select kind, amount from refunds where booking_id = (select id from t where name = 'h1');
+select amount as earning from wallet_entries where booking_id = (select id from t where name = 'h1');
+select final_service_amount, final_seller_net, worked_minutes from bookings where id = (select id from t where name = 'h1');
+
+\echo '--- T132 rounding: 1 hour 14 minutes bills 1.0, 1 hour 15 bills 1.5; never under the minimum (10 minutes bills 1.0)'
+insert into t select 'h2', pg_temp.mkh(2, interval '74 minutes');
+insert into t select 'h3', pg_temp.mkh(2, interval '75 minutes');
+insert into t select 'h4', pg_temp.mkh(2, interval '10 minutes');
+select complete_booking((select id from t where name = 'h2'), 'seller', pg_temp.seller()) ->> 'billed_hours' as b74,
+       complete_booking((select id from t where name = 'h3'), 'seller', pg_temp.seller()) ->> 'billed_hours' as b75,
+       complete_booking((select id from t where name = 'h4'), 'seller', pg_temp.seller()) ->> 'billed_hours' as b10;
+
+\echo '--- T133 more time: request 1 hour (expect total 2100); End PIN waits (expect charge_open); buyer declines; seller told'
+insert into t select 'h5', pg_temp.mkh(2, interval '2 hours 10 minutes');
+select request_charge((select id from t where name = 'h5'), pg_temp.seller(), 'time', 1) ->> 'total' as total;
+select complete_booking((select id from t where name = 'h5'), 'seller', pg_temp.seller()) ->> 'error' as err;
+select request_charge((select id from t where name = 'h5'), pg_temp.seller(), 'time', 1) ->> 'error' as second;
+select decline_charge((select id from booking_charges where booking_id = (select id from t where name = 'h5')), pg_temp.buyer()) ->> 'ok' as declined;
+select count(*) as seller_told from notifications n where n.kind = 'charge_declined';
+
+\echo '--- T134 asked again and paid: wrong amount refused, right amount adds the hour (expect amount_mismatch, then paid_hours 3.0)'
+select request_charge((select id from t where name = 'h5'), pg_temp.seller(), 'time', 1) ->> 'ok' as asked;
+select charge_paid((select id from booking_charges where booking_id = (select id from t where name = 'h5') and status = 'requested'), 2000, 'PH1', 'VISA') ->> 'error' as wrong;
+select charge_paid((select id from booking_charges where booking_id = (select id from t where name = 'h5') and status = 'requested'), 2100, 'PH1', 'VISA') ->> 'ok' as paid;
+select paid_hours from bookings where id = (select id from t where name = 'h5');
+select charge_paid((select id from booking_charges where booking_id = (select id from t where name = 'h5') and status = 'paid'), 2100, 'PH1', 'VISA') ->> 'already' as again;
+
+\echo '--- T135 finished at 2 hours 10 minutes of 3 paid: billed 2.0, the 2,100 back from the more-time payment (expect refund on the charge payment, earning 3600)'
+select complete_booking((select id from t where name = 'h5'), 'seller', pg_temp.seller()) ->> 'refund' as refund;
+select r.kind, r.amount, p.charge_id is not null as from_charge
+from refunds r join payments p on p.id = r.payment_id where r.booking_id = (select id from t where name = 'h5');
+select amount as earning from wallet_entries where booking_id = (select id from t where name = 'h5');
+
+\echo '--- T136 an extra on a job priced by the job: 1,500 parts (expect total 1575; earning 4500 + 1350 = 5850, final 6500)'
+insert into t select 'x1', pg_temp.mk('in_progress', interval '-1 hour');
+select request_charge((select id from t where name = 'x1'), pg_temp.seller(), 'extra', null, 'Pipe and fittings', 1500) ->> 'total' as total;
+select charge_paid((select id from booking_charges where booking_id = (select id from t where name = 'x1')), 1575, 'PH2', 'VISA') ->> 'ok' as paid;
+select complete_booking((select id from t where name = 'x1'), 'seller', pg_temp.seller()) ->> 'ok' as done;
+select amount as earning from wallet_entries where booking_id = (select id from t where name = 'x1');
+select final_service_amount, final_seller_net from bookings where id = (select id from t where name = 'x1');
+
+\echo '--- T137 wrong requests (expect not_hourly, bad_hours, bad_amount, title_needed, not_yours, not_started)'
+insert into t select 'x2', pg_temp.mk('in_progress', interval '-1 hour');
+select request_charge((select id from t where name = 'x2'), pg_temp.seller(), 'time', 1) ->> 'error';
+insert into t select 'h6', pg_temp.mkh(2, interval '1 hour');
+select request_charge((select id from t where name = 'h6'), pg_temp.seller(), 'time', 0.7) ->> 'error';
+select request_charge((select id from t where name = 'x2'), pg_temp.seller(), 'extra', null, 'Parts', 50) ->> 'error';
+select request_charge((select id from t where name = 'x2'), pg_temp.seller(), 'extra', null, ' ', 500) ->> 'error';
+select request_charge((select id from t where name = 'x2'), pg_temp.buyer(), 'extra', null, 'Parts', 500) ->> 'error';
+select request_charge((select id from t where name = 'a'), pg_temp.seller(), 'extra', null, 'Parts', 500) ->> 'error';
+
+\echo '--- T138 a payment after the request closed is refunded in full (expect refunded, refund 1050 kind charge, paid_hours still 2.0)'
+select request_charge((select id from t where name = 'h6'), pg_temp.seller(), 'time', 0.5) ->> 'ok' as asked;
+select withdraw_charge((select id from booking_charges where booking_id = (select id from t where name = 'h6')), pg_temp.seller()) ->> 'ok' as withdrawn;
+select charge_paid((select id from booking_charges where booking_id = (select id from t where name = 'h6')), 1050, 'PH3', 'VISA') ->> 'refunded' as refunded;
+select kind, amount from refunds where booking_id = (select id from t where name = 'h6');
+select paid_hours from bookings where id = (select id from t where name = 'h6');
+
+\echo '--- T139 console cancels a job with a paid extra: everything back, from both payments (expect 2 refunds adding to 6825)'
+insert into t select 'x3', pg_temp.mk('in_progress', interval '-1 hour');
+select request_charge((select id from t where name = 'x3'), pg_temp.seller(), 'extra', null, 'Extra room', 1500) ->> 'ok';
+select charge_paid((select id from booking_charges where booking_id = (select id from t where name = 'x3')), 1575, 'PH4', 'VISA') ->> 'ok';
+select admin_cancel_booking((select id from t where name = 'x3'), '00000000-0000-0000-0000-0000000000ad', null, 'Customer complaint') ->> 'refund' as refund;
+select count(*) as refunds, sum(amount) as total from refunds where booking_id = (select id from t where name = 'x3');
+
+\echo '--- T140 a request nobody answers closes after 12 hours (expect 1 expired, then 1 charge_expired event)'
+select request_charge((select id from t where name = 'x2'), pg_temp.seller(), 'extra', null, 'Parts', 500) ->> 'ok';
+update booking_charges set requested_at = now() - interval '13 hours' where booking_id = (select id from t where name = 'x2');
+select expire_charges() as expired;
+select count(*) as events from booking_events
+where booking_id = (select id from t where name = 'x2') and kind = 'charge_expired' and actor = 'system';
+
+\echo '--- T141 the browser: reads its own charges, cannot write them or call the functions (expect 1, then 3 permission denied)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select count(*) from booking_charges where booking_id = (select id from t where name = 'x2');
+insert into booking_charges (booking_id, kind, title, service_amount, total, seller_net)
+select id, 'extra', 'Free money', 1, 1, 1 from t where name = 'x2';
+select request_charge((select id from t where name = 'x2'), auth.uid(), 'extra', null, 'Parts', 500);
+select charge_paid(gen_random_uuid(), 1, 'x', 'x');
+reset role;
+
+\echo '--- T142 the timer completes an hourly job at the hours paid (expect billed 2.0, no refund)'
+insert into t select 'h7', pg_temp.mkh(2, interval '30 hours');
+select complete_booking((select id from t where name = 'h7'), 'system') ->> 'billed_hours' as billed,
+       (select count(*) from refunds where booking_id = (select id from t where name = 'h7')) as refunds;

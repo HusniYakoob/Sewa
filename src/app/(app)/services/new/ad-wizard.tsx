@@ -12,13 +12,14 @@ import { AppHeader } from "@/components/nav/app-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
-import { formatLKR, priceMark } from "@/lib/pricing";
+import { MIN_HOURS_OPTIONS, formatLKR, priceMark } from "@/lib/pricing";
+import type { PriceUnit } from "@/lib/supabase/types";
 import { categoryArt } from "@/lib/category-art";
 import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/i18n/client";
 import { PlaceChooser } from "@/components/places/place-chooser";
 import { placeName, type PlaceOption } from "@/lib/place-names";
-import { fill } from "@/i18n/format";
+import { fill, hoursLabel } from "@/i18n/format";
 
 type Subcategory = { id: string; name: string; category_id: string };
 type Category = { id: string; name: string; subcategories: Subcategory[] };
@@ -37,7 +38,11 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
   const locale = useLocale();
   const w = t.seller.wizard;
   const STEPS = [w.stepBasics, w.stepPhotos, w.stepPricing, w.stepReview];
-  const INTROS = [w.introBasics, w.introPhotos, w.introPricing, w.introReview];
+  const [unit, setUnit] = useState<PriceUnit>("job");
+  const [minHours, setMinHours] = useState<number>(1);
+  const INTROS = [w.introBasics, w.introPhotos, unit === "hour" ? w.introPricingHour : w.introPricing, w.introReview];
+  const priceText = (value: string) =>
+    value ? (unit === "hour" ? fill(t.common.hourRate, { price: formatLKR(Number(value)) }) : formatLKR(Number(value))) : "-";
   const NEXT = [w.continuePhotos, w.continuePricing, w.previewAd];
   const TIER_LABEL: Record<(typeof TIERS)[number], string> = {
     basic: w.tierBasic,
@@ -155,6 +160,8 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
       {TIERS.map((tier) => (
         <input key={tier} type="hidden" name={`${tier}_price`} value={prices[tier]} />
       ))}
+      <input type="hidden" name="price_unit" value={unit} />
+      <input type="hidden" name="min_hours" value={unit === "hour" ? minHours : ""} />
       <input type="hidden" name="basic_name" value="Basic" />
       <input type="hidden" name="standard_name" value="Standard" />
       <input type="hidden" name="premium_name" value="Premium" />
@@ -312,7 +319,66 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
 
       {step === 2 ? (
         <div className="flex flex-col gap-3">
-          {guide ? (
+          <section aria-labelledby="ad-charge-by">
+            <h3 id="ad-charge-by" className="mb-2 text-sm font-extrabold">
+              {w.chargeBy}
+            </h3>
+            <div role="radiogroup" aria-labelledby="ad-charge-by" className="grid gap-2.5 sm:grid-cols-2">
+              {(
+                [
+                  { value: "job", icon: "work", label: w.byJob, sub: w.byJobSub },
+                  { value: "hour", icon: "schedule", label: w.byHour, sub: w.byHourSub },
+                ] as const
+              ).map((o) => {
+                const on = unit === o.value;
+                return (
+                  <label
+                    key={o.value}
+                    className={cn(
+                      "flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 tap active:scale-[.98] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
+                      on ? "border-foreground bg-surface-muted" : "border-border bg-surface hover:bg-hover",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="charge_by"
+                      value={o.value}
+                      checked={on}
+                      onChange={() => setUnit(o.value)}
+                      className="sr-only"
+                    />
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "mt-0.5 h-[22px] w-[22px] flex-none rounded-full",
+                        on ? "border-[6px] border-foreground bg-surface" : "border-2 border-border-strong",
+                      )}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-1.5 text-[15px] font-extrabold">
+                        <Icon name={o.icon} className="text-[17px]" />
+                        {o.label}
+                      </span>
+                      <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{o.sub}</span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </section>
+          {unit === "hour" ? (
+            <Field label={w.minHours} htmlFor="ad-min-hours">
+              <Select id="ad-min-hours" value={minHours} onChange={(e) => setMinHours(Number(e.target.value))}>
+                {MIN_HOURS_OPTIONS.map((h) => (
+                  <option key={h} value={h}>
+                    {hoursLabel(h, t.common)}
+                  </option>
+                ))}
+              </Select>
+              <p className="text-xs leading-relaxed text-muted-foreground">{w.minHoursNote}</p>
+            </Field>
+          ) : null}
+          {guide && unit === "job" ? (
             <section className="rounded-xl border border-border bg-surface-muted p-3.5">
               <h3 className="text-[17px]">{w.priceGuide}</h3>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -324,9 +390,14 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
             </section>
           ) : null}
           {TIERS.map((tier) => {
-            const mark = priceMark(Number(prices[tier]), guide);
+            // The price guide is for a whole job, so it does not judge an hourly rate.
+            const mark = unit === "job" ? priceMark(Number(prices[tier]), guide) : null;
             return (
-              <Field key={tier} label={fill(w.tierPrice, { tier: TIER_LABEL[tier] })} htmlFor={`ad-price-${tier}`}>
+              <Field
+                key={tier}
+                label={fill(unit === "hour" ? w.tierHourPrice : w.tierPrice, { tier: TIER_LABEL[tier] })}
+                htmlFor={`ad-price-${tier}`}
+              >
                 <Input
                   id={`ad-price-${tier}`}
                   type="number"
@@ -334,7 +405,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
                   min="1"
                   value={prices[tier]}
                   onChange={(e) => setPrices((p) => ({ ...p, [tier]: e.target.value }))}
-                  placeholder="5000"
+                  placeholder={unit === "hour" ? "1500" : "5000"}
                 />
                 {mark && guide ? (
                   <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed">
@@ -379,11 +450,18 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
                     <Icon name="work" className="text-[17px]" />
                   </span>
                   <b className="min-w-0 flex-1 font-extrabold">{fill(w.tierPackage, { tier: TIER_LABEL[tier] })}</b>
-                  <span className="whitespace-nowrap text-[13px] font-extrabold">
-                    {prices[tier] ? formatLKR(Number(prices[tier])) : "-"}
-                  </span>
+                  <span className="whitespace-nowrap text-[13px] font-extrabold">{priceText(prices[tier])}</span>
                 </li>
               ))}
+              {unit === "hour" ? (
+                <li className="flex min-h-[55px] items-center gap-[11px] py-[11px]">
+                  <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                    <Icon name="schedule" className="text-[17px]" />
+                  </span>
+                  <b className="min-w-0 flex-1 font-extrabold">{w.minHours}</b>
+                  <span className="whitespace-nowrap text-[13px] font-extrabold">{hoursLabel(minHours, t.common)}</span>
+                </li>
+              ) : null}
             </ul>
           </section>
         </div>

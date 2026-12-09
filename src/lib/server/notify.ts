@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DICTIONARIES, isLocale, type Locale } from "@/i18n/dictionaries";
 import type { NoticeKind } from "@/i18n/messages/notify";
-import { dateTag, fill, formatDateTime, formatTime } from "@/i18n/format";
+import { dateTag, fill, formatDateTime, formatTime, hoursLabel } from "@/i18n/format";
 import { formatLKR } from "@/lib/pricing";
 import { sendEmail, emailLayout } from "./email";
 import { sendSms } from "./sms";
@@ -28,6 +28,8 @@ const TO_BUYER = new Set<NoticeKind>([
   "booking_no_show",
   "booking_customer_absent",
   "job_confirm_done",
+  "charge_time_requested",
+  "charge_extra_requested",
 ]);
 
 const SITE = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://sewa-two.vercel.app").replace(/\/$/, "");
@@ -77,7 +79,8 @@ export function sendSoon() {
 
 /** The words for one notification, in one language. */
 export function renderNotice(locale: Locale, kind: string, data: NoticeData) {
-  const t = DICTIONARIES[locale].notify;
+  const dict = DICTIONARIES[locale];
+  const t = dict.notify;
   const words = (t.kinds as Record<string, { title: string; body: string; sms?: string }>)[kind];
   if (!words) return null;
   // Booking notices carry the job's time; a new sign-in carries its own time.
@@ -103,10 +106,15 @@ export function renderNotice(locale: Locale, kind: string, data: NoticeData) {
     company: String(data.company ?? ""),
     device: noticeDevice(t.ui, data),
     place: place ? fill(t.ui.place, { place }) : "",
+    hours: data.hours != null && Number(data.hours) > 0 ? hoursLabel(Number(data.hours), dict.common) : "",
+    title: String(data.title ?? ""),
+    refund: formatLKR(Number(data.refund ?? 0)),
   };
+  // A finished hourly job tells the buyer about the refund for time not used.
+  const extra = kind === "job_completed" && Number(data.refund ?? 0) > 0 ? ` ${fill(t.ui.unusedRefund, vars)}` : "";
   return {
     title: fill(words.title, vars),
-    body: fill(words.body, vars).replace(/\s+/g, " ").trim(),
+    body: (fill(words.body, vars) + extra).replace(/\s+/g, " ").trim(),
     sms: words.sms ? fill(words.sms, vars) : null,
     ui: t.ui,
   };

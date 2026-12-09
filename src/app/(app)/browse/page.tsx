@@ -104,6 +104,7 @@ export default async function BrowsePage({
                     title={s.title}
                     subtitle={s.category?.name}
                     price={s.price}
+                    perHour={s.price_unit === "hour"}
                     rating={s.seller?.rating}
                     reviews={s.seller?.total_reviews}
                     sellerName={s.seller?.profile?.full_name ?? t.browse.common.sewaPro}

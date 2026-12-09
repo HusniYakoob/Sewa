@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { computeFees } from "@/lib/pricing";
+import { computeFees, hourChoices } from "@/lib/pricing";
 import { allow, tooMany } from "@/lib/server/rate-limit";
 import { blockedBy } from "@/lib/server/settings";
 import { isUuid } from "@/lib/server/guards";
@@ -72,12 +72,14 @@ export async function createBooking(
   const admin = createAdminClient();
   const { data: svc } = await admin
     .from("services")
-    .select("id, seller_id, status, seller:seller_profiles(user_id, commission_rate, suspended, nic_verified)")
+    .select("id, seller_id, status, price_unit, min_hours, seller:seller_profiles(user_id, commission_rate, suspended, nic_verified)")
     .eq("id", serviceId)
     .maybeSingle();
   const service = svc as unknown as {
     seller_id: string;
     status: string;
+    price_unit: "job" | "hour";
+    min_hours: number | null;
     seller: { user_id: string; commission_rate: number; suspended: boolean; nic_verified: boolean } | null;
   } | null;
   if (!service || service.status !== "active" || !service.seller || service.seller.suspended) {
@@ -99,11 +101,18 @@ export async function createBooking(
 
   const { data: pkg } = await admin
     .from("service_packages")
-    .select("id, price")
+    .select("id, price, price_unit")
     .eq("id", packageId)
     .eq("service_id", serviceId)
     .maybeSingle();
-  if (!pkg) return { error: w.choosePackage };
+  if (!pkg || pkg.price_unit !== service.price_unit) return { error: w.choosePackage };
+
+  // An hourly ad: the buyer pays for the hours chosen, from the seller's
+  // shortest booking up to 12, in half hours.
+  const hourly = service.price_unit === "hour";
+  const minHours = Number(service.min_hours ?? 1);
+  const hours = hourly ? Number(formData.get("hours")) : null;
+  if (hourly && !hourChoices(minHours).includes(hours ?? 0)) return { error: w.chooseHours };
 
   let companyId: string | null = null;
   if (forCompany) {
@@ -117,7 +126,8 @@ export async function createBooking(
     companyId = company.id;
   }
 
-  const fees = computeFees(Number(pkg.price), Number(service.seller.commission_rate ?? 0.1));
+  const commissionRate = Number(service.seller.commission_rate ?? 0.1);
+  const fees = computeFees(Number(pkg.price) * (hours ?? 1), commissionRate);
 
   const { data: booking, error } = await admin
     .from("bookings")
@@ -128,7 +138,12 @@ export async function createBooking(
       package_id: packageId,
       status: "pending",
       scheduled_at: scheduledAt.toISOString(),
-      duration_hours: 1,
+      duration_hours: hours ?? 1,
+      price_unit: service.price_unit,
+      hourly_rate: hourly ? Number(pkg.price) : null,
+      min_hours: hourly ? minHours : null,
+      paid_hours: hours,
+      commission_rate: commissionRate,
       location,
       notes: notes || null,
       company_id: companyId,

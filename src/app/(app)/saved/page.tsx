@@ -19,7 +19,7 @@ export default async function SavedPage() {
     ? await supabase
         .from("saved_services")
         .select(
-          "service_id, service:services(id, title, price, location_area, category:categories(name, slug), seller:seller_profiles(rating, total_reviews, nic_verified, plan:plans(key), profile:profiles(full_name, avatar_url)))",
+          "service_id, service:services(id, title, price, price_unit, location_area, category:categories(name, slug), seller:seller_profiles(rating, total_reviews, nic_verified, plan:plans(key), profile:profiles(full_name, avatar_url)))",
         )
         .eq("buyer_id", profile.id)
         .order("created_at", { ascending: false })
@@ -31,6 +31,7 @@ export default async function SavedPage() {
       id: string;
       title: string;
       price: number;
+      price_unit: string;
       location_area: string | null;
       category: { name: string; slug: string } | null;
       seller: {
@@ -72,6 +73,7 @@ export default async function SavedPage() {
                   title={s.title}
                   subtitle={s.category?.name}
                   price={s.price}
+                  perHour={s.price_unit === "hour"}
                   rating={s.seller?.rating}
                   reviews={s.seller?.total_reviews}
                   sellerName={s.seller?.profile?.full_name ?? t.browse.common.sewaPro}

@@ -15,6 +15,10 @@ const en = {
       unreadable: "This photo could not be read. Choose a JPEG or PNG photo.",
     },
     nicFirst: "Verify your NIC before publishing an ad.",
+    hourOne: "1 hour",
+    hoursMany: "{n} hours",
+    perHour: "/ hour",
+    hourRate: "{price} / hour",
     paused: {
       signups: "New accounts are paused for now. Please try again later.",
       bookings: "New bookings are paused for now. Please try again later.",
@@ -94,6 +98,10 @@ const si: typeof en = {
       unreadable: "මෙම ඡායාරූපය කියවිය නොහැක. JPEG හෝ PNG ඡායාරූපයක් තෝරන්න.",
     },
     nicFirst: "දැන්වීමක් පළ කිරීමට පෙර ඔබේ NIC තහවුරු කරන්න.",
+    hourOne: "පැය 1",
+    hoursMany: "පැය {n}",
+    perHour: "/ පැයට",
+    hourRate: "පැයට {price}",
     paused: {
       signups: "නව ගිණුම් තාවකාලිකව නවතා ඇත. කරුණාකර පසුව උත්සාහ කරන්න.",
       bookings: "නව වෙන්කිරීම් තාවකාලිකව නවතා ඇත. කරුණාකර පසුව උත්සාහ කරන්න.",
@@ -172,6 +180,10 @@ const ta: typeof en = {
       unreadable: "இந்தப் புகைப்படத்தைப் படிக்க முடியவில்லை. JPEG அல்லது PNG புகைப்படத்தைத் தேர்ந்தெடுக்கவும்.",
     },
     nicFirst: "விளம்பரத்தை வெளியிடும் முன் உங்கள் NIC-ஐ உறுதிப்படுத்தவும்.",
+    hourOne: "1 மணிநேரம்",
+    hoursMany: "{n} மணிநேரம்",
+    perHour: "/ மணிநேரம்",
+    hourRate: "மணிநேரத்துக்கு {price}",
     paused: {
       signups: "புதிய கணக்குகள் தற்போது நிறுத்தப்பட்டுள்ளன. பின்னர் முயற்சிக்கவும்.",
       bookings: "புதிய முன்பதிவுகள் தற்போது நிறுத்தப்பட்டுள்ளன. பின்னர் முயற்சிக்கவும்.",

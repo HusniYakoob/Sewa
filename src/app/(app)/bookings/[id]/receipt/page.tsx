@@ -19,7 +19,8 @@ import { categoryArt } from "@/lib/category-art";
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { fill, formatDate, formatTime } from "@/i18n/format";
+import { fill, formatDate, formatTime, hoursLabel } from "@/i18n/format";
+import { bookingMoney } from "@/lib/booking-money";
 import { ReceiptActions } from "./receipt-actions";
 
 /**
@@ -50,7 +51,7 @@ export default async function ReceiptPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, buyer_id, paid_at, scheduled_at, completed_at, location, service_amount, buyer_fee, total_charged, service_id, service:services(title, category:categories(name, slug)), seller:seller_profiles(rating, total_reviews, profile:profiles(full_name))",
+      "id, status, buyer_id, paid_at, scheduled_at, completed_at, location, service_amount, buyer_fee, total_charged, unused_refund, price_unit, hourly_rate, duration_hours, service_id, service:services(title, category:categories(name, slug)), seller:seller_profiles(rating, total_reviews, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -67,6 +68,10 @@ export default async function ReceiptPage({
     service_amount: number;
     buyer_fee: number;
     total_charged: number;
+    unused_refund: number | null;
+    price_unit: "job" | "hour";
+    hourly_rate: number | null;
+    duration_hours: number;
     service_id: string;
     service: { title: string; category: { name: string; slug: string } | null } | null;
     seller: { rating: number; total_reviews: number; profile: { full_name: string } | null } | null;
@@ -76,7 +81,27 @@ export default async function ReceiptPage({
     .from("payments")
     .select("payhere_payment_id, payment_method, created_at")
     .eq("booking_id", id)
+    .is("charge_id", null)
+    .eq("status", "succeeded")
     .maybeSingle();
+
+  // More time and extras paid on the day (0022).
+  const { data: chargeRows } = await supabase
+    .from("booking_charges")
+    .select("id, kind, title, hours, service_amount, total")
+    .eq("booking_id", id)
+    .eq("status", "paid")
+    .order("paid_at");
+  const charges = (chargeRows ?? []) as {
+    id: string;
+    kind: "time" | "extra";
+    title: string | null;
+    hours: number | null;
+    service_amount: number;
+    total: number;
+  }[];
+  const money = bookingMoney(b, charges);
+  const c = t.booking.charges;
 
   const ref = `SW-${id.slice(0, 5).toUpperCase()}`;
   const txn = payment?.payhere_payment_id ?? null;
@@ -85,7 +110,14 @@ export default async function ReceiptPage({
   const reviews = Number(b.seller?.total_reviews ?? 0);
   const rating = reviews > 0 ? Number(b.seller?.rating ?? 0).toFixed(1) : null;
   const when = new Date(b.completed_at ?? b.scheduled_at);
-  const fee = Number(b.buyer_fee);
+  const fee = money.fee;
+  const hourlyLine =
+    b.price_unit === "hour" && b.hourly_rate !== null
+      ? fill(t.booking.form.hoursLine, {
+          hours: hoursLabel(Number(b.duration_hours), t.common),
+          rate: formatLKR(b.hourly_rate),
+        })
+      : null;
   const isBuyer = b.buyer_id === user?.id;
   const canEmail = isBuyer && Boolean(b.paid_at) && Boolean(process.env.RESEND_API_KEY);
 
@@ -157,7 +189,7 @@ export default async function ReceiptPage({
                 value={formatDate(when, locale, { weekday: "short", day: "numeric", month: "short" })}
               />
               <TicketField label={d.time} value={formatTime(when, locale)} />
-              <TicketField label={d.paid} value={formatLKR(b.total_charged)} />
+              <TicketField label={d.paid} value={formatLKR(money.total)} />
             </dl>
             {b.location || payment?.payment_method ? (
               <div className="mt-3 flex flex-col gap-2 text-xs font-semibold text-muted-foreground">
@@ -185,9 +217,35 @@ export default async function ReceiptPage({
           <div className="p-4">
             <Kicker>{w.summary}</Kicker>
             <div className="mt-1.5 text-sm">
-              <PriceRow label={title} value={formatLKR(b.service_amount)} />
+              <PriceRow
+                label={
+                  hourlyLine ? (
+                    <>
+                      {title}
+                      <span className="block text-xs">{hourlyLine}</span>
+                    </>
+                  ) : (
+                    title
+                  )
+                }
+                value={formatLKR(b.service_amount)}
+              />
+              {charges.map((x) => (
+                <PriceRow
+                  key={x.id}
+                  label={
+                    x.kind === "time"
+                      ? fill(c.moreTime, { hours: hoursLabel(Number(x.hours), t.common) })
+                      : (x.title ?? "")
+                  }
+                  value={formatLKR(x.service_amount)}
+                />
+              ))}
               {fee > 0 ? <PriceRow label={t.booking.form.serviceFee} value={formatLKR(fee)} /> : null}
-              <PriceTotal label={w.totalPaid} value={formatLKR(b.total_charged)} />
+              {money.refund > 0 ? (
+                <PriceRow label={c.billRefund} value={`− ${formatLKR(money.refund)}`} />
+              ) : null}
+              <PriceTotal label={w.totalPaid} value={formatLKR(money.total)} />
             </div>
             <p className="mt-3.5 text-center font-mono text-[11px] tracking-wide text-muted-foreground [overflow-wrap:anywhere]">
               {w.refLabel}: {ref}
@@ -200,7 +258,7 @@ export default async function ReceiptPage({
           bookingId={b.id}
           canEmail={canEmail}
           shareTitle={`${w.kicker} #${ref}`}
-          shareText={fill(w.shareText, { ref: `#${ref}`, service: title, total: formatLKR(b.total_charged) })}
+          shareText={fill(w.shareText, { ref: `#${ref}`, service: title, total: formatLKR(money.total) })}
         />
 
         <section className="print:hidden">

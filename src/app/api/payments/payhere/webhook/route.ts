@@ -4,7 +4,8 @@ import { verifyNotifySignature, payhereEnv, PAYHERE_STATUS, formatAmount } from 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createAutoRefund } from "@/lib/server/refunds";
 import { REQUEST_WINDOW_HOURS } from "@/lib/pricing";
-import { notify, sellerUserId } from "@/lib/server/notify";
+import { notify, sellerUserId, sendSoon } from "@/lib/server/notify";
+import { isUuid } from "@/lib/server/guards";
 
 export const runtime = "nodejs";
 
@@ -49,6 +50,8 @@ async function logEvent(admin: Admin, event: string, p: Record<string, string>, 
  * Then, depending on the order id:
  *   plan_<id>   a seller plan purchase
  *   boost_<id>  a boosted listing
+ *   charge_<id> more time or an extra during a job (charge_paid() in the
+ *               database adds it, or refunds it in full if it came too late)
  *   <uuid>      a booking: payment is held, and the seller has 24 hours to
  *               accept (the request expires with a full refund otherwise)
  * Every branch only acts on rows still waiting for payment, so a repeated
@@ -166,6 +169,30 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
+  // ---- More time or an extra ------------------------------------------------
+  if (orderId.startsWith("charge_")) {
+    const chargeId = orderId.slice("charge_".length);
+    if (!isUuid(chargeId) || p.payhere_currency !== "LKR") {
+      await logEvent(admin, "unknown_order", p);
+      return NextResponse.json({ ok: true });
+    }
+    const { data, error } = await admin.rpc("charge_paid", {
+      p_charge: chargeId,
+      p_amount: Number(p.payhere_amount),
+      p_payhere_id: p.payment_id ?? null,
+      p_method: p.method ?? null,
+    });
+    const res = (data ?? {}) as { ok?: boolean; error?: string; refunded?: boolean; already?: boolean };
+    if (error || res.error) {
+      await logEvent(admin, res.error === "amount_mismatch" ? "amount_mismatch_charge" : "charge_failed", p);
+      // A failure on our side: PayHere tries the message again.
+      return error ? new NextResponse("retry", { status: 500 }) : NextResponse.json({ ok: true });
+    }
+    if (!res.already) await logEvent(admin, res.refunded ? "charge_late_refunded" : "charge_paid", p);
+    sendSoon();
+    return NextResponse.json({ ok: true });
+  }
+
   // ---- Booking --------------------------------------------------------------
   const { data: bookingRow } = await admin
     .from("bookings")
@@ -196,6 +223,7 @@ export async function POST(req: Request) {
     .select("id")
     .eq("booking_id", booking.id)
     .eq("status", "succeeded")
+    .is("charge_id", null)
     .maybeSingle();
   if (existingPay) return NextResponse.json({ ok: true });
 

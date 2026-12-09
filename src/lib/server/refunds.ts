@@ -7,7 +7,9 @@ import type { RefundKind } from "@/lib/supabase/types";
  * an expired request, a payment that arrived too late). These need no review:
  * they are created as "approved", which puts them on the console's Refunds to
  * Send list until the money is sent back through PayHere and marked sent.
- * One refund per booking and kind, so a retry never doubles it.
+ * One refund per payment and kind, so a retry never doubles it. These
+ * kinds come from the booking's own payment (more time and extras are
+ * refunded by the database, from their own payments).
  */
 export async function createAutoRefund(
   admin: AdminClient,
@@ -25,10 +27,13 @@ export async function createAutoRefund(
     .select("id, amount")
     .eq("booking_id", opts.bookingId)
     .eq("status", "succeeded")
+    .is("charge_id", null)
     .maybeSingle();
   const payment = pay as { id: string; amount: number } | null;
   if (!payment) return;
-  await admin.from("refunds").upsert(
+  // A second try finds the first refund already there (unique per payment
+  // and kind) and leaves it as it is.
+  await admin.from("refunds").insert(
     {
       payment_id: payment.id,
       booking_id: opts.bookingId,
@@ -41,7 +46,6 @@ export async function createAutoRefund(
       kind: opts.kind,
       approved_at: new Date().toISOString(),
     },
-    { onConflict: "booking_id,kind", ignoreDuplicates: true },
   );
   await admin
     .from("payments")

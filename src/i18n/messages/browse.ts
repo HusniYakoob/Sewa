@@ -11,6 +11,7 @@ const en = {
     from: "From",
     pro: "Pro",
     newSeller: "New",
+    perHour: "/ hour",
   },
   places: {
     useMyLocation: "Use My Location",
@@ -227,6 +228,8 @@ const en = {
     package: "Package",
     continue: "Continue",
     selected: "Selected Package",
+    hourly: "Priced by the hour. Shortest booking {hours}.",
+    hourlyNote: "You choose the hours when you book. Time counts from the Start PIN to the End PIN, and unused hours are refunded.",
   },
   saved: {
     title: "Saved and Favourites",
@@ -255,6 +258,7 @@ const si: typeof en = {
     from: "ආරම්භක මිල",
     pro: "Pro",
     newSeller: "නව",
+    perHour: "/ පැයට",
   },
   places: {
     useMyLocation: "මගේ ස්ථානය භාවිත කරන්න",
@@ -471,6 +475,8 @@ const si: typeof en = {
     package: "පැකේජය",
     continue: "ඉදිරියට",
     selected: "තෝරාගත් පැකේජය",
+    hourly: "පැය අනුව මිල. අවම වෙන්කිරීම {hours}.",
+    hourlyNote: "වෙන් කරන විට ඔබ පැය ගණන තෝරයි. කාලය ආරම්භක PIN සිට අවසාන PIN දක්වා ගණන් කෙරෙන අතර, භාවිත නොකළ පැය සඳහා මුදල ආපසු ලැබේ.",
   },
   saved: {
     title: "සුරැකි සහ ප්‍රියතම",
@@ -499,6 +505,7 @@ const ta: typeof en = {
     from: "தொடக்க விலை",
     pro: "Pro",
     newSeller: "புதியவர்",
+    perHour: "/ மணிநேரம்",
   },
   places: {
     useMyLocation: "எனது இருப்பிடத்தைப் பயன்படுத்து",
@@ -715,6 +722,8 @@ const ta: typeof en = {
     package: "தொகுப்பு",
     continue: "தொடரவும்",
     selected: "தேர்ந்தெடுத்த தொகுப்பு",
+    hourly: "மணிநேர அடிப்படையில் விலை. குறைந்தபட்ச முன்பதிவு {hours}.",
+    hourlyNote: "முன்பதிவு செய்யும்போது மணிநேரங்களைத் தேர்வுசெய்வீர்கள். தொடக்க PIN முதல் முடிவு PIN வரை நேரம் கணக்கிடப்படும்; பயன்படுத்தாத மணிநேரங்களுக்கான பணம் திருப்பித் தரப்படும்.",
   },
   saved: {
     title: "சேமித்தவை மற்றும் பிடித்தவை",

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getPlace } from "@/lib/places";
-import { serviceLimitFor } from "@/lib/pricing";
+import { MIN_HOURS_OPTIONS, serviceLimitFor } from "@/lib/pricing";
 import { allow, tooMany } from "@/lib/server/rate-limit";
 import { maintenanceMessage } from "@/lib/server/settings";
 import { getDictionary } from "@/i18n/server";
@@ -31,6 +31,9 @@ export async function createService(
   // name is kept as the ad's area and its centre is written below.
   const place = await getPlace(String(formData.get("place_id") ?? "").slice(0, 24));
   const publish = formData.get("publish") === "on";
+  // By the job, or by the hour with the shortest booking the seller takes.
+  const unit = formData.get("price_unit") === "hour" ? "hour" : "job";
+  const minHours = unit === "hour" ? Number(formData.get("min_hours")) : null;
   // The wizard uploads its chosen photos one by one once the ad exists.
   const photosPending = formData.get("photos_pending") === "1";
 
@@ -46,6 +49,9 @@ export async function createService(
     return { error: e.errTitleCategory };
   }
   if (!place) return { error: e.errPlace };
+  if (unit === "hour" && !(MIN_HOURS_OPTIONS as readonly number[]).includes(minHours ?? 0)) {
+    return { error: e.errMinHours };
+  }
   if (packages.some((p) => !Number.isFinite(p.price) || p.price <= 0 || p.price >= 10_000_000)) {
     return { error: e.errPrice };
   }
@@ -95,7 +101,8 @@ export async function createService(
       title,
       description,
       price: basicPrice,
-      price_unit: "job",
+      price_unit: unit,
+      min_hours: minHours,
       location_area: place.name,
       status: publish ? "active" : "draft",
     })
@@ -122,7 +129,7 @@ export async function createService(
       name: p.name,
       description: p.description,
       price: p.price,
-      price_unit: "job",
+      price_unit: unit,
       sort_order: i + 1,
     })),
   );

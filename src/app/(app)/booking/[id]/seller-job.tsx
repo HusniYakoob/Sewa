@@ -33,6 +33,8 @@ import { fill, formatDateTime, formatTime } from "@/i18n/format";
 export function SellerJob({
   top,
   actions,
+  during,
+  completedExtras,
   closedNote,
   bookingId,
   status,
@@ -54,6 +56,10 @@ export function SellerJob({
   top?: React.ReactNode;
   /** Shown after the step's main button: Running Late, Customer Not Available. */
   actions?: React.ReactNode;
+  /** During the job, before the End PIN: hours, more time and extras. */
+  during?: React.ReactNode;
+  /** A finished job, after the payout: the time charged and extras. */
+  completedExtras?: React.ReactNode;
   /** Replaces the plain "closed" line for a cancelled job. */
   closedNote?: string;
   bookingId: string;
@@ -91,6 +97,7 @@ export function SellerJob({
         sellerNet={sellerNet}
         review={review ?? null}
         walletStatus={walletStatus ?? null}
+        extras={completedExtras}
       />
     );
   }
@@ -161,6 +168,7 @@ export function SellerJob({
         {status === "in_progress" ? (
           <>
             <LiveTimer startedAt={startedAt} />
+            {during}
             <Panel>
               <div className="flex items-center gap-[11px]">
                 <RowIcon icon="lock" />
@@ -227,7 +235,7 @@ function LiveTimer({ startedAt }: { startedAt: string | null }) {
               {t.status.in_progress}
             </span>
           </span>
-          <p className="mt-1 text-[34px] font-extrabold leading-none tracking-tight tabular-nums">
+          <p suppressHydrationWarning className="mt-1 text-[34px] font-extrabold leading-none tracking-tight tabular-nums">
             {label}
           </p>
         </div>
@@ -319,6 +327,7 @@ function CompletedJob({
   sellerNet,
   review,
   walletStatus,
+  extras,
 }: {
   bookingId: string;
   title: string;
@@ -330,6 +339,7 @@ function CompletedJob({
   sellerNet: number;
   review: { rating: number; comment: string | null } | null;
   walletStatus: string | null;
+  extras?: React.ReactNode;
 }) {
   const t = useT();
   const j = t.booking.job;
@@ -407,6 +417,8 @@ function CompletedJob({
             <PriceTotal label={t.booking.request.yourPayout} value={formatLKR(sellerNet)} />
           </div>
         </Panel>
+
+        {extras}
       </div>
     </div>
   );

@@ -23,6 +23,7 @@ const en = {
     device: "{browser} on {os}",
     unknownDevice: "an unknown device",
     place: "Approximate place: {place}.",
+    unusedRefund: "{refund} for time not used is on its way back to you.",
   },
   kinds: {
     booking_request: {
@@ -214,6 +215,24 @@ const en = {
       title: "Report Waiting 5 Days",
       body: "The report about {service} on {date} has been waiting 5 days. Please decide it in the console.",
     },
+    charge_time_requested: {
+      title: "More Time Requested",
+      body: "{name} asks for {hours} more on {service}. Open the booking to approve and pay {amount}, or decline. Any time not used is refunded when the job ends.",
+      sms: "Sewa: {name} asks for {hours} more time for {amount}. Open the booking to approve or decline.",
+    },
+    charge_extra_requested: {
+      title: "Extra Requested",
+      body: "{name} asks you to pay {amount} for {title} on {service}. Open the booking to approve and pay, or decline.",
+      sms: "Sewa: {name} asks you to pay {amount} for {title}. Open the booking to approve or decline.",
+    },
+    charge_paid: {
+      title: "Customer Paid",
+      body: "{name} paid {amount} for {service}. It is added to your earnings for this job.",
+    },
+    charge_declined: {
+      title: "Request Declined",
+      body: "{name} declined your request for {amount} on {service}. You can finish the job with the End PIN.",
+    },
   } satisfies Record<string, Notice>,
 };
 
@@ -233,6 +252,7 @@ const si: typeof en = {
     device: "{os} හි {browser}",
     unknownDevice: "නොදන්නා උපාංගයක්",
     place: "ආසන්න ස්ථානය: {place}.",
+    unusedRefund: "භාවිත නොකළ කාලය සඳහා {refund} ඔබට ආපසු එවමින් පවතී.",
   },
   kinds: {
     booking_request: {
@@ -424,6 +444,24 @@ const si: typeof en = {
       title: "දින 5ක් රැඳී ඇති වාර්තාවක්",
       body: "{date} {service} පිළිබඳ වාර්තාව දින 5ක් රැඳී ඇත. කරුණාකර කොන්සෝලයේ තීරණය කරන්න.",
     },
+    charge_time_requested: {
+      title: "වැඩි කාලයක් ඉල්ලා ඇත",
+      body: "{name} {service} සඳහා තවත් {hours}ක් ඉල්ලයි. {amount} අනුමත කර ගෙවීමට හෝ ප්‍රතික්ෂේප කිරීමට වෙන්කිරීම විවෘත කරන්න. භාවිත නොකළ කාලය සඳහා මුදල කාර්යය අවසානයේ ආපසු ලැබේ.",
+      sms: "Sewa: {name} {amount}කට තවත් {hours}ක් ඉල්ලයි. අනුමත හෝ ප්‍රතික්ෂේප කිරීමට වෙන්කිරීම විවෘත කරන්න.",
+    },
+    charge_extra_requested: {
+      title: "අමතරයක් ඉල්ලා ඇත",
+      body: "{name} {service} හි {title} සඳහා {amount} ගෙවන ලෙස ඉල්ලයි. අනුමත කර ගෙවීමට හෝ ප්‍රතික්ෂේප කිරීමට වෙන්කිරීම විවෘත කරන්න.",
+      sms: "Sewa: {name} {title} සඳහා {amount} ඉල්ලයි. අනුමත හෝ ප්‍රතික්ෂේප කිරීමට වෙන්කිරීම විවෘත කරන්න.",
+    },
+    charge_paid: {
+      title: "පාරිභෝගිකයා ගෙවා ඇත",
+      body: "{name} {service} සඳහා {amount} ගෙවා ඇත. එය මෙම කාර්යයේ ඔබේ ඉපැයීම්වලට එක් වේ.",
+    },
+    charge_declined: {
+      title: "ඉල්ලීම ප්‍රතික්ෂේප විය",
+      body: "{name} {service} සඳහා {amount}ක ඔබේ ඉල්ලීම ප්‍රතික්ෂේප කළේය. අවසාන PIN මගින් ඔබට කාර්යය අවසන් කළ හැක.",
+    },
   },
 };
 
@@ -443,6 +481,7 @@ const ta: typeof en = {
     device: "{os}-இல் {browser}",
     unknownDevice: "அறியப்படாத சாதனம்",
     place: "தோராயமான இடம்: {place}.",
+    unusedRefund: "பயன்படுத்தாத நேரத்துக்கான {refund} உங்களுக்குத் திருப்பி அனுப்பப்படுகிறது.",
   },
   kinds: {
     booking_request: {
@@ -633,6 +672,24 @@ const ta: typeof en = {
     admin_dispute_overdue: {
       title: "5 நாட்களாகக் காத்திருக்கும் புகார்",
       body: "{date} {service} பற்றிய புகார் 5 நாட்களாகக் காத்திருக்கிறது. கன்சோலில் முடிவெடுங்கள்.",
+    },
+    charge_time_requested: {
+      title: "கூடுதல் நேரம் கோரப்பட்டுள்ளது",
+      body: "{name} {service}-க்கு இன்னும் {hours} கேட்கிறார். {amount} ஒப்புக்கொண்டு செலுத்த அல்லது நிராகரிக்க முன்பதிவைத் திறக்கவும். பயன்படுத்தாத நேரத்துக்கான பணம் வேலை முடிந்ததும் திருப்பித் தரப்படும்.",
+      sms: "Sewa: {name} {amount}-க்கு இன்னும் {hours} நேரம் கேட்கிறார். ஒப்புக்கொள்ள அல்லது நிராகரிக்க முன்பதிவைத் திறக்கவும்.",
+    },
+    charge_extra_requested: {
+      title: "கூடுதல் செலவு கோரப்பட்டுள்ளது",
+      body: "{name} {service}-இல் {title}-க்கு {amount} செலுத்தக் கேட்கிறார். ஒப்புக்கொண்டு செலுத்த அல்லது நிராகரிக்க முன்பதிவைத் திறக்கவும்.",
+      sms: "Sewa: {name} {title}-க்கு {amount} கேட்கிறார். ஒப்புக்கொள்ள அல்லது நிராகரிக்க முன்பதிவைத் திறக்கவும்.",
+    },
+    charge_paid: {
+      title: "வாடிக்கையாளர் செலுத்தினார்",
+      body: "{name} {service}-க்கு {amount} செலுத்தினார். இது இந்த வேலைக்கான உங்கள் வருவாயில் சேர்க்கப்படும்.",
+    },
+    charge_declined: {
+      title: "கோரிக்கை நிராகரிக்கப்பட்டது",
+      body: "{name} {service}-இல் {amount}-க்கான உங்கள் கோரிக்கையை நிராகரித்தார். முடிவு PIN மூலம் வேலையை முடிக்கலாம்.",
     },
   },
 };

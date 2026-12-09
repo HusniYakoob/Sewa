@@ -30,6 +30,7 @@ import { CancelForm } from "./cancel-form";
 import { RefundForm } from "./refund-form";
 import { formatLKR, cancellationFee, sellerIsLate, withinHold } from "@/lib/pricing";
 import { ConfirmDone, CustomerAbsent, ProviderLate, RunningLate, TimeChange } from "./booking-endings";
+import { ChargeList, ChargeRequest, HourlyBill, HourlyStatus, SellerCharges, type ChargeRow } from "./job-charges";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill, formatDate, formatTime } from "@/i18n/format";
@@ -39,10 +40,10 @@ export default async function BookingPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ paid?: string; cancelled?: string }>;
+  searchParams: Promise<{ paid?: string; cancelled?: string; charge?: string }>;
 }) {
   const { id } = await params;
-  const { paid, cancelled } = await searchParams;
+  const { paid, cancelled, charge: chargeReturn } = await searchParams;
   const t = await getDictionary();
   const w = t.booking.detail;
   const supabase = await createClient();
@@ -53,7 +54,7 @@ export default async function BookingPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, total_charged, seller_net, seller_commission, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, cancelled_at, cancellation_fee, outcome, late_reported_at, late_eta_at, reschedule_proposed_at, reschedule_requested_by, reschedule_note, package:service_packages(name), service:services(title, category:categories(name, slug)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
+      "id, status, total_charged, service_amount, seller_net, seller_commission, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, commission_rate, final_service_amount, final_seller_net, unused_refund, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, cancelled_at, cancellation_fee, outcome, late_reported_at, late_eta_at, reschedule_proposed_at, reschedule_requested_by, reschedule_note, package:service_packages(name), service:services(title, category:categories(name, slug)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -62,8 +63,19 @@ export default async function BookingPage({
     id: string;
     status: BookingStatus;
     total_charged: number;
+    service_amount: number;
     seller_net: number;
     seller_commission: number;
+    price_unit: "job" | "hour";
+    hourly_rate: number | null;
+    min_hours: number | null;
+    paid_hours: number | null;
+    billed_hours: number | null;
+    worked_minutes: number | null;
+    commission_rate: number;
+    final_service_amount: number | null;
+    final_seller_net: number | null;
+    unused_refund: number;
     scheduled_at: string;
     duration_hours: number;
     location: string | null;
@@ -90,6 +102,19 @@ export default async function BookingPage({
   } | null;
 
   if (!booking) notFound();
+
+  // More time and extras on the job (0022): the open request and the rest.
+  const { data: chargeRows } = await supabase
+    .from("booking_charges")
+    .select("id, kind, title, hours, total, status, service_amount, seller_net")
+    .eq("booking_id", id)
+    .order("created_at");
+  const charges = (chargeRows ?? []) as ChargeRow[];
+  const openCharge = charges.find((c) => c.status === "requested") ?? null;
+  const paidCharges = charges.filter((c) => c.status === "paid");
+  const hourly = booking.price_unit === "hour";
+  const paidHours = Number(booking.paid_hours ?? 0);
+  const minHours = Number(booking.min_hours ?? 1);
 
   // Seller view: job progression + PIN entry.
   if (booking.buyer_id !== user?.id) {
@@ -155,7 +180,8 @@ export default async function BookingPage({
           scheduledAt={booking.scheduled_at}
           durationHours={booking.duration_hours}
           location={booking.location}
-          totalCharged={Number(booking.total_charged)}
+          totalCharged={Number(booking.service_amount)}
+          hourly={hourly ? { hours: paidHours, rate: Number(booking.hourly_rate) } : null}
           sellerCommission={Number(booking.seller_commission)}
           sellerNet={Number(booking.seller_net)}
           planLabel={planLabel}
@@ -204,10 +230,54 @@ export default async function BookingPage({
         />
       ) : null;
 
+    const during =
+      booking.status === "in_progress" ? (
+        <>
+          {hourly ? (
+            <HourlyStatus startedAt={booking.started_at} paidHours={paidHours} minHours={minHours} showClock={false} seller />
+          ) : null}
+          <SellerCharges
+            bookingId={booking.id}
+            buyerName={buyerName}
+            hourly={hourly}
+            hourlyRate={booking.hourly_rate === null ? null : Number(booking.hourly_rate)}
+            commissionRate={Number(booking.commission_rate)}
+            open={openCharge}
+          />
+          <ChargeList charges={charges} seller />
+        </>
+      ) : null;
+    const completedExtras =
+      booking.status === "completed" ? (
+        <>
+          {hourly && booking.billed_hours !== null ? (
+            <HourlyBill
+              workedMinutes={booking.worked_minutes}
+              paidHours={paidHours}
+              billedHours={Number(booking.billed_hours)}
+              refund={Number(booking.unused_refund)}
+              seller
+            />
+          ) : null}
+          <ChargeList charges={charges} seller />
+        </>
+      ) : null;
+    // What the job came to for the seller: the hours charged and paid extras
+    // once it is done; before that, the booking and any extras paid so far.
+    const jobAmount = Number(
+      booking.final_service_amount ??
+        Number(booking.service_amount) + paidCharges.reduce((n, c) => n + Number(c.service_amount), 0),
+    );
+    const net = Number(
+      booking.final_seller_net ?? Number(booking.seller_net) + paidCharges.reduce((n, c) => n + Number(c.seller_net), 0),
+    );
+
     return (
       <SellerJob
         top={timeChange}
         actions={actions}
+        during={during}
+        completedExtras={completedExtras}
         closedNote={booking.outcome === "customer_absent" ? t.booking.endings.absentDone : undefined}
         bookingId={booking.id}
         status={booking.status}
@@ -217,9 +287,9 @@ export default async function BookingPage({
         startedAt={booking.started_at}
         location={booking.location}
         notes={booking.notes}
-        totalCharged={Number(booking.total_charged)}
-        sellerCommission={Number(booking.seller_commission)}
-        sellerNet={Number(booking.seller_net)}
+        totalCharged={jobAmount}
+        sellerCommission={Math.round((jobAmount - net) * 100) / 100}
+        sellerNet={net}
         buyerName={booking.buyer?.full_name ?? w.customer}
         buyerPhone={booking.buyer?.phone ?? null}
         review={review}
@@ -321,6 +391,12 @@ export default async function BookingPage({
     disputed: "warning",
   };
   const [fundsBefore, fundsAfter] = w.fundsRelease.split("{pin}");
+  // What the customer has paid in all: the booking, then any more time or
+  // extras approved on the day, less unused time returned when it ended.
+  const paidTotal =
+    Number(booking.total_charged) +
+    paidCharges.reduce((n, c) => n + Number(c.total), 0) -
+    Number(booking.unused_refund ?? 0);
 
   return (
     <div className="pb-24">
@@ -377,7 +453,7 @@ export default async function BookingPage({
             <dl className="grid grid-cols-3 gap-2.5">
               <TicketField label={w.date} value={dateStr} />
               <TicketField label={w.time} value={timeStr} />
-              <TicketField label={w.paid} value={formatLKR(booking.total_charged)} />
+              <TicketField label={w.paid} value={formatLKR(paidTotal)} />
             </dl>
             {booking.location ? (
               <p className="mt-3 flex items-start gap-2 text-xs font-semibold text-muted-foreground [overflow-wrap:anywhere]">
@@ -449,7 +525,34 @@ export default async function BookingPage({
           />
         ) : null}
 
+        {chargeReturn === "paid" && booking.status === "in_progress" ? (
+          <Notice tone="success" icon="check_circle">
+            {t.booking.charges.returned}
+          </Notice>
+        ) : null}
+
+        {booking.status === "in_progress" && openCharge ? (
+          <ChargeRequest bookingId={booking.id} charge={openCharge} sellerName={sellerName} />
+        ) : null}
+
+        {booking.status === "in_progress" && hourly ? (
+          <HourlyStatus startedAt={booking.started_at} paidHours={paidHours} minHours={minHours} showClock />
+        ) : null}
+
         {booking.status === "in_progress" ? <ConfirmDone bookingId={booking.id} sellerName={sellerName} /> : null}
+
+        {booking.status === "completed" && hourly && booking.billed_hours !== null ? (
+          <HourlyBill
+            workedMinutes={booking.worked_minutes}
+            paidHours={paidHours}
+            billedHours={Number(booking.billed_hours)}
+            refund={Number(booking.unused_refund)}
+          />
+        ) : null}
+
+        {booking.status === "in_progress" || booking.status === "completed" ? (
+          <ChargeList charges={charges} />
+        ) : null}
 
         {currentStep !== undefined ? (
           <Panel title={u.progress}>

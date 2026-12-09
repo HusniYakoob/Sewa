@@ -17,6 +17,7 @@ export type BrowseRow = {
   id: string;
   title: string;
   price: number;
+  price_unit: string;
   location_area: string | null;
   category: { name: string; slug: string } | null;
   seller: {
@@ -93,7 +94,7 @@ function wordGroups(q: string, catalog: Catalog): string[] {
 }
 
 const FULL =
-  "id, title, price, location_area, category:categories(name, slug), seller:seller_profiles(rating, nic_verified, total_reviews, plan:plans(key), profile:profiles(full_name, avatar_url))";
+  "id, title, price, price_unit, location_area, category:categories(name, slug), seller:seller_profiles(rating, nic_verified, total_reviews, plan:plans(key), profile:profiles(full_name, avatar_url))";
 
 type SortKeys = {
   id: string;

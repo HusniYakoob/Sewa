@@ -17,7 +17,7 @@ export default async function BookPage({
   const { data } = await supabase
     .from("services")
     .select(
-      "id, title, location_area, status, seller:seller_profiles(rating, total_reviews, nic_verified, profile:profiles(full_name))",
+      "id, title, location_area, status, price_unit, min_hours, seller:seller_profiles(rating, total_reviews, nic_verified, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -52,6 +52,8 @@ export default async function BookPage({
       packageId={pkg?.id ?? null}
       packageName={pkg?.name ?? null}
       price={Number(pkg?.price ?? 0)}
+      unit={data.price_unit === "hour" ? "hour" : "job"}
+      minHours={Number(data.min_hours ?? 1)}
       sellerName={seller?.profile?.full_name ?? t.booking.form.sewaPro}
       sellerVerified={seller?.nic_verified ?? false}
       sellerRating={seller?.rating ?? 0}

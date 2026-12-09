@@ -4,6 +4,12 @@
  * Together the two sets replace the 5 MB Material Symbols font.
  */
 export const EXTRA_ICONS: Record<string, string> = {
+  // A clock with a plus: more time asked for on an hourly job.
+  more_time: '<path d="M20.5 12A8.5 8.5 0 1 1 12 3.5"/><path d="M12 7.5V12l3 2M18 2.5v6M15 5.5h6"/>',
+  // A box with a plus: an extra (parts or added work) during a job.
+  add_box: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 8v8M8 12h8"/>',
+  // A minus: one step less (the hours stepper).
+  remove: '<path d="M5 12h14"/>',
   // A crown: Pro sellers and paid plans.
   crown: '<path d="M3 7.5 7.5 12 12 5l4.5 7L21 7.5 19 18H5z"/><path d="M5 21h14"/>',
   // A rosette with ribbons: a seller plan or a Pro badge.

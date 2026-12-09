@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { allow, tooMany } from "@/lib/server/rate-limit";
 import { sendEmail, emailLayout } from "@/lib/server/email";
 import { formatLKR } from "@/lib/pricing";
+import { bookingMoney } from "@/lib/booking-money";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill, formatDate } from "@/i18n/format";
 
@@ -38,7 +39,7 @@ export async function emailReceipt(bookingId: string): Promise<ReceiptEmailState
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, buyer_id, paid_at, scheduled_at, completed_at, service_amount, buyer_fee, total_charged, service:services(title), seller:seller_profiles(profile:profiles(full_name))",
+      "id, buyer_id, paid_at, scheduled_at, completed_at, service_amount, buyer_fee, total_charged, unused_refund, service:services(title), seller:seller_profiles(profile:profiles(full_name))",
     )
     .eq("id", bookingId)
     .maybeSingle();
@@ -51,12 +52,20 @@ export async function emailReceipt(bookingId: string): Promise<ReceiptEmailState
     service_amount: number;
     buyer_fee: number;
     total_charged: number;
+    unused_refund: number | null;
     service: { title: string } | null;
     seller: { profile: { full_name: string } | null } | null;
   } | null;
   if (!b) return { error: t.booking.errors.notFound };
   if (b.buyer_id !== user.id) return { error: t.booking.errors.notYours };
   if (!b.paid_at) return { error: w.emailFailed };
+
+  const { data: chargeRows } = await supabase
+    .from("booking_charges")
+    .select("service_amount, total")
+    .eq("booking_id", bookingId)
+    .eq("status", "paid");
+  const money = bookingMoney(b, (chargeRows ?? []) as { service_amount: number; total: number }[]);
 
   try {
     const admin = createAdminClient();
@@ -76,14 +85,20 @@ export async function emailReceipt(bookingId: string): Promise<ReceiptEmailState
       lang: await getLocale(),
       hello: fill(t.notify.ui.hello, { name: person?.full_name ?? "" }).replace(" ,", ","),
       title: fill(w.emailTitle, { service }),
-      body: fill(w.emailBody, {
-        ref,
-        name: b.seller?.profile?.full_name ?? "",
-        date: formatDate(b.completed_at ?? b.scheduled_at, locale),
-        amount: formatLKR(b.service_amount),
-        fee: formatLKR(b.buyer_fee),
-        total: formatLKR(b.total_charged),
-      }),
+      body: [
+        fill(w.emailBody, {
+          ref,
+          name: b.seller?.profile?.full_name ?? "",
+          date: formatDate(b.completed_at ?? b.scheduled_at, locale),
+          amount: formatLKR(money.service),
+          fee: formatLKR(money.fee),
+          total: formatLKR(money.total),
+        }),
+        money.extraTotal > 0 ? fill(w.emailAdded, { extras: formatLKR(money.extraTotal) }) : null,
+        money.refund > 0 ? fill(w.emailRefunded, { refund: formatLKR(money.refund) }) : null,
+      ]
+        .filter(Boolean)
+        .join(" "),
       buttonLabel: w.emailButton,
       buttonUrl: `${SITE()}/bookings/${b.id}/receipt`,
       footer: w.emailFooter,

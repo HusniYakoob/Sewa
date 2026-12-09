@@ -234,10 +234,34 @@ export async function decideDispute(formData: FormData) {
 
   const { data: bk } = await ctx.admin
     .from("bookings")
-    .select("seller_id, total_charged, seller_net")
+    .select("seller_id, total_charged, seller_net, final_seller_net, unused_refund")
     .eq("id", refund.booking_id)
     .maybeSingle();
-  const booking = bk as { seller_id: string; total_charged: number; seller_net: number } | null;
+  const booking = bk as {
+    seller_id: string;
+    total_charged: number;
+    seller_net: number;
+    final_seller_net: number | null;
+    unused_refund: number | null;
+  } | null;
+  // What the customer paid in all and what the seller earned, with more time
+  // and extras paid on the day and unused hours returned (0022).
+  const { data: chargeRows } = await ctx.admin
+    .from("booking_charges")
+    .select("total, seller_net")
+    .eq("booking_id", refund.booking_id)
+    .eq("status", "paid");
+  const paidCharges = (chargeRows ?? []) as { total: number; seller_net: number }[];
+  const paidTotal = booking
+    ? Number(booking.total_charged) +
+      paidCharges.reduce((n, c) => n + Number(c.total), 0) -
+      Number(booking.unused_refund ?? 0)
+    : 0;
+  const sellerEarned = booking
+    ? booking.final_seller_net !== null
+      ? Number(booking.final_seller_net)
+      : Number(booking.seller_net) + paidCharges.reduce((n, c) => n + Number(c.seller_net), 0)
+    : 0;
 
   await ctx.admin
     .from("refunds")
@@ -254,7 +278,7 @@ export async function decideDispute(formData: FormData) {
       .eq("type", "earning")
       .maybeSingle();
     if (earning) {
-      const share = round2(Number(booking.seller_net) * (amount / Number(booking.total_charged)));
+      const share = paidTotal > 0 ? round2(Math.min(sellerEarned, sellerEarned * (amount / paidTotal))) : 0;
       if (share > 0) {
         await ctx.admin.from("wallet_entries").insert({
           seller_id: booking.seller_id,

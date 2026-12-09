@@ -244,6 +244,14 @@ export async function verifyEndPin(
   if (booking.status !== "in_progress") {
     return { error: e.startFirst };
   }
+  // More time or an extra waiting for the customer: the End PIN waits too,
+  // before the PIN is used up.
+  const { count: open } = await admin
+    .from("booking_charges")
+    .select("id", { count: "exact", head: true })
+    .eq("booking_id", bookingId)
+    .eq("status", "requested");
+  if (open) return { error: e.chargeOpen };
   const check = await checkPin(admin, bookingId, "end", pin);
   if (check.error) return { error: check.error };
 

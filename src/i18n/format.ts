@@ -5,6 +5,12 @@ export function fill(template: string, vars: Record<string, string | number>): s
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
 
+/** "1 hour", "2.5 hours" in the reader's language (common.hourOne and hoursMany). */
+export function hoursLabel(hours: number, words: { hourOne: string; hoursMany: string }): string {
+  const n = Number(hours);
+  return n === 1 ? words.hourOne : fill(words.hoursMany, { n: Number.isInteger(n) ? n : n.toFixed(1) });
+}
+
 /**
  * Every time Sewa shows is Sri Lanka time. Servers run on UTC, so a page that
  * leaves the zone out would show a 5:30 PM job as 12:00 PM.

@@ -16,7 +16,7 @@ import {
 } from "./booking-ui";
 import { formatLKR } from "@/lib/pricing";
 import { useT, useLocale } from "@/i18n/client";
-import { fill, formatDate, formatTime } from "@/i18n/format";
+import { fill, formatDate, formatTime, hoursLabel } from "@/i18n/format";
 
 export function BookingRequestReview({
   top,
@@ -29,6 +29,7 @@ export function BookingRequestReview({
   durationHours,
   location,
   totalCharged,
+  hourly = null,
   sellerCommission,
   sellerNet,
   planLabel,
@@ -43,7 +44,10 @@ export function BookingRequestReview({
   scheduledAt: string;
   durationHours: number;
   location: string | null;
+  /** The job amount the commission is taken from (the buyer's 5% fee is not the seller's). */
   totalCharged: number;
+  /** An hourly booking: the hours paid for and the rate. */
+  hourly?: { hours: number; rate: number } | null;
   sellerCommission: number;
   sellerNet: number;
   planLabel: string;
@@ -95,7 +99,19 @@ export function BookingRequestReview({
             <DetailRow
               icon="home_repair_service"
               label={serviceTitle}
-              sub={packageName ? fill(t.booking.form.packageLine, { name: packageName }) : undefined}
+              sub={
+                [
+                  packageName ? fill(t.booking.form.packageLine, { name: packageName }) : null,
+                  hourly
+                    ? fill(t.booking.form.hoursLine, {
+                        hours: hoursLabel(hourly.hours, t.common),
+                        rate: formatLKR(hourly.rate),
+                      })
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || undefined
+              }
             />
             <DetailRow
               icon="calendar_month"
@@ -115,7 +131,7 @@ export function BookingRequestReview({
 
         <Panel title={r.youWillEarn}>
           <div className="mt-1.5">
-            <PriceRow label={r.customerPays} value={formatLKR(totalCharged)} />
+            <PriceRow label={t.booking.pay.jobAmount} value={formatLKR(totalCharged)} />
             <PriceRow label={fill(r.sewaFee, { plan: planLabel })} value={`− ${formatLKR(sellerCommission)}`} />
             <PriceTotal label={r.yourPayout} value={formatLKR(sellerNet)} />
           </div>

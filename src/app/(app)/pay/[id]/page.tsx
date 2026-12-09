@@ -18,7 +18,7 @@ import { payhereEnv, formatAmount, generateCheckoutHash } from "@/lib/payhere";
 import { formatLKR } from "@/lib/pricing";
 import { blockedBy } from "@/lib/server/settings";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { fill, formatDateTime } from "@/i18n/format";
+import { fill, formatDateTime, hoursLabel } from "@/i18n/format";
 
 export default async function PayPage({
   params,
@@ -38,7 +38,7 @@ export default async function PayPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, scheduled_at, location, service_amount, buyer_fee, total_charged, buyer_id, paid_at, service:services(title), seller:seller_profiles(rating, total_reviews, total_bookings, nic_verified, profile:profiles(full_name))",
+      "id, status, scheduled_at, location, service_amount, buyer_fee, total_charged, buyer_id, paid_at, price_unit, hourly_rate, paid_hours, service:services(title), seller:seller_profiles(rating, total_reviews, total_bookings, nic_verified, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -53,6 +53,9 @@ export default async function PayPage({
     total_charged: number;
     buyer_id: string;
     paid_at: string | null;
+    price_unit: "job" | "hour";
+    hourly_rate: number | null;
+    paid_hours: number | null;
     service: { title: string } | null;
     seller: {
       rating: number;
@@ -156,10 +159,25 @@ export default async function PayPage({
 
         <Panel title={f.priceBreakdown}>
           <div className="mt-1.5">
-            <PriceRow label={p.jobAmount} value={formatLKR(booking.service_amount)} />
+            <PriceRow
+              label={
+                booking.price_unit === "hour"
+                  ? `${p.jobAmount} · ${fill(f.hoursLine, {
+                      hours: hoursLabel(Number(booking.paid_hours), t.common),
+                      rate: formatLKR(Number(booking.hourly_rate)),
+                    })}`
+                  : p.jobAmount
+              }
+              value={formatLKR(booking.service_amount)}
+            />
             <PriceRow label={f.serviceFee} value={formatLKR(booking.buyer_fee)} />
             <PriceTotal label={f.total} value={formatLKR(amount)} />
           </div>
+          {booking.price_unit === "hour" ? (
+            <Notice icon="schedule" className="mt-3">
+              {f.hoursNote}
+            </Notice>
+          ) : null}
           <Notice icon="lock" className="mt-3">
             {p.heldNote}
           </Notice>
