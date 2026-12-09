@@ -4,6 +4,8 @@
  * Together the two sets replace the 5 MB Material Symbols font.
  */
 export const EXTRA_ICONS: Record<string, string> = {
+  // A crown: Pro sellers and paid plans.
+  crown: '<path d="M3 7.5 7.5 12 12 5l4.5 7L21 7.5 19 18H5z"/><path d="M5 21h14"/>',
   // A rosette with ribbons: a seller plan or a Pro badge.
   medal: '<circle cx="12" cy="9" r="6"/><path d="m8.5 13.9-1.5 7.1 5-3 5 3-1.5-7.1"/>',
   // A door with an arrow leaving it: sign out (sign in has the arrow coming in).

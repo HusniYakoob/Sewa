@@ -180,7 +180,7 @@ export function BrowseShell({
   if (filters.rating !== null)
     on.push({ key: "rating", label: fill(tf.chipRating, { rating: filters.rating }), icon: "star", remove: { rating: null } });
   if (filters.verified) on.push({ key: "verified", label: tf.chipVerified, icon: "verified", remove: { verified: false } });
-  if (filters.pro) on.push({ key: "pro", label: tf.chipPro, icon: "workspace_premium", remove: { pro: false } });
+  if (filters.pro) on.push({ key: "pro", label: tf.chipPro, icon: "crown", remove: { pro: false } });
   if (filters.km !== null && nearUsable)
     on.push({ key: "km", label: fill(tf.within, { km: filters.km }), icon: "location_on", remove: { km: null } });
 
@@ -188,7 +188,7 @@ export function BrowseShell({
   const suggest: { key: string; label: string; icon: string; add: Partial<BrowseFilters> }[] = [];
   if (!filters.verified) suggest.push({ key: "verified", label: tf.chipVerified, icon: "verified", add: { verified: true } });
   if (filters.rating === null) suggest.push({ key: "rating", label: fill(tf.chipRating, { rating: 4 }), icon: "star", add: { rating: 4 } });
-  if (!filters.pro) suggest.push({ key: "pro", label: tf.chipPro, icon: "workspace_premium", add: { pro: true } });
+  if (!filters.pro) suggest.push({ key: "pro", label: tf.chipPro, icon: "crown", add: { pro: true } });
 
   const resultsText = count === 1 ? tb.resultsOne : fill(tb.resultsMany, { count: amount(count) });
   const typedTooShort = cleanQuery(text).length > 0 && Array.from(cleanQuery(text)).length < MIN_QUERY;

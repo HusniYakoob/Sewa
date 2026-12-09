@@ -78,7 +78,8 @@ export function ServiceCard({
             </span>
           ) : null}
           {pro && labels.pro ? (
-            <span className="absolute left-2.5 top-2.5 rounded-full bg-accent px-2 py-1 text-[10px] font-extrabold leading-none text-accent-foreground">
+            <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-1 text-[10px] font-extrabold leading-none text-accent-foreground">
+              <Icon name="crown" className="text-[11px]" />
               {labels.pro}
             </span>
           ) : null}

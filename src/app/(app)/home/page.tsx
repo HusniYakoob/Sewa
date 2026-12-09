@@ -636,7 +636,7 @@ async function SellerHome({
     { href: "/bookings", icon: "event", label: t.nav.jobs, sub: tt.jobsSub },
     { href: "/earnings", icon: "account_balance_wallet", label: t.nav.wallet, sub: tt.walletSub },
     { href: "/verify-nic", icon: "verified_user", label: tt.verification, sub: tt.verificationSub },
-    ...(upgrade ? [{ href: "/plans", icon: "workspace_premium", label: tt.viewPlans, sub: tt.upgrade }] : []),
+    ...(upgrade ? [{ href: "/plans", icon: "crown", label: tt.viewPlans, sub: tt.upgrade }] : []),
   ];
 
   return (

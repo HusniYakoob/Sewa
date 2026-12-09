@@ -297,7 +297,7 @@ function Overlay({
       </span>
       {pro ? (
         <Badge variant="solid" className="absolute bottom-3 left-3 px-2.5 py-1">
-          <Icon name="workspace_premium" />
+          <Icon name="crown" />
           {pro}
         </Badge>
       ) : null}

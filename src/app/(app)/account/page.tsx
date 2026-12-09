@@ -71,9 +71,11 @@ export default async function AccountPage() {
   }
 
   let planName = "Starter";
+  let planKey = "starter";
   if (seller?.plan_id) {
-    const { data: plan } = await supabase.from("plans").select("name").eq("id", seller.plan_id).maybeSingle();
+    const { data: plan } = await supabase.from("plans").select("name, key").eq("id", seller.plan_id).maybeSingle();
     planName = plan?.name ?? planName;
+    planKey = plan?.key ?? planKey;
   }
 
   const location = seller?.service_areas?.[0];
@@ -169,7 +171,7 @@ export default async function AccountPage() {
           ) : (
             <MenuRow
               href="/plans"
-              icon="workspace_premium"
+              icon={planKey && planKey !== "starter" ? "crown" : "workspace_premium"}
               title={fill(t.account.home.plan, { plan: planName })}
               note={t.account.home.managePlan}
             />

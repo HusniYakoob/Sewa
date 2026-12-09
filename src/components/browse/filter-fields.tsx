@@ -290,7 +290,7 @@ export function FilterFields({
         <Toggle
           label={tf.pro}
           hint={tf.proHint}
-          icon="workspace_premium"
+          icon="crown"
           checked={value.pro}
           onChange={(pro) => onChange({ pro })}
         />
