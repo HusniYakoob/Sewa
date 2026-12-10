@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { allow, clientKey, tooMany } from "@/lib/server/rate-limit";
 import { blockedBy, getSettings } from "@/lib/server/settings";
-import { getDictionary } from "@/i18n/server";
+import { getDictionary, getLocale } from "@/i18n/server";
 import { recordSignIn } from "@/lib/server/devices";
 import { meetsPasswordRules, passwordProblem } from "@/lib/server/passwords";
 import { grantResendPass, hasResendPass, verifyTurnstile } from "@/lib/server/turnstile";
@@ -609,7 +609,14 @@ export async function completeOnboarding(
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .update({ role, active_context: role, full_name: fullName, onboarding_completed: true })
+    .update({
+      role,
+      active_context: role,
+      full_name: fullName,
+      // The language picked on Welcome or here, so emails and texts match.
+      locale: await getLocale(),
+      onboarding_completed: true,
+    })
     .eq("id", user.id)
     .select("phone_verified")
     .maybeSingle();

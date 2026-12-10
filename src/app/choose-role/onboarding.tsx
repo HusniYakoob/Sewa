@@ -5,6 +5,7 @@ import { completeOnboarding, signOut, type OnboardingState } from "../(auth)/act
 import { AuthShell, FormError } from "@/app/(auth)/parts";
 import { HERO_HOME } from "@/app/(auth)/heroes";
 import { AvatarUpload } from "@/components/avatar-upload";
+import { LanguageSwitch } from "@/components/language-switch";
 import { PlaceChooser } from "@/components/places/place-chooser";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -133,7 +134,7 @@ export function Onboarding({
 
   if (step === 1 || !role) {
     return (
-      <AuthShell hero={HERO_HOME} backAction={signOut}>
+      <AuthShell hero={HERO_HOME} backAction={signOut} corner={<LanguageSwitch />}>
         <header className="px-5 pt-4">
           <StepMark step={1} total={total} />
           <h1 className="text-[31px] sm:text-[36px]">{r.title}</h1>

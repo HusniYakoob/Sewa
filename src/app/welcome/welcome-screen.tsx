@@ -8,6 +8,7 @@ import { AuthShell, AuthHeader, AuthDivider, AgreeLine } from "@/app/(auth)/part
 import { ALL_HEROES, HERO_WELCOME } from "@/app/(auth)/heroes";
 import { useT } from "@/i18n/client";
 import { GoogleSignIn } from "@/components/google-sign-in";
+import { LanguageSwitch } from "@/components/language-switch";
 
 /**
  * Welcome. A client screen (words from the language already loaded), so it
@@ -19,7 +20,7 @@ export function WelcomeScreen() {
   for (const h of ALL_HEROES) preload(h.src, { as: "image", fetchPriority: "low" });
 
   return (
-    <AuthShell hero={HERO_WELCOME}>
+    <AuthShell hero={HERO_WELCOME} corner={<LanguageSwitch />}>
       <AuthHeader
         kicker={t.auth.welcome.chip}
         title={t.auth.welcome.title}

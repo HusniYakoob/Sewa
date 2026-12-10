@@ -44,12 +44,15 @@ export function AuthShell({
   hero,
   backHref,
   backAction,
+  corner,
 }: {
   children: React.ReactNode;
   hero?: AuthHero;
   backHref?: string;
   /** Back runs this server action instead of opening a link (signing out of a half-made account). */
   backAction?: () => Promise<void>;
+  /** Top right of the picture on a phone, top right of the screen on a computer (the language switch). */
+  corner?: React.ReactNode;
 }) {
   const t = useT();
   if (hero) {
@@ -87,6 +90,12 @@ export function AuthShell({
             </Link>
           ) : null}
         </div>
+        {/* Outside the picture, so the sheet (and on a computer the right half) never covers it. */}
+        {corner ? (
+          <div className="absolute right-4 top-[calc(env(safe-area-inset-top)+12px)] z-20 md:fixed md:right-6 md:top-6">
+            {corner}
+          </div>
+        ) : null}
         <div className="relative z-10 -mt-7 flex w-full flex-1 flex-col rounded-t-[28px] bg-background pb-8 pt-3 md:mt-0 md:w-1/2 md:justify-center md:rounded-none md:py-10">
           <div className="page-in-self mx-auto w-full max-w-md">
             <Link href="/" className="mb-6 hidden min-h-11 items-center px-5 md:flex">

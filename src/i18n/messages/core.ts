@@ -51,6 +51,8 @@ const en = {
     title: "Language",
     intro: "Choose the language for Sewa on this device.",
     saved: "Language saved.",
+    change: "Change Language",
+    close: "Close",
   },
   status: {
     pending: "Waiting for the Provider",
@@ -134,6 +136,8 @@ const si: typeof en = {
     title: "භාෂාව",
     intro: "මෙම උපාංගයේ Sewa සඳහා භාෂාව තෝරන්න.",
     saved: "භාෂාව සුරැකිණි.",
+    change: "භාෂාව වෙනස් කරන්න",
+    close: "වසන්න",
   },
   status: {
     pending: "සේවා සපයන්නාගේ පිළිතුර බලාපොරොත්තුවෙන්",
@@ -216,6 +220,8 @@ const ta: typeof en = {
     title: "மொழி",
     intro: "இந்தச் சாதனத்தில் Sewa-க்கான மொழியைத் தேர்ந்தெடுக்கவும்.",
     saved: "மொழி சேமிக்கப்பட்டது.",
+    change: "மொழியை மாற்றவும்",
+    close: "மூடு",
   },
   status: {
     pending: "சேவை வழங்குநரின் பதிலுக்காகக் காத்திருக்கிறது",
