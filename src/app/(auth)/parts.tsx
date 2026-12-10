@@ -36,14 +36,20 @@ const HERO_HEIGHT = {
  * like a native app; on a computer the picture takes the left half. Without
  * one, a plain screen (with a logo bar on computers only).
  */
+const BACK_CLASS =
+  "inline-flex h-11 w-11 items-center justify-center rounded-full bg-background text-foreground shadow-md tap hover:bg-surface-muted active:scale-95";
+
 export function AuthShell({
   children,
   hero,
   backHref,
+  backAction,
 }: {
   children: React.ReactNode;
   hero?: AuthHero;
   backHref?: string;
+  /** Back runs this server action instead of opening a link (signing out of a half-made account). */
+  backAction?: () => Promise<void>;
 }) {
   const t = useT();
   if (hero) {
@@ -65,11 +71,17 @@ export function AuthShell({
             className="auth-img absolute inset-0 h-full w-full object-cover"
             style={{ objectPosition: hero.position ?? "center" }}
           />
-          {backHref ? (
+          {backAction ? (
+            <form action={backAction} className="absolute left-4 top-[calc(env(safe-area-inset-top)+12px)]">
+              <button type="submit" aria-label={t.common.back} className={BACK_CLASS}>
+                <Icon name="arrow_back" className="text-[20px]" />
+              </button>
+            </form>
+          ) : backHref ? (
             <Link
               href={backHref}
               aria-label={t.common.back}
-              className="absolute left-4 top-[calc(env(safe-area-inset-top)+12px)] inline-flex h-11 w-11 items-center justify-center rounded-full bg-background text-foreground shadow-md tap hover:bg-surface-muted active:scale-95"
+              className={cn("absolute left-4 top-[calc(env(safe-area-inset-top)+12px)]", BACK_CLASS)}
             >
               <Icon name="arrow_back" className="text-[20px]" />
             </Link>

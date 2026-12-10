@@ -108,12 +108,6 @@ const en = {
     continueSeller: "Continue as a Seller",
     failed: "We could not save your choice. Please try again.",
   },
-  notify: {
-    title: "Stay Informed",
-    body: "Turn on notifications so that you do not miss a booking update or a new message.",
-    allow: "Allow Notifications",
-    notNow: "Not Now",
-  },
   becomeSeller: {
     badge: "Sell on Sewa",
     title: "Earn on Your Own Schedule",
@@ -342,12 +336,6 @@ const si: typeof en = {
     continueSeller: "සේවා සපයන්නෙකු ලෙස ඉදිරියට",
     failed: "ඔබේ තේරීම සුරැකීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.",
   },
-  notify: {
-    title: "දැනුවත්ව සිටින්න",
-    body: "වෙන්කිරීම් පිළිබඳ යාවත්කාලීන කිරීම් හෝ නව පණිවිඩ මඟ නොහැරීමට දැනුම්දීම් සක්‍රිය කරන්න.",
-    allow: "දැනුම්දීම්වලට ඉඩ දෙන්න",
-    notNow: "දැන් නොවේ",
-  },
   becomeSeller: {
     badge: "Sewa හි විකුණන්න",
     title: "ඔබේම කාලසටහනට මුදල් උපයන්න",
@@ -575,12 +563,6 @@ const ta: typeof en = {
     continueBuyer: "வாடிக்கையாளராகத் தொடரவும்",
     continueSeller: "சேவை வழங்குநராகத் தொடரவும்",
     failed: "உங்கள் தேர்வைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
-  },
-  notify: {
-    title: "தகவலறிந்து இருங்கள்",
-    body: "முன்பதிவு புதுப்பிப்புகளையோ புதிய செய்திகளையோ தவறவிடாமல் இருக்க அறிவிப்புகளை இயக்கவும்.",
-    allow: "அறிவிப்புகளை அனுமதி",
-    notNow: "இப்போது வேண்டாம்",
   },
   becomeSeller: {
     badge: "Sewa இல் விற்பனை செய்யுங்கள்",

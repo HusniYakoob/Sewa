@@ -599,5 +599,5 @@ export async function completeRoleChoice(formData: FormData): Promise<void> {
     .eq("id", user.id);
   if (profileError) redirect("/choose-role?error=failed");
 
-  redirect("/notifications-permission");
+  redirect("/home");
 }

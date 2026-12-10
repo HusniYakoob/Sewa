@@ -2,7 +2,8 @@
 
 import { use } from "react";
 import { useFormStatus } from "react-dom";
-import { completeRoleChoice } from "../(auth)/actions";
+import { cn } from "@/lib/utils";
+import { completeRoleChoice, signOut } from "../(auth)/actions";
 import { Icon } from "@/components/ui/icon";
 import { AuthShell, AuthHeader, FormError } from "@/app/(auth)/parts";
 import { HERO_HOME } from "@/app/(auth)/heroes";
@@ -11,7 +12,9 @@ import { useT } from "@/i18n/client";
 /** Each row submits the form with its own role, so one tap picks and continues. */
 function RoleRows() {
   const t = useT();
-  const { pending } = useFormStatus();
+  const { pending, data } = useFormStatus();
+  // The row that was tapped shows it is working; the other one steps back.
+  const picked = pending ? String(data?.get("role") ?? "") : "";
   const ROLES = [
     {
       value: "buyer" as const,
@@ -36,7 +39,11 @@ function RoleRows() {
           name="role"
           value={r.value}
           disabled={pending}
-          className="flex min-h-[59px] w-full items-center gap-3 border-b border-border py-2.5 text-left transition-colors hover:bg-formula disabled:opacity-60"
+          aria-busy={picked === r.value}
+          className={cn(
+            "flex min-h-[59px] w-full items-center gap-3 border-b border-border py-2.5 text-left transition-colors hover:bg-formula disabled:cursor-default",
+            pending && picked !== r.value && "opacity-50",
+          )}
         >
           <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
             <Icon name={r.icon} className="text-[17px]" />
@@ -45,7 +52,14 @@ function RoleRows() {
             <span className="block text-[15px] font-extrabold leading-snug">{r.title}</span>
             <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{r.subtitle}</span>
           </span>
-          <Icon name="chevron_right" className="text-[15px]" />
+          {picked === r.value ? (
+            <span
+              aria-hidden="true"
+              className="inline-block h-4 w-4 flex-none animate-spin rounded-full border-2 border-border-strong border-t-foreground motion-reduce:animate-none"
+            />
+          ) : (
+            <Icon name="chevron_right" className="text-[15px]" />
+          )}
         </button>
       ))}
     </div>
@@ -61,7 +75,7 @@ export default function ChooseRolePage({
   const { error } = use(searchParams);
 
   return (
-    <AuthShell hero={HERO_HOME} backHref="/verify-phone">
+    <AuthShell hero={HERO_HOME} backAction={signOut}>
       <AuthHeader
         kicker={t.auth.role.welcome}
         title={t.auth.role.title}
