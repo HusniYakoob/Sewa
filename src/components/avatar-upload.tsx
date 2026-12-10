@@ -17,9 +17,12 @@ import { useT } from "@/i18n/client";
 export function AvatarUpload({
   name,
   avatarUrl,
+  addLabel,
 }: {
   name: string | null;
   avatarUrl: string | null;
+  /** The button's words while there is no photo yet (Change Profile Photo once there is). */
+  addLabel?: string;
 }) {
   const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -61,7 +64,7 @@ export function AvatarUpload({
           className={buttonVariants({ variant: "secondary" })}
         >
           <Icon name={pending ? "hourglass_empty" : "photo_camera"} />
-          {t.account.edit.changePhoto}
+          {!preview && addLabel ? addLabel : t.account.edit.changePhoto}
         </button>
       </div>
       <input

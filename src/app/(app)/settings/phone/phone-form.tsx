@@ -17,7 +17,21 @@ import { fill } from "@/i18n/format";
 
 const RESEND_SECONDS = 30;
 
-export function PhoneForm({ current, verified }: { current: string | null; verified: boolean }) {
+export function PhoneForm({
+  current,
+  verified,
+  doneHref = "/settings",
+  doneLabel,
+  showCurrent = true,
+}: {
+  current: string | null;
+  verified: boolean;
+  /** Where the button under "Number Added" goes (Settings, or Home at the end of onboarding). */
+  doneHref?: string;
+  doneLabel?: string;
+  /** The Current Number row; left out where the account has no number yet. */
+  showCurrent?: boolean;
+}) {
   const t = useT();
   const [sent, send, sending] = useActionState<PhoneChangeState, FormData>(sendPhoneChangeCode, {});
   const [checked, check, checking] = useActionState<PhoneChangeState, FormData>(verifyPhoneChangeCode, {});
@@ -52,8 +66,8 @@ export function PhoneForm({ current, verified }: { current: string | null; verif
             </p>
           </div>
         </div>
-        <Link href="/settings" className={buttonVariants({ block: true, className: "mt-3" })}>
-          {t.auth.security.backToSettings}
+        <Link href={doneHref} className={buttonVariants({ block: true, className: "mt-3" })}>
+          {doneLabel ?? t.auth.security.backToSettings}
         </Link>
       </div>
     );
@@ -61,23 +75,25 @@ export function PhoneForm({ current, verified }: { current: string | null; verif
 
   return (
     <div className="px-5 pt-5">
-      <div className="flex min-h-[55px] items-center gap-[11px] border-y border-border py-[11px]">
-        <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
-          <Icon name="call" className="text-[17px]" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-xs text-muted-foreground">{t.auth.phoneSettings.current}</span>
-          <span className="block font-extrabold leading-snug">{current ?? t.auth.phoneSettings.none}</span>
-        </span>
-        {current ? (
-          <Badge variant={verified ? "success" : "neutral"}>
-            {verified ? t.auth.phoneSettings.verified : t.auth.phoneSettings.notVerified}
-          </Badge>
-        ) : null}
-      </div>
+      {showCurrent ? (
+        <div className="flex min-h-[55px] items-center gap-[11px] border-y border-border py-[11px]">
+          <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+            <Icon name="call" className="text-[17px]" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs text-muted-foreground">{t.auth.phoneSettings.current}</span>
+            <span className="block font-extrabold leading-snug">{current ?? t.auth.phoneSettings.none}</span>
+          </span>
+          {current ? (
+            <Badge variant={verified ? "success" : "neutral"}>
+              {verified ? t.auth.phoneSettings.verified : t.auth.phoneSettings.notVerified}
+            </Badge>
+          ) : null}
+        </div>
+      ) : null}
 
       {!sentTo ? (
-        <form action={send} className="mt-5 flex flex-col gap-3">
+        <form action={send} className={showCurrent ? "mt-5 flex flex-col gap-3" : "flex flex-col gap-3"}>
           <div>
             <FieldLabel htmlFor="new-phone">{t.auth.phoneSettings.newNumber}</FieldLabel>
             <div className="flex items-center gap-2">
@@ -106,7 +122,7 @@ export function PhoneForm({ current, verified }: { current: string | null; verif
           </Button>
         </form>
       ) : (
-        <form action={check} className="mt-5">
+        <form action={check} className={showCurrent ? "mt-5" : undefined}>
           <input type="hidden" name="phone" value={sentTo} />
           <p className="mb-3 text-muted-foreground">
             <Rich text={t.auth.phoneSettings.codeSentTo} parts={{ phone: <b className="text-foreground">{sentTo}</b> }} />{" "}

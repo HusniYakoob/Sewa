@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -11,6 +12,7 @@ import { recordSignIn } from "@/lib/server/devices";
 import { meetsPasswordRules, passwordProblem } from "@/lib/server/passwords";
 import { grantResendPass, hasResendPass, verifyTurnstile } from "@/lib/server/turnstile";
 import type { UserRole } from "@/lib/supabase/types";
+import { PLACE_COOKIE, placeById } from "@/lib/places";
 
 export interface AuthState {
   error?: string;
@@ -552,14 +554,29 @@ export async function verifyPhoneCode(
   redirect(profile?.onboarding_completed ? "/home" : "/choose-role");
 }
 
+export type OnboardingState = { error?: string };
+
+const YEAR = 60 * 60 * 24 * 365;
+
 /**
- * a5 — finish onboarding by picking buyer or seller. Creates a
- * seller_profiles row (Starter plan) the first time someone chooses seller;
- * safe to call again later from Account's "Become a Seller" banner.
+ * a5: finish onboarding. The role (buyer or seller), the person's name and,
+ * for a buyer, their area are saved together, so an account is never marked
+ * as set up without a name. A seller gets a seller_profiles row on the
+ * Starter plan first, made on the server as in becomeSeller, so nothing the
+ * browser sends can pick a plan. Without a verified phone, the last step is
+ * Add Your Phone Number; otherwise Home.
  */
-export async function completeRoleChoice(formData: FormData): Promise<void> {
+export async function completeOnboarding(
+  _prev: OnboardingState,
+  formData: FormData,
+): Promise<OnboardingState> {
+  const t = await getDictionary();
   const role = String(formData.get("role") ?? "") as UserRole;
-  if (role !== "buyer" && role !== "seller") redirect("/choose-role");
+  if (role !== "buyer" && role !== "seller") return { error: t.auth.role.failed };
+  const fullName = String(formData.get("full_name") ?? "").replace(/\s+/g, " ").trim();
+  if (!fullName) return { error: t.account.edit.nameRequired };
+  if (fullName.length > 80) return { error: t.account.edit.nameTooLong };
+  const place = role === "buyer" ? placeById(String(formData.get("place_id") ?? "")) : null;
 
   const supabase = await createClient();
   const {
@@ -567,9 +584,6 @@ export async function completeRoleChoice(formData: FormData): Promise<void> {
   } = await supabase.auth.getUser();
   if (!user) redirect("/welcome");
 
-  // The seller account comes first, so a profile is never marked as selling
-  // without one. It is made on the server with Starter values, as in
-  // becomeSeller, so nothing the browser sends can pick a plan.
   if (role === "seller") {
     const admin = createAdminClient();
     const { data: existing } = await admin
@@ -583,21 +597,33 @@ export async function completeRoleChoice(formData: FormData): Promise<void> {
         .select("id, commission_rate")
         .eq("key", "starter")
         .maybeSingle();
-      if (!starter) redirect("/choose-role?error=failed");
+      if (!starter) return { error: t.auth.role.failed };
       const { error } = await admin.from("seller_profiles").insert({
         user_id: user.id,
         plan_id: starter.id,
         commission_rate: starter.commission_rate,
       });
-      if (error && error.code !== "23505") redirect("/choose-role?error=failed");
+      if (error && error.code !== "23505") return { error: t.auth.role.failed };
     }
   }
 
-  const { error: profileError } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .update({ role, active_context: role, onboarding_completed: true })
-    .eq("id", user.id);
-  if (profileError) redirect("/choose-role?error=failed");
+    .update({ role, active_context: role, full_name: fullName, onboarding_completed: true })
+    .eq("id", user.id)
+    .select("phone_verified")
+    .maybeSingle();
+  if (profileError || !profile) return { error: t.auth.role.failed };
 
-  redirect("/home");
+  // The same cookie the Location pill on Home keeps, so it can change it later.
+  if (place) {
+    (await cookies()).set(PLACE_COOKIE, place.id, {
+      maxAge: YEAR,
+      path: "/",
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    });
+  }
+
+  redirect(profile.phone_verified ? "/home" : "/add-phone");
 }
