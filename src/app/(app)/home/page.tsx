@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { StateNote } from "@/components/ui/state-artwork";
 import Link from "next/link";
 import { getCurrentProfile, getCurrentSellerProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -23,9 +24,6 @@ import { fill, formatDate, formatDateTime, formatTime, slAddDays, slAddMonths, s
 import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import { artImg } from "@/lib/art-image";
-
-/** The plumbing artwork leads the carousel slide about home repairs. */
-const REPAIR_ART = "/media/plumbing.webp";
 
 const PROMOS = [
   { icon: "workspace_premium", title: "promoSellerTitle", artwork: CAMPAIGN_ART.seller, subtitle: "promoSellerBody", href: "/become-seller" },
@@ -100,9 +98,7 @@ export default async function HomePage() {
     slug: string;
     icon: string | null;
   }[];
-  // The weekend campaign leads to a real cleaning category when there is one.
-  const cleaning = categories.find((c) => /clean/i.test(`${c.slug} ${c.name}`));
-  const plumbing = categories.find((c) => /plumb/i.test(`${c.slug} ${c.name}`));
+  const repair = categories.find((c) => c.slug === "handyman" || c.slug === "carpentry");
 
   const { data: activeRow } = await supabase
     .from("bookings")
@@ -275,18 +271,18 @@ export default async function HomePage() {
           className="lg:col-start-2 lg:row-start-1"
           slides={[
             {
-              artwork: CAMPAIGN_ART.weekend,
+              artwork: CAMPAIGN_ART.marketplace,
               focus: "50% 40%",
-              href: cleaning ? `/browse?category=${cleaning.slug}` : "/categories",
-              kicker: th.weekendKicker,
-              title: th.weekendTitle,
-              description: th.weekendBody,
-              action: cleaning ? th.exploreCleaning : th.exploreServices,
+              href: "/categories",
+              kicker: th.marketplaceKicker,
+              title: th.marketplaceTitle,
+              description: th.marketplaceBody,
+              action: th.exploreServices,
             },
             {
-              artwork: REPAIR_ART,
+              artwork: CAMPAIGN_ART.repair,
               focus: "50% 35%",
-              href: plumbing ? `/browse?category=${plumbing.slug}` : "/categories",
+              href: repair ? `/browse?category=${repair.slug}` : "/categories",
               kicker: th.repairKicker,
               title: th.repairTitle,
               description: th.repairBody,
@@ -303,7 +299,7 @@ export default async function HomePage() {
             },
             {
               artwork: CAMPAIGN_ART.trusted,
-              focus: "50% 35%",
+              focus: "50% 48%",
               href: "/categories",
               kicker: th.trustKicker,
               title: th.trustTitle,
@@ -312,7 +308,7 @@ export default async function HomePage() {
             },
             {
               artwork: CAMPAIGN_ART.seller,
-              focus: "50% 35%",
+              focus: "50% 18%",
               href: "/become-seller",
               kicker: th.sellerKicker,
               title: th.sellerTitle,
@@ -347,7 +343,7 @@ export default async function HomePage() {
       <section className="mt-[22px] lg:mt-12">
         <SectionTop title={th.featured} href="/browse" label={th.seeAll} />
         {gigs.length === 0 ? (
-          <EmptyState icon="search_off" title={th.noGigs} />
+          <EmptyState icon="search_off" artwork="marketplace" title={th.noGigs} />
         ) : (
           <div className="grid grid-cols-1 gap-[13px] sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {gigs.map((g) => (
@@ -795,7 +791,7 @@ async function SellerHome({
         <section className="mt-3 rounded-xl border border-border bg-surface p-[13px] lg:mt-4 lg:p-5">
           <h2 className="mb-2 text-[17px] sm:text-[19px]">{tt.upcomingWork}</h2>
           {upcomingWork.length === 0 ? (
-            <p className="border-t border-border pt-3 text-sm text-muted-foreground">{tt.noUpcoming}</p>
+            <StateNote artwork="bookings" className="border-t border-border"><p>{tt.noUpcoming}</p></StateNote>
           ) : (
             <div className="border-t border-border">
               {upcomingWork.map((b) => (

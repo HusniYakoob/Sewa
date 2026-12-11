@@ -1,5 +1,4 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 
 import * as React from "react";
 import Link from "next/link";
@@ -12,6 +11,8 @@ import { artImg } from "@/lib/art-image";
 /** A picture across the top of an auth screen. */
 export interface AuthHero {
   src: string;
+  /** Portrait composition for the desktop side panel. */
+  desktopSrc?: string;
   /** CSS object-position, to keep the people in view on narrow phones. */
   position?: string;
   /** lg: Welcome; md: Sign In and Sign Up; sm: the shorter form steps. */
@@ -64,16 +65,25 @@ export function AuthShell({
             HERO_HEIGHT[hero.size ?? "md"],
           )}
         >
-          <img
-            {...artImg(hero.src, "(min-width: 768px) 50vw, 100vw")}
-            alt=""
-            fetchPriority="high"
-            decoding="async"
-            ref={markLoaded}
-            onLoad={(e) => (e.currentTarget.dataset.loaded = "1")}
-            className="auth-img absolute inset-0 h-full w-full object-cover"
-            style={{ objectPosition: hero.position ?? "center" }}
-          />
+          <picture>
+            {hero.desktopSrc ? (
+              <source
+                media="(min-width: 768px)"
+                srcSet={artImg(hero.desktopSrc, "50vw").srcSet}
+                sizes="50vw"
+              />
+            ) : null}
+            <img
+              {...artImg(hero.src, "(min-width: 768px) 50vw, 100vw")}
+              alt=""
+              fetchPriority="high"
+              decoding="async"
+              ref={markLoaded}
+              onLoad={(e) => (e.currentTarget.dataset.loaded = "1")}
+              className="auth-img absolute inset-0 h-full w-full object-cover"
+              style={{ objectPosition: hero.position ?? "center" }}
+            />
+          </picture>
           {backAction ? (
             <form action={backAction} className="absolute left-4 top-[calc(env(safe-area-inset-top)+12px)]">
               <button type="submit" aria-label={t.common.back} className={BACK_CLASS}>

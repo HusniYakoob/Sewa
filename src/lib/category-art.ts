@@ -33,7 +33,8 @@ const ART = [
 const BY_SLUG = new Map<string, string>(ART.map(({ slug, file }) => [slug, file]));
 
 export const CAMPAIGN_ART = {
-  weekend: "/media/weekend.webp",
+  marketplace: "/media/campaign-marketplace.webp",
+  repair: "/media/campaign-repair.webp",
   guest: "/media/guest.webp",
   seller: "/media/campaign-seller.webp",
   trusted: "/media/campaign-trusted.webp",

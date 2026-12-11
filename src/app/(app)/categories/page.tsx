@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { StateNote } from "@/components/ui/state-artwork";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/ui/icon";
@@ -42,6 +43,9 @@ export default async function CategoriesPage() {
         </Link>
 
         <h2 className="sr-only">{tc.mainCategories}</h2>
+        {categories.length === 0 ? (
+          <StateNote artwork="marketplace"><p>{t.browse.browse.emptyAllTitle}</p></StateNote>
+        ) : null}
         <div className="grid grid-cols-2 gap-[13px] lg:grid-cols-4 lg:gap-x-5 lg:gap-y-7">
           {categories.map((c) => {
             const art = categoryArt(c.slug, c.name);

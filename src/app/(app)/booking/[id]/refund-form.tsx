@@ -1,5 +1,6 @@
 "use client";
 
+import { StateArtwork } from "@/components/ui/state-artwork";
 import { useActionState, useState } from "react";
 import { requestRefund, type ActionState } from "./booking-actions";
 import { Button } from "@/components/ui/button";
@@ -43,7 +44,10 @@ export function RefundForm({ bookingId, fee = false }: { bookingId: string; fee?
   return (
     <form action={action} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3.5">
       <input type="hidden" name="booking_id" value={bookingId} />
-      <h3 className="text-[17px] tracking-tight">{fee ? w.disputeFee : w.request}</h3>
+      <div className="flex items-center gap-2.5">
+        <StateArtwork name={"refund"} size={40} />
+        <h3 className="text-[17px] tracking-tight">{fee ? w.disputeFee : w.request}</h3>
+      </div>
       {fee ? (
         <input type="hidden" name="reason" value="other" />
       ) : (

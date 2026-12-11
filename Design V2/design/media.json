@@ -42,6 +42,12 @@
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
+    "path": "prototype/media/auth-welcome-desktop.webp",
+    "width": 960,
+    "height": 1440,
+    "usage": "Sewa illustration for a category, campaign, or auth screen."
+  },
+  {
     "path": "prototype/media/auth-welcome.webp",
     "width": 1200,
     "height": 900,
@@ -60,21 +66,33 @@
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
+    "path": "prototype/media/campaign-marketplace.webp",
+    "width": 764,
+    "height": 509,
+    "usage": "Sewa illustration for a category, campaign, or auth screen."
+  },
+  {
     "path": "prototype/media/campaign-payment.webp",
-    "width": 718,
-    "height": 537,
+    "width": 764,
+    "height": 508,
+    "usage": "Sewa illustration for a category, campaign, or auth screen."
+  },
+  {
+    "path": "prototype/media/campaign-repair.webp",
+    "width": 900,
+    "height": 600,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/campaign-seller.webp",
-    "width": 718,
-    "height": 537,
+    "width": 764,
+    "height": 509,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/campaign-trusted.webp",
-    "width": 718,
-    "height": 537,
+    "width": 764,
+    "height": 508,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
@@ -156,13 +174,79 @@
     "usage": "Email banner sample."
   },
   {
+    "path": "prototype/media/empty/activity.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
     "path": "prototype/media/empty/bookings.png",
     "width": 224,
     "height": 224,
     "usage": "Transparent empty-state illustration."
   },
   {
+    "path": "prototype/media/empty/cancel.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/delete.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/devices.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/earnings.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/error.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/filters.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/identity.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/language.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
     "path": "prototype/media/empty/listings.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/location.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/marketplace.png",
     "width": 224,
     "height": 224,
     "usage": "Transparent empty-state illustration."
@@ -180,6 +264,42 @@
     "usage": "Transparent empty-state illustration."
   },
   {
+    "path": "prototype/media/empty/photos.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/providers.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/refund.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/report.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/reschedule.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/reviews.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
     "path": "prototype/media/empty/saved.png",
     "width": 224,
     "height": 224,
@@ -187,6 +307,12 @@
   },
   {
     "path": "prototype/media/empty/search.png",
+    "width": 224,
+    "height": 224,
+    "usage": "Transparent empty-state illustration."
+  },
+  {
+    "path": "prototype/media/empty/sort.png",
     "width": 224,
     "height": 224,
     "usage": "Transparent empty-state illustration."

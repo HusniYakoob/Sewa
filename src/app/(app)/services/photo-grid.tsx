@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { StateArtwork } from "@/components/ui/state-artwork";
 import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -78,7 +79,11 @@ export function PhotoGrid({
                 disabled && "pointer-events-none opacity-60",
               )}
             >
-              <Icon name="add" className="text-[22px]" />
+              {photos.length === 0 ? (
+                <StateArtwork name="photos" size={48} />
+              ) : (
+                <Icon name="add" className="text-[22px]" />
+              )}
               {p.add}
               <input
                 type="file"

@@ -1,6 +1,6 @@
+import { StateArtwork } from "@/components/ui/state-artwork";
 import { getCurrentProfile } from "@/lib/auth";
 import { AppHeader } from "@/components/nav/app-header";
-import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getDictionary } from "@/i18n/server";
 import { ChatList } from "./chat-list";
@@ -37,9 +37,7 @@ export default async function ChatsPage() {
 
       {/* Computer: the list sits on the left (chats/layout), so this pane waits for a choice. */}
       <div className="hidden h-full flex-col items-center justify-center px-10 text-center lg:flex">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-muted">
-          <Icon name="chat_bubble" className="text-[28px]" />
-        </span>
+        <StateArtwork name="messages" size={96} />
         <p className="mt-5 text-[22px] font-extrabold tracking-tight">
           {rows.length === 0 ? t.account.chats.empty : t.web.selectChat}
         </p>

@@ -1,3 +1,4 @@
+import { StateNote } from "@/components/ui/state-artwork";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -157,6 +158,10 @@ export default async function ServiceDetailPage({
           ))}
         </div>
       </section>
+    ) : totalReviews === 0 ? (
+      <StateNote artwork="reviews" className="mt-6 rounded-xl border border-border lg:mt-10">
+        <p>{ts.noReviews}</p>
+      </StateNote>
     ) : null;
 
   return (

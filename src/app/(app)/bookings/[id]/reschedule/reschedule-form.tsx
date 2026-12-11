@@ -1,5 +1,6 @@
 "use client";
 
+import { StateArtwork } from "@/components/ui/state-artwork";
 import { useActionState, useMemo, useState } from "react";
 import { requestReschedule, type RescheduleState } from "./actions";
 import { AppHeader } from "@/components/nav/app-header";
@@ -98,6 +99,7 @@ export function RescheduleForm({
       <AppHeader title={w.title} subtitle={title} backHref="/bookings" />
 
       <div className="mt-4 flex flex-col gap-4 px-5">
+        <StateArtwork name="reschedule" size={64} />
         <RowList className="mt-0">
           <DetailRow
             icon="schedule"

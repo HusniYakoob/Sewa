@@ -1,5 +1,6 @@
 "use client";
 
+import { StateArtwork } from "@/components/ui/state-artwork";
 import { useActionState, useState } from "react";
 import { fileReport, type ReportState } from "./actions";
 import { AppHeader } from "@/components/nav/app-header";
@@ -34,6 +35,7 @@ export function ReportForm({ bookingId }: { bookingId: string | null }) {
       <form action={action} className="px-5 pt-5">
         <input type="hidden" name="booking_id" value={bookingId ?? ""} />
 
+        <StateArtwork name="report" size={64} className="mb-3" />
         <fieldset>
           <legend className="mb-1.5 text-[13px] font-extrabold">{t.account.report.category}</legend>
           <div className="flex flex-wrap gap-2">

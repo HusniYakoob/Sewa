@@ -1,5 +1,6 @@
 "use client";
 
+import { StateArtwork } from "@/components/ui/state-artwork";
 import { useActionState, useState } from "react";
 import { deleteAccount, type DeleteAccountState } from "./actions";
 import { AppHeader } from "@/components/nav/app-header";
@@ -26,7 +27,10 @@ export function DeleteAccountForm() {
       />
 
       <form action={action} className="px-5 pt-4">
-        <p className="text-muted-foreground">{t.account.delete.intro}</p>
+        <div className="flex items-center gap-3">
+          <StateArtwork name="delete" />
+          <p className="text-muted-foreground">{t.account.delete.intro}</p>
+        </div>
 
         <section className="mt-4 rounded-xl border border-danger-bg bg-danger-bg p-3.5">
           <h2 className="flex items-center gap-2 text-[17px] text-danger">

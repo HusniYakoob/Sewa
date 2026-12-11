@@ -29,7 +29,7 @@ export default async function BecomeSellerPage() {
         </Badge>
 
         <img
-          {...artImg(CAMPAIGN_ART.weekend, "(min-width: 1024px) 800px, 100vw")}
+          {...artImg(CAMPAIGN_ART.seller, "(min-width: 1024px) 800px, 100vw")}
           alt=""
           className="mt-3 aspect-[358/210] w-full rounded-xl object-cover"
           style={{ objectPosition: "center 45%" }}

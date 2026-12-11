@@ -68,8 +68,7 @@ function useReducedMotion() {
  * on a dot, and never shows a half-loaded picture: the next one is fetched
  * and decoded first. With reduced motion it stays still until swiped.
  *
- * Phone: the picture on top, the words and button below. Computer: the words
- * beside the picture.
+ * The picture stays above the copy to keep wide compositions in view.
  */
 export function CampaignCarousel({
   slides,
@@ -196,14 +195,14 @@ export function CampaignCarousel({
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false);
       }}
       className={cn(
-        "min-w-0 overflow-hidden rounded-xl border border-border bg-surface lg:flex lg:min-h-[340px] lg:flex-row-reverse",
+        "min-w-0 overflow-hidden rounded-xl border border-border bg-surface",
         className,
       )}
     >
       {/* The pictures */}
       <div
         ref={frame}
-        className="relative aspect-[16/9] touch-pan-y select-none overflow-hidden bg-surface-muted sm:aspect-[2/1] lg:aspect-auto lg:w-[46%] lg:flex-none"
+        className="relative aspect-[16/9] touch-pan-y select-none overflow-hidden bg-surface-muted"
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={() => (touch.current = null)}
@@ -284,7 +283,7 @@ export function CampaignCarousel({
 
       {/* The words: every slide's sit in the same place and cross-fade, so
           the card keeps the height of the longest and never jumps. */}
-      <div className="flex min-w-0 flex-1 flex-col justify-center px-4 pb-4 pt-3.5 lg:px-7 lg:py-8">
+      <div className="flex min-w-0 flex-1 flex-col justify-center px-4 pb-4 pt-3.5 lg:px-6 lg:py-5">
         <SwapText
           text={slide.kicker}
           className="text-[11px] font-extrabold uppercase leading-4 tracking-[.08em] text-muted-foreground lg:text-[12px]"

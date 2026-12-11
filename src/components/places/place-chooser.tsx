@@ -1,5 +1,6 @@
 "use client";
 
+import { StateArtwork, StateNote } from "@/components/ui/state-artwork";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/ui/icon";
@@ -316,9 +317,9 @@ export function PlaceChooser({
           ))}
         </ul>
         {!loading && failed === key ? (
-          <p className="px-3 py-6 text-center text-sm text-muted-foreground">{tp.loadError}</p>
+          <StateNote artwork="error" className="px-3"><p role="status">{tp.loadError}</p></StateNote>
         ) : !loading && answer && list.length === 0 ? (
-          <p className="px-3 py-6 text-center text-sm text-muted-foreground">{tp.noPlaces}</p>
+          <StateNote artwork="location" className="px-3"><p role="status">{tp.noPlaces}</p></StateNote>
         ) : null}
         <p className="px-2.5 pb-2 pt-3 text-[11px] text-muted-foreground">
           <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
@@ -353,6 +354,10 @@ export function PlaceChooser({
             popoverClassName,
           )}
         >
+          <div className="flex items-center gap-2 px-3 pb-1 pt-2 text-sm font-bold">
+            <StateArtwork name="location" size={32} />
+            {title}
+          </div>
           {chooser}
         </div>
       ) : null}
@@ -378,6 +383,7 @@ export function PlaceChooser({
               >
                 <span aria-hidden className="mx-auto mt-2 h-1 w-10 flex-none rounded-full bg-border-strong" />
                 <div className="flex items-start gap-3 px-4 pb-3 pt-3">
+                  <StateArtwork name="location" size={40} />
                   <div className="min-w-0 flex-1">
                     <h2 id={titleId} className="text-[20px]">
                       {title}

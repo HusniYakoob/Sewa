@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { StateNote } from "@/components/ui/state-artwork";
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/ui/avatar";
@@ -223,7 +224,7 @@ export function ChatThread({
 
       <div aria-live="polite" className="flex-1 px-5 pb-3 pt-2">
         {messages.length === 0 ? (
-          <p className="mt-8 text-center text-xs text-muted-foreground">{w.start}</p>
+          <StateNote artwork="messages" className="mt-4"><p>{w.start}</p></StateNote>
         ) : null}
         {messages.map((m, i) => {
           const mine = m.sender_id === currentUserId;

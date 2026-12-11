@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { StateNote } from "@/components/ui/state-artwork";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentSellerProfile } from "@/lib/auth";
@@ -89,7 +90,7 @@ export default async function BoostPage({ params }: { params: Promise<{ serviceI
         ) : null}
 
         {list.length === 0 ? (
-          <p className="mt-4 text-sm text-muted-foreground">{b.noOptions}</p>
+          <StateNote artwork="listings"><p>{b.noOptions}</p></StateNote>
         ) : (
           <form action={startBoost} className="mt-4">
             <input type="hidden" name="service_id" value={service.id} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { StateArtwork } from "@/components/ui/state-artwork";
 import { useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -116,6 +117,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
               >
                 <span aria-hidden className="mx-auto mt-2 block h-1 w-10 rounded-full bg-border-strong" />
                 <div className="flex items-start gap-3 px-5 pb-2 pt-3">
+                  <StateArtwork name="language" size={40} />
                   <div className="min-w-0 flex-1">
                     <h2 id={titleId} className="text-[20px]">
                       {t.language.title}

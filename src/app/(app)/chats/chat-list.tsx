@@ -1,5 +1,6 @@
 "use client";
 
+import { StateNote } from "@/components/ui/state-artwork";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -66,9 +67,7 @@ export function ChatList({
       {safety}
 
       {shown.length === 0 ? (
-        <p role="status" className="py-8 text-center text-sm text-muted-foreground">
-          {w.noMatches}
-        </p>
+        <StateNote artwork="search"><p role="status">{w.noMatches}</p></StateNote>
       ) : (
         <ul>
           {shown.map((c) => {

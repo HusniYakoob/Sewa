@@ -1,3 +1,4 @@
+import { StateNote } from "@/components/ui/state-artwork";
 import { Suspense } from "react";
 import { getDictionary } from "@/i18n/server";
 import { ChatList } from "./chat-list";
@@ -34,7 +35,7 @@ async function ChatPane({ safety, empty }: { safety: string; empty: string }) {
     return (
       <div className="px-2">
         <SafetyNote text={safety} />
-        <p className="py-6 text-center text-sm text-muted-foreground">{empty}</p>
+        <StateNote artwork="messages"><p>{empty}</p></StateNote>
       </div>
     );
   }

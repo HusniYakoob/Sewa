@@ -1,5 +1,6 @@
 const illustrationAuth = [
-  ['auth-welcome','Welcome','welcome','A relieved family enjoying time together after a local pro finishes the work'],
+  ['auth-welcome','Welcome','welcome','A tradesperson and a customer smiling as they finish setting up a shelf'],
+  ['auth-welcome-desktop','Welcome on desktop','welcome','The same tradesperson and customer in a portrait composition'],
   ['auth-sign-in','Sign in','login','A customer checking a booking from home'],
   ['auth-sign-up','Create account','signup','People planning work on a shared device'],
   ['auth-code','Verify code','verify-phone','A customer confirming a booking on a phone'],
@@ -14,6 +15,26 @@ const emptyIllustrations = [
   ['messages','No messages'],
   ['notifications','No notifications'],
   ['listings','No listings'],
+  ['earnings','No earnings activity'],
+  ['marketplace','No services or categories'],
+  ['providers','No matching sellers'],
+  ['photos','No portfolio photos'],
+  ['reviews','No reviews yet'],
+  ['activity','No booking or account activity'],
+  ['devices','No other signed-in devices'],
+  ['error','Content couldn’t be loaded'],
+];
+const dialogIllustrations = [
+  ['cancel','Cancel a booking'],
+  ['report','Report an issue'],
+  ['refund','Request a refund'],
+  ['identity','NIC verified'],
+  ['delete','Delete an account'],
+  ['reschedule','Reschedule a booking'],
+  ['location','Choose an area'],
+  ['filters','Filter services'],
+  ['language','Change language'],
+  ['sort','Sort results'],
 ];
 const illustrationEmails = [
   ['welcome','Welcome to Sewa','Start exploring services from local providers.','Explore services'],
@@ -41,6 +62,10 @@ function illustrationCard(asset,title,routeId,description = '') {
 function emptyIllustration(asset) {
   return '<img class="empty-art" src="media/empty/' + asset + '.png" alt="" width="160" height="160" loading="lazy">';
 }
+function stateSpecimens(items) {
+  return '<div class="illustration-grid">' + items.map(([asset,label]) =>
+    '<figure class="empty-specimen">' + emptyIllustration(asset) + '<figcaption>' + escape(label) + '</figcaption></figure>').join('') + '</div>';
+}
 function emailCard([asset,heading,body,cta]) {
   return '<details class="illustration-email"><summary>' + emailIllustration(asset) + '<span><b>' + escape(heading) +
     '</b><small>Open email sample</small>' + icon('down') + '</span></summary>' +
@@ -58,6 +83,6 @@ views.illustrations = () => guideHeader('Sewa illustrations','Marketplace, authe
     illustrationCard(item.art,item.title,'offer')).join('') + '</div>') +
   section('Service categories','<div class="illustration-grid">' + categoryList.map(item =>
     illustrationCard(item.art,item.name,'category')).join('') + '</div>') +
-  section('Empty-state illustrations','<div class="illustration-grid">' + emptyIllustrations.map(([asset,label]) =>
-    '<figure class="empty-specimen">' + emptyIllustration(asset) + '<figcaption>' + escape(label) + '</figcaption></figure>').join('') + '</div>') +
+  section('Empty-state illustrations',stateSpecimens(emptyIllustrations)) +
+  section('Dialogs and confirmations',stateSpecimens(dialogIllustrations)) +
   section('Email banners','<div class="illustration-grid">' + illustrationEmails.map(emailCard).join('') + '</div>');

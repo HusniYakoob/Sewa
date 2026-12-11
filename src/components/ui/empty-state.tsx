@@ -1,8 +1,7 @@
-/* eslint-disable @next/next/no-img-element */
 import { Icon } from "@/components/ui/icon";
-import { artImg } from "@/lib/art-image";
+import { StateArtwork, type StateArt } from "@/components/ui/state-artwork";
 
-const ILLUSTRATIONS: Readonly<Record<string, string>> = {
+const ILLUSTRATIONS: Readonly<Record<string, StateArt>> = {
   search_off: "search",
   favorite: "saved",
   event_busy: "bookings",
@@ -10,6 +9,16 @@ const ILLUSTRATIONS: Readonly<Record<string, string>> = {
   chat_bubble: "messages",
   notifications: "notifications",
   campaign: "listings",
+  payments: "earnings",
+  account_balance_wallet: "earnings",
+  receipt_long: "activity",
+  apartment: "marketplace",
+  group: "providers",
+  handyman: "providers",
+  badge: "identity",
+  gavel: "report",
+  flag: "report",
+  error: "error",
 };
 
 /** Empty state with task-specific artwork, or a symbol when no illustration fits. */
@@ -18,25 +27,19 @@ export function EmptyState({
   title,
   description,
   action,
+  artwork: customArtwork,
 }: {
   icon: string;
   title: string;
   description?: string;
   action?: React.ReactNode;
+  artwork?: StateArt;
 }) {
-  const artwork = Object.hasOwn(ILLUSTRATIONS, icon) ? ILLUSTRATIONS[icon] : undefined;
+  const artwork = customArtwork ?? (Object.hasOwn(ILLUSTRATIONS, icon) ? ILLUSTRATIONS[icon] : undefined);
   return (
     <div className="mx-auto my-3 flex flex-col items-center justify-center gap-3 rounded-xl border border-border px-6 py-8 text-center">
       {artwork ? (
-        <img
-          {...artImg(`/media/empty/${artwork}.png`, "160px")}
-          alt=""
-          width={160}
-          height={160}
-          loading="lazy"
-          decoding="async"
-          className="h-24 w-24 object-contain"
-        />
+        <StateArtwork name={artwork} size={96} />
       ) : (
         <span className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-surface-muted">
           <Icon name={icon} className="text-[22px] text-foreground" />

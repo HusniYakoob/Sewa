@@ -58,7 +58,7 @@ export default async function AdminNicPage({
         NIC Verification
       </PageTitle>
       {items.length === 0 ? (
-        <EmptyState icon="badge" title="No submissions to review" />
+        <EmptyState icon="badge" artwork="activity" title="No submissions to review" />
       ) : (
         <ul className="flex flex-col gap-4">
           {items.map((r) => (

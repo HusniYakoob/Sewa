@@ -21,8 +21,7 @@ const en = {
   welcome: {
     title: "Welcome to Sewa",
     chip: "Services Made Simple",
-    intro:
-      "Cleaners, repairs, movers and more. Book in minutes, with your payment held safely until the job is done.",
+    intro: "Book local help or offer your skills on your own schedule.",
     prosCount: "NIC-verified pros across Colombo",
     continueEmail: "Continue with Email",
   },
@@ -266,8 +265,7 @@ const si: typeof en = {
   welcome: {
     title: "Sewa වෙත සාදරයෙන් පිළිගනිමු",
     chip: "සේවා පහසුවෙන්",
-    intro:
-      "පිරිසිදු කිරීම්, අලුත්වැඩියා, බඩු ප්‍රවාහනය සහ තවත් දේ. මිනිත්තු කිහිපයකින් වෙන් කරන්න. වැඩය අවසන් වන තුරු ඔබේ ගෙවීම ආරක්ෂිතව තබා ගනී.",
+    intro: "ප්‍රදේශයේ සේවා වෙන්කරවා ගන්න, නැත්නම් ඔබට ගැළපෙන වේලාවට ඔබේ සේවා ලබා දෙන්න.",
     prosCount: "කොළඹ පුරා NIC තහවුරු කළ වෘත්තිකයන්",
     continueEmail: "ඊමේල් සමඟ ඉදිරියට",
   },
@@ -512,8 +510,7 @@ const ta: typeof en = {
   welcome: {
     title: "Sewa-வுக்கு வரவேற்கிறோம்",
     chip: "சேவைகள் எளிதாக",
-    intro:
-      "சுத்தம் செய்தல், பழுதுபார்ப்பு, பொருட்கள் இடமாற்றம் மற்றும் பல. சில நிமிடங்களில் முன்பதிவு செய்யுங்கள். வேலை முடியும் வரை உங்கள் கட்டணம் பாதுகாப்பாக வைக்கப்படும்.",
+    intro: "உள்ளூர் உதவியை முன்பதிவு செய்யுங்கள் அல்லது உங்களுக்கு ஏற்ற நேரத்தில் உங்கள் சேவைகளை வழங்குங்கள்.",
     prosCount: "கொழும்பு முழுவதும் NIC சரிபார்க்கப்பட்ட நிபுணர்கள்",
     continueEmail: "மின்னஞ்சல் மூலம் தொடரவும்",
   },

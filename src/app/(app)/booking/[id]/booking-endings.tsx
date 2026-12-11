@@ -1,5 +1,6 @@
 "use client";
 
+import { StateArtwork } from "@/components/ui/state-artwork";
 import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -76,7 +77,10 @@ function ConfirmAction({
   return (
     <form action={formAction} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3.5">
       <input type="hidden" name="booking_id" value={bookingId} />
-      <h3 className="text-[17px] tracking-tight">{title}</h3>
+      <div className="flex items-center gap-2.5">
+        <StateArtwork name={tone === "destructive" ? "cancel" : "bookings"} size={40} />
+        <h3 className="text-[17px] tracking-tight">{title}</h3>
+      </div>
       <Notice icon="info">{body}</Notice>
       {state.error ? <ErrorLine text={state.error} /> : null}
       <div className="flex flex-wrap gap-2">

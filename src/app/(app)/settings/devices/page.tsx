@@ -1,3 +1,4 @@
+import { StateNote } from "@/components/ui/state-artwork";
 import Link from "next/link";
 import { AppHeader } from "@/components/nav/app-header";
 import { Badge } from "@/components/ui/badge";
@@ -155,7 +156,7 @@ export default async function DevicesPage({
         )}
 
         {!loadFailed && others.length === 0 ? (
-          <p className="mt-4 text-sm text-muted-foreground">{w.empty}</p>
+          <StateNote artwork="devices"><p>{w.empty}</p></StateNote>
         ) : null}
 
         {!loadFailed && others.length > 0 ? (

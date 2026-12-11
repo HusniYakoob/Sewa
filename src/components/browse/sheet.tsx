@@ -1,5 +1,6 @@
 "use client";
 
+import { StateArtwork, type StateArt } from "@/components/ui/state-artwork";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/ui/icon";
@@ -21,6 +22,7 @@ export function Sheet({
   footer,
   children,
   className,
+  artwork,
 }: {
   open: boolean;
   onClose: () => void;
@@ -29,6 +31,7 @@ export function Sheet({
   footer?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  artwork?: StateArt;
 }) {
   const [shown, setShown] = useState(open);
   const [closing, setClosing] = useState(false);
@@ -112,6 +115,7 @@ export function Sheet({
       >
         <span aria-hidden className="mx-auto mt-2 h-1 w-10 flex-none rounded-full bg-border-strong" />
         <div className="flex flex-none items-center gap-3 px-5 pb-2 pt-2.5">
+          {artwork ? <StateArtwork name={artwork} size={40} /> : null}
           <h2 id={titleId} className="min-w-0 flex-1 text-[20px]">
             {title}
           </h2>

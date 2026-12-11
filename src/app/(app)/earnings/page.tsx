@@ -1,3 +1,4 @@
+import { StateNote } from "@/components/ui/state-artwork";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentSellerProfile } from "@/lib/auth";
@@ -230,7 +231,7 @@ export default async function EarningsPage() {
           <section className="mt-3 rounded-xl border border-border bg-surface p-3.5 lg:mt-0 lg:p-5">
             <h3 className="text-[17px]">{e.activity}</h3>
             {activity.length === 0 ? (
-              <p className="mt-1 text-xs text-muted-foreground">{e.empty}</p>
+              <StateNote artwork="earnings"><p>{e.empty}</p></StateNote>
             ) : (
               <ul className="mt-2 border-t border-border">
                 {activity.map((a) => {

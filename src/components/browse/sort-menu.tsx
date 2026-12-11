@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
+import { StateArtwork } from "@/components/ui/state-artwork";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import type { Sort } from "@/app/(app)/browse/filters";
@@ -123,11 +124,15 @@ export function SortMenu({ nearUsable }: { nearUsable: boolean }) {
           aria-label={tf.sortBy}
           className="fade-in absolute right-0 top-[calc(100%+8px)] z-50 w-[300px] rounded-xl border border-border bg-surface p-1.5 shadow-float"
         >
+          <div className="flex items-center gap-2 border-b border-border px-2.5 pb-1.5 text-sm font-bold">
+            <StateArtwork name="sort" size={32} />
+            {tf.sortBy}
+          </div>
           {list}
         </div>
       ) : null}
 
-      <Sheet open={mode === "sheet"} onClose={() => setMode("closed")} title={tf.sortBy} closeLabel={tf.close}>
+      <Sheet open={mode === "sheet"} onClose={() => setMode("closed")} title={tf.sortBy} closeLabel={tf.close} artwork="sort">
         <div className="-mx-2.5 pb-2">{list}</div>
       </Sheet>
     </div>

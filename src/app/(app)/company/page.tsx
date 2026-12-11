@@ -1,3 +1,4 @@
+import { StateNote } from "@/components/ui/state-artwork";
 import { createClient } from "@/lib/supabase/server";
 import { getMyCompany } from "@/lib/server/company";
 import { isOn } from "@/lib/server/settings";
@@ -184,8 +185,8 @@ export default async function CompanyPage({
 
             <ul className="mt-4 border-t border-border">
               {billable.length === 0 ? (
-                <li className="border-b border-border py-3.5 text-sm text-muted-foreground">
-                  {t.account.company.noBookings}
+                <li className="border-b border-border">
+                  <StateNote artwork="activity"><p>{t.account.company.noBookings}</p></StateNote>
                 </li>
               ) : (
                 billable.map((b) => (

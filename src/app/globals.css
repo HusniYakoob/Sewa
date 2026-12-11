@@ -326,12 +326,14 @@ textarea::placeholder {
 }
 
 /* Auth pictures fade in once loaded instead of popping in. */
-.auth-img {
-  opacity: 0;
-  transition: opacity 0.35s ease-out;
+@media (prefers-reduced-motion: no-preference) {
+  .auth-img[data-loaded] {
+    animation: sewa-art-in 0.35s ease-out;
+  }
 }
-.auth-img[data-loaded] {
-  opacity: 1;
+@keyframes sewa-art-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* General-purpose entrance utilities — transform/opacity only, so they run
@@ -515,8 +517,10 @@ html {
   animation: sewa-fade-out 0.22s ease-in both;
 }
 @media (prefers-reduced-motion: reduce) {
+  .swap-out {
+    display: none;
+  }
   .swap-in,
-  .swap-out,
   .dot-fill,
   .backdrop-in,
   .sheet-out,

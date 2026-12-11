@@ -140,7 +140,7 @@ function chip(name, pressed, event = 'filter', symbol) {
 }
 function promo() {
   const ad = campaigns[state.campaign];
-  return '<a class="hero ' + ad.theme + '" href="' + href('offer',ad.id) + '"><div class="hero-copy"><span class="kicker">Sample ad</span><h2>' + escape(ad.title) +
+  return '<a class="hero ' + ad.theme + '" href="' + href('offer',ad.id) + '"><div class="hero-copy"><span class="kicker">' + escape(ad.kicker) + '</span><h2>' + escape(ad.title) +
     '</h2><p>' + escape(ad.description) + '</p><span class="button">' + escape(ad.action) + ' ' + icon('arrow') + '</span></div>' + image(ad.art) + '</a>' +
     '<div class="promo-indicators" aria-label="Campaigns">' + campaigns.map((item,index) => '<button type="button" data-action="campaign" data-value="' +
       index + '" aria-label="' + escape(item.title) + '" aria-pressed="' + (index === state.campaign) + '"><i></i></button>').join('') + '</div>';
@@ -289,12 +289,12 @@ Object.assign(views,{
   complete: () => bookingProgress(4),
   expired: () => title('Your request expired','The seller did not respond within 24 hours.','bookings') +
     notice('Full refund due','A full refund is due on the original payment method in this example.','warn') + link('browse','Find another seller','full'),
-  cancel: () => title('Cancel this booking?','Check the estimated refund before cancelling.','bookings') +
+  cancel: () => title('Cancel this booking?','Check the estimated refund before cancelling.','bookings') + emptyIllustration('cancel') +
     bookingPanel(currentSeller()) + notice('Cancellation terms','The refund depends on your scheduled time and whether the seller has arrived. This example shows a cancellation more than 24 hours before the job.') +
     panel('Estimated refund',prices()) + '<div class="actions">' + action('cancel-booking','Confirm cancellation','danger') + link('confirmed','Keep booking','outline') + '</div>',
   refund: () => state.refundDrafted ? title('Dispute submitted','The issue is awaiting review.','complete') +
     notice('Decision pending','A refund has not been approved. View the shared pilot to see both the approval and send steps.','warn') + link('pilot-ops','View sample operator queue','outline') :
-    title('Request a refund','Tell us what happened with the work.','complete') +
+    title('Request a refund','Tell us what happened with the work.','complete') + emptyIllustration('refund') +
     form('refund',input('reason','Reason',{options:['Work incomplete','Quality issue','Wrong service','Other']}) +
       input('details','Details',{type:'textarea',placeholder:'Describe what happened'}) + input('evidence','Attach evidence (optional)',{type:'file',required:false}),'Send request'),
   review: () => title('Rate your service','Share your experience with the seller.','complete') +
@@ -316,7 +316,7 @@ function sellerRequest() {
 }
 Object.assign(views,{
   become: () => title('Offer your services','Find local customers and set your own schedule.','account') +
-    image('weekend','cover-wide') + '<div class="list">' + row('Set your price','Publish your services and availability.','briefcase') +
+    image('campaign-seller','cover-wide') + '<div class="list">' + row('Set your price','Publish your services and availability.','briefcase') +
     row('Get paid through Sewa','Track your earnings and payouts.','bank') +
     row('Confirm jobs with PINs','Buyers verify the start and finish in person.','shield') + '</div><div class="section">' +
     link('nic','Start seller setup','full') + '</div>',
@@ -393,7 +393,7 @@ Object.assign(views,{
     '<div class="list">' + accountRows() + '</div>',
   'edit-account': () => title('Edit account','Update your name and email.','account') +
     form('account',input('username','Display name',{value:state.username}) + input('email','Email',{type:'email',value:state.email}),'Save changes'),
-  'delete-account': () => title('Delete account','Review before confirming.','settings') +
+  'delete-account': () => title('Delete account','Review before confirming.','settings') + emptyIllustration('delete') +
     notice('Demo deletion','This action clears the sample account details in this session. It does not affect a real account.','bad') +
     form('delete',input('confirm','Type DELETE to confirm',{pattern:'DELETE'}),'Delete sample account','danger'),
   chats: () => title('Messages','Conversations about your bookings.','account') + '<div class="list">' +
@@ -419,14 +419,14 @@ Object.assign(views,{
     faq('When do I get a full refund?','If the seller declines or does not respond within 24 hours, a full refund is due.') +
     faq('How do the PINs work?','Share the start PIN in person when ready. Check the finished work before sharing the end PIN.') +
     '<div class="section">' + link('report','Report an issue','full',null,'flag') + '</div>',
-  report: () => title('Report an issue','Tell us what happened.','help') +
+  report: () => title('Report an issue','Tell us what happened.','help') + emptyIllustration('report') +
     form('report',input('topic','Topic',{options:['Booking','Payment','Seller','Account','Other']}) +
       input('detail','What happened?',{type:'textarea',placeholder:'Add enough detail for support.'}),'Send demo report'),
   'report-sent': () => title('Report received','Sample reference SEWA-HELP-14','help') +
     notice('Demo report saved','This preview doesn’t send a request to support.','good') + link('help','Back to help','full'),
   landing: () => title('Local help for the jobs at home','Browse providers in and around Colombo.') +
-    image('weekend','cover-wide') + '<div class="section actions">' + link('welcome','Get started') + link('home','Explore services','outline') + '</div>',
-  welcome: () => title('Welcome to Sewa','Book local services or offer your own.','landing') +
+    image('campaign-marketplace','cover-wide') + '<div class="section actions">' + link('welcome','Get started') + link('home','Explore services','outline') + '</div>',
+  welcome: () => title('Welcome to Sewa','Book local help or offer your skills on your own schedule.','landing') +
     image('auth-welcome','cover-wide auth-art') + '<div class="section fields">' + link('signup','Create an account','full') + link('login','Sign in','secondary full') + '</div>',
   login: () => title('Sign in','Use sample credentials for this preview.','welcome') +
     form('login',input('email','Email',{type:'email',value:'demo@example.test'}) +

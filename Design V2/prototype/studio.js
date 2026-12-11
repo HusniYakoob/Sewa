@@ -527,7 +527,7 @@ function openShare(seller) {
   modal.querySelector('input')?.select();
 }
 function openAvatar() {
-  openModal('Preview an avatar change',notice('Sample upload','Use a dummy image. The prototype only displays the filename.') +
+  openModal('Preview an avatar change',emptyIllustration('photos') + notice('Sample upload','Use a dummy image. The prototype only displays the filename.') +
     form('avatar',input('avatar','Image file',{type:'file',required:false}),'Save sample avatar'),'sheet');
 }
 function iconInspect(key) {
@@ -555,7 +555,7 @@ async function copyText(field, message) {
   }
 }
 Object.assign(actions,{
-  area: () => openModal('Service area',form('area',input('area','Area',{options:['Colombo 05','Colombo 06','Nugegoda','Rajagiriya'],value:state.area}),'Save area'),'sheet'),
+  area: () => openModal('Service area',emptyIllustration('location') + form('area',input('area','Area',{options:['Colombo 05','Colombo 06','Nugegoda','Rajagiriya'],value:state.area}),'Save area'),'sheet'),
   'theme-switch': () => applyTheme(resolvedTheme() === 'dark' ? 'light' : 'dark'),
   'theme-preference': applyTheme,
   'quick-view': id => openQuickView(byId(id)),
@@ -591,10 +591,10 @@ Object.assign(actions,{
   'demo-filter': value => { state.demoValues.filter = state.demoValues.filter === value ? '' : value; refreshControl('demo-filter',value); },
   'demo-switch': (_value,control) => { state.demoValues.toggle = !state.demoValues.toggle; optionSwitch(control); },
   'skeleton': () => { state.demoValues.loading = !state.demoValues.loading; refreshControl('skeleton',''); },
-  'guide-sheet': () => openModal('Service filters',form('guide-filters',
+  'guide-sheet': () => openModal('Service filters',emptyIllustration('filters') + form('guide-filters',
     input('area','Service area',{options:['All areas','Colombo 05','Colombo 06','Nugegoda']}) +
     input('sort','Sort by',{options:['Recommended','Rating','Price: low to high']}),'Apply sample filters'),'sheet'),
-  'guide-modal': () => openModal('Remove this saved ad?',notice('Remove from saved','You can save it again from the service page.') +
+  'guide-modal': () => openModal('Remove this saved ad?',emptyIllustration('saved') + notice('Remove from saved','You can save it again from the service page.') +
     '<div class="actions">' + action('close-modal','Keep ad','outline') + action('guide-confirm','Remove ad','danger') + '</div>'),
   'guide-confirm': () => { modal.close(); notify('The example ad was removed.','success'); },
   'guide-toast': guideToast,

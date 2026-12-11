@@ -1,3 +1,4 @@
+import { StateArtwork } from "@/components/ui/state-artwork";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
@@ -32,12 +33,12 @@ export default async function VerifyNicPage() {
 
       {nic?.status === "approved" ? (
         <div className="mx-5 mt-4 flex items-center gap-3 rounded-xl bg-success-bg p-3.5 text-success">
-          <Icon name="verified_user" className="text-[22px]" />
+          <StateArtwork name="identity" size={44} />
           <p className="text-sm font-bold">{n.verified}</p>
         </div>
       ) : nic?.status === "pending" ? (
         <div className="mx-5 mt-4 flex items-center gap-3 rounded-xl bg-warning-bg p-3.5 text-warning">
-          <Icon name="hourglass_top" className="text-[22px]" />
+          <StateArtwork name="activity" size={44} />
           <p className="text-sm font-bold">{n.inProgress}</p>
         </div>
       ) : (

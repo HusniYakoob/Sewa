@@ -148,11 +148,11 @@ const sellers = [
   {id:'ravin', name:'Ravin Jayasekara', firm:'Doorstep Moves', service:'Small move assistance', category:'moving', price:6800, rating:'4.8', reviews:23, area:'Colombo 06', duration:'2 hours', avatar:null, featured:false, description:'Two people to help carry boxed belongings and small furniture during a local move.'},
 ];
 const campaigns = [
-  {id:'weekend', title:'Make room for the weekend', description:'Start fresh with a local cleaning pro.', action:'Explore cleaning', art:'weekend', category:'cleaning', theme:''},
-  {id:'guest', title:'Get guest-ready', description:'Tidy up with help from local providers.', action:'See home services', art:'guest', category:'', theme:'orange'},
-  {id:'campaign-seller', title:'Put your skills to work', description:'Offer your services on your own schedule.', action:'Become a seller', art:'campaign-seller', route:'become', theme:'peach'},
-  {id:'campaign-trusted', title:'Book with confidence', description:'Find local providers whose identity has been checked.', action:'Explore services', art:'campaign-trusted', route:'categories', theme:'periwinkle'},
-  {id:'campaign-payment', title:'A clear finish for every job', description:'See how Sewa handles payment and job completion.', action:'How payment works', art:'campaign-payment', route:'help', theme:'gold'},
+  {id:'campaign-marketplace', kicker:'On Sewa', title:'Local help, made easy', description:'Find and book local help for cleaning, repairs, moving and more.', action:'Explore services', art:'campaign-marketplace', route:'categories', theme:''},
+  {id:'campaign-repair', kicker:'Home repairs', title:'Get home repairs done', description:'Find local help for the fixes you’ve been putting off.', action:'Find a pro', art:'campaign-repair', category:'handyman', theme:'orange'},
+  {id:'campaign-payment', kicker:'Pay safely', title:'Pay through Sewa', description:'You pay through Sewa, and the pro is paid once the work is finished.', action:'How payment works', art:'campaign-payment', route:'help', theme:''},
+  {id:'campaign-trusted', kicker:'Identity checks', title:'Look for NIC-verified sellers', description:'The verified badge means Sewa checked the seller’s National Identity Card.', action:'Explore services', art:'campaign-trusted', route:'categories', theme:'periwinkle'},
+  {id:'campaign-seller', kicker:'For pros', title:'Be your own boss', description:'List your skills, set your availability and earn on your own schedule.', action:'Become a seller', art:'campaign-seller', route:'become', theme:''},
 ];
 const journeys = {
   'Pilot':['pilot-buyer','pilot-seller','pilot-ops'],
