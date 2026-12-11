@@ -233,9 +233,9 @@
   {
     "file": "scenes/auth-password.jpg",
     "width": 3840,
-    "height": 2875,
-    "sourceWidth": 720,
-    "sourceHeight": 539
+    "height": 2880,
+    "sourceWidth": 1448,
+    "sourceHeight": 1086
   },
   {
     "file": "scenes/auth-provider.jpg",
@@ -247,9 +247,9 @@
   {
     "file": "scenes/auth-sign-in.jpg",
     "width": 3840,
-    "height": 2875,
-    "sourceWidth": 720,
-    "sourceHeight": 539
+    "height": 2880,
+    "sourceWidth": 1448,
+    "sourceHeight": 1086
   },
   {
     "file": "scenes/auth-sign-up.jpg",
@@ -296,9 +296,9 @@
   {
     "file": "scenes/campaign-marketplace.jpg",
     "width": 3840,
-    "height": 2553,
-    "sourceWidth": 764,
-    "sourceHeight": 508
+    "height": 2560,
+    "sourceWidth": 1536,
+    "sourceHeight": 1024
   },
   {
     "file": "scenes/campaign-payment.jpg",
@@ -386,13 +386,6 @@
   },
   {
     "file": "scenes/events.jpg",
-    "width": 3840,
-    "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
-  },
-  {
-    "file": "scenes/fitness.jpg",
     "width": 3840,
     "height": 3840,
     "sourceWidth": 508,
@@ -507,8 +500,8 @@
     "file": "scenes/tailoring.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 1254,
+    "sourceHeight": 1254
   },
   {
     "file": "scenes/tutoring.jpg",
@@ -712,20 +705,6 @@
     "height": 3512,
     "sourceWidth": 433,
     "sourceHeight": 396
-  },
-  {
-    "file": "subservices/fitness--mobility-sessions.jpg",
-    "width": 3840,
-    "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
-  },
-  {
-    "file": "subservices/fitness--personal-training.jpg",
-    "width": 3840,
-    "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
   },
   {
     "file": "subservices/gardening--garden-maintenance.jpg",

@@ -949,40 +949,6 @@
     "aliases": []
   },
   {
-    "slug": "fitness",
-    "name": "Personal Fitness",
-    "proposed": true,
-    "subcategories": [
-      {
-        "slug": "personal-training",
-        "name": "Personal training",
-        "aliases": [
-          "fitness-coaching"
-        ],
-        "art": "fitness--personal-training"
-      },
-      {
-        "slug": "mobility-sessions",
-        "name": "Mobility sessions",
-        "aliases": [
-          "stretching",
-          "mobility-training"
-        ],
-        "art": "fitness--mobility-sessions"
-      },
-      {
-        "slug": "other",
-        "name": "Other",
-        "aliases": [],
-        "art": "other"
-      }
-    ],
-    "art": "fitness",
-    "aliases": [
-      "personal-fitness"
-    ]
-  },
-  {
     "slug": "solar",
     "name": "Solar Services",
     "proposed": true,

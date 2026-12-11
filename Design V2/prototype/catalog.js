@@ -141,7 +141,6 @@ const categoryList = [
   {"id": "auto-repair", "name": "Auto Repair", "art": "auto-repair", "description": "Vehicle diagnostics and battery replacement.", "proposed": true},
   {"id": "tailoring", "name": "Tailoring & Alterations", "art": "tailoring", "description": "Clothing alterations and zipper repair.", "proposed": true},
   {"id": "home-organization", "name": "Home Organization", "art": "home-organization", "description": "Closet organization and decluttering.", "proposed": true},
-  {"id": "fitness", "name": "Personal Fitness", "art": "fitness", "description": "Personal training and mobility sessions.", "proposed": true},
   {"id": "solar", "name": "Solar Services", "art": "solar", "description": "Solar installation and solar maintenance.", "proposed": true},
 ];
 const subserviceIllustrations = {
@@ -545,20 +544,6 @@ const subserviceIllustrations = {
     {
       "name": "Decluttering",
       "art": "subservices/home-organization--decluttering"
-    },
-    {
-      "name": "Other",
-      "art": "subservices/other"
-    }
-  ],
-  "fitness": [
-    {
-      "name": "Personal training",
-      "art": "subservices/fitness--personal-training"
-    },
-    {
-      "name": "Mobility sessions",
-      "art": "subservices/fitness--mobility-sessions"
     },
     {
       "name": "Other",

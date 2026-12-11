@@ -19,8 +19,8 @@
   },
   {
     "path": "prototype/media/auth-password.webp",
-    "width": 720,
-    "height": 539,
+    "width": 1448,
+    "height": 1086,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
@@ -31,8 +31,8 @@
   },
   {
     "path": "prototype/media/auth-sign-in.webp",
-    "width": 720,
-    "height": 539,
+    "width": 1448,
+    "height": 1086,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
@@ -73,8 +73,8 @@
   },
   {
     "path": "prototype/media/campaign-marketplace.webp",
-    "width": 764,
-    "height": 508,
+    "width": 1536,
+    "height": 1024,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
@@ -331,12 +331,6 @@
   },
   {
     "path": "prototype/media/events.webp",
-    "width": 508,
-    "height": 508,
-    "usage": "Sewa illustration for a category, campaign, or auth screen."
-  },
-  {
-    "path": "prototype/media/fitness.webp",
     "width": 508,
     "height": 508,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
@@ -624,18 +618,6 @@
     "usage": "Subservice illustration."
   },
   {
-    "path": "prototype/media/subservices/fitness--mobility-sessions.webp",
-    "width": 414,
-    "height": 414,
-    "usage": "Subservice illustration."
-  },
-  {
-    "path": "prototype/media/subservices/fitness--personal-training.webp",
-    "width": 414,
-    "height": 414,
-    "usage": "Subservice illustration."
-  },
-  {
     "path": "prototype/media/subservices/gardening--garden-maintenance.webp",
     "width": 422,
     "height": 406,
@@ -847,8 +829,8 @@
   },
   {
     "path": "prototype/media/tailoring.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1254,
+    "height": 1254,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
