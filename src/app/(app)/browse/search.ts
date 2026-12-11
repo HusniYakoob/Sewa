@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isOtherSubservice } from "@/lib/subcategory-art";
 import type { Place } from "@/lib/places";
 import { sponsoredServiceIds } from "@/lib/server/sponsored";
 import { PAGE_SIZE, queryWords, type BrowseFilters, type Catalog, type CatalogCategory, type CatalogSubcategory } from "./filters";
@@ -20,6 +21,7 @@ export type BrowseRow = {
   price_unit: string;
   location_area: string | null;
   category: { name: string; slug: string } | null;
+  subcategory: { name: string; slug: string } | null;
   seller: {
     rating: number;
     nic_verified: boolean;
@@ -44,7 +46,7 @@ const NEAR_CAP = 300;
 const CHUNK = 100;
 
 /** Categories and their subcategories (small tables), for the filters and for searching by category name. */
-export async function loadCatalog(supabase: SupabaseClient): Promise<Catalog> {
+export async function loadCatalog(supabase: SupabaseClient, otherLabel = "Other"): Promise<Catalog> {
   const [{ data: cats }, { data: subs }] = await Promise.all([
     supabase.from("categories").select("id, name, slug").eq("is_active", true).order("sort_order"),
     supabase
@@ -53,10 +55,13 @@ export async function loadCatalog(supabase: SupabaseClient): Promise<Catalog> {
       .eq("is_active", true)
       .order("sort_order"),
   ]);
-  return {
-    categories: (cats ?? []) as CatalogCategory[],
-    subcategories: (subs ?? []) as CatalogSubcategory[],
-  };
+  const categories = (cats ?? []) as CatalogCategory[];
+  const subcategories = (subs ?? []) as CatalogSubcategory[];
+  const withOther = new Set(subcategories.filter((s) => isOtherSubservice(s.slug, s.name)).map((s) => s.category_id));
+  for (const category of categories) {
+    if (!withOther.has(category.id)) subcategories.push({ id: "", slug: "other", name: otherLabel, category_id: category.id });
+  }
+  return { categories, subcategories };
 }
 
 /** Drops a category or subcategory the catalog does not have (an old or mistyped link). */
@@ -86,7 +91,7 @@ function wordGroups(q: string, catalog: Catalog): string[] {
     const v = likeValue(word);
     const parts = [`title.ilike.${v}`, `description.ilike.${v}`, `location_area.ilike.${v}`];
     const cats = catalog.categories.filter((c) => c.name.toLocaleLowerCase().includes(w)).map((c) => c.id);
-    const subs = catalog.subcategories.filter((s) => s.name.toLocaleLowerCase().includes(w)).map((s) => s.id);
+    const subs = catalog.subcategories.filter((s) => s.id && s.name.toLocaleLowerCase().includes(w)).map((s) => s.id);
     if (cats.length) parts.push(`category_id.in.(${cats.join(",")})`);
     if (subs.length) parts.push(`subcategory_id.in.(${subs.join(",")})`);
     return parts.join(",");
@@ -94,7 +99,7 @@ function wordGroups(q: string, catalog: Catalog): string[] {
 }
 
 const FULL =
-  "id, title, price, price_unit, location_area, category:categories(name, slug), seller:seller_profiles(rating, nic_verified, total_reviews, plan:plans(key), profile:profiles(full_name, avatar_url))";
+  "id, title, price, price_unit, location_area, category:categories(name, slug), subcategory:subcategories(name, slug), seller:seller_profiles(rating, nic_verified, total_reviews, plan:plans(key), profile:profiles(full_name, avatar_url))";
 
 type SortKeys = {
   id: string;
@@ -129,8 +134,8 @@ function filtered(
 
   const cat = catalog.categories.find((c) => c.slug === f.category);
   const sub = cat && catalog.subcategories.find((s) => s.category_id === cat.id && s.slug === f.subcategory);
-  if (sub) query = query.eq("subcategory_id", sub.id);
-  else if (cat) query = query.eq("category_id", cat.id);
+  if (cat) query = query.eq("category_id", cat.id);
+  if (sub) query = sub.id ? query.eq("subcategory_id", sub.id) : query.is("subcategory_id", null);
   if (f.min !== null) query = query.gte("price", f.min);
   if (f.max !== null) query = query.lte("price", f.max);
   if (f.verified) query = query.eq("seller.nic_verified", true);

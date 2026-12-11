@@ -575,11 +575,11 @@ const sellers = [
   {id:'ravin', name:'Ravin Jayasekara', firm:'Doorstep Moves', service:'Small move assistance', category:'moving', price:6800, rating:'4.8', reviews:23, area:'Colombo 06', duration:'2 hours', avatar:null, featured:false, description:'Two people to help carry boxed belongings and small furniture during a local move.'},
 ];
 const campaigns = [
-  {id:'campaign-marketplace', kicker:'On Sewa', title:'Local help, made easy', description:'Find and book local help for cleaning, repairs, moving and more.', action:'Explore services', art:'campaign-marketplace', route:'categories', theme:''},
-  {id:'campaign-repair', kicker:'Home repairs', title:'Get home repairs done', description:'Find local help for the fixes you’ve been putting off.', action:'Find a pro', art:'campaign-repair', category:'handyman', theme:'orange'},
-  {id:'campaign-payment', kicker:'Pay safely', title:'Pay through Sewa', description:'You pay through Sewa, and the pro is paid once the work is finished.', action:'How payment works', art:'campaign-payment', route:'help', theme:''},
-  {id:'campaign-trusted', kicker:'Identity checks', title:'Look for NIC-verified sellers', description:'The verified badge means Sewa checked the seller’s National Identity Card.', action:'Explore services', art:'campaign-trusted', route:'categories', theme:'periwinkle'},
-  {id:'campaign-seller', kicker:'For pros', title:'Be your own boss', description:'List your skills, set your availability and earn on your own schedule.', action:'Become a seller', art:'campaign-seller', route:'become', theme:''},
+  {id:'campaign-marketplace', kicker:'Local services', title:'Book local services in one place', description:'Find verified sellers for cleaning, repairs, moving, and more.', action:'Explore services', art:'campaign-marketplace', wide:'campaign-marketplace-wide', route:'categories', theme:''},
+  {id:'campaign-repair', kicker:'Repairs and upkeep', title:'Book a home repair', description:'Compare local sellers and choose a time that suits you.', action:'Explore repair services', art:'campaign-repair', wide:'campaign-repair-wide', category:'handyman', theme:'orange'},
+  {id:'campaign-payment', kicker:'Payment protection', title:'Your payment stays protected', description:'Pay through Sewa. Your seller is paid once the work is complete.', action:'See how it works', art:'campaign-payment', wide:'campaign-payment-wide', route:'help', theme:''},
+  {id:'campaign-trusted', kicker:'Sewa verification', title:'Book with Sewa-verified sellers', description:'Every seller with a live service on Sewa has been verified by us.', action:'Find a seller', art:'campaign-trusted', wide:'campaign-trusted-wide', route:'categories', theme:'periwinkle'},
+  {id:'campaign-seller', kicker:'Selling on Sewa', title:'Turn your skills into bookings', description:'List your services, set your availability, and get paid through Sewa.', action:'Become a seller', art:'campaign-seller', wide:'campaign-seller-wide', route:'become', theme:''},
 ];
 const journeys = {
   'Pilot':['pilot-buyer','pilot-seller','pilot-ops'],

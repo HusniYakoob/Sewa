@@ -1,0 +1,542 @@
+{
+  "/media/appliance-repair.webp": [
+    1440,
+    1440
+  ],
+  "/media/auth-code.webp": [
+    1440,
+    1078
+  ],
+  "/media/auth-email.webp": [
+    1440,
+    1078
+  ],
+  "/media/auth-password.webp": [
+    1440,
+    1080
+  ],
+  "/media/auth-provider.webp": [
+    1440,
+    1078
+  ],
+  "/media/auth-sign-in.webp": [
+    1440,
+    1080
+  ],
+  "/media/auth-sign-up.webp": [
+    1440,
+    1078
+  ],
+  "/media/auth-welcome-desktop.webp": [
+    1024,
+    1536
+  ],
+  "/media/auth-welcome.webp": [
+    1448,
+    1086
+  ],
+  "/media/auto-repair.webp": [
+    1440,
+    1440
+  ],
+  "/media/baby-care.webp": [
+    1440,
+    1440
+  ],
+  "/media/beauty.webp": [
+    1440,
+    1440
+  ],
+  "/media/campaign-marketplace-wide.webp": [
+    1774,
+    887
+  ],
+  "/media/campaign-marketplace.webp": [
+    1440,
+    960
+  ],
+  "/media/campaign-payment-wide.webp": [
+    1774,
+    887
+  ],
+  "/media/campaign-payment.webp": [
+    1440,
+    957
+  ],
+  "/media/campaign-repair-wide.webp": [
+    1774,
+    887
+  ],
+  "/media/campaign-repair.webp": [
+    1440,
+    960
+  ],
+  "/media/campaign-seller-wide.webp": [
+    1774,
+    887
+  ],
+  "/media/campaign-seller.webp": [
+    1440,
+    957
+  ],
+  "/media/campaign-trusted-wide.webp": [
+    1774,
+    887
+  ],
+  "/media/campaign-trusted.webp": [
+    1440,
+    960
+  ],
+  "/media/car-wash.webp": [
+    1440,
+    1440
+  ],
+  "/media/carpentry.webp": [
+    1440,
+    1440
+  ],
+  "/media/cleaning.webp": [
+    1440,
+    1440
+  ],
+  "/media/cooking.webp": [
+    1440,
+    1440
+  ],
+  "/media/cooling.webp": [
+    1440,
+    1440
+  ],
+  "/media/device-repair.webp": [
+    1440,
+    1440
+  ],
+  "/media/elderly-care.webp": [
+    1440,
+    1440
+  ],
+  "/media/electrical.webp": [
+    1440,
+    1440
+  ],
+  "/media/empty/activity.png": [
+    320,
+    320
+  ],
+  "/media/empty/bookings.png": [
+    448,
+    448
+  ],
+  "/media/empty/cancel.png": [
+    320,
+    320
+  ],
+  "/media/empty/delete.png": [
+    320,
+    320
+  ],
+  "/media/empty/devices.png": [
+    320,
+    320
+  ],
+  "/media/empty/earnings.png": [
+    320,
+    320
+  ],
+  "/media/empty/error.png": [
+    320,
+    320
+  ],
+  "/media/empty/filters.png": [
+    320,
+    320
+  ],
+  "/media/empty/identity.png": [
+    320,
+    320
+  ],
+  "/media/empty/language.png": [
+    320,
+    320
+  ],
+  "/media/empty/listings.png": [
+    448,
+    448
+  ],
+  "/media/empty/location.png": [
+    384,
+    384
+  ],
+  "/media/empty/marketplace.png": [
+    320,
+    320
+  ],
+  "/media/empty/messages.png": [
+    448,
+    448
+  ],
+  "/media/empty/notifications.png": [
+    320,
+    320
+  ],
+  "/media/empty/photos.png": [
+    320,
+    320
+  ],
+  "/media/empty/providers.png": [
+    320,
+    320
+  ],
+  "/media/empty/refund.png": [
+    320,
+    320
+  ],
+  "/media/empty/report.png": [
+    320,
+    320
+  ],
+  "/media/empty/reschedule.png": [
+    320,
+    320
+  ],
+  "/media/empty/reviews.png": [
+    320,
+    320
+  ],
+  "/media/empty/saved.png": [
+    320,
+    320
+  ],
+  "/media/empty/search.png": [
+    384,
+    384
+  ],
+  "/media/empty/sort.png": [
+    384,
+    384
+  ],
+  "/media/events.webp": [
+    1440,
+    1440
+  ],
+  "/media/garden.webp": [
+    1440,
+    1440
+  ],
+  "/media/guest.webp": [
+    720,
+    539
+  ],
+  "/media/handyman.webp": [
+    1440,
+    1440
+  ],
+  "/media/home-organization.webp": [
+    1440,
+    1440
+  ],
+  "/media/internet.webp": [
+    1440,
+    1440
+  ],
+  "/media/laundry.webp": [
+    1440,
+    1440
+  ],
+  "/media/masonry.webp": [
+    1440,
+    1440
+  ],
+  "/media/moving.webp": [
+    1440,
+    1440
+  ],
+  "/media/painting.webp": [
+    1440,
+    1440
+  ],
+  "/media/pest-control.webp": [
+    1440,
+    1440
+  ],
+  "/media/pet-care.webp": [
+    1440,
+    1440
+  ],
+  "/media/photography.webp": [
+    1440,
+    1440
+  ],
+  "/media/plumbing.webp": [
+    1254,
+    1254
+  ],
+  "/media/security.webp": [
+    1440,
+    1440
+  ],
+  "/media/solar.webp": [
+    1440,
+    1440
+  ],
+  "/media/subservices/ac-repair--ac-installation.webp": [
+    960,
+    924
+  ],
+  "/media/subservices/ac-repair--ac-servicing.webp": [
+    960,
+    924
+  ],
+  "/media/subservices/appliance-repair--fridge-repair.webp": [
+    960,
+    924
+  ],
+  "/media/subservices/appliance-repair--washer-repair.webp": [
+    960,
+    924
+  ],
+  "/media/subservices/auto-repair--battery-replacement.webp": [
+    951,
+    960
+  ],
+  "/media/subservices/auto-repair--vehicle-diagnostics.webp": [
+    949,
+    960
+  ],
+  "/media/subservices/baby-care--babysitting.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/baby-care--nanny-support.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/beauty--hair-care.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/beauty--makeup.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/car-wash--exterior-wash.webp": [
+    960,
+    876
+  ],
+  "/media/subservices/car-wash--interior-detailing.webp": [
+    960,
+    878
+  ],
+  "/media/subservices/carpentry--furniture-assembly.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/carpentry--woodwork-repairs.webp": [
+    960,
+    924
+  ],
+  "/media/subservices/cleaning--deep-cleaning.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/cleaning--regular-cleaning.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/cooking--catering.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/cooking--home-cooking.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/device-repair--computer-repair.webp": [
+    951,
+    960
+  ],
+  "/media/subservices/device-repair--phone-repair.webp": [
+    949,
+    960
+  ],
+  "/media/subservices/elderly-care--companionship.webp": [
+    960,
+    876
+  ],
+  "/media/subservices/elderly-care--daily-living-support.webp": [
+    960,
+    878
+  ],
+  "/media/subservices/electrical--lighting-installation.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/electrical--socket-repair.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/events--event-setup.webp": [
+    960,
+    876
+  ],
+  "/media/subservices/events--event-staff.webp": [
+    960,
+    878
+  ],
+  "/media/subservices/gardening--garden-maintenance.webp": [
+    960,
+    924
+  ],
+  "/media/subservices/gardening--lawn-care.webp": [
+    960,
+    924
+  ],
+  "/media/subservices/handyman--minor-repairs.webp": [
+    946,
+    960
+  ],
+  "/media/subservices/handyman--wall-mounting.webp": [
+    949,
+    960
+  ],
+  "/media/subservices/home-organization--closet-organization.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/home-organization--decluttering.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/internet--network-repairs.webp": [
+    951,
+    960
+  ],
+  "/media/subservices/internet--wifi-setup.webp": [
+    949,
+    960
+  ],
+  "/media/subservices/laundry--ironing.webp": [
+    960,
+    878
+  ],
+  "/media/subservices/laundry--wash-and-fold.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/masonry--plastering.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/masonry--tiling.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/moving--furniture-moving.webp": [
+    960,
+    924
+  ],
+  "/media/subservices/moving--packing-help.webp": [
+    960,
+    924
+  ],
+  "/media/subservices/other.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/painting--exterior-painting.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/painting--interior-painting.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/pest-control--household-pest-control.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/pest-control--termite-treatment.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/pet-care--dog-walking.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/pet-care--pet-sitting.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/photography--event-photography.webp": [
+    960,
+    874
+  ],
+  "/media/subservices/photography--portrait-photography.webp": [
+    960,
+    876
+  ],
+  "/media/subservices/plumbing--drain-unblocking.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/plumbing--leak-repair.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/security--alarm-installation.webp": [
+    951,
+    960
+  ],
+  "/media/subservices/security--cctv-installation.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/solar--solar-installation.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/solar--solar-maintenance.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/tailoring--clothing-alterations.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/tailoring--zipper-repair.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/tutoring--language-lessons.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/tutoring--school-subjects.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/welding--gate-repair.webp": [
+    960,
+    960
+  ],
+  "/media/subservices/welding--metal-fabrication.webp": [
+    960,
+    960
+  ],
+  "/media/tailoring.webp": [
+    1440,
+    1440
+  ],
+  "/media/tutoring.webp": [
+    1440,
+    1440
+  ],
+  "/media/weekend.webp": [
+    720,
+    539
+  ],
+  "/media/welding.webp": [
+    1440,
+    1440
+  ]
+}

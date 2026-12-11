@@ -160,10 +160,21 @@ function nav(id) {
     '<a href="' + href(target) + '"' + (active === target ? ' aria-current="page"' : '') + '>' +
     '<span class="dock-icon">' + icon(symbol) + '</span><span>' + escape(label) + '</span></a>').join('') + '</nav>';
 }
-views.home = () => '<div class="home-intro"><span class="kicker">Local services</span><h1 class="home-title">Good help, close by.</h1></div>' + searchBox() +
+views.home = () => '<div class="home-intro"><span class="kicker">Local services</span><h1 class="home-title" id="prototype-home-top" tabindex="-1">Good help, close by.</h1></div>' + searchBox() +
   '<div class="categories">' + categoryList.slice(0,4).map(categoryCard).join('') + '</div>' + promo() +
-  section('Featured providers',sellerGrid(sellers.slice(0,2)),'browse') +
-  section('More ways to get help',sellerGrid(sellers.slice(2,6)),'categories');
+  section('Featured service ads',sellerGrid(sellers.slice(0,2)),'browse') +
+  section('Services for everyday jobs','<p class="shade">Explore help for home upkeep, bigger jobs, and everything in between.</p><div class="home-discovery">' +
+    ['moving','garden','cooling','pet-care'].map(id => categoryCard(catById(id))).join('') + '</div>','categories') +
+  section('How Sewa works','<ol class="home-guide">' +
+    [['search','Find the right service','Compare services, prices, and seller reviews.'],['bookings','Book a time that works','Choose a time and send your booking request.'],['earnings','Pay securely through Sewa','Sewa releases payment when the job is complete.']].map(
+      ([art,title,body]) => '<li>' + emptyIllustration(art) + '<div><strong>' + title + '</strong><p>' + body + '</p></div></li>'
+    ).join('') + '</ol>','help') +
+  section('Featured sellers',sellerGrid(sellers.slice(2,4))) +
+  section('The Sewa difference','<div class="list">' +
+    row('Sewa-verified sellers','Verification is required to publish a service.','shield','categories') +
+    row('Payment protection','Sewa holds payment until the work is complete.','lock','help') +
+    row('Become a seller','List your skills and choose your jobs.','briefcase','become') + '</div>') +
+  '<footer class="home-footer"><button type="button" class="text-link" data-action="back-to-top">' + icon('down') + 'Back to top</button></footer>';
 views.service = serviceDetail;
 views.provider = providerDetail;
 views.offer = param => {
@@ -555,7 +566,14 @@ async function copyText(field, message) {
   }
 }
 Object.assign(actions,{
-  area: () => openModal('Service area',emptyIllustration('location') + form('area',input('area','Area',{options:['Colombo 05','Colombo 06','Nugegoda','Rajagiriya'],value:state.area}),'Save area'),'sheet'),
+  area: () => openModal('Choose an area',emptyIllustration('location') + form('area',input('area','Area',{options:['Colombo 05','Colombo 06','Nugegoda','Rajagiriya'],value:state.area}),'Save area'),'sheet'),
+  'sort-results': () => openModal('Sort results',emptyIllustration('sort') + form('browse-sort',
+    input('sort','Sort by',{options:['Recommended','Rating','Price: low to high'],value:state.browseSort || 'Recommended'}),'Apply sort'),'sheet'),
+  'back-to-top': () => {
+    const heading = document.getElementById('prototype-home-top');
+    heading?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    heading?.focus({preventScroll:true});
+  },
   'theme-switch': () => applyTheme(resolvedTheme() === 'dark' ? 'light' : 'dark'),
   'theme-preference': applyTheme,
   'quick-view': id => openQuickView(byId(id)),
@@ -643,6 +661,7 @@ Object.assign(submissions,{
   },
   avatar: data => { modal.close(); notify(data.get('avatar')?.name ? 'Sample image selected.' : 'Sample avatar kept.','success'); },
   share: () => { copyText(modal.querySelector('#field-share'),'Demo link copied.'); },
+  'browse-sort': data => { state.browseSort = data.get('sort'); modal.close(); render({focus:true}); },
   'guide-filters': () => { modal.close(); notify('Sample filters applied.','success'); },
   'demo-field': data => {
     if (data.get('code') !== '428607') return 'This PIN doesn’t match. Try the example PIN.';

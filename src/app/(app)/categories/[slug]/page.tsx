@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/nav/app-header";
 import { categoryArt } from "@/lib/category-art";
-import { subcategoryArt } from "@/lib/subcategory-art";
+import { subserviceCards } from "@/lib/subcategory-art";
 import { getDictionary } from "@/i18n/server";
-import { artImg } from "@/lib/art-image";
+import { ART_SIZES, artImg } from "@/lib/art-image";
 
 export default async function SubcategoriesPage({
   params,
@@ -21,6 +21,7 @@ export default async function SubcategoriesPage({
     .from("categories")
     .select("id, name, slug, description, icon")
     .eq("slug", slug)
+    .eq("is_active", true)
     .maybeSingle();
   if (!category) notFound();
 
@@ -31,7 +32,7 @@ export default async function SubcategoriesPage({
     .eq("is_active", true)
     .order("sort_order");
 
-  const subcategories = (subs ?? []) as { id: string; name: string; slug: string }[];
+  const cards = subserviceCards(category.slug, subs ?? [], tc.other);
   const cover = categoryArt(category.slug, category.name);
 
   return (
@@ -43,36 +44,28 @@ export default async function SubcategoriesPage({
         backLabel={t.nav.services}
       />
 
-      <div className="px-5 pb-6 pt-[18px] lg:pt-8">
+      <div className={cover ? "grid items-start gap-6 px-5 pb-6 pt-[18px] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10 lg:pt-8" : "px-5 pb-6 pt-[18px] lg:pt-8"}>
         {cover ? (
           <img
-            {...artImg(cover, "(min-width: 1024px) 1200px, 100vw")}
+            {...artImg(cover, "(min-width: 1280px) 380px, (min-width: 1024px) 30vw, (min-width: 640px) 536px, 94vw")}
             alt=""
-            className="h-[210px] w-full rounded-xl bg-surface-muted object-contain lg:h-[320px]"
+            className="block h-auto w-full rounded-xl"
           />
         ) : null}
-
-        <section className={cover ? "mt-[22px] lg:mt-10" : undefined}>
+        <section>
           <h2 className="mb-[11px] text-[23px] lg:mb-5 lg:text-[28px]">{tc.subcategories}</h2>
-          <div className="grid grid-cols-2 gap-[13px] lg:grid-cols-4 lg:gap-x-5 lg:gap-y-7">
-            {subcategories.map((s) => {
-              const art = subcategoryArt(category.slug, s.slug, s.name);
-              return (
-                <Link
-                  key={s.id}
-                  href={`/browse?category=${category.slug}&subcategory=${s.slug}`}
-                  className="group min-w-0 rounded-lg text-left"
-                >
-                  <img
-                    {...artImg(art, "(min-width: 1024px) 300px, 50vw")}
-                    alt=""
-                    loading="lazy"
-                    className="mb-[7px] aspect-square w-full rounded-lg bg-surface-muted object-contain group-hover:brightness-[.92] lg:mb-2.5 lg:rounded-xl"
-                  />
-                  <span className="block break-words text-[15px] font-extrabold leading-[1.3] lg:text-[17px]">{s.name}</span>
-                </Link>
-              );
-            })}
+          <div className="grid grid-cols-2 gap-[13px] xl:grid-cols-3 xl:gap-5">
+            {cards.map((card) => (
+              <Link key={card.href} href={card.href} className="group min-w-0 rounded-lg text-left">
+                <img
+                  {...artImg(card.art, ART_SIZES.category)}
+                  alt=""
+                  loading="lazy"
+                  className="mb-[7px] block h-auto w-full rounded-lg group-hover:brightness-[.92]"
+                />
+                <span className="block break-words text-[15px] font-extrabold leading-[1.3] lg:text-[17px]">{card.name}</span>
+              </Link>
+            ))}
           </div>
         </section>
       </div>

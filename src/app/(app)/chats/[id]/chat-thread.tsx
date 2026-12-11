@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { artImg } from "@/lib/art-image";
 import { StateNote } from "@/components/ui/state-artwork";
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
@@ -203,9 +204,9 @@ export function ChatThread({
         >
           {bookingContext.art ? (
             <img
-              src={bookingContext.art}
+              {...artImg(bookingContext.art, "37px")}
               alt=""
-              className="h-[37px] w-[37px] flex-none rounded-lg bg-surface-muted object-contain"
+              className="h-auto w-[37px] flex-none rounded-lg"
             />
           ) : (
             <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">

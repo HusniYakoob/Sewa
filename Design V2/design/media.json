@@ -1,44 +1,44 @@
 [
   {
     "path": "prototype/media/appliance-repair.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/auth-code.webp",
-    "width": 720,
-    "height": 539,
+    "width": 1440,
+    "height": 1078,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/auth-email.webp",
-    "width": 720,
-    "height": 539,
+    "width": 1440,
+    "height": 1078,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/auth-password.webp",
-    "width": 1448,
-    "height": 1086,
+    "width": 1440,
+    "height": 1080,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/auth-provider.webp",
-    "width": 720,
-    "height": 539,
+    "width": 1440,
+    "height": 1078,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/auth-sign-in.webp",
-    "width": 1448,
-    "height": 1086,
+    "width": 1440,
+    "height": 1080,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/auth-sign-up.webp",
-    "width": 720,
-    "height": 539,
+    "width": 1440,
+    "height": 1078,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
@@ -55,98 +55,128 @@
   },
   {
     "path": "prototype/media/auto-repair.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/baby-care.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/beauty.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
+    "usage": "Sewa illustration for a category, campaign, or auth screen."
+  },
+  {
+    "path": "prototype/media/campaign-marketplace-wide.webp",
+    "width": 1774,
+    "height": 887,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/campaign-marketplace.webp",
-    "width": 1536,
-    "height": 1024,
+    "width": 1440,
+    "height": 960,
+    "usage": "Sewa illustration for a category, campaign, or auth screen."
+  },
+  {
+    "path": "prototype/media/campaign-payment-wide.webp",
+    "width": 1774,
+    "height": 887,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/campaign-payment.webp",
-    "width": 764,
-    "height": 508,
+    "width": 1440,
+    "height": 957,
+    "usage": "Sewa illustration for a category, campaign, or auth screen."
+  },
+  {
+    "path": "prototype/media/campaign-repair-wide.webp",
+    "width": 1774,
+    "height": 887,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/campaign-repair.webp",
-    "width": 1536,
-    "height": 1024,
+    "width": 1440,
+    "height": 960,
+    "usage": "Sewa illustration for a category, campaign, or auth screen."
+  },
+  {
+    "path": "prototype/media/campaign-seller-wide.webp",
+    "width": 1774,
+    "height": 887,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/campaign-seller.webp",
-    "width": 764,
-    "height": 508,
+    "width": 1440,
+    "height": 957,
+    "usage": "Sewa illustration for a category, campaign, or auth screen."
+  },
+  {
+    "path": "prototype/media/campaign-trusted-wide.webp",
+    "width": 1774,
+    "height": 887,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/campaign-trusted.webp",
-    "width": 764,
-    "height": 508,
+    "width": 1440,
+    "height": 960,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/car-wash.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/carpentry.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/cleaning.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/cooking.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/cooling.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/device-repair.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/elderly-care.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/electrical.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
@@ -253,8 +283,8 @@
   },
   {
     "path": "prototype/media/empty/location.png",
-    "width": 320,
-    "height": 320,
+    "width": 384,
+    "height": 384,
     "usage": "Transparent state and dialog illustration."
   },
   {
@@ -319,26 +349,26 @@
   },
   {
     "path": "prototype/media/empty/search.png",
-    "width": 320,
-    "height": 320,
+    "width": 384,
+    "height": 384,
     "usage": "Transparent state and dialog illustration."
   },
   {
     "path": "prototype/media/empty/sort.png",
-    "width": 320,
-    "height": 320,
+    "width": 384,
+    "height": 384,
     "usage": "Transparent state and dialog illustration."
   },
   {
     "path": "prototype/media/events.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/garden.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
@@ -349,44 +379,44 @@
   },
   {
     "path": "prototype/media/handyman.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/home-organization.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/internet.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/laundry.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/masonry.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/moving.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/painting.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
@@ -427,416 +457,416 @@
   },
   {
     "path": "prototype/media/pest-control.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/pet-care.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/photography.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/plumbing.webp",
-    "width": 1536,
-    "height": 1024,
+    "width": 1254,
+    "height": 1254,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/security.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/solar.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/subservices/ac-repair--ac-installation.webp",
-    "width": 422,
-    "height": 406,
+    "width": 960,
+    "height": 924,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/ac-repair--ac-servicing.webp",
-    "width": 422,
-    "height": 406,
+    "width": 960,
+    "height": 924,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/appliance-repair--fridge-repair.webp",
-    "width": 422,
-    "height": 406,
+    "width": 960,
+    "height": 924,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/appliance-repair--washer-repair.webp",
-    "width": 422,
-    "height": 406,
+    "width": 960,
+    "height": 924,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/auto-repair--battery-replacement.webp",
-    "width": 412,
-    "height": 416,
+    "width": 951,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/auto-repair--vehicle-diagnostics.webp",
-    "width": 411,
-    "height": 416,
+    "width": 949,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/baby-care--babysitting.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/baby-care--nanny-support.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/beauty--hair-care.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/beauty--makeup.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/car-wash--exterior-wash.webp",
-    "width": 434,
-    "height": 396,
+    "width": 960,
+    "height": 876,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/car-wash--interior-detailing.webp",
-    "width": 433,
-    "height": 396,
+    "width": 960,
+    "height": 878,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/carpentry--furniture-assembly.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/carpentry--woodwork-repairs.webp",
-    "width": 422,
-    "height": 406,
+    "width": 960,
+    "height": 924,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/cleaning--deep-cleaning.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/cleaning--regular-cleaning.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/cooking--catering.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/cooking--home-cooking.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/device-repair--computer-repair.webp",
-    "width": 412,
-    "height": 416,
+    "width": 951,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/device-repair--phone-repair.webp",
-    "width": 412,
-    "height": 417,
+    "width": 949,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/elderly-care--companionship.webp",
-    "width": 434,
-    "height": 396,
+    "width": 960,
+    "height": 876,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/elderly-care--daily-living-support.webp",
-    "width": 433,
-    "height": 396,
+    "width": 960,
+    "height": 878,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/electrical--lighting-installation.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/electrical--socket-repair.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/events--event-setup.webp",
-    "width": 433,
-    "height": 395,
+    "width": 960,
+    "height": 876,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/events--event-staff.webp",
-    "width": 433,
-    "height": 396,
+    "width": 960,
+    "height": 878,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/gardening--garden-maintenance.webp",
-    "width": 422,
-    "height": 406,
+    "width": 960,
+    "height": 924,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/gardening--lawn-care.webp",
-    "width": 422,
-    "height": 406,
+    "width": 960,
+    "height": 924,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/handyman--minor-repairs.webp",
-    "width": 411,
-    "height": 417,
+    "width": 946,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/handyman--wall-mounting.webp",
-    "width": 412,
-    "height": 417,
+    "width": 949,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/home-organization--closet-organization.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/home-organization--decluttering.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/internet--network-repairs.webp",
-    "width": 412,
-    "height": 416,
+    "width": 951,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/internet--wifi-setup.webp",
-    "width": 411,
-    "height": 416,
+    "width": 949,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/laundry--ironing.webp",
-    "width": 433,
-    "height": 396,
+    "width": 960,
+    "height": 878,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/laundry--wash-and-fold.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/masonry--plastering.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/masonry--tiling.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/moving--furniture-moving.webp",
-    "width": 422,
-    "height": 406,
+    "width": 960,
+    "height": 924,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/moving--packing-help.webp",
-    "width": 422,
-    "height": 406,
+    "width": 960,
+    "height": 924,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/other.webp",
-    "width": 1254,
-    "height": 1254,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/painting--exterior-painting.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/painting--interior-painting.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/pest-control--household-pest-control.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/pest-control--termite-treatment.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/pet-care--dog-walking.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/pet-care--pet-sitting.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/photography--event-photography.webp",
-    "width": 434,
-    "height": 395,
+    "width": 960,
+    "height": 874,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/photography--portrait-photography.webp",
-    "width": 433,
-    "height": 395,
+    "width": 960,
+    "height": 876,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/plumbing--drain-unblocking.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/plumbing--leak-repair.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/security--alarm-installation.webp",
-    "width": 412,
-    "height": 416,
+    "width": 951,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/security--cctv-installation.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/solar--solar-installation.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/solar--solar-maintenance.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/tailoring--clothing-alterations.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/tailoring--zipper-repair.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/tutoring--language-lessons.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/tutoring--school-subjects.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/welding--gate-repair.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/subservices/welding--metal-fabrication.webp",
-    "width": 414,
-    "height": 414,
+    "width": 960,
+    "height": 960,
     "usage": "Subservice illustration."
   },
   {
     "path": "prototype/media/tailoring.webp",
-    "width": 1254,
-    "height": 1254,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
     "path": "prototype/media/tutoring.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   },
   {
@@ -847,8 +877,8 @@
   },
   {
     "path": "prototype/media/welding.webp",
-    "width": 508,
-    "height": 508,
+    "width": 1440,
+    "height": 1440,
     "usage": "Sewa illustration for a category, campaign, or auth screen."
   }
 ]

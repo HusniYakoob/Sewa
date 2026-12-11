@@ -8,8 +8,7 @@ import { AppHeader } from "@/components/nav/app-header";
 import { ServiceCard } from "@/components/service-card";
 import { BrowseShell } from "@/components/browse/browse-shell";
 import { ClearFiltersButton, ShowMoreButton } from "@/components/browse/results-actions";
-import { categoryArt } from "@/lib/category-art";
-import { subcategoryArt } from "@/lib/subcategory-art";
+import { listingArt } from "@/lib/subcategory-art";
 import { coverPhotos } from "@/lib/server/service-covers";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill } from "@/i18n/format";
@@ -28,11 +27,12 @@ export default async function BrowsePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const supabase = await createClient();
+  const dictionary = getDictionary();
   const [params, t, locale, catalog, place, profile] = await Promise.all([
     searchParams,
-    getDictionary(),
+    dictionary,
     getLocale(),
-    loadCatalog(supabase),
+    dictionary.then((words) => loadCatalog(supabase, words.browse.categories.other)),
     getBuyerPlace().catch(() => null),
     getCurrentProfile(),
   ]);
@@ -61,7 +61,6 @@ export default async function BrowsePage({
     (s) => s.category_id === category?.id && s.slug === filters.subcategory,
   );
   const title = subcategory?.name ?? category?.name ?? tb.title;
-  const selectedArt = category && subcategory ? subcategoryArt(category.slug, subcategory.slug, subcategory.name) : null;
   const searching = Boolean(shown.q) || activeFilterCount(shown) > 0;
   const distance = (id: string) => {
     const d = km.get(id);
@@ -82,6 +81,7 @@ export default async function BrowsePage({
         {rows.length === 0 ? (
           <EmptyState
             icon="search_off"
+            artwork={searching ? "search" : "listings"}
             title={searching ? tb.emptyTitle : tb.emptyAllTitle}
             description={searching ? tb.emptyBody : tb.emptyAllBody}
             action={
@@ -115,7 +115,7 @@ export default async function BrowsePage({
                     verified={Boolean(s.seller?.nic_verified)}
                     sponsored={sponsored.has(s.id)}
                     pro={Boolean(s.seller?.plan?.key && s.seller.plan.key !== "starter")}
-                    art={covers.get(s.id) ?? selectedArt ?? categoryArt(s.category?.slug, s.category?.name, s.title)}
+                    art={covers.get(s.id) ?? listingArt(s)}
                     saved={savedIds.has(s.id)}
                     labels={cardLabels}
                   />

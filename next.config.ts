@@ -43,7 +43,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     // Illustrations are resized per screen (src/lib/art-image.ts).
-    qualities: [75, 82],
+    qualities: [75, 82, 90],
   },
   experimental: {
     // Keep pages you just opened for 30 seconds, so switching tabs back and

@@ -1,5 +1,6 @@
 "use client";
 
+import { artImg } from "@/lib/art-image";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createService, type ServiceFormState } from "../actions";
@@ -424,12 +425,12 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
 
       {step === 3 ? (
         <div>
-          <div className="h-[210px] overflow-hidden rounded-xl bg-surface-muted">
+          <div className="overflow-hidden rounded-xl bg-surface-muted">
             {cover ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={cover} alt="" className="h-full w-full object-contain" />
+              <img {...artImg(cover, "(min-width: 1024px) 480px, (min-width: 640px) 536px, 94vw")} alt="" className="block h-auto w-full" />
             ) : (
-              <span className="flex h-full w-full items-center justify-center">
+              <span className="flex aspect-video w-full items-center justify-center">
                 <Icon name="home_repair_service" className="text-[30px] text-muted-foreground" />
               </span>
             )}

@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { artImg } from "@/lib/art-image";
 import { StateNote } from "@/components/ui/state-artwork";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -60,11 +61,11 @@ export default async function BoostPage({ params }: { params: Promise<{ serviceI
         backLabel={t.seller.services.title}
       />
       <div className="px-5 pt-4">
-        <div className="h-[210px] overflow-hidden rounded-xl bg-surface-muted">
+        <div className="overflow-hidden rounded-xl bg-surface-muted">
           {cover ? (
-            <img src={cover} alt="" className="h-full w-full object-contain" />
+            <img {...artImg(cover, "(min-width: 1024px) 480px, (min-width: 640px) 536px, 94vw")} alt="" className="block h-auto w-full" />
           ) : (
-            <span className="flex h-full w-full items-center justify-center">
+            <span className="flex aspect-video w-full items-center justify-center">
               <Icon name="campaign" className="text-[30px] text-muted-foreground" />
             </span>
           )}

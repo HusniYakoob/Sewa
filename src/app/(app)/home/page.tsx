@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import { StateNote } from "@/components/ui/state-artwork";
+import { StateArtwork, StateNote } from "@/components/ui/state-artwork";
 import Link from "next/link";
 import { getCurrentProfile, getCurrentSellerProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -13,7 +13,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { CampaignCarousel } from "./campaign-carousel";
 import { HomeSearch } from "@/components/home/home-search";
 import { getBuyerPlace, placeAreaFilter, toOption } from "@/lib/places";
-import { categoryArt, CAMPAIGN_ART } from "@/lib/category-art";
+import { categoryArt, CAMPAIGN_ART, CAMPAIGN_DESKTOP_ART } from "@/lib/category-art";
+import { listingArt } from "@/lib/subcategory-art";
 import { coverPhotos } from "@/lib/server/service-covers";
 import { sponsoredServiceIds } from "@/lib/server/sponsored";
 import { getSellerBalance } from "@/lib/wallet";
@@ -23,7 +24,7 @@ import { getDictionary, getLocale } from "@/i18n/server";
 import { fill, formatDate, formatDateTime, formatTime, slAddDays, slAddMonths, slDayKey, slDayStart } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
-import { artImg } from "@/lib/art-image";
+import { ART_SIZES, artImg } from "@/lib/art-image";
 
 const PROMOS = [
   { icon: "workspace_premium", title: "promoSellerTitle", artwork: CAMPAIGN_ART.seller, subtitle: "promoSellerBody", href: "/become-seller" },
@@ -31,8 +32,16 @@ const PROMOS = [
   { icon: "shield", title: "promoPayTitle", artwork: CAMPAIGN_ART.payment, subtitle: "promoPayBody", href: "/help" },
 ] as const;
 
+const GUIDE_STEPS = [
+  { title: "guideFindTitle", body: "guideFindBody", art: "search" },
+  { title: "guideBookTitle", body: "guideBookBody", art: "bookings" },
+  { title: "guidePayTitle", body: "guidePayBody", art: "earnings" },
+] as const;
+
+const DISCOVERY_CATEGORIES = ["moving", "gardening", "ac-repair", "pet-care"];
+
 const GIG_SELECT =
-  "id, title, price, price_unit, location_area, category:categories(name, slug), seller:seller_profiles(rating, total_reviews, nic_verified, plan:plans(key), profile:profiles(full_name, avatar_url))";
+  "id, title, price, price_unit, location_area, category:categories(name, slug), subcategory:subcategories(name, slug), seller:seller_profiles(rating, total_reviews, nic_verified, plan:plans(key), profile:profiles(full_name, avatar_url))";
 
 type GigRow = {
   id: string;
@@ -41,6 +50,7 @@ type GigRow = {
   price_unit: string;
   location_area: string | null;
   category: { name: string; slug: string } | null;
+  subcategory: { name: string; slug: string } | null;
   seller: {
     rating: number;
     total_reviews: number;
@@ -211,9 +221,10 @@ export default async function HomePage() {
   const hour = new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "Asia/Colombo" });
   const cardLabels = { ...t.browse.card, sponsored: t.browse.common.sponsored };
   const sideBySide = Boolean(upcoming) || topPros.length > 0;
+  const byTask = DISCOVERY_CATEGORIES.flatMap((slug) => categories.find((category) => category.slug === slug) ?? []);
 
   return (
-    <div className="px-5 pb-6 pt-4 sm:pt-6 lg:pb-10 lg:pt-10">
+    <div id="home-top" tabIndex={-1} className="scroll-mt-24 px-5 pb-6 pt-4 sm:pt-6 lg:pb-10 lg:pt-10">
       <HomeBar name={profile?.full_name} avatarUrl={profile?.avatar_url} context="buyer" place={place ? toOption(place) : null} />
       {/* Computer: greeting and search on the left, the campaign on the right,
           then every category in one row. Phone: one column, as in the app. */}
@@ -245,17 +256,17 @@ export default async function HomePage() {
               return (
                 <Link
                   key={c.id}
-                  href={`/browse?category=${c.slug}`}
+                  href={`/categories/${c.slug}`}
                   className={`group min-w-0 rounded-lg text-center text-[11px] font-extrabold leading-[1.3] lg:text-[13px] ${i >= 4 ? "hidden lg:block" : ""}`}
                 >
                   {art ? (
                     <img
-                      {...artImg(art, "(min-width: 1024px) 160px, 25vw")}
+                      {...artImg(art, ART_SIZES.homeTile)}
                       alt=""
-                      className="mb-[5px] aspect-[4/3] w-full rounded-lg bg-surface-muted object-contain group-hover:brightness-[.92]"
+                      className="mb-[5px] block h-auto w-full rounded-lg group-hover:brightness-[.92]"
                     />
                   ) : (
-                    <span className="mb-[5px] flex aspect-[4/3] w-full items-center justify-center rounded-lg bg-surface-muted group-hover:bg-hover">
+                    <span className="mb-[5px] flex aspect-square w-full items-center justify-center rounded-lg bg-surface-muted group-hover:bg-hover">
                       <Icon name={c.icon ?? "category"} className="text-[22px] lg:text-[28px]" />
                     </span>
                   )}
@@ -272,6 +283,7 @@ export default async function HomePage() {
           slides={[
             {
               artwork: CAMPAIGN_ART.marketplace,
+              desktopArtwork: CAMPAIGN_DESKTOP_ART.marketplace,
               href: "/categories",
               kicker: th.marketplaceKicker,
               title: th.marketplaceTitle,
@@ -280,6 +292,7 @@ export default async function HomePage() {
             },
             {
               artwork: CAMPAIGN_ART.repair,
+              desktopArtwork: CAMPAIGN_DESKTOP_ART.repair,
               href: repair ? `/browse?category=${repair.slug}` : "/categories",
               kicker: th.repairKicker,
               title: th.repairTitle,
@@ -288,6 +301,7 @@ export default async function HomePage() {
             },
             {
               artwork: CAMPAIGN_ART.payment,
+              desktopArtwork: CAMPAIGN_DESKTOP_ART.payment,
               href: "/help",
               kicker: th.payKicker,
               title: th.payTitle,
@@ -296,6 +310,7 @@ export default async function HomePage() {
             },
             {
               artwork: CAMPAIGN_ART.trusted,
+              desktopArtwork: CAMPAIGN_DESKTOP_ART.trusted,
               href: "/categories",
               kicker: th.trustKicker,
               title: th.trustTitle,
@@ -304,6 +319,7 @@ export default async function HomePage() {
             },
             {
               artwork: CAMPAIGN_ART.seller,
+              desktopArtwork: CAMPAIGN_DESKTOP_ART.seller,
               href: "/become-seller",
               kicker: th.sellerKicker,
               title: th.sellerTitle,
@@ -357,13 +373,58 @@ export default async function HomePage() {
                 verified={Boolean(g.seller?.nic_verified)}
                 sponsored={g.id === sponsoredId}
                 pro={Boolean(g.seller?.plan?.key && g.seller.plan.key !== "starter")}
-                art={covers.get(g.id) ?? categoryArt(g.category?.slug, g.category?.name, g.title)}
+                art={covers.get(g.id) ?? listingArt(g)}
                 saved={savedIds.has(g.id)}
                 labels={cardLabels}
               />
             ))}
           </div>
         )}
+      </section>
+
+      {byTask.length > 0 ? (
+        <section className="mt-10 border-t border-border pt-6 lg:mt-14 lg:pt-8">
+          <SectionTop title={th.discoverTitle} href="/categories" label={th.exploreServices} />
+          <p className="mb-4 max-w-[56ch] text-sm leading-relaxed text-muted-foreground">{th.discoverBody}</p>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
+            {byTask.map((category) => (
+              <Link
+                key={category.id}
+                href={`/categories/${category.slug}`}
+                className="group min-w-0 overflow-hidden rounded-xl border border-border bg-surface hover:border-border-strong"
+              >
+                <img
+                  {...artImg(categoryArt(category.slug), ART_SIZES.category)}
+                  alt=""
+                  loading="lazy"
+                  className="block h-auto w-full group-hover:brightness-[.95]"
+                />
+                <span className="flex min-h-12 items-center justify-between gap-2 px-3 py-2 text-[13px] font-extrabold lg:px-4 lg:text-sm">
+                  {category.name}
+                  <Icon name="chevron_right" className="text-base text-muted-foreground" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="mt-10 rounded-2xl border border-border bg-surface px-4 py-5 lg:mt-14 lg:px-6 lg:py-6">
+        <SectionTop title={th.guideTitle} href="/help" label={th.payAction} />
+        <ol className="grid gap-3 sm:grid-cols-3">
+          {GUIDE_STEPS.map((step) => (
+            <li
+              key={step.title}
+              className="flex items-center gap-3 rounded-xl bg-surface-muted p-3 sm:flex-col sm:items-start lg:p-4"
+            >
+              <StateArtwork name={step.art} size={52} />
+              <div>
+                <h3 className="text-sm font-extrabold">{th[step.title]}</h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{th[step.body]}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* Computer: upcoming and top pros beside the reasons to use Sewa */}
@@ -444,7 +505,9 @@ export default async function HomePage() {
         </div>
 
         {/* Why Sewa: becoming a seller, verified pros, payment protection */}
-        <section className={cn("mt-[22px] border-t border-border", sideBySide && "lg:mt-[77px]")}>
+        <section className="mt-[22px]">
+          <SectionTop title={th.whyTitle} />
+          <div className="border-t border-border">
           {PROMOS.map((p) => (
             <Link
               key={p.href}
@@ -461,8 +524,15 @@ export default async function HomePage() {
               <Icon name="chevron_right" className="text-lg text-muted-foreground" />
             </Link>
           ))}
+          </div>
         </section>
       </div>
+      <footer className="mt-10 flex justify-center border-t border-border pt-5 lg:mt-14">
+        <a href="#home-top" className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-xs font-bold text-muted-foreground hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+          <Icon name="keyboard_arrow_up" className="text-base" />
+          {th.backToTop}
+        </a>
+      </footer>
     </div>
   );
 }

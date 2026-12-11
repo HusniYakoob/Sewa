@@ -141,7 +141,7 @@ function chip(name, pressed, event = 'filter', symbol) {
 function promo() {
   const ad = campaigns[state.campaign];
   return '<a class="hero ' + ad.theme + '" href="' + href('offer',ad.id) + '"><div class="hero-copy"><span class="kicker">' + escape(ad.kicker) + '</span><h2>' + escape(ad.title) +
-    '</h2><p>' + escape(ad.description) + '</p><span class="button">' + escape(ad.action) + ' ' + icon('arrow') + '</span></div>' + image(ad.art) + '</a>' +
+    '</h2><p>' + escape(ad.description) + '</p><span class="button">' + escape(ad.action) + ' ' + icon('arrow') + '</span></div>' + image(ad.art,'hero-mobile') + image(ad.wide,'hero-wide') + '</a>' +
     '<div class="promo-indicators" aria-label="Campaigns">' + campaigns.map((item,index) => '<button type="button" data-action="campaign" data-value="' +
       index + '" aria-label="' + escape(item.title) + '" aria-pressed="' + (index === state.campaign) + '"><i></i></button>').join('') + '</div>';
 }
@@ -163,9 +163,12 @@ const views = {
     const query = state.query.toLowerCase();
     const matches = sellers.filter(seller => [seller.firm,seller.service,seller.name,catById(seller.category).name].join(' ').toLowerCase().includes(query))
       .filter(seller => state.filter === 'All' || (state.filter === 'Sponsored' && seller.featured) || (state.filter === 'Under LKR 5,000' && seller.price < 5000) || (state.filter === 'Top rated' && Number(seller.rating) >= 4.9));
+    if (state.browseSort === 'Price: low to high') matches.sort((a,b) => a.price-b.price);
+    if (state.browseSort === 'Rating') matches.sort((a,b) => Number(b.rating)-Number(a.rating));
     return title('Browse services','Find the right provider for the job.','home') + searchBox() + '<div class="chips">' +
-      ['All','Top rated','Under LKR 5,000','Sponsored'].map(name => chip(name,state.filter === name)).join('') + '</div>' +
-      (matches.length ? sellerGrid(matches) : empty('No services found','Try another name or clear the filters.','categories','Browse categories','search'));
+      ['All','Top rated','Under LKR 5,000','Sponsored'].map(name => chip(name,state.filter === name)).join('') +
+      '<button type="button" class="chip illustrated-chip" data-action="sort-results">' + emptyIllustration('sort') + 'Sort results</button></div>' +
+      (matches.length ? sellerGrid(matches) : empty('No search results','Try another name or clear the filters.','categories','Browse categories','search'));
   },
   service: param => {
     const seller = byId(param || state.seller);
@@ -600,7 +603,7 @@ function render({focus = false, top = false} = {}) {
   const catalogTheme = document.querySelector('#catalog-theme');
   if (catalogTheme) catalogTheme.innerHTML = themeSwitch(true);
   screen.innerHTML = '<header class="app-bar">' + brand(item.group === 'Seller' || state.role === 'Seller' ? 'dashboard' : 'home') + '<div class="app-tools">' +
-    (admin ? link('admin','Admin home','secondary') : ['Design','Pilot'].includes(item.group) ? themeSwitch(true) : '<button class="area" data-action="area">' + icon('pin') + '<span>' + escape(state.area) +
+    (admin ? link('admin','Admin home','secondary') : ['Design','Pilot'].includes(item.group) ? themeSwitch(true) : '<button class="area illustrated-chip" data-action="area">' + emptyIllustration('location') + '<span>' + escape(state.area) +
       '</span>' + icon('down') + '</button>' + square('saved','heart','Saved services')) +
     '<button class="icon-button mobile-catalog" data-action="open-catalog" aria-controls="catalog" aria-expanded="false" aria-label="Open screen library">' + icon('layers') + '</button></div></header>' +
     '<div class="app-body padded">' + views[id](param) + '</div>' + (admin || ['Sign-in & onboarding','Design','Pilot'].includes(item.group) ? '' : nav(id));

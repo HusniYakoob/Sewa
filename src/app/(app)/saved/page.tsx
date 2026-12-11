@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { AppHeader } from "@/components/nav/app-header";
 import { ServiceCard } from "@/components/service-card";
-import { categoryArt } from "@/lib/category-art";
+import { listingArt } from "@/lib/subcategory-art";
 import { coverPhotos } from "@/lib/server/service-covers";
 import { getDictionary } from "@/i18n/server";
 
@@ -19,7 +19,7 @@ export default async function SavedPage() {
     ? await supabase
         .from("saved_services")
         .select(
-          "service_id, service:services(id, title, price, price_unit, location_area, category:categories(name, slug), seller:seller_profiles(rating, total_reviews, nic_verified, plan:plans(key), profile:profiles(full_name, avatar_url)))",
+          "service_id, service:services(id, title, price, price_unit, location_area, category:categories(name, slug), subcategory:subcategories(name, slug), seller:seller_profiles(rating, total_reviews, nic_verified, plan:plans(key), profile:profiles(full_name, avatar_url)))",
         )
         .eq("buyer_id", profile.id)
         .order("created_at", { ascending: false })
@@ -34,6 +34,7 @@ export default async function SavedPage() {
       price_unit: string;
       location_area: string | null;
       category: { name: string; slug: string } | null;
+      subcategory: { name: string; slug: string } | null;
       seller: {
         rating: number;
         total_reviews: number;
@@ -81,7 +82,7 @@ export default async function SavedPage() {
                   sellerAvatar={s.seller?.profile?.avatar_url}
                   verified={Boolean(s.seller?.nic_verified)}
                   pro={Boolean(s.seller?.plan?.key && s.seller.plan.key !== "starter")}
-                  art={covers.get(s.id) ?? categoryArt(s.category?.slug, s.category?.name, s.title)}
+                  art={covers.get(s.id) ?? listingArt(s)}
                   saved
                   labels={cardLabels}
                 />

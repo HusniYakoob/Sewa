@@ -56,7 +56,7 @@ function emailIllustration(asset) {
   return '<img class="email-art" src="media/email/' + asset + '.jpg" alt="" width="720" height="360" loading="lazy">';
 }
 function illustrationCard(asset,title,routeId,description = '') {
-  return '<a class="illustration-tile" href="' + href(routeId, ['category','offer'].includes(routeId) ? asset : null) + '">' +
+  return '<a class="illustration-tile" href="' + href(routeId, ['category','offer'].includes(routeId) ? asset.replace(/-wide$/, '') : null) + '">' +
     image(asset,'illustration-image',description) + '<span><b>' + escape(title) + '</b>' + icon('arrow') + '</span></a>';
 }
 function emptyIllustration(asset) {
@@ -90,6 +90,8 @@ views.illustrations = () => guideHeader('Sewa illustrations','Service and subser
     illustrationAuth.map(([asset,title,id,description]) => illustrationCard(asset,title,id,description)).join('') + '</div>') +
   section('Home carousel artwork','<div class="illustration-grid">' + campaigns.map(item =>
     illustrationCard(item.art,item.title,'offer')).join('') + '</div>') +
+  section('Desktop campaign artwork','<div class="illustration-grid">' + campaigns.map(item =>
+    illustrationCard(item.wide,item.title,'offer')).join('') + '</div>') +
   section('Service categories','<div class="illustration-grid">' + categoryList.map(item =>
     illustrationCard(item.art,item.name,'category')).join('') + '</div>') +
   section('Service and subservice artwork',subserviceGallery()) +

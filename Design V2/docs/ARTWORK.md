@@ -18,8 +18,8 @@ Use **No Listings**, **No Bookings**, and **No Messages** as the color and textu
 ## Catalog and placement
 
 - The handoff covers **30 main services**, including five additions, and **60 named subservices**, each with its own illustration. Every main service also has an **Other** entry with the shared request illustration. See [the catalog and activation notes](CATALOG_ART.md).
-- Give artwork a responsive frame and use `object-fit: contain` for welcome, campaigns, category cards and service media. Use the same treatment in light and dark mode. Keep the portrait welcome artwork for the desktop panel. The carousel cross-fades without scaling the picture.
+- Let category, listing and authentication artwork set the proportions of its frame. The carousel has a complete 3:2 composition for phones and a dedicated 2:1 composition for desktop. Each artwork has a responsive source set sized for its frame.
 - Use app WebP illustrations and transparent PNG icons from `prototype/media/`. Use the high-resolution exports under `design/illustration-4k/` for design handoff and sharing. They have a 3,840-pixel long edge and preserve source aspect ratios and icon transparency. The size manifest records the native input dimensions and the upscaled output dimensions for each file.
 - The protected reset code email uses a phone and masked password illustration. The payout confirmation uses an evergreen wallet, a lime check and lime, pine, cream and gold confetti. Use the compressed 2:1 JPEGs at email display size. See [email integration](CATALOG_ART.md#email-art).
 
-The full sheets and original generated images are in `design/illustration-masters/`. App images and email JPEGs remain sized for their display surfaces so thumbnails load quickly.
+The original generated artwork and source sheets are in `design/illustration-masters/`. App images and email JPEGs remain sized for their display surfaces so thumbnails load quickly.

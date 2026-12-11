@@ -13,8 +13,6 @@ export interface AuthHero {
   src: string;
   /** Portrait composition for the desktop side panel. */
   desktopSrc?: string;
-  /** lg: Welcome; md: Sign In and Sign Up; sm: the shorter form steps. */
-  size?: "lg" | "md" | "sm";
 }
 
 /** Shows a picture that was already loaded (cached) before the page hydrated. */
@@ -22,19 +20,6 @@ function markLoaded(img: HTMLImageElement | null) {
   if (img?.complete && img.naturalWidth > 0) img.dataset.loaded = "1";
 }
 
-const HERO_HEIGHT = {
-  lg: "aspect-[4/3] max-h-[460px]",
-  md: "aspect-[4/3] max-h-[340px]",
-  sm: "aspect-[4/3] max-h-[250px]",
-};
-
-/**
- * AuthShell: the sign-in and onboarding screens sit outside the signed-in
- * layout. With a `hero`, the picture fills the top edge to edge and the
- * screen’s content flows below the picture. On a computer the picture
- * takes the left half. Without
- * one, a plain screen (with a logo bar on computers only).
- */
 const BACK_CLASS =
   "inline-flex h-11 w-11 items-center justify-center rounded-full bg-background text-foreground shadow-md tap hover:bg-surface-muted active:scale-95";
 
@@ -55,30 +40,29 @@ export function AuthShell({
 }) {
   const t = useT();
   if (hero) {
+    const desktopArt = artImg(hero.desktopSrc, "50vw");
     return (
-      <main className="flex min-h-dvh flex-col bg-background md:flex-row">
-        <div
-          className={cn(
-            "relative w-full shrink-0 overflow-hidden bg-surface-muted md:sticky md:top-0 md:h-dvh md:max-h-none md:w-1/2",
-            HERO_HEIGHT[hero.size ?? "md"],
-          )}
-        >
-          <picture>
+      <main className="flex min-h-dvh flex-col bg-background md:flex-row md:items-center">
+        <div className="relative w-full shrink-0 md:w-1/2">
+          <picture className="block">
             {hero.desktopSrc ? (
               <source
-                media="(min-width: 768px)"
-                srcSet={artImg(hero.desktopSrc, "50vw").srcSet}
-                sizes="50vw"
+                media="(min-width: 768px) and (min-aspect-ratio: 1/1) and (max-aspect-ratio: 4/3)"
+                srcSet={desktopArt.srcSet}
+                sizes={desktopArt.sizes}
+                width={desktopArt.width}
+                height={desktopArt.height}
               />
             ) : null}
             <img
               {...artImg(hero.src, "(min-width: 768px) 50vw, 100vw")}
               alt=""
               fetchPriority="high"
+              loading="eager"
               decoding="async"
               ref={markLoaded}
               onLoad={(e) => (e.currentTarget.dataset.loaded = "1")}
-              className="auth-img absolute inset-0 h-full w-full object-contain"
+              className="auth-img block h-auto w-full"
             />
           </picture>
           {backAction ? (

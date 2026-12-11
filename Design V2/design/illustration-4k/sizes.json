@@ -122,8 +122,8 @@
     "file": "icons/location.webp",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 336,
-    "sourceHeight": 336
+    "sourceWidth": 576,
+    "sourceHeight": 576
   },
   {
     "file": "icons/marketplace.webp",
@@ -199,15 +199,15 @@
     "file": "icons/search.webp",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 422,
-    "sourceHeight": 422
+    "sourceWidth": 574,
+    "sourceHeight": 574
   },
   {
     "file": "icons/sort.webp",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 355,
-    "sourceHeight": 355
+    "sourceWidth": 522,
+    "sourceHeight": 522
   },
   {
     "file": "scenes/appliance-repair.jpg",
@@ -294,11 +294,25 @@
     "sourceHeight": 508
   },
   {
+    "file": "scenes/campaign-marketplace-wide.jpg",
+    "width": 3840,
+    "height": 1920,
+    "sourceWidth": 1774,
+    "sourceHeight": 887
+  },
+  {
     "file": "scenes/campaign-marketplace.jpg",
     "width": 3840,
     "height": 2560,
     "sourceWidth": 1536,
     "sourceHeight": 1024
+  },
+  {
+    "file": "scenes/campaign-payment-wide.jpg",
+    "width": 3840,
+    "height": 1920,
+    "sourceWidth": 1774,
+    "sourceHeight": 887
   },
   {
     "file": "scenes/campaign-payment.jpg",
@@ -308,11 +322,25 @@
     "sourceHeight": 508
   },
   {
+    "file": "scenes/campaign-repair-wide.jpg",
+    "width": 3840,
+    "height": 1920,
+    "sourceWidth": 1774,
+    "sourceHeight": 887
+  },
+  {
     "file": "scenes/campaign-repair.jpg",
     "width": 3840,
     "height": 2560,
     "sourceWidth": 1536,
     "sourceHeight": 1024
+  },
+  {
+    "file": "scenes/campaign-seller-wide.jpg",
+    "width": 3840,
+    "height": 1920,
+    "sourceWidth": 1774,
+    "sourceHeight": 887
   },
   {
     "file": "scenes/campaign-seller.jpg",
@@ -322,11 +350,18 @@
     "sourceHeight": 508
   },
   {
+    "file": "scenes/campaign-trusted-wide.jpg",
+    "width": 3840,
+    "height": 1920,
+    "sourceWidth": 1774,
+    "sourceHeight": 887
+  },
+  {
     "file": "scenes/campaign-trusted.jpg",
     "width": 3840,
-    "height": 2553,
-    "sourceWidth": 764,
-    "sourceHeight": 508
+    "height": 2560,
+    "sourceWidth": 1536,
+    "sourceHeight": 1024
   },
   {
     "file": "scenes/car-wash.jpg",
@@ -478,9 +513,9 @@
   {
     "file": "scenes/plumbing.jpg",
     "width": 3840,
-    "height": 2560,
-    "sourceWidth": 1536,
-    "sourceHeight": 1024
+    "height": 3840,
+    "sourceWidth": 1254,
+    "sourceHeight": 1254
   },
   {
     "file": "scenes/security.jpg",

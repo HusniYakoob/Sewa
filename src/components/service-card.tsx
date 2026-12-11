@@ -5,11 +5,11 @@ import { Icon } from "@/components/ui/icon";
 import { SaveButton } from "@/components/save-button";
 import { formatLKR } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
-import { artImg } from "@/lib/art-image";
+import { ART_SIZES, artImg } from "@/lib/art-image";
 
 /**
  * Service card (Design V2 "market card"), used on Home, Browse, categories
- * and Saved. Phones show one per row, so the picture is wide (16:9) and the
+ * and Saved. Phones show one per row, and the
  * title, seller, price and rating read at a glance. Shows only real data: the category illustration (or a plain
  * tile), the seller, title, starting price and rating when there are reviews.
  * Verified and Sponsored come from real flags; no invented availability.
@@ -61,16 +61,16 @@ export function ServiceCard({
       )}
     >
       <Link href={`/service/${id}`} className="block">
-        {/* Wide picture: one card per row on a phone, two or four per row on larger screens. */}
-        <div className="relative aspect-video bg-surface-muted">
+        <div className="relative bg-surface-muted">
           {art ? (
             <img
-              {...artImg(art, "(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw")}
+              {...artImg(art, ART_SIZES.card)}
               alt=""
-              className="h-full w-full object-contain"
+              className="block h-auto w-full"
+              loading="lazy"
             />
           ) : (
-            <span className="flex h-full w-full items-center justify-center">
+            <span className="flex aspect-video w-full items-center justify-center">
               <Icon name="home_repair_service" className="text-[34px] text-muted-foreground" />
             </span>
           )}

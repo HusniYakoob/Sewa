@@ -4,7 +4,7 @@
 
 `design/service-art-catalog.json` contains the 25 seeded main services and five additions. Each has two named subservices in this design catalog and a shared Other illustration. Additions are marked `proposed`. The interactive prototype shows all 30 categories and their individual subservice cards.
 
-The repository seeds main categories. Subservice records come from the deployed catalog. The app matches the existing parent and subservice slugs or approved aliases to the exported art. An unmatched existing name uses the parent artwork. An existing Other entry uses the shared Other illustration. Publishing the five categories and any missing subservice or Other records requires catalog administration.
+The repository seeds main categories. Live subservice records appear with their matched art. The category page also shows the designed subservices with dedicated images and opens a search within the category when an exact live record is missing. Home links open the category view. If the live catalog has an Other entry, the tile opens that filter. Otherwise it opens services without a subcategory. Publishing new catalog records requires catalog administration.
 
 ## Email art
 

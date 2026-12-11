@@ -46,6 +46,14 @@ export const CAMPAIGN_ART = {
   payment: "/media/campaign-payment.webp",
 } as const;
 
+export const CAMPAIGN_DESKTOP_ART = {
+  marketplace: "/media/campaign-marketplace-wide.webp",
+  repair: "/media/campaign-repair-wide.webp",
+  payment: "/media/campaign-payment-wide.webp",
+  trusted: "/media/campaign-trusted-wide.webp",
+  seller: "/media/campaign-seller-wide.webp",
+} as const;
+
 export function categoryArt(...hints: (string | null | undefined)[]): string | null {
   for (const hint of hints) {
     const file = hint && BY_SLUG.get(hint.trim().toLowerCase());

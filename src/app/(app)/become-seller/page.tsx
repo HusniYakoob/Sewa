@@ -31,7 +31,7 @@ export default async function BecomeSellerPage() {
         <img
           {...artImg(CAMPAIGN_ART.seller, "(min-width: 1024px) 800px, 100vw")}
           alt=""
-          className="mt-3 aspect-[358/210] w-full rounded-xl object-contain"
+          className="mt-3 block h-auto w-full rounded-xl"
         />
 
         <div className="mt-3 rounded-xl bg-accent p-3.5 text-accent-foreground">

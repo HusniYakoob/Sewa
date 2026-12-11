@@ -7,8 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { SaveButton } from "@/components/save-button";
-import { categoryArt } from "@/lib/category-art";
-import { subcategoryArt } from "@/lib/subcategory-art";
+import { listingArt } from "@/lib/subcategory-art";
 import { servicePhotoUrl } from "@/app/(app)/services/photo-url";
 import { BookingCard, PackageChoice, PackagePicker, type PackageOption } from "./package-picker";
 import { PhotoCarousel, type Slide } from "./photo-carousel";
@@ -110,9 +109,7 @@ export default async function ServiceDetailPage({
     : new Date().getFullYear();
   const isPro = s.seller?.plan?.key && s.seller.plan.key !== "starter";
   const totalReviews = s.seller?.total_reviews ?? 0;
-  const art = s.category && s.subcategory
-    ? subcategoryArt(s.category.slug, s.subcategory.slug, s.subcategory.name)
-    : categoryArt(s.category?.slug, s.category?.name, s.title);
+  const art = listingArt(s);
 
   // The seller's portfolio photos; without any, the category picture.
   const slides: Slide[] = photoPaths.length
