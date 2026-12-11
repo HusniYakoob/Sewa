@@ -227,6 +227,7 @@ async function deliver(admin: Admin, row: OutboxRow): Promise<boolean> {
       buttonLabel: words.ui.open,
       buttonUrl: url,
       footer: words.ui.footer,
+      bannerUrl: row.kind === "payout_paid" ? `${SITE()}/media/email/payout-sent.jpg` : undefined,
     });
     const res = await sendEmail({ to: person.email, subject: words.title, html, text });
     await finish(admin, row.id, res.ok ? { sent: true } : { error: res.error });

@@ -1,27 +1,25 @@
 # Sewa illustrations
 
-People and the outcome lead the visual system. The welcome scene shows a local tradesperson and a customer sharing a smile as they finish setting up a shelf. It supports “Book it. Done.” and the Sewa brand promise of getting things done easily. The auth series keeps faces and context visible while devices, keys and envelopes support the task. For services, show the provider doing the specific work. [Taskrabbit marketplace reference](https://www.taskrabbit.com/)
+People and the task lead the imagery. The welcome, authentication, service and campaign illustrations use fine paper grain, quiet backgrounds and a range of Sri Lankan skin tones from light warm brown through tan and deep brown. Service scenes show a specific task, with tools and expressions recognizable at card size.
 
-## Palette and composition
-
-Use the Sewa palette for about three quarters of the visual color, with natural skin tones and controlled accents for separation. Fine grain belongs in shadow and gradient planes. Keep outlines readable and backgrounds quiet.
+## Illustration palette
 
 | Role | Color |
 | --- | --- |
-| Deep shadows | `#0B1D15` |
-| Evergreen | `#103928` |
-| Pine green | `#237852` |
-| Lime highlight | `#94EA66` |
-| Paper white | `#FCFCFC` |
-| Accent options by scene | Soft coral, pale gold, periwinkle, dusty blue |
+| Evergreen silhouettes and shadows | `#103928` |
+| Pine secondary shapes | `#237852` |
+| Lime focus and positive details | `#94EA66` and `#B6D44D` |
+| Warm cream surfaces | `#F3E4CB` |
+| Mint paper background | `#E6EFE2` |
+| Small gold accents | `#E8BE61` |
 
-## Which files to use
+Use **No Listings**, **No Bookings**, and **No Messages** as the color and texture references for illustrated icons. Put the meaning of errors, warnings and success in the accompanying label and status treatment. The decorative art uses the same palette across states.
 
-- **Service categories.** There are 25 illustrations, one for each seeded category. The original cleaner, plumber, electrician, painters, AC technician, gardener and movers keep their worker-led scene concepts. Cover art fills the frame when a seller has no photos. Put genuine seller photos ahead of catalogue art.
-- **Welcome and auth.** Seven scenes cover welcome, sign in, sign up, code verification, check email, password recovery and provider onboarding. Welcome has landscape and portrait compositions for phone and desktop. Test facial expressions at the 170 px compact auth height and in the desktop side panel.
-- **Carousel.** Five images show local help, household repairs, in-app payment, a National Identity Card with a verified tick, and an independent tradesperson with crossed arms. Keep carousel text in HTML. Test the faces, hands and ID tick in the mobile crop.
-- **Empty states.** Transparent PNGs cover search, saved services, bookings, messages, notifications, listings, earnings, the marketplace, sellers, photos, reviews, activity, devices and load errors. Use the full treatment on a page and the compact treatment within a card, list or sheet. Keep the heading and action in text.
-- **Dialogs and confirmations.** The matching set covers cancellation, reporting, refunds, identity status, account deletion, rescheduling, area selection, filters, language and sorting. Use 40–64 px artwork near the existing heading or explanatory text. Show the NIC tick only for a verified status. Keep browser-owned prompts and inline field validation in their standard treatments.
-- **Email.** The six 720 × 360 JPEGs remain separate under `prototype/media/email/`. The gallery includes sample email layouts. Real sends require stable HTTPS hosting and an email-client review.
+## Catalog and placement
 
-The optimized copies are in `prototype/media/` and the live site serves its WebP files and PNGs from `public/media/`. Keep the full-resolution sheets under `design/illustration-masters/` for future crops.
+- The handoff covers **31 main services**, including six additions, and **62 named subservices**, each with its own illustration. Every main service also has an **Other** entry with the shared request illustration. See [the catalog and activation notes](CATALOG_ART.md).
+- Give artwork a responsive frame and use `object-fit: contain` for welcome, campaigns, category cards and service media. Use the same treatment in light and dark mode. Keep the portrait welcome artwork for the desktop panel. The carousel cross-fades without scaling the picture.
+- Use app WebP illustrations and transparent PNG icons from `prototype/media/`. Use the high-resolution exports under `design/illustration-4k/` for design handoff and sharing. They have a 3,840-pixel long edge and preserve source aspect ratios and icon transparency. The size manifest records the native input dimensions and the upscaled output dimensions for each file.
+- The protected reset code email uses a phone and masked password illustration. The payout confirmation uses an evergreen wallet, a lime check and lime, pine, cream and gold confetti. Use the compressed 2:1 JPEGs at email display size. See [email integration](CATALOG_ART.md#email-art).
+
+The full sheets and original generated images are in `design/illustration-masters/`. App images and email JPEGs remain sized for their display surfaces so thumbnails load quickly.

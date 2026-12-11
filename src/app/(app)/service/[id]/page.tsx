@@ -8,6 +8,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { SaveButton } from "@/components/save-button";
 import { categoryArt } from "@/lib/category-art";
+import { subcategoryArt } from "@/lib/subcategory-art";
 import { servicePhotoUrl } from "@/app/(app)/services/photo-url";
 import { BookingCard, PackageChoice, PackagePicker, type PackageOption } from "./package-picker";
 import { PhotoCarousel, type Slide } from "./photo-carousel";
@@ -22,6 +23,7 @@ type ServiceDetail = {
   price_unit: "job" | "hour";
   min_hours: number | null;
   category: { name: string; slug: string } | null;
+  subcategory: { name: string; slug: string } | null;
   seller: {
     id: string;
     rating: number;
@@ -55,7 +57,7 @@ export default async function ServiceDetailPage({
   const { data } = await supabase
     .from("services")
     .select(
-      "id, title, description, location_area, price_unit, min_hours, category:categories(name, slug), seller:seller_profiles(id, rating, total_reviews, total_bookings, nic_verified, created_at, plan:plans(key), profile:profiles(full_name, avatar_url))",
+      "id, title, description, location_area, price_unit, min_hours, category:categories(name, slug), subcategory:subcategories(name, slug), seller:seller_profiles(id, rating, total_reviews, total_bookings, nic_verified, created_at, plan:plans(key), profile:profiles(full_name, avatar_url))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -108,7 +110,9 @@ export default async function ServiceDetailPage({
     : new Date().getFullYear();
   const isPro = s.seller?.plan?.key && s.seller.plan.key !== "starter";
   const totalReviews = s.seller?.total_reviews ?? 0;
-  const art = categoryArt(s.category?.slug, s.category?.name, s.title);
+  const art = s.category && s.subcategory
+    ? subcategoryArt(s.category.slug, s.subcategory.slug, s.subcategory.name)
+    : categoryArt(s.category?.slug, s.category?.name, s.title);
 
   // The seller's portfolio photos; without any, the category picture.
   const slides: Slide[] = photoPaths.length
@@ -117,7 +121,7 @@ export default async function ServiceDetailPage({
         alt: fill(ts.photoOf, { n: i + 1, total: photoPaths.length }),
       }))
     : art
-      ? [{ src: art, alt: "", position: "center 29%" }]
+      ? [{ src: art, alt: "" }]
       : [];
 
   const overlay = (

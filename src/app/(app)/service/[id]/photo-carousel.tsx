@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { artImg } from "@/lib/art-image";
 
-export type Slide = { src: string; alt: string; position?: string };
+export type Slide = { src: string; alt: string };
 
 /**
  * Full-width photo carousel: a row of slides that snap into place as the
@@ -63,8 +63,7 @@ export function PhotoCarousel({
             loading={i === 0 ? "eager" : "lazy"}
             fetchPriority={i === 0 ? "high" : undefined}
             draggable={false}
-            className="h-full w-full flex-none snap-center object-cover"
-            style={s.position ? { objectPosition: s.position } : undefined}
+            className="h-full w-full flex-none snap-center object-contain"
           />
         ))}
       </div>

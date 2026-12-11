@@ -62,7 +62,7 @@ export default async function BoostPage({ params }: { params: Promise<{ serviceI
       <div className="px-5 pt-4">
         <div className="h-[210px] overflow-hidden rounded-xl bg-surface-muted">
           {cover ? (
-            <img src={cover} alt="" className="h-full w-full object-cover" style={{ objectPosition: "center 35%" }} />
+            <img src={cover} alt="" className="h-full w-full object-contain" />
           ) : (
             <span className="flex h-full w-full items-center justify-center">
               <Icon name="campaign" className="text-[30px] text-muted-foreground" />

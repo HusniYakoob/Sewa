@@ -1,0 +1,1019 @@
+[
+  {
+    "slug": "cleaning",
+    "name": "Cleaning",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "regular-cleaning",
+        "name": "Regular cleaning",
+        "aliases": [
+          "home-cleaning",
+          "routine-cleaning"
+        ],
+        "art": "cleaning--regular-cleaning"
+      },
+      {
+        "slug": "deep-cleaning",
+        "name": "Deep cleaning",
+        "aliases": [
+          "deep-clean",
+          "move-out-cleaning"
+        ],
+        "art": "cleaning--deep-cleaning"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "cleaning",
+    "aliases": [
+      "house-cleaning"
+    ]
+  },
+  {
+    "slug": "plumbing",
+    "name": "Plumbing",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "leak-repair",
+        "name": "Leak repair",
+        "aliases": [
+          "pipe-repair",
+          "tap-and-leak-repair"
+        ],
+        "art": "plumbing--leak-repair"
+      },
+      {
+        "slug": "drain-unblocking",
+        "name": "Drain unblocking",
+        "aliases": [
+          "drain-cleaning",
+          "blocked-drains"
+        ],
+        "art": "plumbing--drain-unblocking"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "plumbing",
+    "aliases": []
+  },
+  {
+    "slug": "electrical",
+    "name": "Electrical",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "lighting-installation",
+        "name": "Lighting installation",
+        "aliases": [
+          "light-fixture-installation",
+          "lights-and-fans"
+        ],
+        "art": "electrical--lighting-installation"
+      },
+      {
+        "slug": "socket-repair",
+        "name": "Socket and switch repair",
+        "aliases": [
+          "switch-repair",
+          "electrical-repair"
+        ],
+        "art": "electrical--socket-repair"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "electrical",
+    "aliases": []
+  },
+  {
+    "slug": "painting",
+    "name": "Painting",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "interior-painting",
+        "name": "Interior painting",
+        "aliases": [
+          "wall-painting",
+          "room-painting"
+        ],
+        "art": "painting--interior-painting"
+      },
+      {
+        "slug": "exterior-painting",
+        "name": "Exterior painting",
+        "aliases": [
+          "house-painting",
+          "outdoor-painting"
+        ],
+        "art": "painting--exterior-painting"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "painting",
+    "aliases": []
+  },
+  {
+    "slug": "carpentry",
+    "name": "Carpentry",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "furniture-assembly",
+        "name": "Furniture assembly",
+        "aliases": [
+          "assembly"
+        ],
+        "art": "carpentry--furniture-assembly"
+      },
+      {
+        "slug": "woodwork-repairs",
+        "name": "Woodwork repairs",
+        "aliases": [
+          "furniture-repair",
+          "cabinet-repair"
+        ],
+        "art": "carpentry--woodwork-repairs"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "carpentry",
+    "aliases": []
+  },
+  {
+    "slug": "moving",
+    "name": "Moving",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "packing-help",
+        "name": "Packing help",
+        "aliases": [
+          "packing"
+        ],
+        "art": "moving--packing-help"
+      },
+      {
+        "slug": "furniture-moving",
+        "name": "Furniture moving",
+        "aliases": [
+          "house-moving",
+          "small-move"
+        ],
+        "art": "moving--furniture-moving"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "moving",
+    "aliases": []
+  },
+  {
+    "slug": "gardening",
+    "name": "Gardening",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "garden-maintenance",
+        "name": "Garden maintenance",
+        "aliases": [
+          "gardening",
+          "garden-tidy-up"
+        ],
+        "art": "gardening--garden-maintenance"
+      },
+      {
+        "slug": "lawn-care",
+        "name": "Lawn care",
+        "aliases": [
+          "lawn-mowing"
+        ],
+        "art": "gardening--lawn-care"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "garden",
+    "aliases": []
+  },
+  {
+    "slug": "ac-repair",
+    "name": "AC Repair",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "ac-servicing",
+        "name": "AC servicing",
+        "aliases": [
+          "ac-cleaning",
+          "ac-maintenance"
+        ],
+        "art": "ac-repair--ac-servicing"
+      },
+      {
+        "slug": "ac-installation",
+        "name": "AC installation",
+        "aliases": [
+          "air-conditioner-installation"
+        ],
+        "art": "ac-repair--ac-installation"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "cooling",
+    "aliases": [
+      "air-conditioning"
+    ]
+  },
+  {
+    "slug": "appliance-repair",
+    "name": "Appliance Repair",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "washer-repair",
+        "name": "Washing machine repair",
+        "aliases": [
+          "washing-machine-repair",
+          "laundry-appliance-repair"
+        ],
+        "art": "appliance-repair--washer-repair"
+      },
+      {
+        "slug": "fridge-repair",
+        "name": "Fridge repair",
+        "aliases": [
+          "refrigerator-repair"
+        ],
+        "art": "appliance-repair--fridge-repair"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "appliance-repair",
+    "aliases": []
+  },
+  {
+    "slug": "pest-control",
+    "name": "Pest Control",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "termite-treatment",
+        "name": "Termite treatment",
+        "aliases": [
+          "termite-control"
+        ],
+        "art": "pest-control--termite-treatment"
+      },
+      {
+        "slug": "household-pest-control",
+        "name": "Household pest control",
+        "aliases": [
+          "insect-control",
+          "rodent-control"
+        ],
+        "art": "pest-control--household-pest-control"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "pest-control",
+    "aliases": []
+  },
+  {
+    "slug": "tutoring",
+    "name": "Tutoring",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "school-subjects",
+        "name": "School subjects",
+        "aliases": [
+          "school-tutoring",
+          "maths-tutoring"
+        ],
+        "art": "tutoring--school-subjects"
+      },
+      {
+        "slug": "language-lessons",
+        "name": "Language lessons",
+        "aliases": [
+          "language-tutoring",
+          "english-lessons"
+        ],
+        "art": "tutoring--language-lessons"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "tutoring",
+    "aliases": []
+  },
+  {
+    "slug": "beauty",
+    "name": "Beauty & Salon",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "hair-care",
+        "name": "Hair care",
+        "aliases": [
+          "haircut",
+          "hair-styling"
+        ],
+        "art": "beauty--hair-care"
+      },
+      {
+        "slug": "makeup",
+        "name": "Makeup",
+        "aliases": [
+          "makeup-and-styling",
+          "makeup-artist"
+        ],
+        "art": "beauty--makeup"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "beauty",
+    "aliases": [
+      "beauty-salon"
+    ]
+  },
+  {
+    "slug": "cooking",
+    "name": "Cooking",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "home-cooking",
+        "name": "Home cooking",
+        "aliases": [
+          "home-chef",
+          "meal-prep"
+        ],
+        "art": "cooking--home-cooking"
+      },
+      {
+        "slug": "catering",
+        "name": "Catering",
+        "aliases": [
+          "event-catering"
+        ],
+        "art": "cooking--catering"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "cooking",
+    "aliases": []
+  },
+  {
+    "slug": "laundry",
+    "name": "Laundry",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "wash-and-fold",
+        "name": "Wash and fold",
+        "aliases": [
+          "wash-fold",
+          "washing"
+        ],
+        "art": "laundry--wash-and-fold"
+      },
+      {
+        "slug": "ironing",
+        "name": "Ironing",
+        "aliases": [
+          "clothes-ironing"
+        ],
+        "art": "laundry--ironing"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "laundry",
+    "aliases": []
+  },
+  {
+    "slug": "car-wash",
+    "name": "Car Wash",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "exterior-wash",
+        "name": "Exterior wash",
+        "aliases": [
+          "car-cleaning",
+          "car-wash"
+        ],
+        "art": "car-wash--exterior-wash"
+      },
+      {
+        "slug": "interior-detailing",
+        "name": "Interior detailing",
+        "aliases": [
+          "detailing",
+          "car-detailing"
+        ],
+        "art": "car-wash--interior-detailing"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "car-wash",
+    "aliases": []
+  },
+  {
+    "slug": "photography",
+    "name": "Photography",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "portrait-photography",
+        "name": "Portrait photography",
+        "aliases": [
+          "portraits"
+        ],
+        "art": "photography--portrait-photography"
+      },
+      {
+        "slug": "event-photography",
+        "name": "Event photography",
+        "aliases": [
+          "event-photos",
+          "videography"
+        ],
+        "art": "photography--event-photography"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "photography",
+    "aliases": []
+  },
+  {
+    "slug": "events",
+    "name": "Event Help",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "event-setup",
+        "name": "Event setup",
+        "aliases": [
+          "party-setup"
+        ],
+        "art": "events--event-setup"
+      },
+      {
+        "slug": "event-staff",
+        "name": "Event staff",
+        "aliases": [
+          "event-assistance"
+        ],
+        "art": "events--event-staff"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "events",
+    "aliases": [
+      "event-help"
+    ]
+  },
+  {
+    "slug": "elderly-care",
+    "name": "Elderly Care",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "companionship",
+        "name": "Companionship",
+        "aliases": [
+          "senior-companionship"
+        ],
+        "art": "elderly-care--companionship"
+      },
+      {
+        "slug": "daily-living-support",
+        "name": "Daily living support",
+        "aliases": [
+          "elderly-assistance",
+          "elder-care"
+        ],
+        "art": "elderly-care--daily-living-support"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "elderly-care",
+    "aliases": []
+  },
+  {
+    "slug": "baby-care",
+    "name": "Baby Care",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "babysitting",
+        "name": "Babysitting",
+        "aliases": [
+          "baby-sitting"
+        ],
+        "art": "baby-care--babysitting"
+      },
+      {
+        "slug": "nanny-support",
+        "name": "Nanny support",
+        "aliases": [
+          "nanny",
+          "nanny-care"
+        ],
+        "art": "baby-care--nanny-support"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "baby-care",
+    "aliases": []
+  },
+  {
+    "slug": "pet-care",
+    "name": "Pet Care",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "dog-walking",
+        "name": "Dog walking",
+        "aliases": [
+          "pet-walking"
+        ],
+        "art": "pet-care--dog-walking"
+      },
+      {
+        "slug": "pet-sitting",
+        "name": "Pet sitting",
+        "aliases": [
+          "petsitting",
+          "pet-sitter"
+        ],
+        "art": "pet-care--pet-sitting"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "pet-care",
+    "aliases": []
+  },
+  {
+    "slug": "masonry",
+    "name": "Masonry",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "tiling",
+        "name": "Tiling",
+        "aliases": [
+          "tile-work"
+        ],
+        "art": "masonry--tiling"
+      },
+      {
+        "slug": "plastering",
+        "name": "Plastering",
+        "aliases": [
+          "wall-plastering"
+        ],
+        "art": "masonry--plastering"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "masonry",
+    "aliases": []
+  },
+  {
+    "slug": "welding",
+    "name": "Welding",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "gate-repair",
+        "name": "Gate repair",
+        "aliases": [
+          "metal-gate-repair"
+        ],
+        "art": "welding--gate-repair"
+      },
+      {
+        "slug": "metal-fabrication",
+        "name": "Metal fabrication",
+        "aliases": [
+          "fabrication"
+        ],
+        "art": "welding--metal-fabrication"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "welding",
+    "aliases": []
+  },
+  {
+    "slug": "security",
+    "name": "CCTV & Security",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "cctv-installation",
+        "name": "CCTV installation",
+        "aliases": [
+          "security-cameras",
+          "camera-installation"
+        ],
+        "art": "security--cctv-installation"
+      },
+      {
+        "slug": "alarm-installation",
+        "name": "Alarm installation",
+        "aliases": [
+          "security-alarms"
+        ],
+        "art": "security--alarm-installation"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "security",
+    "aliases": [
+      "cctv-security"
+    ]
+  },
+  {
+    "slug": "internet",
+    "name": "Internet & Wi-Fi",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "wifi-setup",
+        "name": "Wi-Fi setup",
+        "aliases": [
+          "router-setup",
+          "wi-fi-setup"
+        ],
+        "art": "internet--wifi-setup"
+      },
+      {
+        "slug": "network-repairs",
+        "name": "Network repairs",
+        "aliases": [
+          "network-repair",
+          "network-setup"
+        ],
+        "art": "internet--network-repairs"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "internet",
+    "aliases": [
+      "internet-wifi",
+      "internet-and-wifi"
+    ]
+  },
+  {
+    "slug": "handyman",
+    "name": "Handyman",
+    "proposed": false,
+    "subcategories": [
+      {
+        "slug": "wall-mounting",
+        "name": "Wall mounting",
+        "aliases": [
+          "shelf-installation",
+          "mounting"
+        ],
+        "art": "handyman--wall-mounting"
+      },
+      {
+        "slug": "minor-repairs",
+        "name": "Minor repairs",
+        "aliases": [
+          "repairs",
+          "odd-jobs"
+        ],
+        "art": "handyman--minor-repairs"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "handyman",
+    "aliases": []
+  },
+  {
+    "slug": "device-repair",
+    "name": "Device Repair",
+    "proposed": true,
+    "subcategories": [
+      {
+        "slug": "phone-repair",
+        "name": "Phone repair",
+        "aliases": [
+          "mobile-phone-repair"
+        ],
+        "art": "device-repair--phone-repair"
+      },
+      {
+        "slug": "computer-repair",
+        "name": "Computer repair",
+        "aliases": [
+          "laptop-repair",
+          "pc-repair"
+        ],
+        "art": "device-repair--computer-repair"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "device-repair",
+    "aliases": [
+      "device-repairs",
+      "computer-and-phone-repair"
+    ]
+  },
+  {
+    "slug": "auto-repair",
+    "name": "Auto Repair",
+    "proposed": true,
+    "subcategories": [
+      {
+        "slug": "vehicle-diagnostics",
+        "name": "Vehicle diagnostics",
+        "aliases": [
+          "car-diagnostics"
+        ],
+        "art": "auto-repair--vehicle-diagnostics"
+      },
+      {
+        "slug": "battery-replacement",
+        "name": "Battery replacement",
+        "aliases": [
+          "battery-change"
+        ],
+        "art": "auto-repair--battery-replacement"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "auto-repair",
+    "aliases": []
+  },
+  {
+    "slug": "tailoring",
+    "name": "Tailoring & Alterations",
+    "proposed": true,
+    "subcategories": [
+      {
+        "slug": "clothing-alterations",
+        "name": "Clothing alterations",
+        "aliases": [
+          "alterations"
+        ],
+        "art": "tailoring--clothing-alterations"
+      },
+      {
+        "slug": "zipper-repair",
+        "name": "Zipper repair",
+        "aliases": [
+          "zip-repair"
+        ],
+        "art": "tailoring--zipper-repair"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "tailoring",
+    "aliases": [
+      "tailoring-and-alterations"
+    ]
+  },
+  {
+    "slug": "home-organization",
+    "name": "Home Organization",
+    "proposed": true,
+    "subcategories": [
+      {
+        "slug": "closet-organization",
+        "name": "Closet organization",
+        "aliases": [
+          "wardrobe-organization"
+        ],
+        "art": "home-organization--closet-organization"
+      },
+      {
+        "slug": "decluttering",
+        "name": "Decluttering",
+        "aliases": [
+          "organizing"
+        ],
+        "art": "home-organization--decluttering"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "home-organization",
+    "aliases": []
+  },
+  {
+    "slug": "fitness",
+    "name": "Personal Fitness",
+    "proposed": true,
+    "subcategories": [
+      {
+        "slug": "personal-training",
+        "name": "Personal training",
+        "aliases": [
+          "fitness-coaching"
+        ],
+        "art": "fitness--personal-training"
+      },
+      {
+        "slug": "mobility-sessions",
+        "name": "Mobility sessions",
+        "aliases": [
+          "stretching",
+          "mobility-training"
+        ],
+        "art": "fitness--mobility-sessions"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "fitness",
+    "aliases": [
+      "personal-fitness"
+    ]
+  },
+  {
+    "slug": "solar",
+    "name": "Solar Services",
+    "proposed": true,
+    "subcategories": [
+      {
+        "slug": "solar-installation",
+        "name": "Solar installation",
+        "aliases": [
+          "solar-panel-installation"
+        ],
+        "art": "solar--solar-installation"
+      },
+      {
+        "slug": "solar-maintenance",
+        "name": "Solar maintenance",
+        "aliases": [
+          "solar-cleaning",
+          "solar-panel-cleaning"
+        ],
+        "art": "solar--solar-maintenance"
+      },
+      {
+        "slug": "other",
+        "name": "Other",
+        "aliases": [],
+        "art": "other"
+      }
+    ],
+    "art": "solar",
+    "aliases": [
+      "solar-services"
+    ]
+  }
+]

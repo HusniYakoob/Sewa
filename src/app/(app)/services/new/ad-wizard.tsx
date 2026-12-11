@@ -15,6 +15,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { MIN_HOURS_OPTIONS, formatLKR, priceMark } from "@/lib/pricing";
 import type { PriceUnit } from "@/lib/supabase/types";
 import { categoryArt } from "@/lib/category-art";
+import { subcategoryArt } from "@/lib/subcategory-art";
 import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/i18n/client";
 import { PlaceChooser } from "@/components/places/place-chooser";
@@ -141,7 +142,9 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
 
   const categoryName = categories.find((c) => c.id === categoryId)?.name;
   const subcategoryName = subcategories.find((s) => s.id === subcategoryId)?.name;
-  const cover = photos[0]?.src ?? categoryArt(categoryName, subcategoryName, title);
+  const cover = photos[0]?.src ?? (categoryName && subcategoryName
+    ? subcategoryArt(categoryName, subcategoryName)
+    : categoryArt(categoryName, title));
 
   const canNext = [
     Boolean(title && categoryId && place),
@@ -424,7 +427,7 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
           <div className="h-[210px] overflow-hidden rounded-xl bg-surface-muted">
             {cover ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={cover} alt="" className="h-full w-full object-cover" style={{ objectPosition: "center 35%" }} />
+              <img src={cover} alt="" className="h-full w-full object-contain" />
             ) : (
               <span className="flex h-full w-full items-center justify-center">
                 <Icon name="home_repair_service" className="text-[30px] text-muted-foreground" />

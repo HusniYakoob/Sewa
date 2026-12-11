@@ -45,6 +45,7 @@ export function emailLayout(opts: {
   buttonLabel: string;
   buttonUrl: string;
   footer: string;
+  bannerUrl?: string;
 }): { html: string; text: string } {
   const e = {
     hello: escapeHtml(opts.hello),
@@ -54,6 +55,9 @@ export function emailLayout(opts: {
     url: escapeHtml(opts.buttonUrl),
     footer: escapeHtml(opts.footer),
   };
+  const banner = opts.bannerUrl
+    ? `<img src="${escapeHtml(opts.bannerUrl)}" width="456" alt="" style="display:block;width:100%;max-width:456px;height:auto;margin:0 0 24px;border:0;border-radius:10px;">`
+    : "";
   const font = "'Manrope','Noto Sans Sinhala','Noto Sans Tamil',system-ui,-apple-system,'Segoe UI',Arial,sans-serif";
   const html = `<!doctype html>
 <html lang="${escapeHtml(opts.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e.title}</title></head>
@@ -62,6 +66,7 @@ export function emailLayout(opts: {
 <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#ffffff;border:1px solid #e8e8e8;border-radius:14px;">
 <tr><td style="padding:32px;font-family:${font};color:#000000;">
 <p style="margin:0 0 24px;font-size:24px;font-weight:800;letter-spacing:-1.5px;color:#000000;">sewa</p>
+${banner}
 <p style="margin:0 0 8px;font-size:14px;color:#545454;">${e.hello}</p>
 <h1 style="margin:0 0 12px;font-size:21px;line-height:1.35;font-weight:800;">${e.title}</h1>
 <p style="margin:0 0 28px;font-size:15px;line-height:1.65;">${e.body}</p>

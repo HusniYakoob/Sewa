@@ -1,0 +1,13 @@
+# Service catalog and email artwork
+
+## Services and subservices
+
+`design/service-art-catalog.json` contains the 25 seeded main services and six additions. Each has two named subservices in this design catalog and a shared Other illustration. Additions are marked `proposed`. The interactive prototype shows all 31 categories and their individual subservice cards.
+
+The repository seeds main categories. Subservice records come from the deployed catalog. The app matches the existing parent and subservice slugs or approved aliases to the exported art. An unmatched existing name uses the parent artwork. An existing Other entry uses the shared Other illustration. Publishing the six categories and any missing subservice or Other records requires catalog administration.
+
+## Email art
+
+- The existing payout-paid email displays `/media/email/payout-sent.jpg` above the message. The existing event, recipient, payout amount and delivery rules still control the email.
+- `email/reset-password.html` is the recovery email template for Supabase Auth. It keeps the existing `{{ .Token }}` code and references the deployed `/media/email/reset-password.jpg`. Apply the HTML in the hosted project's reset-password template to use the new art in outgoing recovery emails. The preview shows a sample code.
+- The HTML uses visible copy for instructions and status, so the email still works when a mail client hides remote images.

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Service catalog and email artwork · Sewa</title><link rel="stylesheet" href="docs.css"></head>
+<body><nav class="doc-nav" aria-label="Handover"><a href="../index.html#handoff">Development handover</a><a href="SCREEN_INVENTORY.html">Screen inventory</a><a href="REFERENCE.html">Screen captures</a></nav><main class="doc-body"><h1 id="service-catalog-and-email-artwork">Service catalog and email
+artwork</h1>
+<h2 id="services-and-subservices">Services and subservices</h2>
+<p><code>design/service-art-catalog.json</code> contains the 25 seeded
+main services and six additions. Each has two named subservices in this
+design catalog and a shared Other illustration. Additions are marked
+<code>proposed</code>. The interactive prototype shows all 31 categories
+and their individual subservice cards.</p>
+<p>The repository seeds main categories. Subservice records come from
+the deployed catalog. The app matches the existing parent and subservice
+slugs or approved aliases to the exported art. An unmatched existing
+name uses the parent artwork. An existing Other entry uses the shared
+Other illustration. Publishing the six categories and any missing
+subservice or Other records requires catalog administration.</p>
+<h2 id="email-art">Email art</h2>
+<ul>
+<li>The existing payout-paid email displays
+<code>/media/email/payout-sent.jpg</code> above the message. The
+existing event, recipient, payout amount and delivery rules still
+control the email.</li>
+<li><code>email/reset-password.html</code> is the recovery email
+template for Supabase Auth. It keeps the existing
+<code>{{ .Token }}</code> code and references the deployed
+<code>/media/email/reset-password.jpg</code>. Apply the HTML in the
+hosted project's reset-password template to use the new art in outgoing
+recovery emails. The preview shows a sample code.</li>
+<li>The HTML uses visible copy for instructions and status, so the email
+still works when a mail client hides remote images.</li>
+</ul>
+</main></body></html>

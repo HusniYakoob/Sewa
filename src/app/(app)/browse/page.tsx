@@ -9,6 +9,7 @@ import { ServiceCard } from "@/components/service-card";
 import { BrowseShell } from "@/components/browse/browse-shell";
 import { ClearFiltersButton, ShowMoreButton } from "@/components/browse/results-actions";
 import { categoryArt } from "@/lib/category-art";
+import { subcategoryArt } from "@/lib/subcategory-art";
 import { coverPhotos } from "@/lib/server/service-covers";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill } from "@/i18n/format";
@@ -60,6 +61,7 @@ export default async function BrowsePage({
     (s) => s.category_id === category?.id && s.slug === filters.subcategory,
   );
   const title = subcategory?.name ?? category?.name ?? tb.title;
+  const selectedArt = category && subcategory ? subcategoryArt(category.slug, subcategory.slug, subcategory.name) : null;
   const searching = Boolean(shown.q) || activeFilterCount(shown) > 0;
   const distance = (id: string) => {
     const d = km.get(id);
@@ -113,7 +115,7 @@ export default async function BrowsePage({
                     verified={Boolean(s.seller?.nic_verified)}
                     sponsored={sponsored.has(s.id)}
                     pro={Boolean(s.seller?.plan?.key && s.seller.plan.key !== "starter")}
-                    art={covers.get(s.id) ?? categoryArt(s.category?.slug, s.category?.name, s.title)}
+                    art={covers.get(s.id) ?? selectedArt ?? categoryArt(s.category?.slug, s.category?.name, s.title)}
                     saved={savedIds.has(s.id)}
                     labels={cardLabels}
                   />

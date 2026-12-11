@@ -1,11 +1,11 @@
 .art-swatches{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}
 .art-swatches span{display:grid;gap:4px;min-width:56px;font:600 11px/1.2 var(--font)}
 .art-swatches i{display:block;height:25px;background:var(--ink-sample);border:1px solid var(--line);border-radius:5px}
-.auth-art{height:174px;margin:0 0 16px;background:#103928;object-position:50% 47%}
+.auth-art{height:auto;max-height:340px;aspect-ratio:4/3;margin:0 0 16px;background:var(--surface);object-position:center}
 .illustration-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
 .illustration-tile,.illustration-email{display:block;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .illustration-tile:hover,.illustration-email summary:hover{background:var(--surface)}
-.illustration-image,.email-art{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#103928}
+.illustration-image,.email-art{width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:var(--surface)}
 .email-art{aspect-ratio:2/1}
 .illustration-tile>span,.illustration-email summary>span{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;padding:8px 10px;min-height:43px}
 .illustration-tile svg,.illustration-email svg{width:16px;height:16px}
@@ -32,3 +32,16 @@
 .empty-specimen{margin:0;padding:12px 8px;border:1px solid var(--line);border-radius:10px;text-align:center}
 .empty-specimen figcaption{font-weight:750;font-size:12px}
 .empty-specimen .empty-art{margin-bottom:4px}
+
+.hero img,.cover-wide,.category img,.seller-card .cover,.market-art img,.quick-art,.illustration-samples img{object-fit:contain;object-position:center}
+.category-grid .category img{height:auto;aspect-ratio:1}
+.hero img{align-self:center;height:auto;max-height:100%}
+.subservice-group{margin:6px 0;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.subservice-group summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:8px 12px;cursor:pointer;list-style:none}
+.subservice-group summary::-webkit-details-marker{display:none}
+.subservice-group summary svg{width:16px;height:16px}
+.subservice-group[open] summary svg{transform:rotate(180deg)}
+.subservice-group .subservice-grid{padding:0 10px 10px}
+.subservice-specimen{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:8px}
+.subservice-specimen img{aspect-ratio:1}
+.subservice-specimen figcaption{padding:8px;font-size:12px;font-weight:750}

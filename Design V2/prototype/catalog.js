@@ -137,7 +137,449 @@ const categoryList = [
   {id:'security', name:'CCTV and security', art:'security', description:'Camera and alarm installation.'},
   {id:'internet', name:'Internet and Wi-Fi', art:'internet', description:'Home network setup.'},
   {id:'handyman', name:'Handyman', art:'handyman', description:'Small installations and everyday repairs.'},
+  {"id": "device-repair", "name": "Device Repair", "art": "device-repair", "description": "Phone repair and computer repair.", "proposed": true},
+  {"id": "auto-repair", "name": "Auto Repair", "art": "auto-repair", "description": "Vehicle diagnostics and battery replacement.", "proposed": true},
+  {"id": "tailoring", "name": "Tailoring & Alterations", "art": "tailoring", "description": "Clothing alterations and zipper repair.", "proposed": true},
+  {"id": "home-organization", "name": "Home Organization", "art": "home-organization", "description": "Closet organization and decluttering.", "proposed": true},
+  {"id": "fitness", "name": "Personal Fitness", "art": "fitness", "description": "Personal training and mobility sessions.", "proposed": true},
+  {"id": "solar", "name": "Solar Services", "art": "solar", "description": "Solar installation and solar maintenance.", "proposed": true},
 ];
+const subserviceIllustrations = {
+  "cleaning": [
+    {
+      "name": "Regular cleaning",
+      "art": "subservices/cleaning--regular-cleaning"
+    },
+    {
+      "name": "Deep cleaning",
+      "art": "subservices/cleaning--deep-cleaning"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "plumbing": [
+    {
+      "name": "Leak repair",
+      "art": "subservices/plumbing--leak-repair"
+    },
+    {
+      "name": "Drain unblocking",
+      "art": "subservices/plumbing--drain-unblocking"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "electrical": [
+    {
+      "name": "Lighting installation",
+      "art": "subservices/electrical--lighting-installation"
+    },
+    {
+      "name": "Socket and switch repair",
+      "art": "subservices/electrical--socket-repair"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "painting": [
+    {
+      "name": "Interior painting",
+      "art": "subservices/painting--interior-painting"
+    },
+    {
+      "name": "Exterior painting",
+      "art": "subservices/painting--exterior-painting"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "carpentry": [
+    {
+      "name": "Furniture assembly",
+      "art": "subservices/carpentry--furniture-assembly"
+    },
+    {
+      "name": "Woodwork repairs",
+      "art": "subservices/carpentry--woodwork-repairs"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "moving": [
+    {
+      "name": "Packing help",
+      "art": "subservices/moving--packing-help"
+    },
+    {
+      "name": "Furniture moving",
+      "art": "subservices/moving--furniture-moving"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "garden": [
+    {
+      "name": "Garden maintenance",
+      "art": "subservices/gardening--garden-maintenance"
+    },
+    {
+      "name": "Lawn care",
+      "art": "subservices/gardening--lawn-care"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "cooling": [
+    {
+      "name": "AC servicing",
+      "art": "subservices/ac-repair--ac-servicing"
+    },
+    {
+      "name": "AC installation",
+      "art": "subservices/ac-repair--ac-installation"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "appliance-repair": [
+    {
+      "name": "Washing machine repair",
+      "art": "subservices/appliance-repair--washer-repair"
+    },
+    {
+      "name": "Fridge repair",
+      "art": "subservices/appliance-repair--fridge-repair"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "pest-control": [
+    {
+      "name": "Termite treatment",
+      "art": "subservices/pest-control--termite-treatment"
+    },
+    {
+      "name": "Household pest control",
+      "art": "subservices/pest-control--household-pest-control"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "tutoring": [
+    {
+      "name": "School subjects",
+      "art": "subservices/tutoring--school-subjects"
+    },
+    {
+      "name": "Language lessons",
+      "art": "subservices/tutoring--language-lessons"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "beauty": [
+    {
+      "name": "Hair care",
+      "art": "subservices/beauty--hair-care"
+    },
+    {
+      "name": "Makeup",
+      "art": "subservices/beauty--makeup"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "cooking": [
+    {
+      "name": "Home cooking",
+      "art": "subservices/cooking--home-cooking"
+    },
+    {
+      "name": "Catering",
+      "art": "subservices/cooking--catering"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "laundry": [
+    {
+      "name": "Wash and fold",
+      "art": "subservices/laundry--wash-and-fold"
+    },
+    {
+      "name": "Ironing",
+      "art": "subservices/laundry--ironing"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "car-wash": [
+    {
+      "name": "Exterior wash",
+      "art": "subservices/car-wash--exterior-wash"
+    },
+    {
+      "name": "Interior detailing",
+      "art": "subservices/car-wash--interior-detailing"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "photography": [
+    {
+      "name": "Portrait photography",
+      "art": "subservices/photography--portrait-photography"
+    },
+    {
+      "name": "Event photography",
+      "art": "subservices/photography--event-photography"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "events": [
+    {
+      "name": "Event setup",
+      "art": "subservices/events--event-setup"
+    },
+    {
+      "name": "Event staff",
+      "art": "subservices/events--event-staff"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "elderly-care": [
+    {
+      "name": "Companionship",
+      "art": "subservices/elderly-care--companionship"
+    },
+    {
+      "name": "Daily living support",
+      "art": "subservices/elderly-care--daily-living-support"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "baby-care": [
+    {
+      "name": "Babysitting",
+      "art": "subservices/baby-care--babysitting"
+    },
+    {
+      "name": "Nanny support",
+      "art": "subservices/baby-care--nanny-support"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "pet-care": [
+    {
+      "name": "Dog walking",
+      "art": "subservices/pet-care--dog-walking"
+    },
+    {
+      "name": "Pet sitting",
+      "art": "subservices/pet-care--pet-sitting"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "masonry": [
+    {
+      "name": "Tiling",
+      "art": "subservices/masonry--tiling"
+    },
+    {
+      "name": "Plastering",
+      "art": "subservices/masonry--plastering"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "welding": [
+    {
+      "name": "Gate repair",
+      "art": "subservices/welding--gate-repair"
+    },
+    {
+      "name": "Metal fabrication",
+      "art": "subservices/welding--metal-fabrication"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "security": [
+    {
+      "name": "CCTV installation",
+      "art": "subservices/security--cctv-installation"
+    },
+    {
+      "name": "Alarm installation",
+      "art": "subservices/security--alarm-installation"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "internet": [
+    {
+      "name": "Wi-Fi setup",
+      "art": "subservices/internet--wifi-setup"
+    },
+    {
+      "name": "Network repairs",
+      "art": "subservices/internet--network-repairs"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "handyman": [
+    {
+      "name": "Wall mounting",
+      "art": "subservices/handyman--wall-mounting"
+    },
+    {
+      "name": "Minor repairs",
+      "art": "subservices/handyman--minor-repairs"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "device-repair": [
+    {
+      "name": "Phone repair",
+      "art": "subservices/device-repair--phone-repair"
+    },
+    {
+      "name": "Computer repair",
+      "art": "subservices/device-repair--computer-repair"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "auto-repair": [
+    {
+      "name": "Vehicle diagnostics",
+      "art": "subservices/auto-repair--vehicle-diagnostics"
+    },
+    {
+      "name": "Battery replacement",
+      "art": "subservices/auto-repair--battery-replacement"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "tailoring": [
+    {
+      "name": "Clothing alterations",
+      "art": "subservices/tailoring--clothing-alterations"
+    },
+    {
+      "name": "Zipper repair",
+      "art": "subservices/tailoring--zipper-repair"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "home-organization": [
+    {
+      "name": "Closet organization",
+      "art": "subservices/home-organization--closet-organization"
+    },
+    {
+      "name": "Decluttering",
+      "art": "subservices/home-organization--decluttering"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "fitness": [
+    {
+      "name": "Personal training",
+      "art": "subservices/fitness--personal-training"
+    },
+    {
+      "name": "Mobility sessions",
+      "art": "subservices/fitness--mobility-sessions"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ],
+  "solar": [
+    {
+      "name": "Solar installation",
+      "art": "subservices/solar--solar-installation"
+    },
+    {
+      "name": "Solar maintenance",
+      "art": "subservices/solar--solar-maintenance"
+    },
+    {
+      "name": "Other",
+      "art": "subservices/other"
+    }
+  ]
+};
 const sellers = [
   {id:'nadeesha', name:'Nadeesha Perera', firm:'Bright Room Cleaning', service:'Home cleaning', category:'cleaning', price:4800, rating:'4.9', reviews:84, area:'Colombo 05', duration:'2 hours', avatar:'person1', featured:true, description:'A two-hour clean for a small apartment, including kitchen surfaces, bathrooms, floors and dusting.'},
   {id:'imran', name:'Imran Farook', firm:'Fix & Flow', service:'Tap and leak repair', category:'plumbing', price:3500, rating:'4.8', reviews:59, area:'Colombo 06', duration:'1 hour', avatar:'person2', featured:false, description:'Diagnose and repair a leaking tap or exposed connection. Replacement parts are discussed before work starts.'},

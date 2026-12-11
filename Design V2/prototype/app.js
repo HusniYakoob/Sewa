@@ -155,6 +155,7 @@ const views = {
     const category = catById(param);
     const matches = sellers.filter(seller => seller.category === category.id);
     return title(category.name,category.description,'categories') + image(category.art,'cover-wide') +
+      section('Subservices',subserviceArtCards(category.id)) +
       section('Available services',matches.length ? sellerGrid(matches) :
         empty('No sample listings yet','Explore another category to see available sample providers.','categories','Browse categories','listings'));
   },

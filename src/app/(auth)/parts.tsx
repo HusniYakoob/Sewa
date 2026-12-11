@@ -13,8 +13,6 @@ export interface AuthHero {
   src: string;
   /** Portrait composition for the desktop side panel. */
   desktopSrc?: string;
-  /** CSS object-position, to keep the people in view on narrow phones. */
-  position?: string;
   /** lg: Welcome; md: Sign In and Sign Up; sm: the shorter form steps. */
   size?: "lg" | "md" | "sm";
 }
@@ -25,16 +23,16 @@ function markLoaded(img: HTMLImageElement | null) {
 }
 
 const HERO_HEIGHT = {
-  lg: "h-[46dvh] min-h-[280px] max-h-[460px]",
-  md: "h-[34dvh] min-h-[220px] max-h-[340px]",
-  sm: "h-[26dvh] min-h-[170px] max-h-[250px]",
+  lg: "aspect-[4/3] max-h-[460px]",
+  md: "aspect-[4/3] max-h-[340px]",
+  sm: "aspect-[4/3] max-h-[250px]",
 };
 
 /**
  * AuthShell: the sign-in and onboarding screens sit outside the signed-in
  * layout. With a `hero`, the picture fills the top edge to edge and the
- * screen's content sits on a sheet with rounded top corners laid over it,
- * like a native app; on a computer the picture takes the left half. Without
+ * screen’s content flows below the picture. On a computer the picture
+ * takes the left half. Without
  * one, a plain screen (with a logo bar on computers only).
  */
 const BACK_CLASS =
@@ -80,8 +78,7 @@ export function AuthShell({
               decoding="async"
               ref={markLoaded}
               onLoad={(e) => (e.currentTarget.dataset.loaded = "1")}
-              className="auth-img absolute inset-0 h-full w-full object-cover"
-              style={{ objectPosition: hero.position ?? "center" }}
+              className="auth-img absolute inset-0 h-full w-full object-contain"
             />
           </picture>
           {backAction ? (
@@ -106,7 +103,7 @@ export function AuthShell({
             {corner}
           </div>
         ) : null}
-        <div className="relative z-10 -mt-7 flex w-full flex-1 flex-col rounded-t-[28px] bg-background pb-8 pt-3 md:mt-0 md:w-1/2 md:justify-center md:rounded-none md:py-10">
+        <div className="relative z-10 flex w-full flex-1 flex-col bg-background pb-8 pt-3 md:w-1/2 md:justify-center md:py-10">
           <div className="page-in-self mx-auto w-full max-w-md">
             <Link href="/" className="mb-6 hidden min-h-11 items-center px-5 md:flex">
               <Logo size={27} />

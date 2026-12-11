@@ -67,8 +67,7 @@ export function ServiceCard({
             <img
               {...artImg(art, "(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw")}
               alt=""
-              className="h-full w-full object-cover"
-              style={{ objectPosition: "center 32%" }}
+              className="h-full w-full object-contain"
             />
           ) : (
             <span className="flex h-full w-full items-center justify-center">

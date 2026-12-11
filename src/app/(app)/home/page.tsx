@@ -252,10 +252,10 @@ export default async function HomePage() {
                     <img
                       {...artImg(art, "(min-width: 1024px) 160px, 25vw")}
                       alt=""
-                      className="mb-[5px] h-14 w-full rounded-lg bg-surface-muted object-cover group-hover:brightness-[.92] lg:mb-2 lg:h-24"
+                      className="mb-[5px] aspect-[4/3] w-full rounded-lg bg-surface-muted object-contain group-hover:brightness-[.92]"
                     />
                   ) : (
-                    <span className="mb-[5px] flex h-14 w-full items-center justify-center rounded-lg bg-surface-muted group-hover:bg-hover lg:mb-2 lg:h-24">
+                    <span className="mb-[5px] flex aspect-[4/3] w-full items-center justify-center rounded-lg bg-surface-muted group-hover:bg-hover">
                       <Icon name={c.icon ?? "category"} className="text-[22px] lg:text-[28px]" />
                     </span>
                   )}
@@ -272,7 +272,6 @@ export default async function HomePage() {
           slides={[
             {
               artwork: CAMPAIGN_ART.marketplace,
-              focus: "50% 40%",
               href: "/categories",
               kicker: th.marketplaceKicker,
               title: th.marketplaceTitle,
@@ -281,7 +280,6 @@ export default async function HomePage() {
             },
             {
               artwork: CAMPAIGN_ART.repair,
-              focus: "50% 35%",
               href: repair ? `/browse?category=${repair.slug}` : "/categories",
               kicker: th.repairKicker,
               title: th.repairTitle,
@@ -290,7 +288,6 @@ export default async function HomePage() {
             },
             {
               artwork: CAMPAIGN_ART.payment,
-              focus: "50% 35%",
               href: "/help",
               kicker: th.payKicker,
               title: th.payTitle,
@@ -299,7 +296,6 @@ export default async function HomePage() {
             },
             {
               artwork: CAMPAIGN_ART.trusted,
-              focus: "50% 48%",
               href: "/categories",
               kicker: th.trustKicker,
               title: th.trustTitle,
@@ -308,7 +304,6 @@ export default async function HomePage() {
             },
             {
               artwork: CAMPAIGN_ART.seller,
-              focus: "50% 18%",
               href: "/become-seller",
               kicker: th.sellerKicker,
               title: th.sellerTitle,

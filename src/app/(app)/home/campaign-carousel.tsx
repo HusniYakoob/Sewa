@@ -18,16 +18,12 @@ export type CampaignSlide = {
   description: string;
   action: string;
   artwork: string;
-  /** Where the picture's subject sits, as CSS object-position. */
-  focus?: string;
 };
 
 /** How long each slide stays, in milliseconds. */
 const SCENE = 7000;
 /** After a swipe or a tap on a dot, the slides wait this long. */
 const HOLD = 12000;
-/** The picture closes in slowly over its time on screen, then a little more. */
-const ZOOM_MS = SCENE + 1500;
 const SIZES = "(min-width: 1024px) 480px, (min-width: 640px) 90vw, 100vw";
 
 /** Each picture is fetched and decoded once, before it is shown. */
@@ -62,8 +58,7 @@ function useReducedMotion() {
 
 /**
  * Home's highlights, after Crossed's PlacesHero: one picture at a time,
- * cross-fading into the next with a slow zoom, the words below it changing
- * with it (the kicker slides up). It moves on every few seconds only while it
+ * cross-fading to the next as the words below it change. It moves on every few seconds only while it
  * is on screen and the app is in front, waits longer after a swipe or a tap
  * on a dot, and never shows a half-loaded picture: the next one is fetched
  * and decoded first. With reduced motion it stays still until swiped.
@@ -93,7 +88,6 @@ export function CampaignCarousel({
   // when the fill ends (so a pause, off screen or in use, pauses both).
   const [cycle, setCycle] = useState({ key: 0, ms: SCENE });
   const frame = useRef<HTMLDivElement>(null);
-  const images = useRef<(HTMLImageElement | null)[]>([]);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
 
@@ -133,18 +127,6 @@ export function CampaignCarousel({
       ready(slides[i].artwork).then(() => mount(i));
     }
   }, [index, count, slides]);
-
-  // The slow zoom on the picture that has just come in.
-  useEffect(() => {
-    const img = images.current[index];
-    if (!img || still || typeof img.animate !== "function") return;
-    const a = img.animate([{ transform: "scale(1.05)" }, { transform: "scale(1)" }], {
-      duration: ZOOM_MS,
-      easing: "linear",
-      fill: "forwards",
-    });
-    return () => a.cancel();
-  }, [index, still]);
 
   const playing = !still && onScreen && !paused && count > 1;
   const advance = () => {
@@ -202,7 +184,7 @@ export function CampaignCarousel({
       {/* The pictures */}
       <div
         ref={frame}
-        className="relative aspect-[16/9] touch-pan-y select-none overflow-hidden bg-surface-muted"
+        className="relative aspect-[3/2] touch-pan-y select-none overflow-hidden bg-surface-muted"
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={() => (touch.current = null)}
@@ -211,17 +193,13 @@ export function CampaignCarousel({
           mounted.has(i) ? (
             <img
               key={s.artwork}
-              ref={(el) => {
-                images.current[i] = el;
-              }}
               {...artImg(s.artwork, SIZES)}
               alt=""
               draggable={false}
               decoding="async"
               fetchPriority={i === 0 ? "high" : undefined}
-              style={{ objectPosition: s.focus }}
               className={cn(
-                "absolute inset-0 h-full w-full object-cover will-change-transform",
+                "absolute inset-0 h-full w-full object-contain",
                 "transition-opacity duration-[1200ms] ease-[cubic-bezier(.4,0,.2,1)] motion-reduce:transition-none",
                 i === index ? "z-[2] opacity-100" : i === prev ? "z-[1] opacity-100" : "z-0 opacity-0",
               )}

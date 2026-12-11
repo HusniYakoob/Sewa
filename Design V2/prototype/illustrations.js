@@ -39,7 +39,7 @@ const dialogIllustrations = [
 const illustrationEmails = [
   ['welcome','Welcome to Sewa','Start exploring services from local providers.','Explore services'],
   ['verification','Your verification code','Your verification code is 123456. Enter it in Sewa to verify your account.','Open Sewa'],
-  ['reset-password','Reset your password','Use the link below to choose a new password.','Reset password'],
+  ['reset-password','Reset your password','Your reset code is 123456. Return to the Sewa screen that asked for it.','Open Sewa'],
   ['booking-confirmed','Your booking is confirmed','Nadeesha accepted your home cleaning request for Saturday at 10:00 AM.','View booking'],
   ['job-completed','Your job is complete','Your provider marked your home cleaning job complete.','View completed job'],
   ['payout-sent','Your payout was sent','Your sample payout of LKR 4,320 has been sent to your bank.','View payout'],
@@ -73,7 +73,16 @@ function emailCard([asset,heading,body,cta]) {
     '<div class="mail-wordmark">sewa</div><h3>' + escape(heading) + '</h3><p>' + escape(body) +
     '</p><strong class="mail-cta">' + escape(cta) + '</strong><small>Sample email · Sewa</small></td></tr></table></div></details>';
 }
-views.illustrations = () => guideHeader('Sewa illustrations','Marketplace, authentication, carousel, and empty-state artwork.') +
+function subserviceArtCards(categoryId) {
+  return '<div class="illustration-grid subservice-grid">' + (subserviceIllustrations[categoryId] || []).map(item =>
+    '<figure class="subservice-specimen">' + image(item.art,'illustration-image') +
+    '<figcaption>' + escape(item.name) + '</figcaption></figure>').join('') + '</div>';
+}
+function subserviceGallery() {
+  return categoryList.map(item => '<details class="subservice-group"><summary><strong>' +
+    escape(item.name) + '</strong>' + icon('down') + '</summary>' + subserviceArtCards(item.id) + '</details>').join('');
+}
+views.illustrations = () => guideHeader('Sewa illustrations','Service and subservice artwork, state icons, campaigns, and email banners.') +
   '<div class="art-swatches" aria-label="Illustration colors">' +
     ['#0B1D15','#103928','#237852','#94EA66','#FCFCFC','#E4A07A','#E8BE61','#A9AFE0'].map(color =>
       '<span style="--ink-sample:' + color + '"><i></i>' + color + '</span>').join('') + '</div>' +
@@ -83,6 +92,7 @@ views.illustrations = () => guideHeader('Sewa illustrations','Marketplace, authe
     illustrationCard(item.art,item.title,'offer')).join('') + '</div>') +
   section('Service categories','<div class="illustration-grid">' + categoryList.map(item =>
     illustrationCard(item.art,item.name,'category')).join('') + '</div>') +
+  section('Service and subservice artwork',subserviceGallery()) +
   section('Empty-state illustrations',stateSpecimens(emptyIllustrations)) +
   section('Dialogs and confirmations',stateSpecimens(dialogIllustrations)) +
   section('Email banners','<div class="illustration-grid">' + illustrationEmails.map(emailCard).join('') + '</div>');

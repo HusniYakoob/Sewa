@@ -205,7 +205,7 @@ export function ChatThread({
             <img
               src={bookingContext.art}
               alt=""
-              className="h-[37px] w-[37px] flex-none rounded-lg bg-surface-muted object-cover"
+              className="h-[37px] w-[37px] flex-none rounded-lg bg-surface-muted object-contain"
             />
           ) : (
             <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
@@ -268,7 +268,7 @@ export function ChatThread({
                   <img
                     src={`/chats/photo/${m.id}`}
                     alt={w.sharedPhoto}
-                    className="max-h-[280px] max-w-[70%] rounded-xl border border-border bg-surface-muted object-cover"
+                    className="max-h-[280px] max-w-[70%] rounded-xl border border-border bg-surface-muted object-contain"
                   />
                 ) : m.type === "location" ? (
                   <span className="inline-flex max-w-[86%] items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-2 text-[13px] font-semibold text-foreground">

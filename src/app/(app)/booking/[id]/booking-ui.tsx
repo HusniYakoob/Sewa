@@ -471,7 +471,7 @@ export function ServiceTile({ art, className }: { art: string | null; className?
     <img
       {...artImg(art, "96px")}
       alt=""
-      className={cn("h-14 w-14 flex-none rounded-lg bg-surface-muted object-cover", className)}
+      className={cn("h-14 w-14 flex-none rounded-lg bg-surface-muted object-contain", className)}
     />
   ) : (
     <span

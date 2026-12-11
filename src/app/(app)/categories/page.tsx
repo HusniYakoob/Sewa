@@ -59,10 +59,10 @@ export default async function CategoriesPage() {
                   <img
                     {...artImg(art, "(min-width: 1024px) 300px, 50vw")}
                     alt=""
-                    className="mb-[7px] h-[108px] w-full rounded-lg bg-surface-muted object-cover group-hover:brightness-[.92] lg:mb-2.5 lg:h-[170px] lg:rounded-xl"
+                    className="mb-[7px] aspect-square w-full rounded-lg bg-surface-muted object-contain group-hover:brightness-[.92] lg:mb-2.5 lg:rounded-xl"
                   />
                 ) : (
-                  <span className="mb-[7px] flex h-[108px] w-full items-center justify-center rounded-lg bg-surface-muted group-hover:bg-hover lg:mb-2.5 lg:h-[170px] lg:rounded-xl">
+                  <span className="mb-[7px] flex aspect-square w-full items-center justify-center rounded-lg bg-surface-muted group-hover:bg-hover lg:mb-2.5 lg:rounded-xl">
                     <Icon name={c.icon ?? "category"} className="text-[30px]" />
                   </span>
                 )}
