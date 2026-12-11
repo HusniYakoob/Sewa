@@ -4,6 +4,8 @@ import catalog from "@/lib/service-art-catalog.json";
 type ArtworkSubservice = (typeof catalog)[number]["subcategories"][number];
 type ActiveSubservice = { slug: string; name: string };
 
+const OTHER_ART = "/media/subservices/other.webp";
+
 function normalize(label: string) {
   return label.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
@@ -44,20 +46,26 @@ function findArtwork(category: string, labels: string[]): ArtworkSubservice | un
 /** Match within a parent category so shared names and slugs stay distinct. */
 export function subcategoryArt(category: string, ...labels: (string | null | undefined)[]) {
   const keys = labels.filter((label): label is string => Boolean(label));
-  const file = isOtherSubservice(...keys) ? "other" : findArtwork(category, keys)?.art;
-  return file ? `/media/subservices/${file}.webp` : categoryArt(category) ?? "/media/subservices/other.webp";
+  const file = findArtwork(category, keys)?.art;
+  return file ? `/media/subservices/${file}.webp` : OTHER_ART;
 }
 
-/** Prefer a listing's precise subservice when it has no seller-uploaded image. */
-export function listingArt(listing: {
+export type ListingArtworkSource = {
   category: ActiveSubservice | null;
   subcategory?: ActiveSubservice | null;
   title: string;
-}) {
+};
+
+/** Prefer a listing's precise subservice when it has no seller-uploaded image. */
+export function listingArt(listing: ListingArtworkSource | null | undefined) {
+  if (!listing) return null;
   const { category, subcategory, title } = listing;
-  return category && subcategory
-    ? subcategoryArt(category.slug, subcategory.slug, subcategory.name)
-    : categoryArt(category?.slug, category?.name, title);
+  if (subcategory) return subcategoryArt(category?.slug ?? "", subcategory.slug, subcategory.name);
+
+  // Older listings may have the precise service name but no subcategory record.
+  const legacyMatch = category && findArtwork(category.slug, [title]);
+  if (legacyMatch) return `/media/subservices/${legacyMatch.art}.webp`;
+  return categoryArt(category?.slug, category?.name, title) ?? OTHER_ART;
 }
 
 /** A catalog record links to its exact filter. The additional illustrated tiles use a category-scoped search. */
@@ -81,7 +89,7 @@ export function subserviceCards(category: string, active: ActiveSubservice[], ot
   const other = active.find((entry) => isOtherSubservice(entry.slug, entry.name));
   return [...rows, ...extra, {
     name: otherLabel,
-    art: "/media/subservices/other.webp",
+    art: OTHER_ART,
     href: `/browse?${new URLSearchParams({ category, subcategory: other?.slug ?? "other" })}`,
   }];
 }

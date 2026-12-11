@@ -9,7 +9,7 @@ import { AppHeader } from "@/components/nav/app-header";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
-import { categoryArt } from "@/lib/category-art";
+import { listingArt, type ListingArtworkSource } from "@/lib/subcategory-art";
 import { startBoost } from "../actions";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { dateTag, fill } from "@/i18n/format";
@@ -22,7 +22,7 @@ export default async function BoostPage({ params }: { params: Promise<{ serviceI
   const [{ data: service }, { data: options }, { data: live }] = await Promise.all([
     supabase
       .from("services")
-      .select("id, title, seller_id, status, category:categories(name)")
+      .select("id, title, seller_id, status, category:categories(name, slug), subcategory:subcategories(name, slug)")
       .eq("id", serviceId)
       .maybeSingle(),
     supabase.from("boost_options").select("id, days, price_lkr").eq("active", true).order("days"),
@@ -47,8 +47,7 @@ export default async function BoostPage({ params }: { params: Promise<{ serviceI
       year: "numeric",
       timeZone: "Asia/Colombo",
     });
-  const categoryName = (service.category as unknown as { name: string } | null)?.name;
-  const cover = categoryArt(categoryName, service.title);
+  const cover = listingArt(service as unknown as ListingArtworkSource);
   const active = service.status === "active";
   const list = options ?? [];
 

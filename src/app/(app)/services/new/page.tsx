@@ -18,7 +18,7 @@ export default async function NewServicePage() {
   const [{ data: categories }, { count }, { data: guides }] = await Promise.all([
     supabase
       .from("categories")
-      .select("id, name, subcategories(id, name, category_id)")
+      .select("id, name, slug, subcategories(id, name, slug, category_id)")
       .eq("is_active", true)
       .order("sort_order"),
     supabase

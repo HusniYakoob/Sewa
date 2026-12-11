@@ -15,16 +15,15 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { MIN_HOURS_OPTIONS, formatLKR, priceMark } from "@/lib/pricing";
 import type { PriceUnit } from "@/lib/supabase/types";
-import { categoryArt } from "@/lib/category-art";
-import { subcategoryArt } from "@/lib/subcategory-art";
+import { listingArt } from "@/lib/subcategory-art";
 import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/i18n/client";
 import { PlaceChooser } from "@/components/places/place-chooser";
 import { placeName, type PlaceOption } from "@/lib/place-names";
 import { fill, hoursLabel } from "@/i18n/format";
 
-type Subcategory = { id: string; name: string; category_id: string };
-type Category = { id: string; name: string; subcategories: Subcategory[] };
+type Subcategory = { id: string; name: string; slug: string; category_id: string };
+type Category = { id: string; name: string; slug: string; subcategories: Subcategory[] };
 
 const TIERS = ["basic", "standard", "premium"] as const;
 
@@ -141,11 +140,9 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
     [guides, categoryId, subcategoryId],
   );
 
-  const categoryName = categories.find((c) => c.id === categoryId)?.name;
-  const subcategoryName = subcategories.find((s) => s.id === subcategoryId)?.name;
-  const cover = photos[0]?.src ?? (categoryName && subcategoryName
-    ? subcategoryArt(categoryName, subcategoryName)
-    : categoryArt(categoryName, title));
+  const category = categories.find((entry) => entry.id === categoryId);
+  const subcategory = subcategories.find((entry) => entry.id === subcategoryId);
+  const cover = photos[0]?.src ?? listingArt(category ? { category, subcategory, title } : null);
 
   const canNext = [
     Boolean(title && categoryId && place),
@@ -438,8 +435,8 @@ export function AdWizard({ categories, guides = [] }: { categories: Category[]; 
           <section className="mt-2.5 rounded-xl border border-border bg-surface p-3.5">
             <h3 className="break-words text-[17px]">{title || w.titleFallback}</h3>
             <p className="mt-1 text-xs text-muted-foreground">
-              {categoryName}
-              {subcategoryName ? ` · ${subcategoryName}` : ""}
+              {category?.name}
+              {subcategory ? ` · ${subcategory.name}` : ""}
               {place ? ` · ${placeName(place, locale)}` : ""}
             </p>
             {description ? (

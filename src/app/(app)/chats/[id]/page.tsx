@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { categoryArt } from "@/lib/category-art";
+import { listingArt, type ListingArtworkSource } from "@/lib/subcategory-art";
 import { ChatThread, type BookingContext, type Msg } from "./chat-thread";
 import { markConversationRead } from "./actions";
 import { getDictionary } from "@/i18n/server";
@@ -48,7 +48,7 @@ export default async function ChatThreadPage({
     const [{ data: bk }, { data: contactRows }] = await Promise.all([
       supabase
         .from("bookings")
-        .select("id, scheduled_at, service:services(title, category:categories(name, slug))")
+        .select("id, scheduled_at, service:services(title, category:categories(name, slug), subcategory:subcategories(name, slug))")
         .eq("id", convo.booking_id)
         .maybeSingle(),
       // The phone number only through booking_contact(), which the database
@@ -56,15 +56,12 @@ export default async function ChatThreadPage({
       supabase.rpc("booking_contact", { p_booking: convo.booking_id }),
     ]);
     if (bk) {
-      const service = bk.service as unknown as {
-        title: string;
-        category: { name: string; slug: string } | null;
-      } | null;
+      const service = bk.service as unknown as ListingArtworkSource | null;
       bookingContext = {
         id: bk.id,
         title: service?.title ?? t.account.chat.bookingFallback,
         scheduled_at: bk.scheduled_at,
-        art: categoryArt(service?.category?.slug, service?.category?.name, service?.title),
+        art: listingArt(service),
       };
     }
     const contact = (contactRows as { full_name: string; phone: string | null }[] | null)?.[0];
