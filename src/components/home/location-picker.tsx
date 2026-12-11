@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 import { MarqueeText } from "@/components/ui/marquee-text";
-import { StateArtwork } from "@/components/ui/state-artwork";
 import { PlaceChooser } from "@/components/places/place-chooser";
 import { useLocale, useT } from "@/i18n/client";
 import { placeName, type PlaceOption } from "@/lib/place-names";
@@ -73,9 +72,8 @@ export function LocationPicker({
           aria-haspopup="dialog"
           aria-expanded={open}
           onClick={toggle}
-          className="inline-flex h-11 max-w-full items-center gap-2 rounded-full bg-surface-muted pl-2.5 pr-3 text-left hover:bg-hover tap active:scale-[.98]"
+          className="inline-flex h-11 max-w-full items-center gap-1.5 rounded-full bg-surface-muted pl-4 pr-3 text-left hover:bg-hover tap active:scale-[.98]"
         >
-          <StateArtwork name="location" size={26} />
           <span className="flex min-w-0 flex-col justify-center">
             <span className="text-[10px] font-bold leading-3 text-muted-foreground">{th.location}</span>
             <MarqueeText className="text-[13px] font-extrabold leading-[18px]">
