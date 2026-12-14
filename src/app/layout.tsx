@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
 import localFont from "next/font/local";
 import { getLocale } from "@/i18n/server";
@@ -39,6 +39,16 @@ export const metadata: Metadata = {
   title: "Sewa: Trusted Local Services in Sri Lanka",
   description:
     "Book trusted, NIC-verified local service providers across Sri Lanka. Secure payment, every job protected.",
+  applicationName: "Sewa",
+  appleWebApp: { capable: true, title: "Sewa", statusBarStyle: "default" },
+};
+
+/** The browser bar takes the page colour: white in light mode, deep forest in dark. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#071b12" },
+  ],
 };
 
 export default async function RootLayout({
