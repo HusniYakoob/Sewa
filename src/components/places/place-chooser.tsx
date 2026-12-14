@@ -355,7 +355,7 @@ export function PlaceChooser({
           )}
         >
           <div className="flex items-center gap-2 px-3 pb-1 pt-2 text-sm font-bold">
-            <StateArtwork name="location" size={32} />
+            <StateArtwork name="location" size={40} />
             {title}
           </div>
           {chooser}
@@ -383,7 +383,7 @@ export function PlaceChooser({
               >
                 <span aria-hidden className="mx-auto mt-2 h-1 w-10 flex-none rounded-full bg-border-strong" />
                 <div className="flex items-start gap-3 px-4 pb-3 pt-3">
-                  <StateArtwork name="location" size={40} />
+                  <StateArtwork name="location" size={48} />
                   <div className="min-w-0 flex-1">
                     <h2 id={titleId} className="text-[20px]">
                       {title}

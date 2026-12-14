@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { artImg } from "@/lib/art-image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { saveAd, type ServiceFormState } from "../actions";
@@ -27,15 +28,14 @@ import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { StateArtwork } from "@/components/ui/state-artwork";
 import { MIN_HOURS_OPTIONS, formatLKR, priceMark } from "@/lib/pricing";
 import type { PriceUnit } from "@/lib/supabase/types";
-import { categoryArt } from "@/lib/category-art";
-import { subcategoryArt } from "@/lib/subcategory-art";
+import { listingArt } from "@/lib/subcategory-art";
 import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/i18n/client";
 import { PlaceChooser } from "@/components/places/place-chooser";
 import { districtName, placeName, type PlaceOption } from "@/lib/place-names";
 import { fill, formatTime, hoursLabel } from "@/i18n/format";
 
-type Subcategory = { id: string; name: string; category_id: string };
+type Subcategory = { id: string; name: string; slug: string; category_id: string };
 type Category = { id: string; name: string; slug: string; subcategories: Subcategory[] };
 type Guide = { category_id: string; subcategory_id: string | null; low: number; high: number };
 
@@ -425,9 +425,7 @@ export function AdWizard({
 
   const cover =
     photos[0]?.src ??
-    (category && (subcategory || isOtherSub)
-      ? subcategoryArt(category.name, isOtherSub ? OTHER : subcategory?.name)
-      : categoryArt(category?.slug, category?.name, title));
+    listingArt(category ? { category, subcategory: isOtherSub ? null : subcategory, title } : null);
   const TIER_LABEL: Record<Tier, string> = { basic: w.tierBasic, standard: w.tierStandard, premium: w.tierPremium };
   const MARK = {
     low: { label: w.markLow, text: w.markLowText, variant: "warning" },
@@ -973,12 +971,12 @@ export function AdWizard({
 
       {step === 4 ? (
         <div className="flex flex-col gap-3">
-          <div className="h-[210px] overflow-hidden rounded-xl bg-surface-muted">
+          <div className="overflow-hidden rounded-xl bg-surface-muted">
             {cover ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={cover} alt="" className="h-full w-full object-contain" />
+              <img {...artImg(cover, "(min-width: 1024px) 480px, (min-width: 640px) 536px, 94vw")} alt="" className="block h-auto w-full" />
             ) : (
-              <span className="flex h-full w-full items-center justify-center">
+              <span className="flex aspect-video w-full items-center justify-center">
                 <Icon name="home_repair_service" className="text-[30px] text-muted-foreground" />
               </span>
             )}

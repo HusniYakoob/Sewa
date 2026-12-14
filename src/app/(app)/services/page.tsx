@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatLKR, serviceLimitFor } from "@/lib/pricing";
-import { categoryArt } from "@/lib/category-art";
+import { listingArt } from "@/lib/subcategory-art";
 import { cn } from "@/lib/utils";
 import type { ServiceStatus } from "@/lib/supabase/types";
 import { getDictionary } from "@/i18n/server";
@@ -25,6 +25,7 @@ type Row = {
   review_note: string | null;
   total_bookings: number;
   category: { slug: string; name: string } | null;
+  subcategory: { slug: string; name: string } | null;
 };
 
 /** One state for the list, from the ad's visibility and its review. */
@@ -61,7 +62,7 @@ export default async function ServicesPage() {
   const [{ data }, { data: planData }, boostsOn] = await Promise.all([
     supabase
       .from("services")
-      .select("id, title, price, status, review_status, review_note, total_bookings, category:categories(slug, name)")
+      .select("id, title, price, status, review_status, review_note, total_bookings, category:categories(slug, name), subcategory:subcategories(slug, name)")
       .eq("seller_id", seller?.id ?? "")
       .is("deleted_at", null)
       .order("created_at", { ascending: false }),
@@ -180,7 +181,9 @@ export default async function ServicesPage() {
           <ul className="mt-2 border-t border-border">
             {services.map((svc) => {
               const state = stateOf(svc);
-              const cover = covers.get(svc.id) ?? categoryArt(svc.category?.slug, svc.category?.name, svc.title);
+              const cover =
+                covers.get(svc.id) ??
+                listingArt({ category: svc.category ?? null, subcategory: svc.subcategory ?? null, title: svc.title });
               const note =
                 state === "review"
                   ? s.noteReview

@@ -6,8 +6,9 @@ import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/nav/app-header";
 import { categoryArt } from "@/lib/category-art";
 import { getDictionary } from "@/i18n/server";
+import { subserviceCards } from "@/lib/subcategory-art";
 import { fill } from "@/i18n/format";
-import { artImg } from "@/lib/art-image";
+import { ART_SIZES, artImg } from "@/lib/art-image";
 
 export default async function CategoriesPage() {
   const supabase = await createClient();
@@ -15,7 +16,7 @@ export default async function CategoriesPage() {
   const tc = t.browse.categories;
   const { data: cats } = await supabase
     .from("categories")
-    .select("id, name, slug, icon, subcategories(id)")
+    .select("id, name, slug, icon, subcategories(name, slug, is_active)")
     .eq("is_active", true)
     .order("sort_order");
 
@@ -24,7 +25,7 @@ export default async function CategoriesPage() {
     name: string;
     slug: string;
     icon: string | null;
-    subcategories: { id: string }[];
+    subcategories: { name: string; slug: string; is_active: boolean }[];
   }[];
 
   return (
@@ -49,17 +50,19 @@ export default async function CategoriesPage() {
         <div className="grid grid-cols-2 gap-[13px] lg:grid-cols-4 lg:gap-x-5 lg:gap-y-7">
           {categories.map((c) => {
             const art = categoryArt(c.slug, c.name);
+            const count = subserviceCards(c.slug, c.subcategories.filter((entry) => entry.is_active), tc.other).length;
             return (
               <Link
                 key={c.id}
-                href={c.subcategories.length > 0 ? `/categories/${c.slug}` : `/browse?category=${c.slug}`}
+                href={`/categories/${c.slug}`}
                 className="group min-w-0 rounded-lg text-left"
               >
                 {art ? (
                   <img
-                    {...artImg(art, "(min-width: 1024px) 300px, 50vw")}
+                    {...artImg(art, ART_SIZES.category)}
                     alt=""
-                    className="mb-[7px] aspect-square w-full rounded-lg bg-surface-muted object-contain group-hover:brightness-[.92] lg:mb-2.5 lg:rounded-xl"
+                    loading="lazy"
+                    className="mb-[7px] block h-auto w-full rounded-lg group-hover:brightness-[.92] lg:mb-2.5 lg:rounded-xl"
                   />
                 ) : (
                   <span className="mb-[7px] flex aspect-square w-full items-center justify-center rounded-lg bg-surface-muted group-hover:bg-hover lg:mb-2.5 lg:rounded-xl">
@@ -68,11 +71,7 @@ export default async function CategoriesPage() {
                 )}
                 <span className="block break-words text-[15px] font-extrabold leading-[1.3] lg:text-[17px]">{c.name}</span>
                 <span className="block text-[11px] text-muted-foreground lg:text-[13px]">
-                  {c.subcategories.length > 0
-                    ? c.subcategories.length === 1
-                      ? tc.subOne
-                      : fill(tc.subMany, { count: c.subcategories.length })
-                    : tc.browseGigs}
+                  {count === 1 ? tc.subOne : fill(tc.subMany, { count })}
                 </span>
               </Link>
             );

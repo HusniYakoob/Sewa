@@ -14,7 +14,7 @@ Use the **Illustrations** tab to review the worker-led service art, welcome and 
 | --- | --- |
 | `prototype/` | Editable HTML, CSS, JavaScript, sample media and browser-readable handoff notes |
 | `docs/` | Screen inventory, booking state and acceptance criteria, design system, artwork notes, implementation sequence and verification |
-| `design/` | Both theme palettes, component metrics, screen and media manifests, individual SVG icons and original-size revised PNG illustration masters |
+| `design/` | Both theme palettes, component metrics, screen and media manifests, and individual SVG icons |
 | `reference/screens/` | One reference capture per view, selected dark variants and extra pilot decision states |
 | `qa/` | Prototype state and browser checks |
 
@@ -25,4 +25,4 @@ Use the **Illustrations** tab to review the worker-led service art, welcome and 
 3. Port the approved tokens and reusable components into the current application. Wire the pilot on the repo’s existing routes, permissions, localization and server actions, then extend the same patterns to the wider inventory. Follow [the development guide](docs/DEVELOPMENT.md) and [the design system guide](docs/DESIGN_SYSTEM.md).
 4. Obtain design, product, engineering and operations sign-off in staging with real test accounts and verified provider flows. Refer to [prototype verification](docs/TEST_RESULTS.md) to separate completed reference checks from the staging plan.
 
-The review used GitHub revision `283e90052b2dfd73bf7ff80923bf20c475789069`. Use the [source snapshot](https://github.com/HusniYakoob/Sewa/tree/283e90052b2dfd73bf7ff80923bf20c475789069) to reconcile route, policy or component changes before development. Sample provider portraits remain fictional. The font license accompanies the font file.
+The review used GitHub revision `283e90052b2dfd73bf7ff80923bf20c475789069`. Use the [source snapshot](https://github.com/HusniYakoob/Sewa/tree/283e90052b2dfd73bf7ff80923bf20c475789069) to reconcile route, policy or component changes before development. The GitHub handoff includes the [original artwork](https://github.com/HusniYakoob/Sewa/tree/main/Design%20V2/design/illustration-masters) and [4K exports](https://github.com/HusniYakoob/Sewa/tree/main/Design%20V2/design/illustration-4k) alongside the smaller development archive. Sample provider portraits remain fictional. The font license accompanies the font file.

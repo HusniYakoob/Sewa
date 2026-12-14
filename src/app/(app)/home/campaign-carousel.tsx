@@ -1,6 +1,5 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Icon } from "@/components/ui/icon";
@@ -9,7 +8,7 @@ import { SwapText } from "@/components/home/swap-text";
 import { useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
 import { cn } from "@/lib/utils";
-import { artImg } from "@/lib/art-image";
+import { ART_SIZES, artImg } from "@/lib/art-image";
 
 export type CampaignSlide = {
   href: string;
@@ -18,20 +17,22 @@ export type CampaignSlide = {
   description: string;
   action: string;
   artwork: string;
+  desktopArtwork: string;
 };
 
 /** How long each slide stays, in milliseconds. */
 const SCENE = 7000;
 /** After a swipe or a tap on a dot, the slides wait this long. */
 const HOLD = 12000;
-const SIZES = "(min-width: 1024px) 480px, (min-width: 640px) 90vw, 100vw";
+const DESKTOP = "(min-width: 1024px)";
 
 /** Each picture is fetched and decoded once, before it is shown. */
 const decoded = new Map<string, Promise<void>>();
-function ready(artwork: string): Promise<void> {
+function ready(slide: CampaignSlide): Promise<void> {
+  const artwork = matchMedia(DESKTOP).matches ? slide.desktopArtwork : slide.artwork;
   let p = decoded.get(artwork);
   if (!p) {
-    const props = artImg(artwork, SIZES);
+    const props = artImg(artwork, ART_SIZES.campaign);
     const img = new Image();
     if (props.sizes) img.sizes = props.sizes;
     if (props.srcSet) img.srcset = props.srcSet;
@@ -124,14 +125,14 @@ export function CampaignCarousel({
   useEffect(() => {
     if (count < 2) return;
     for (const i of [(index + 1) % count, (index + count - 1) % count]) {
-      ready(slides[i].artwork).then(() => mount(i));
+      ready(slides[i]).then(() => mount(i));
     }
   }, [index, count, slides]);
 
   const playing = !still && onScreen && !paused && count > 1;
   const advance = () => {
     const next = (index + 1) % count;
-    ready(slides[next].artwork).then(() => {
+    ready(slides[next]).then(() => {
       mount(next);
       setPrev(index);
       setIndex(next);
@@ -144,7 +145,7 @@ export function CampaignCarousel({
     if (to === index) return;
     setCycle((c) => ({ key: c.key + 1, ms: HOLD }));
     mount(to);
-    ready(slides[to].artwork);
+    ready(slides[to]);
     setPrev(index);
     setIndex(to);
   };
@@ -184,26 +185,29 @@ export function CampaignCarousel({
       {/* The pictures */}
       <div
         ref={frame}
-        className="relative aspect-[3/2] touch-pan-y select-none overflow-hidden bg-surface-muted"
+        className="relative aspect-[3/2] touch-pan-y select-none overflow-hidden bg-surface-muted lg:aspect-[2/1]"
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={() => (touch.current = null)}
       >
         {slides.map((s, i) =>
           mounted.has(i) ? (
-            <img
-              key={s.artwork}
-              {...artImg(s.artwork, SIZES)}
-              alt=""
-              draggable={false}
-              decoding="async"
-              fetchPriority={i === 0 ? "high" : undefined}
-              className={cn(
-                "absolute inset-0 h-full w-full object-contain",
-                "transition-opacity duration-[1200ms] ease-[cubic-bezier(.4,0,.2,1)] motion-reduce:transition-none",
-                i === index ? "z-[2] opacity-100" : i === prev ? "z-[1] opacity-100" : "z-0 opacity-0",
-              )}
-            />
+            <picture key={s.artwork}>
+              <source media={DESKTOP} srcSet={artImg(s.desktopArtwork, ART_SIZES.campaign).srcSet} sizes={ART_SIZES.campaign} />
+              <img
+                {...artImg(s.artwork, ART_SIZES.campaign)}
+                alt=""
+                draggable={false}
+                decoding="async"
+                fetchPriority={i === 0 ? "high" : undefined}
+                loading={i === 0 ? "eager" : undefined}
+                className={cn(
+                  "absolute inset-0 h-full w-full",
+                  "transition-opacity duration-[1200ms] ease-[cubic-bezier(.4,0,.2,1)] motion-reduce:transition-none",
+                  i === index ? "z-[2] opacity-100" : i === prev ? "z-[1] opacity-100" : "z-0 opacity-0",
+                )}
+              />
+            </picture>
           ) : null,
         )}
         {/* A tap on the picture opens the slide, unless it was a swipe. */}

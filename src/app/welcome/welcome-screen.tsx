@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { buttonVariants } from "@/components/ui/button";
 import { AuthShell, AuthHeader, AuthDivider, AgreeLine } from "@/app/(auth)/parts";
 import { ALL_HEROES, HERO_WELCOME } from "@/app/(auth)/heroes";
+import { artImg } from "@/lib/art-image";
 import { useT } from "@/i18n/client";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { LanguageSwitch } from "@/components/language-switch";
@@ -17,7 +18,10 @@ import { LanguageSwitch } from "@/components/language-switch";
  */
 export function WelcomeScreen() {
   const t = useT();
-  for (const h of ALL_HEROES) preload(h.src, { as: "image", fetchPriority: "low" });
+  for (const hero of ALL_HEROES) {
+    const art = artImg(hero.src, "(min-width: 768px) 50vw, 100vw");
+    if (art.src) preload(art.src, { as: "image", imageSrcSet: art.srcSet, imageSizes: art.sizes, fetchPriority: "low" });
+  }
 
   return (
     <AuthShell hero={HERO_WELCOME} corner={<LanguageSwitch />}>

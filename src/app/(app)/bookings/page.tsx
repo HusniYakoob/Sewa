@@ -8,7 +8,7 @@ import { ServiceTile } from "@/app/(app)/booking/[id]/booking-ui";
 import { WithdrawButton } from "@/app/(app)/booking/[id]/requested/withdraw-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonVariants } from "@/components/ui/button";
-import { categoryArt } from "@/lib/category-art";
+import { listingArt, type ListingArtworkSource } from "@/lib/subcategory-art";
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
@@ -23,7 +23,7 @@ type BookingRow = {
   total_charged: number;
   paid_at: string | null;
   seller_id: string;
-  service: { title: string; category: { name: string; slug: string } | null } | null;
+  service: ListingArtworkSource | null;
   seller: { profile: { full_name: string } | null } | null;
   buyer: { full_name: string } | null;
 };
@@ -47,7 +47,7 @@ export default async function BookingsPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, scheduled_at, total_charged, paid_at, seller_id, service:services(title, category:categories(name, slug)), seller:seller_profiles(profile:profiles(full_name)), buyer:profiles(full_name)",
+      "id, status, scheduled_at, total_charged, paid_at, seller_id, service:services(title, category:categories(name, slug), subcategory:subcategories(name, slug)), seller:seller_profiles(profile:profiles(full_name)), buyer:profiles(full_name)",
     )
     .order("scheduled_at", { ascending: false });
 
@@ -158,7 +158,7 @@ export default async function BookingsPage({
                     </span>
                     <span className="mt-3 flex items-center gap-[11px]">
                       <ServiceTile
-                        art={categoryArt(b.service?.category?.slug, b.service?.category?.name, b.service?.title)}
+                        art={listingArt(b.service)}
                         className="h-12 w-12"
                       />
                       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">

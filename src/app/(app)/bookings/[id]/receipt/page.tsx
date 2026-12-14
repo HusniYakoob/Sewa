@@ -15,7 +15,7 @@ import {
   TicketField,
   TicketHead,
 } from "@/app/(app)/booking/[id]/booking-ui";
-import { categoryArt } from "@/lib/category-art";
+import { listingArt, type ListingArtworkSource } from "@/lib/subcategory-art";
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { getDictionary, getLocale } from "@/i18n/server";
@@ -51,7 +51,7 @@ export default async function ReceiptPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, buyer_id, paid_at, scheduled_at, completed_at, location, service_amount, buyer_fee, total_charged, unused_refund, price_unit, hourly_rate, duration_hours, service_id, service:services(title, category:categories(name, slug)), seller:seller_profiles(rating, total_reviews, profile:profiles(full_name))",
+      "id, status, buyer_id, paid_at, scheduled_at, completed_at, location, service_amount, buyer_fee, total_charged, unused_refund, price_unit, hourly_rate, duration_hours, service_id, service:services(title, category:categories(name, slug), subcategory:subcategories(name, slug)), seller:seller_profiles(rating, total_reviews, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -73,7 +73,7 @@ export default async function ReceiptPage({
     hourly_rate: number | null;
     duration_hours: number;
     service_id: string;
-    service: { title: string; category: { name: string; slug: string } | null } | null;
+    service: ListingArtworkSource | null;
     seller: { rating: number; total_reviews: number; profile: { full_name: string } | null } | null;
   };
 
@@ -158,7 +158,7 @@ export default async function ReceiptPage({
             kicker={w.kicker}
             reference={ref}
             badge={badge}
-            art={categoryArt(b.service?.category?.slug, b.service?.category?.name, b.service?.title)}
+            art={listingArt(b.service)}
             title={title}
             sub={
               sellerName ? (

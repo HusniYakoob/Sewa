@@ -107,7 +107,7 @@ export function SortMenu({ nearUsable }: { nearUsable: boolean }) {
           filters.sort !== "recommended" ? "bg-brand text-brand-foreground" : "bg-surface-muted hover:bg-hover",
         )}
       >
-        <Icon name="swap_vert" className="text-[15px]" />
+        <StateArtwork name="sort" size={24} />
         <span className="sr-only lg:not-sr-only lg:opacity-70">
           {tf.sortBy}:
         </span>
@@ -125,7 +125,7 @@ export function SortMenu({ nearUsable }: { nearUsable: boolean }) {
           className="fade-in absolute right-0 top-[calc(100%+8px)] z-50 w-[300px] rounded-xl border border-border bg-surface p-1.5 shadow-float"
         >
           <div className="flex items-center gap-2 border-b border-border px-2.5 pb-1.5 text-sm font-bold">
-            <StateArtwork name="sort" size={32} />
+            <StateArtwork name="sort" size={40} />
             {tf.sortBy}
           </div>
           {list}

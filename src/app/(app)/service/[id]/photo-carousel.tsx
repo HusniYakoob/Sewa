@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
-import { artImg } from "@/lib/art-image";
+import { ART_SIZES, artAspect, artImg } from "@/lib/art-image";
 
 export type Slide = { src: string; alt: string };
 
@@ -28,6 +28,9 @@ export function PhotoCarousel({
   const t = useT();
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  const [photoRatios, setPhotoRatios] = useState<Record<string, string>>({});
+  const active = slides[index]?.src;
+  const ratio = artAspect(active) ?? (active && photoRatios[active]) ?? "3 / 2";
   const many = slides.length > 1;
 
   function go(to: number) {
@@ -41,7 +44,7 @@ export function PhotoCarousel({
     "absolute top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-dock text-foreground shadow-card tap hover:bg-surface disabled:opacity-0 lg:flex";
 
   return (
-    <div className="relative h-[260px] overflow-hidden bg-surface-muted sm:h-[300px] lg:h-[480px] lg:rounded-xl">
+    <div className="relative overflow-hidden bg-surface-muted lg:rounded-xl" style={{ aspectRatio: ratio }}>
       <div
         ref={scroller}
         role={many ? "region" : undefined}
@@ -58,11 +61,18 @@ export function PhotoCarousel({
         {slides.map((s, i) => (
           <img
             key={s.src}
-            {...artImg(s.src, "(min-width: 1024px) 800px, 100vw")}
+            {...artImg(s.src, ART_SIZES.detail)}
             alt={s.alt}
             loading={i === 0 ? "eager" : "lazy"}
             fetchPriority={i === 0 ? "high" : undefined}
             draggable={false}
+            onLoad={(event) => {
+              if (artAspect(s.src)) return;
+              const { naturalWidth, naturalHeight } = event.currentTarget;
+              if (naturalWidth && naturalHeight) {
+                setPhotoRatios((current) => ({ ...current, [s.src]: `${naturalWidth} / ${naturalHeight}` }));
+              }
+            }}
             className="h-full w-full flex-none snap-center object-contain"
           />
         ))}
