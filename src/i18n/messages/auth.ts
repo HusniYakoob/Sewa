@@ -22,7 +22,6 @@ const en = {
     title: "Welcome to Sewa",
     chip: "Services Made Simple",
     intro: "Book local help or offer your skills on your own schedule.",
-    prosCount: "NIC-verified pros across Colombo",
     continueEmail: "Continue with Email",
   },
   login: {
@@ -266,7 +265,6 @@ const si: typeof en = {
     title: "Sewa වෙත සාදරයෙන් පිළිගනිමු",
     chip: "සේවා පහසුවෙන්",
     intro: "ප්‍රදේශයේ සේවා වෙන්කරවා ගන්න, නැත්නම් ඔබට ගැළපෙන වේලාවට ඔබේ සේවා ලබා දෙන්න.",
-    prosCount: "කොළඹ පුරා NIC තහවුරු කළ වෘත්තිකයන්",
     continueEmail: "ඊමේල් සමඟ ඉදිරියට",
   },
   login: {
@@ -511,7 +509,6 @@ const ta: typeof en = {
     title: "Sewa-வுக்கு வரவேற்கிறோம்",
     chip: "சேவைகள் எளிதாக",
     intro: "உள்ளூர் உதவியை முன்பதிவு செய்யுங்கள் அல்லது உங்களுக்கு ஏற்ற நேரத்தில் உங்கள் சேவைகளை வழங்குங்கள்.",
-    prosCount: "கொழும்பு முழுவதும் NIC சரிபார்க்கப்பட்ட நிபுணர்கள்",
     continueEmail: "மின்னஞ்சல் மூலம் தொடரவும்",
   },
   login: {

@@ -140,7 +140,7 @@ export function GoogleSignIn() {
         {signing ? (
           <div
             role="status"
-            className="absolute inset-0 z-20 flex items-center justify-center gap-2.5 rounded-xl border border-border-strong bg-surface text-sm font-extrabold"
+            className="absolute inset-0 z-20 flex items-center justify-center gap-2.5 rounded-xl border border-border-strong bg-white text-sm font-extrabold text-[#1f1f1f] dark:border-white"
           >
             <Spinner />
             {t.auth.login.signingIn}

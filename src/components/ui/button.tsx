@@ -4,8 +4,9 @@ import { cn } from "@/lib/utils";
 import { ButtonBase } from "./button-base";
 
 /**
- * Button, styled the way Wise styles its buttons: a lime primary with forest
- * text, a pale green secondary, then outline, ghost, destructive and accent. Labels may wrap so long Sinhala and Tamil text never hides.
+ * Button, styled the way Wise styles its buttons: a solid lime primary with
+ * forest text, an outlined secondary with no fill, then outline, ghost,
+ * destructive and accent. No button has a see-through fill. Labels may wrap so long Sinhala and Tamil text never hides.
  * A submit button shows a spinner on its own while its form is being sent
  * (see button-base.tsx), so no tap ever looks ignored.
  */
@@ -15,7 +16,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: "border-brand bg-brand text-brand-foreground hover:bg-brand-hover hover:border-brand-hover",
-        secondary: "border-transparent bg-brand-tint text-brand-tint-foreground hover:bg-brand-tint-hover",
+        secondary: "border-control bg-transparent text-control hover:border-control-hover hover:text-control-hover",
         outline: "border-border-strong bg-surface text-foreground hover:bg-formula",
         ghost: "border-transparent text-foreground hover:bg-surface-muted",
         destructive: "border-danger bg-danger text-danger-foreground hover:opacity-90",

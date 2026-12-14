@@ -158,22 +158,22 @@ export default async function EarningsPage() {
             <span className={`${tileIcon} bg-current/10`}>
               <Icon name="account_balance_wallet" className="text-[17px]" />
             </span>
-            <span className="text-[11px] font-extrabold lg:text-[13px]">{e.available}</span>
+            <span className="text-[11px] font-extrabold [overflow-wrap:anywhere] lg:text-[13px]">{e.available}</span>
             <b className="break-words text-[16px] font-extrabold leading-tight tracking-tight lg:text-[26px]">
               {formatLKR(available)}
             </b>
-            <small className="text-[10px]">{e.availableSub}</small>
+            <small className="text-[10px] [overflow-wrap:anywhere]">{e.availableSub}</small>
           </div>
           <div className={`${tile} pair-yellow`}>
             <span className={`${tileIcon} bg-current/10`}>
               <Icon name="schedule" className="text-[17px]" />
             </span>
-            <span className="text-[11px] font-extrabold lg:text-[13px]">{e.held}</span>
+            <span className="text-[11px] font-extrabold [overflow-wrap:anywhere] lg:text-[13px]">{e.held}</span>
             <b className="break-words text-[16px] font-extrabold leading-tight tracking-tight lg:text-[26px]">
               {formatLKR(held)}
             </b>
             {releaseLabel ? (
-              <small className="text-[10px] opacity-80">
+              <small className="text-[10px] opacity-80 [overflow-wrap:anywhere]">
                 {fill(e.heldNext, { day: releaseLabel })}
               </small>
             ) : null}
@@ -182,11 +182,11 @@ export default async function EarningsPage() {
             <span className={`${tileIcon} bg-current/10`}>
               <Icon name="check" className="text-[17px]" />
             </span>
-            <span className="text-[11px] font-extrabold lg:text-[13px]">{e.paid}</span>
+            <span className="text-[11px] font-extrabold [overflow-wrap:anywhere] lg:text-[13px]">{e.paid}</span>
             <b className="break-words text-[16px] font-extrabold leading-tight tracking-tight lg:text-[26px]">
               {formatLKR(paid)}
             </b>
-            <small className="text-[10px] opacity-80">{e.paidSub}</small>
+            <small className="text-[10px] opacity-80 [overflow-wrap:anywhere]">{e.paidSub}</small>
           </div>
         </div>
 

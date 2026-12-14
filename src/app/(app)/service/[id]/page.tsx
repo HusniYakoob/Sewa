@@ -42,7 +42,7 @@ const LABEL = "text-[11px] font-extrabold uppercase text-muted-foreground";
 
 /** Round button over the photo (same look as the save button's hero style). */
 const OVER =
-  "flex h-11 w-11 items-center justify-center rounded-full bg-dock text-foreground shadow-card backdrop-blur-sm tap active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "flex h-11 w-11 items-center justify-center rounded-full bg-surface text-foreground shadow-card tap active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export default async function ServiceDetailPage({
   params,

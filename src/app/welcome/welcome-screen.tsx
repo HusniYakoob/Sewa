@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { preload } from "react-dom";
-import { Icon } from "@/components/ui/icon";
 import { buttonVariants } from "@/components/ui/button";
 import { AuthShell, AuthHeader, AuthDivider, AgreeLine } from "@/app/(auth)/parts";
 import { ALL_HEROES, HERO_WELCOME } from "@/app/(auth)/heroes";
@@ -31,13 +30,8 @@ export function WelcomeScreen() {
         subtitle={t.auth.welcome.intro}
       />
 
-      <div className="px-5 pt-3">
-        <p className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-          <Icon name="verified" className="text-base text-foreground" />
-          {t.auth.welcome.prosCount}
-        </p>
-
-        <div className="mt-6 flex flex-col gap-3">
+      <div className="px-5 pt-6">
+        <div className="flex flex-col gap-3">
           <Link href="/signup" className={buttonVariants({ block: true })}>
             {t.auth.signup.create}
           </Link>

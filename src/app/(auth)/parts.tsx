@@ -176,7 +176,7 @@ export function GoogleButton({ children }: { children: React.ReactNode }) {
   return (
     <button
       type="submit"
-      className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-border-strong bg-surface px-4 text-sm font-extrabold text-foreground tap hover:bg-formula focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[.98]"
+      className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-border-strong bg-white px-4 text-sm font-extrabold text-[#1f1f1f] tap hover:bg-[#f2f2f2] dark:border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[.98]"
     >
       <BusyIcon>
         <GoogleG />

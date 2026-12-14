@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 /** Starts the top bar by hand, for code that moves on with router.push. */
 export function startNavProgress() {
@@ -14,7 +15,8 @@ function Bar() {
   const [phase, setPhase] = useState<"idle" | "run" | "end">("idle");
   const where = useRef("");
 
-  // The new page is on screen: fill the bar, then fade it out.
+  // The new page is on screen: fill the bar, then fade it out (0.18s fill,
+  // 0.25s fade; see globals.css).
   useEffect(() => {
     const here = `${pathname}?${search}`;
     if (where.current && where.current !== here) {
@@ -25,7 +27,7 @@ function Bar() {
 
   useEffect(() => {
     if (phase !== "end") return;
-    const t = setTimeout(() => setPhase("idle"), 320);
+    const t = setTimeout(() => setPhase("idle"), 460);
     return () => clearTimeout(t);
   }, [phase]);
 
@@ -52,15 +54,23 @@ function Bar() {
   }, []);
 
   if (phase === "idle") return null;
+  // Wise-style: a rounded strip inside the page margins, an off-tone track,
+  // and the lime fill growing from left to right.
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px]">
-      <div className={phase === "run" ? "nav-progress-run h-full bg-foreground" : "nav-progress-end h-full bg-foreground"} />
+    <div
+      aria-hidden
+      className={cn(
+        "nav-progress pointer-events-none fixed inset-x-5 z-[100] h-1 overflow-hidden rounded-full bg-hover",
+        phase === "end" && "nav-progress-done",
+      )}
+    >
+      <div className={phase === "run" ? "nav-progress-run h-full rounded-full bg-brand" : "nav-progress-end h-full rounded-full bg-brand"} />
     </div>
   );
 }
 
 /**
- * NavProgress: a thin bar across the top that runs from the moment a link
+ * NavProgress: a thin rounded bar at the top that runs from the moment a link
  * is tapped until the next page is on screen, so a slow page never looks
  * frozen. It waits a tenth of a second first, so instant pages show nothing.
  */

@@ -711,8 +711,8 @@ async function SellerHome({
     <div className="px-5 pb-6 pt-4 sm:pt-6 lg:pb-10 lg:pt-10">
       <HomeBar name={name} avatarUrl={avatarUrl} context="seller" />
       {/* Header */}
-      <div className="mb-[17px] flex items-center justify-between gap-3 lg:mb-8">
-        <div className="min-w-0">
+      <div className="mb-[17px] flex flex-wrap items-center justify-between gap-3 lg:mb-8">
+        <div className="min-w-[min(100%,200px)] flex-1">
           <p className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground">
             {fill(t.browse.home.greetingName, { greeting: greetingFor(Number(hour), t), name: firstName })}
           </p>
@@ -738,11 +738,11 @@ async function SellerHome({
             <span className="flex h-[31px] w-[31px] items-center justify-center rounded-full bg-current/10">
               <Icon name={w.icon} className="text-[17px]" />
             </span>
-            <span className="text-[11px] font-extrabold lg:text-[13px]">{w.label}</span>
+            <span className="text-[11px] font-extrabold [overflow-wrap:anywhere] lg:text-[13px]">{w.label}</span>
             <b className="text-[16px] leading-[1.1] tracking-[-.05em] [overflow-wrap:anywhere] sm:text-[22px] lg:text-[30px]">
               {formatLKR(w.value).replace(/\.00$/, "")}
             </b>
-            <small className="text-[10px] opacity-80 lg:text-[12px]">
+            <small className="text-[10px] opacity-80 [overflow-wrap:anywhere] lg:text-[12px]">
               {w.note}
             </small>
           </span>
@@ -825,7 +825,7 @@ async function SellerHome({
                 <Icon name={s.icon} className="text-[17px]" />
               </span>
               <p className="mt-2 text-[11px] font-extrabold text-muted-foreground">{s.label}</p>
-              <p className="mt-0.5 text-[19px] font-extrabold leading-tight lg:text-[24px]">{s.value}</p>
+              <p className="mt-0.5 text-[19px] font-extrabold leading-tight [overflow-wrap:anywhere] lg:text-[24px]">{s.value}</p>
             </div>
           ))}
         </div>

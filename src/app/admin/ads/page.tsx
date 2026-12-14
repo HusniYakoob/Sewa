@@ -102,7 +102,7 @@ export default async function AdminAdsPage({
             <span
               className={cn(
                 "rounded-full px-2 py-0.5 text-[11px] tabular-nums",
-                view === key ? "bg-control-foreground/15" : "bg-surface",
+                view === key ? "bg-control-foreground text-control" : "bg-surface",
               )}
             >
               {count}

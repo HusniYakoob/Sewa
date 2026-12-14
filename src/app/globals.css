@@ -739,7 +739,24 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
   display: none;
 }
 
-/* NavProgress (components/nav/nav-progress.tsx) */
+/* NavProgress (components/nav/nav-progress.tsx): it sits below the phone's
+   status bar, appears after a tenth of a second (instant pages show nothing),
+   fills to 100% when the page is on screen, then fades out. */
+.nav-progress {
+  top: max(8px, env(safe-area-inset-top));
+  opacity: 0;
+  animation: sewa-nav-show 0.15s ease 0.1s forwards;
+}
+.nav-progress.nav-progress-done {
+  opacity: 1;
+  animation: sewa-nav-hide 0.25s ease 0.18s forwards;
+}
+@keyframes sewa-nav-show {
+  to { opacity: 1; }
+}
+@keyframes sewa-nav-hide {
+  to { opacity: 0; }
+}
 @keyframes sewa-nav-grow {
   from { width: 0; }
   to { width: 88%; }
@@ -750,8 +767,7 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
 }
 .nav-progress-end {
   width: 100%;
-  opacity: 0;
-  transition: width 0.15s ease, opacity 0.3s ease 0.12s;
+  transition: width 0.18s ease;
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-progress-run { animation-duration: 0.01s; animation-delay: 0.1s; }

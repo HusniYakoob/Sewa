@@ -39,7 +39,7 @@ export function SaveButton({
         "flex h-11 w-11 flex-none items-center justify-center rounded-full transition active:scale-90 disabled:opacity-100",
         variant === "solid"
           ? "bg-surface-muted hover:bg-hover"
-          : "bg-dock text-foreground shadow-[0_3px_10px_rgb(0_0_0/0.07)] backdrop-blur-sm",
+          : "bg-surface text-foreground shadow-[0_3px_10px_rgb(0_0_0/0.07)]",
       )}
     >
       <Icon
