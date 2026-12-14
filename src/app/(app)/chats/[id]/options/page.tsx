@@ -5,6 +5,7 @@ import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
 import { blockOtherParticipant } from "../actions";
 import { getDictionary } from "@/i18n/server";
+import { BusyIcon } from "@/components/ui/busy-icon";
 
 export default async function ChatOptionsPage({
   params,
@@ -56,7 +57,9 @@ export default async function ChatOptionsPage({
           <form action={block}>
             <button type="submit" className={row}>
               <span className={`${tile} bg-danger-bg text-danger`}>
-                <Icon name="block" className="text-[17px]" />
+                <BusyIcon>
+                  <Icon name="block" className="text-[17px]" />
+                </BusyIcon>
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-extrabold leading-snug text-danger">{t.account.chat.blockUser}</span>

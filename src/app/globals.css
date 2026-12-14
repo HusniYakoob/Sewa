@@ -552,3 +552,45 @@ input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+/* ---------------------------------------------------------------------------
+   Busy forms: while a form is being sent (a Button inside it has data-held,
+   see button-base.tsx) its fields dim and stop taking input, so the screen
+   clearly shows it is working. The pressed button keeps its colour and
+   shows a spinner in place of its icon.
+   --------------------------------------------------------------------------- */
+form:has([data-held]) :is(input, textarea, select, label, [role="radio"], [role="checkbox"]) {
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
+  opacity: 0.55;
+  pointer-events: none;
+}
+[data-busy] > span:not(.btn-spinner):has(> svg) {
+  display: none;
+}
+
+/* NavProgress (components/nav/nav-progress.tsx) */
+@keyframes sewa-nav-grow {
+  from { width: 0; }
+  to { width: 88%; }
+}
+.nav-progress-run {
+  width: 0;
+  animation: sewa-nav-grow 9s cubic-bezier(0.08, 0.75, 0.2, 1) 0.1s forwards;
+}
+.nav-progress-end {
+  width: 100%;
+  opacity: 0;
+  transition: width 0.15s ease, opacity 0.3s ease 0.12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress-run { animation-duration: 0.01s; animation-delay: 0.1s; }
+}
+
+/* Toasts rise in gently; reduced motion shows them at once. */
+@keyframes sewa-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.toast-in { animation: sewa-toast-in 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .toast-in { animation: none; } }

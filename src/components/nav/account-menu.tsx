@@ -7,6 +7,7 @@ import { signOut } from "@/app/(auth)/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/client";
+import { BusyIcon } from "@/components/ui/busy-icon";
 
 /**
  * The account avatar in the computer top bar: opens a small menu with the
@@ -97,7 +98,9 @@ export function AccountMenu({ name, avatarUrl }: { name?: string | null; avatarU
               role="menuitem"
               className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 text-left text-sm font-extrabold text-danger hover:bg-surface-muted"
             >
-              <Icon name="logout" className="text-[17px]" />
+              <BusyIcon>
+                <Icon name="logout" className="text-[17px]" />
+              </BusyIcon>
               {t.account.home.signOut}
             </button>
           </form>

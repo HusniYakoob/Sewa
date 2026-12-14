@@ -9,6 +9,7 @@ import { MAX_EXTRA, MIN_EXTRA, MORE_TIME_OPTIONS } from "@/lib/pricing";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { sendSoon } from "@/lib/server/notify";
 import { bookingRpcError, type RpcResult } from "./rpc-result";
+import { textProblem } from "@/lib/server/content-check";
 
 export interface ChargeState {
   error?: string;
@@ -68,6 +69,8 @@ export async function requestExtra(_prev: ChargeState, formData: FormData): Prom
   const amount = Number(String(formData.get("amount") ?? "").replace(/,/g, ""));
   const e = (await getDictionary()).booking.errors;
   if (title.length < 3) return { error: e.titleNeeded };
+  const titleProblem = await textProblem([title], { contacts: true });
+  if (titleProblem) return { error: titleProblem };
   if (!Number.isFinite(amount) || amount < MIN_EXTRA || amount > MAX_EXTRA || Math.round(amount * 100) !== amount * 100) {
     return { error: e.badAmount };
   }

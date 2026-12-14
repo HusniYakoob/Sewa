@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import { artImg } from "@/lib/art-image";
+import { BusyIcon } from "@/components/ui/busy-icon";
 
 /** A picture across the top of an auth screen. */
 export interface AuthHero {
@@ -84,7 +85,9 @@ export function AuthShell({
           {backAction ? (
             <form action={backAction} className="absolute left-4 top-[calc(env(safe-area-inset-top)+12px)]">
               <button type="submit" aria-label={t.common.back} className={BACK_CLASS}>
-                <Icon name="arrow_back" className="text-[20px]" />
+                <BusyIcon>
+                  <Icon name="arrow_back" className="text-[20px]" />
+                </BusyIcon>
               </button>
             </form>
           ) : backHref ? (
@@ -191,7 +194,9 @@ export function GoogleButton({ children }: { children: React.ReactNode }) {
       type="submit"
       className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-border-strong bg-surface px-4 text-sm font-extrabold text-foreground tap hover:bg-formula focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[.98]"
     >
-      <GoogleG />
+      <BusyIcon>
+        <GoogleG />
+      </BusyIcon>
       {children}
     </button>
   );

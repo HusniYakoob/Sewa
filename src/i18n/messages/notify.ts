@@ -107,9 +107,25 @@ const en = {
       title: "Report Closed",
       body: "The report about {service} was closed. Your payment is released as normal.",
     },
+    ad_approved: {
+      title: "Your Ad is Live",
+      body: "{service} is approved and live on Sewa.",
+    },
+    ad_approved_nic: {
+      title: "Ad Approved",
+      body: "{service} is approved. It goes live as soon as your NIC is verified.",
+    },
+    ad_changes: {
+      title: "Changes Needed on Your Ad",
+      body: "Sewa asked for changes to {service}: {reason}",
+    },
+    ad_removed: {
+      title: "Ad Removed",
+      body: "Sewa removed {service}: {reason}",
+    },
     nic_approved: {
       title: "Identity Verified",
-      body: "Your NIC is verified. You can now publish ads and receive payouts.",
+      body: "Your NIC is verified. Your approved ads are live, and you can receive payouts.",
     },
     nic_rejected: {
       title: "Identity Not Verified",
@@ -336,9 +352,25 @@ const si: typeof en = {
       title: "පැමිණිල්ල වසා දැමිණි",
       body: "{service} ගැන වූ පැමිණිල්ල වසා දැමිණි. ඔබේ ගෙවීම සාමාන්‍ය පරිදි නිදහස් කෙරේ.",
     },
+    ad_approved: {
+      title: "ඔබේ දැන්වීම සජීවීයි",
+      body: "{service} අනුමත වී Sewa හි සජීවීයි.",
+    },
+    ad_approved_nic: {
+      title: "දැන්වීම අනුමතයි",
+      body: "{service} අනුමතයි. ඔබේ NIC තහවුරු වූ වහාම එය සජීවී වේ.",
+    },
+    ad_changes: {
+      title: "ඔබේ දැන්වීමට වෙනස්කම් අවශ්‍යයි",
+      body: "Sewa {service} සඳහා වෙනස්කම් ඉල්ලා ඇත: {reason}",
+    },
+    ad_removed: {
+      title: "දැන්වීම ඉවත් කළා",
+      body: "Sewa {service} ඉවත් කළා: {reason}",
+    },
     nic_approved: {
       title: "අනන්‍යතාවය තහවුරුයි",
-      body: "ඔබේ NIC තහවුරු කළා. දැන් ඔබට දැන්වීම් පළ කර ගෙවීම් ලබා ගත හැක.",
+      body: "ඔබේ NIC තහවුරු කළා. ඔබේ අනුමත දැන්වීම් දැන් සජීවීයි, ඔබට ගෙවීම් ලබා ගත හැක.",
     },
     nic_rejected: {
       title: "අනන්‍යතාවය තහවුරු නොවීය",
@@ -565,9 +597,25 @@ const ta: typeof en = {
       title: "புகார் மூடப்பட்டது",
       body: "{service} பற்றிய புகார் மூடப்பட்டது. உங்கள் கொடுப்பனவு வழக்கம்போல் விடுவிக்கப்படும்.",
     },
+    ad_approved: {
+      title: "உங்கள் விளம்பரம் நேரலையில் உள்ளது",
+      body: "{service} அங்கீகரிக்கப்பட்டு Sewa-வில் நேரலையில் உள்ளது.",
+    },
+    ad_approved_nic: {
+      title: "விளம்பரம் அங்கீகரிக்கப்பட்டது",
+      body: "{service} அங்கீகரிக்கப்பட்டது. உங்கள் NIC உறுதிசெய்யப்பட்டவுடன் இது நேரலைக்கு வரும்.",
+    },
+    ad_changes: {
+      title: "உங்கள் விளம்பரத்தில் மாற்றங்கள் தேவை",
+      body: "Sewa {service} இல் மாற்றங்களைக் கேட்டுள்ளது: {reason}",
+    },
+    ad_removed: {
+      title: "விளம்பரம் நீக்கப்பட்டது",
+      body: "Sewa {service} ஐ நீக்கியது: {reason}",
+    },
     nic_approved: {
       title: "அடையாளம் உறுதிசெய்யப்பட்டது",
-      body: "உங்கள் NIC உறுதிசெய்யப்பட்டது. இப்போது விளம்பரங்களை வெளியிட்டு கொடுப்பனவுகளைப் பெறலாம்.",
+      body: "உங்கள் NIC உறுதிசெய்யப்பட்டது. அங்கீகரிக்கப்பட்ட உங்கள் விளம்பரங்கள் இப்போது நேரலையில் உள்ளன, நீங்கள் கொடுப்பனவுகளைப் பெறலாம்.",
     },
     nic_rejected: {
       title: "அடையாளம் உறுதிசெய்யப்படவில்லை",

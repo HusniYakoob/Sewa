@@ -31,7 +31,7 @@ const ART = [
   { slug: "device-repair", file: "device-repair", hints: ["device repair", "phone repair", "laptop repair", "computer repair"] },
   { slug: "auto-repair", file: "auto-repair", hints: ["auto repair", "vehicle diagnostics", "car mechanic"] },
   { slug: "tailoring", file: "tailoring", hints: ["tailoring", "alterations", "zipper repair"] },
-  { slug: "home-organization", file: "home-organization", hints: ["home organization", "organizing", "decluttering"] },
+  { slug: "home-organization", file: "home-organization", hints: ["home organization", "home organisation", "organizing", "organising", "decluttering"] },
   { slug: "fitness", file: "fitness", hints: ["personal fitness", "personal training", "fitness coaching"] },
   { slug: "solar", file: "solar", hints: ["solar", "solar panel", "solar services"] },
 ] as const;

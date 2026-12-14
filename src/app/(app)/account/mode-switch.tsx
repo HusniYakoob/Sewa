@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import { setActiveContext } from "./actions";
+import { BusyIcon } from "@/components/ui/busy-icon";
 
 type Mode = "buyer" | "seller";
 
@@ -76,7 +77,9 @@ function SwitchButton({ value, icon, label }: { value: Mode; icon: string; label
       aria-busy={pending}
       className={cn(SEGMENT, "cursor-pointer text-muted-foreground hover:text-foreground disabled:cursor-wait disabled:opacity-60")}
     >
-      <Icon name={icon} className="text-[15px]" />
+      <BusyIcon name="context" value={value} className="h-[15px] w-[15px]">
+        <Icon name={icon} className="text-[15px]" />
+      </BusyIcon>
       <span className="truncate">{label}</span>
     </button>
   );

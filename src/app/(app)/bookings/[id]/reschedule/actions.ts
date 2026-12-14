@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getDictionary } from "@/i18n/server";
 import { notify, sellerUserId } from "@/lib/server/notify";
+import { textProblem } from "@/lib/server/content-check";
 
 export interface RescheduleState {
   error?: string;
@@ -27,6 +28,8 @@ export async function requestReschedule(
     return { error: w.pickNew };
   }
   if (note.length > 500) return { error: w.shortenNote };
+  const noteProblem = await textProblem([note]);
+  if (noteProblem) return { error: noteProblem };
   const proposed = new Date(`${date}T${time}:00+05:30`);
   // At least 2 hours ahead, so the pro has time to answer (an answer is only
   // accepted while the new time is an hour or more away).

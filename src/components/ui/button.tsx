@@ -1,10 +1,13 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+import { ButtonBase } from "./button-base";
 
 /**
  * Button (Design V2): ink primary, quiet secondary, outline, ghost, destructive
  * and moss accent. Labels may wrap so long Sinhala and Tamil text never hides.
+ * A submit button shows a spinner on its own while its form is being sent
+ * (see button-base.tsx), so no tap ever looks ignored.
  */
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-normal text-center border text-sm font-extrabold tap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[.98] disabled:pointer-events-none disabled:border-border disabled:bg-surface-muted disabled:text-muted-foreground disabled:opacity-80 [&_.material-symbols-rounded]:text-[1.1rem]",
@@ -40,7 +43,10 @@ const buttonVariants = cva(
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {}
+    VariantProps<typeof buttonVariants> {
+  /** Shows the spinner and holds the button while work started by a tap runs. */
+  loading?: boolean;
+}
 
 export function Button({
   className,
@@ -50,8 +56,8 @@ export function Button({
   ...props
 }: ButtonProps) {
   return (
-    <button
-      className={cn(buttonVariants({ variant, size, block }), className)}
+    <ButtonBase
+      className={cn(buttonVariants({ variant, size, block }), "data-[held]:pointer-events-none", className)}
       {...props}
     />
   );

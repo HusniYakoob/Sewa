@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { placeById } from "@/lib/places";
 import { allow, tooMany } from "@/lib/server/rate-limit";
 import { getDictionary } from "@/i18n/server";
+import { textProblem } from "@/lib/server/content-check";
 
 export interface SellerDetailsState {
   error?: string;
@@ -26,6 +27,8 @@ export async function updateSellerDetails(
   const t = await getDictionary();
   const description = String(formData.get("description") ?? "").trim();
   if (description.length > 2000) return { error: t.seller.profile.errTooLong };
+  const bioProblem = await textProblem([description], { contacts: true });
+  if (bioProblem) return { error: bioProblem };
 
   const supabase = await createClient();
   const {

@@ -5,6 +5,7 @@ import { getCurrentProfile } from "@/lib/auth";
 import { signOut } from "@/app/(auth)/actions";
 import { Icon } from "@/components/ui/icon";
 import { Logo } from "@/components/brand/logo";
+import { BusyIcon } from "@/components/ui/busy-icon";
 
 export default async function AdminLayout({
   children,
@@ -31,7 +32,9 @@ export default async function AdminLayout({
               aria-label="Sign out"
               className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted hover:bg-hover"
             >
-              <Icon name="logout" className="text-lg" />
+              <BusyIcon>
+                <Icon name="logout" className="text-lg" />
+              </BusyIcon>
             </button>
           </form>
         </div>

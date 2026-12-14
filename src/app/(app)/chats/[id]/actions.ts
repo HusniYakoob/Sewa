@@ -8,6 +8,7 @@ import { notifyNewMessage } from "@/lib/server/notify";
 import { cleanImage } from "@/lib/server/images";
 import { allow, tooMany } from "@/lib/server/rate-limit";
 import { getDictionary } from "@/i18n/server";
+import { textProblem } from "@/lib/server/content-check";
 
 export interface MessageState {
   error?: string;
@@ -79,6 +80,9 @@ export async function sendMessage(formData: FormData): Promise<MessageState> {
   const t = await getDictionary();
   if (!conversationId || !body) return { error: t.account.chat.typeMessage };
   if (body.length > 2000) return { error: t.account.chat.tooLong };
+  // Rude words are refused; contact details are hidden below instead.
+  const bodyProblem = await textProblem([body]);
+  if (bodyProblem) return { error: bodyProblem };
 
   const supabase = await createClient();
   const ctx = await requireParticipant(supabase, conversationId);

@@ -4,6 +4,7 @@ import { LOCALES, LOCALE_NAMES } from "@/i18n/dictionaries";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import { setLanguage } from "./actions";
+import { BusyIcon } from "@/components/ui/busy-icon";
 
 export default async function LanguagePage({
   searchParams,
@@ -44,7 +45,7 @@ export default async function LanguagePage({
                       current ? "border-brand bg-brand text-brand-foreground" : "border-border-strong",
                     )}
                   >
-                    {current ? <Icon name="check" className="text-sm" /> : null}
+                    <BusyIcon>{current ? <Icon name="check" className="text-sm" /> : null}</BusyIcon>
                   </span>
                 </button>
               </form>

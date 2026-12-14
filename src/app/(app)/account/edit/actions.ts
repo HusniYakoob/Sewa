@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { cleanImage } from "@/lib/server/images";
 import { allow, tooMany } from "@/lib/server/rate-limit";
 import { getDictionary } from "@/i18n/server";
+import { textProblem } from "@/lib/server/content-check";
 
 export interface EditProfileState {
   error?: string;
@@ -60,6 +61,8 @@ export async function updateProfile(
   const fullName = String(formData.get("full_name") ?? "").trim();
   if (!fullName) return { error: t.account.edit.nameRequired };
   if (fullName.length > 80) return { error: t.account.edit.nameTooLong };
+  const nameProblem = await textProblem([fullName], { contacts: true });
+  if (nameProblem) return { error: nameProblem };
 
   const supabase = await createClient();
   const {

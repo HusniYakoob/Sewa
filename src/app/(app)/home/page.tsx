@@ -24,6 +24,7 @@ import { fill, formatDate, formatDateTime, formatTime, slAddDays, slAddMonths, s
 import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import { artImg } from "@/lib/art-image";
+import { servicesNear } from "../browse/search";
 
 const PROMOS = [
   { icon: "workspace_premium", title: "promoSellerTitle", artwork: CAMPAIGN_ART.seller, subtitle: "promoSellerBody", href: "/become-seller" },
@@ -144,7 +145,7 @@ export default async function HomePage() {
       .order("rating", { ascending: false })
       .limit(4),
     place
-      ? supabase.rpc("services_near", { p_lat: place.lat, p_lng: place.lng, p_km: null }).limit(4)
+      ? servicesNear(supabase, place, null, 4)
       : Promise.resolve({ data: null, error: null }),
     place
       ? supabase

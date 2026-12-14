@@ -1,0 +1,49 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { allDistricts } from "@/lib/places";
+import type { SellerProfile } from "@/lib/supabase/types";
+import type { NicState } from "./new/ad-wizard";
+
+/**
+ * What the ad wizard needs, for a new ad and an edit alike: the categories
+ * (Other Services last), price guides, districts and where the seller's NIC is.
+ */
+export async function loadWizardData(supabase: SupabaseClient, seller: SellerProfile | null) {
+  const [{ data: categories }, { data: guides }, { data: nicRow }] = await Promise.all([
+    supabase
+      .from("categories")
+      .select("id, name, slug, subcategories(id, name, category_id, sort_order, is_active)")
+      .eq("is_active", true)
+      .order("sort_order"),
+    supabase.from("price_guides").select("category_id, subcategory_id, low, high"),
+    seller?.user_id
+      ? supabase.from("nic_verifications").select("status").eq("user_id", seller.user_id).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+  type Sub = { id: string; name: string; category_id: string; sort_order: number; is_active: boolean };
+  const list = ((categories ?? []) as { id: string; name: string; slug: string; subcategories: Sub[] }[]).map((c) => ({
+    id: c.id,
+    name: c.name,
+    slug: c.slug,
+    subcategories: (c.subcategories ?? [])
+      .filter((s) => s.is_active)
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map(({ id, name, category_id }) => ({ id, name, category_id })),
+  }));
+  // "Other Services" always comes last, whatever its sort order.
+  list.sort((a, b) => Number(a.slug === "other") - Number(b.slug === "other"));
+  const nicStatus = (nicRow as { status?: string } | null)?.status;
+  const nic: NicState = seller?.nic_verified
+    ? "approved"
+    : nicStatus === "pending"
+      ? "pending"
+      : nicStatus === "rejected"
+        ? "rejected"
+        : "none";
+  return {
+    categories: list,
+    guides: (guides ?? []) as { category_id: string; subcategory_id: string | null; low: number; high: number }[],
+    districts: allDistricts().map(({ name, nameSi, nameTa }) => ({ name, nameSi, nameTa })),
+    nic,
+  };
+}

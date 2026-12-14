@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/i18n/client";
 import { fill, formatDateTime } from "@/i18n/format";
 import { chatDay, chatDayLabel, chatTime } from "../when";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface Msg {
   id: string;
@@ -376,7 +377,7 @@ export function ChatThread({
             aria-label={w.send}
             className={cn(roundButton, "bg-brand text-brand-foreground")}
           >
-            <Icon name="send" className="text-lg" />
+            {pending ? <Spinner /> : <Icon name="send" className="text-lg" />}
           </button>
         </form>
       </div>

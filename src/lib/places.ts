@@ -318,3 +318,36 @@ export function matchPlaceText(text: string | null | undefined): Place | null {
   }
   return null;
 }
+
+/** A whole district an ad can cover, with its main town as its point. */
+export type District = { name: string; nameSi?: string; nameTa?: string; lat: number; lng: number };
+
+let districtList: District[] | null = null;
+
+/** The 25 districts, Colombo first and then A to Z, each placed at its best-known town. */
+export function allDistricts(): District[] {
+  if (districtList) return districtList;
+  const best = new Map<string, Entry>();
+  for (const e of index().list) {
+    const d = e.place.district;
+    if (!d) continue;
+    const cur = best.get(d);
+    if (!cur || e.rank > cur.rank) best.set(d, e);
+  }
+  districtList = [...best.entries()]
+    .map(([name, e]) => ({
+      name,
+      ...(e.place.districtSi ? { nameSi: e.place.districtSi } : {}),
+      ...(e.place.districtTa ? { nameTa: e.place.districtTa } : {}),
+      lat: e.place.lat,
+      lng: e.place.lng,
+    }))
+    .sort((a, b) => (a.name === "Colombo" ? -1 : b.name === "Colombo" ? 1 : a.name.localeCompare(b.name)));
+  return districtList;
+}
+
+/** One district by its English name, or null. */
+export function districtByName(name: string | null | undefined): District | null {
+  if (typeof name !== "string") return null;
+  return allDistricts().find((d) => d.name === name) ?? null;
+}

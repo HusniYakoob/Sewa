@@ -146,6 +146,18 @@ function chunks<T>(list: T[], size: number): T[][] {
   return out;
 }
 
+/**
+ * Ads near a place, nearest first. Ads that cover the place's whole district
+ * count as 0 km (migration 0023). Before 0023 runs the function has no
+ * district argument, so the call is made again without it.
+ */
+export async function servicesNear(supabase: SupabaseClient, place: Place, km: number | null, limit: number) {
+  const args = { p_lat: place.lat, p_lng: place.lng, p_km: km };
+  const first = await supabase.rpc("services_near", { ...args, p_district: place.district }).limit(limit);
+  if (!first.error) return first;
+  return supabase.rpc("services_near", args).limit(limit);
+}
+
 /** Orders ads the way the chosen sort asks (used when the list comes from `services_near`). */
 function compare(sort: BrowseFilters["sort"], km: Map<string, number>) {
   return (a: SortKeys, b: SortKeys) => {
@@ -185,9 +197,7 @@ export async function searchServices(
   const useNear = Boolean(place) && (f.sort === "nearest" || f.km !== null);
 
   if (useNear && place) {
-    const { data: near, error } = await supabase
-      .rpc("services_near", { p_lat: place.lat, p_lng: place.lng, p_km: f.km })
-      .limit(NEAR_CAP);
+    const { data: near, error } = await servicesNear(supabase, place, f.km, NEAR_CAP);
     if (!error && Array.isArray(near)) {
       const km = new Map((near as { id: string; km: number }[]).map((r) => [r.id, Number(r.km)]));
       if (km.size === 0) return { ...empty, km };

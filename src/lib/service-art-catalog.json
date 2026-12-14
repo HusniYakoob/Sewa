@@ -946,7 +946,9 @@
       }
     ],
     "art": "home-organization",
-    "aliases": []
+    "aliases": [
+      "home-organisation"
+    ]
   },
   {
     "slug": "fitness",

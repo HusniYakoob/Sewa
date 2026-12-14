@@ -8,6 +8,7 @@ import { isUuid } from "@/lib/server/guards";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { notify, sellerUserId, sendSoon } from "@/lib/server/notify";
 import { bookingRpcError, type RpcResult } from "./rpc-result";
+import { textProblem } from "@/lib/server/content-check";
 
 export interface ActionState {
   error?: string;
@@ -30,6 +31,8 @@ export async function cancelBooking(
 ): Promise<ActionState> {
   const bookingId = String(formData.get("booking_id") ?? "");
   const reason = String(formData.get("reason") ?? "").trim().slice(0, 500);
+  const reasonProblem = await textProblem([reason]);
+  if (reasonProblem) return { error: reasonProblem };
   return runBookingRpc(bookingId, "cancel_booking", (userId) => ({
     p_booking: bookingId,
     p_user: userId,

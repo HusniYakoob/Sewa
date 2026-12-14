@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getDictionary } from "@/i18n/server";
+import { textProblem } from "@/lib/server/content-check";
 
 export interface ReviewState {
   error?: string;
@@ -24,6 +25,8 @@ export async function createReview(
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     return { error: t.booking.review.pickRating };
   }
+  const commentProblem = await textProblem([comment], { contacts: true });
+  if (commentProblem) return { error: commentProblem };
 
   const supabase = await createClient();
   const {

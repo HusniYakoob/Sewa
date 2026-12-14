@@ -8,6 +8,7 @@ import { normaliseNic, nicHash, nicLast4 } from "@/lib/server/nic";
 import { allow, tooMany } from "@/lib/server/rate-limit";
 import { getDictionary } from "@/i18n/server";
 import { fill } from "@/i18n/format";
+import { textProblem } from "@/lib/server/content-check";
 
 export interface NicState {
   error?: string;
@@ -31,6 +32,8 @@ export async function submitNic(_prev: NicState, formData: FormData): Promise<Ni
 
   if (!nicRaw || !fullName) return { error: n.errFillAll };
   if (fullName.length > 120) return { error: n.errName };
+  const nameProblem = await textProblem([fullName]);
+  if (nameProblem) return { error: nameProblem };
   if (dob && !/^\d{4}-\d{2}-\d{2}$/.test(dob)) return { error: n.errDob };
 
   const nic = normaliseNic(nicRaw);

@@ -13,6 +13,7 @@ import { meetsPasswordRules, passwordProblem } from "@/lib/server/passwords";
 import { grantResendPass, hasResendPass, verifyTurnstile } from "@/lib/server/turnstile";
 import type { UserRole } from "@/lib/supabase/types";
 import { PLACE_COOKIE, placeById } from "@/lib/places";
+import { textProblem } from "@/lib/server/content-check";
 
 export interface AuthState {
   error?: string;
@@ -232,6 +233,8 @@ export async function signUp(
     return { error: t.auth.errors.signupRequired };
   }
   if (fullName.length > 80) return { error: t.auth.errors.nameTooLong };
+  const nameProblem = await textProblem([fullName], { contacts: true });
+  if (nameProblem) return { error: nameProblem };
   if (!validEmail(email)) return { error: t.auth.errors.invalidEmail };
   if (!meetsPasswordRules(password)) {
     return { error: (await passwordProblem(password)) ?? t.auth.errors.passwordRules };
@@ -576,6 +579,8 @@ export async function completeOnboarding(
   const fullName = String(formData.get("full_name") ?? "").replace(/\s+/g, " ").trim();
   if (!fullName) return { error: t.account.edit.nameRequired };
   if (fullName.length > 80) return { error: t.account.edit.nameTooLong };
+  const nameProblem = await textProblem([fullName], { contacts: true });
+  if (nameProblem) return { error: nameProblem };
   const place = role === "buyer" ? placeById(String(formData.get("place_id") ?? "")) : null;
 
   const supabase = await createClient();

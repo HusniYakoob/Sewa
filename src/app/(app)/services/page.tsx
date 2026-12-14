@@ -8,51 +8,96 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatLKR, serviceLimitFor } from "@/lib/pricing";
+import { categoryArt } from "@/lib/category-art";
+import { cn } from "@/lib/utils";
 import type { ServiceStatus } from "@/lib/supabase/types";
 import { getDictionary } from "@/i18n/server";
 import { fill } from "@/i18n/format";
+import { AdOptions, type AdState } from "./ad-options";
+import { servicePhotoUrl } from "./photo-url";
 
 type Row = {
   id: string;
   title: string;
   price: number;
   status: ServiceStatus;
+  review_status: string;
+  review_note: string | null;
   total_bookings: number;
+  category: { slug: string; name: string } | null;
 };
 
-const STATUS_BADGE: Record<ServiceStatus, "success" | "neutral" | "warning"> = {
-  active: "success",
+/** One state for the list, from the ad's visibility and its review. */
+function stateOf(row: Row): AdState {
+  switch (row.review_status) {
+    case "removed":
+      return "removed";
+    case "changes_needed":
+      return "changes";
+    case "pending":
+      return "review";
+    case "draft":
+      return "draft";
+    default:
+      return row.status === "active" ? "live" : row.status === "paused" ? "paused" : "waiting";
+  }
+}
+
+const BADGE: Record<AdState, "success" | "neutral" | "warning" | "danger" | "brand"> = {
+  live: "success",
+  review: "brand",
   draft: "neutral",
-  paused: "warning",
+  changes: "warning",
+  waiting: "warning",
+  paused: "neutral",
+  removed: "danger",
 };
 
 export default async function ServicesPage() {
   const t = await getDictionary();
   const s = t.seller.services;
-  const STATUS_LABEL: Record<ServiceStatus, string> = {
-    active: s.statusActive,
-    draft: s.statusDraft,
-    paused: s.statusPaused,
-  };
   const seller = await getCurrentSellerProfile();
   const supabase = await createClient();
-  const [{ data }, { data: planData }] = await Promise.all([
+  const [{ data }, { data: planData }, boostsOn] = await Promise.all([
     supabase
       .from("services")
-      .select("id, title, price, status, total_bookings")
+      .select("id, title, price, status, review_status, review_note, total_bookings, category:categories(slug, name)")
       .eq("seller_id", seller?.id ?? "")
+      .is("deleted_at", null)
       .order("created_at", { ascending: false }),
     seller?.plan_id
       ? supabase.from("plans").select("ad_limit, key").eq("id", seller.plan_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    isOn("boosts"),
   ]);
 
   const services = (data ?? []) as unknown as Row[];
-  const boostsOn = await isOn("boosts");
-  const limit = planData?.ad_limit ?? serviceLimitFor(false);
-  const isFree = !planData?.key || planData.key === "starter";
+  const { data: photoRows } = services.length
+    ? await supabase
+        .from("service_photos")
+        .select("service_id, path, sort_order")
+        .in("service_id", services.map((r) => r.id))
+        .order("sort_order")
+    : { data: [] };
+  const covers = new Map<string, string>();
+  for (const p of (photoRows ?? []) as { service_id: string; path: string }[]) {
+    if (!covers.has(p.service_id)) covers.set(p.service_id, servicePhotoUrl(p.path));
+  }
+
+  const plan = planData as { ad_limit?: number; key?: string } | null;
+  const limit = plan?.ad_limit ?? serviceLimitFor(false);
+  const isFree = !plan?.key || plan.key === "starter";
   const atLimit = services.length >= limit;
   const used = fill(s.adsUsed, { used: services.length, limit });
+  const LABEL: Record<AdState, string> = {
+    live: s.statusLive,
+    review: s.statusReview,
+    draft: s.statusDraft,
+    changes: s.statusChanges,
+    waiting: s.statusWaitingNic,
+    paused: s.statusPaused,
+    removed: s.statusRemoved,
+  };
 
   return (
     <div className="pb-24">
@@ -70,6 +115,21 @@ export default async function ServicesPage() {
           </Link>
         </div>
 
+        {/* Verification comes first: ads cannot go live without it */}
+        {seller && !seller.nic_verified ? (
+          <Link
+            href="/verify-nic"
+            className="mt-5 flex items-start gap-3 rounded-xl bg-surface-muted p-3.5 hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Icon name="badge" className="mt-px flex-none text-[20px]" />
+            <span className="min-w-0 flex-1">
+              <b className="block text-sm font-extrabold">{s.nicTitle}</b>
+              <small className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{s.nicBody}</small>
+            </span>
+            <Icon name="chevron_right" className="mt-0.5 flex-none text-[15px]" />
+          </Link>
+        ) : null}
+
         {/* Plan usage */}
         <section className="mt-5 rounded-xl border border-border bg-surface p-3.5">
           <div className="flex items-start justify-between gap-3">
@@ -78,7 +138,7 @@ export default async function ServicesPage() {
               <h2 className="mt-1 text-[17px]">{used}</h2>
             </div>
             <Badge variant={isFree ? "neutral" : "brand"} className="flex-none capitalize">
-              {isFree ? s.freePlan : (planData?.key ?? "Pro")}
+              {isFree ? s.freePlan : (plan?.key ?? "Pro")}
             </Badge>
           </div>
           <div
@@ -89,10 +149,7 @@ export default async function ServicesPage() {
             aria-valuenow={services.length}
             aria-label={used}
           >
-            <div
-              className="h-full rounded-full bg-brand"
-              style={{ width: `${Math.min(100, (services.length / limit) * 100)}%` }}
-            />
+            <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (services.length / limit) * 100)}%` }} />
           </div>
           {isFree ? (
             <Link
@@ -121,47 +178,86 @@ export default async function ServicesPage() {
             />
           ) : null}
           <ul className="mt-2 border-t border-border">
-            {services.map((svc) => (
-              <li
-                key={svc.id}
-                className="flex min-h-[55px] items-center gap-[11px] border-b border-border py-[11px]"
-              >
-                <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
-                  <Icon name="work" className="text-[17px]" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="break-words font-extrabold leading-snug">{svc.title}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {fill(s.fromPrice, { price: formatLKR(svc.price) })} ·{" "}
-                    {svc.total_bookings === 1
-                      ? s.bookingOne
-                      : fill(s.bookingMany, { count: svc.total_bookings })}
-                  </p>
-                </div>
-                <div className="flex flex-none flex-col items-end">
-                  <Badge variant={STATUS_BADGE[svc.status]}>{STATUS_LABEL[svc.status]}</Badge>
-                  <div className="-mb-2 flex items-center gap-3">
-                    <Link
-                      href={`/services/${svc.id}/photos`}
-                      aria-label={fill(t.seller.photos.manageFor, { title: svc.title })}
-                      className="inline-flex min-h-11 items-center gap-1 text-xs font-extrabold underline-offset-2 hover:underline"
-                    >
-                      <Icon name="photo_camera" className="text-[14px]" />
-                      {t.seller.photos.manage}
-                    </Link>
-                    {boostsOn && svc.status === "active" ? (
-                      <Link
-                        href={`/boost/${svc.id}`}
-                        className="inline-flex min-h-11 items-center gap-1 text-xs font-extrabold underline-offset-2 hover:underline"
-                      >
-                        <Icon name="bolt" className="text-[14px]" />
-                        {s.boost}
-                      </Link>
-                    ) : null}
+            {services.map((svc) => {
+              const state = stateOf(svc);
+              const cover = covers.get(svc.id) ?? categoryArt(svc.category?.slug, svc.category?.name, svc.title);
+              const note =
+                state === "review"
+                  ? s.noteReview
+                  : state === "changes"
+                    ? fill(s.noteChanges, { note: svc.review_note ?? "" })
+                    : state === "waiting"
+                      ? s.noteWaitingNic
+                      : state === "removed"
+                        ? fill(s.noteRemoved, { note: svc.review_note ?? "" })
+                        : state === "draft"
+                          ? s.noteDraft
+                          : state === "paused"
+                            ? s.notePaused
+                            : null;
+              const next =
+                state === "draft"
+                  ? { href: `/services/${svc.id}/edit`, label: s.continueDraft }
+                  : state === "changes"
+                    ? { href: `/services/${svc.id}/edit`, label: s.editAndSend }
+                    : state === "live"
+                      ? { href: `/service/${svc.id}`, label: s.viewAd }
+                      : null;
+              return (
+                <li key={svc.id} className="border-b border-border py-3">
+                  <div className="flex items-start gap-3">
+                    <span className="h-14 w-14 flex-none overflow-hidden rounded-lg bg-surface-muted">
+                      {cover ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={cover} alt="" className="h-full w-full object-cover" loading="lazy" />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center">
+                          <Icon name="work" className="text-[19px]" />
+                        </span>
+                      )}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <Badge variant={BADGE[state]}>{LABEL[state]}</Badge>
+                      <p className="mt-1 break-words font-extrabold leading-snug">{svc.title}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {Number(svc.price) > 0 ? `${fill(s.fromPrice, { price: formatLKR(svc.price) })} · ` : ""}
+                        {svc.total_bookings === 1 ? s.bookingOne : fill(s.bookingMany, { count: svc.total_bookings })}
+                      </p>
+                    </div>
+                    <div className="-mr-2 -mt-1.5">
+                      <AdOptions id={svc.id} title={svc.title} state={state} boost={boostsOn} />
+                    </div>
                   </div>
-                </div>
-              </li>
-            ))}
+                  {note ? (
+                    <p
+                      className={cn(
+                        "mt-2.5 flex items-start gap-1.5 rounded-lg px-3 py-2 text-xs leading-relaxed",
+                        state === "changes" || state === "waiting"
+                          ? "bg-warning-bg text-warning"
+                          : state === "removed"
+                            ? "bg-danger-bg text-danger"
+                            : "bg-surface-muted text-muted-foreground",
+                      )}
+                    >
+                      <Icon
+                        name={state === "review" ? "hourglass_top" : state === "draft" ? "edit_note" : state === "paused" ? "pause_circle" : "info"}
+                        className="mt-px flex-none text-[14px]"
+                      />
+                      <span className="min-w-0 whitespace-pre-line break-words">{note}</span>
+                    </p>
+                  ) : null}
+                  {next ? (
+                    <Link
+                      href={next.href}
+                      className="-mb-1 mt-1 inline-flex min-h-11 items-center gap-1 text-[13px] font-extrabold underline-offset-2 hover:underline"
+                    >
+                      {next.label}
+                      <Icon name="chevron_right" className="text-[15px]" />
+                    </Link>
+                  ) : null}
+                </li>
+              );
+            })}
             <li>
               <Link
                 href="/plans"

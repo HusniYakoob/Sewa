@@ -9,7 +9,7 @@ import { useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
 import { MAX_SERVICE_PHOTOS } from "./photo-url";
 
-export type GridPhoto = { key: string; src: string; busy?: boolean };
+export type GridPhoto = { key: string; src: string; busy?: boolean; /** A short label for a photo that may look blurry. */ warn?: string };
 
 /**
  * Portfolio photo grid: three square tiles a row, the first marked as the
@@ -50,6 +50,12 @@ export function PhotoGrid({
             {i === 0 ? (
               <Badge variant="solid" className="absolute bottom-1.5 left-1.5">
                 {p.cover}
+              </Badge>
+            ) : null}
+            {photo.warn ? (
+              <Badge variant="warning" className="absolute left-1.5 top-1.5 gap-0.5">
+                <Icon name="warning" className="text-[12px]" />
+                {photo.warn}
               </Badge>
             ) : null}
             {photo.busy ? (

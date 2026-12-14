@@ -5,6 +5,7 @@ import Script from "next/script";
 import { signInWithGoogle, signInWithGoogleIdToken } from "@/app/(auth)/actions";
 import { GoogleButton, FormError } from "@/app/(auth)/parts";
 import { useT } from "@/i18n/client";
+import { Spinner } from "@/components/ui/spinner";
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 
@@ -40,7 +41,7 @@ export function GoogleSignIn() {
   const [error, setError] = React.useState<string | undefined>();
   // Google's invisible button is in place over Sewa's.
   const [live, setLive] = React.useState(false);
-  const [, startTransition] = React.useTransition();
+  const [signing, startTransition] = React.useTransition();
 
   React.useEffect(() => {
     if (!CLIENT_ID || !ready || !box.current) return;
@@ -135,6 +136,16 @@ export function GoogleSignIn() {
           aria-label={t.auth.shared.continueGoogle}
           className={live ? "absolute inset-0 z-10 overflow-hidden rounded-xl opacity-[0.011]" : "pointer-events-none absolute inset-0 overflow-hidden opacity-0"}
         />
+        {/* After Google answers, Sewa signs in on the server: show it is working. */}
+        {signing ? (
+          <div
+            role="status"
+            className="absolute inset-0 z-20 flex items-center justify-center gap-2.5 rounded-xl border border-border-strong bg-surface text-sm font-extrabold"
+          >
+            <Spinner />
+            {t.auth.login.signingIn}
+          </div>
+        ) : null}
       </form>
       <FormError message={error} />
     </div>

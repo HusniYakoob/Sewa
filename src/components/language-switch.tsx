@@ -9,6 +9,7 @@ import { LOCALES, LOCALE_NAMES, type Locale } from "@/i18n/dictionaries";
 import { useLocale, useT } from "@/i18n/client";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 const CLOSE_MS = 220;
 
@@ -33,7 +34,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
   const router = useRouter();
   const locale = useLocale();
   const [shown, setShown] = useOptimistic<Locale>(locale);
-  const [, start] = useTransition();
+  const [switching, start] = useTransition();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -94,7 +95,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
           className,
         )}
       >
-        <Icon name="language" className="text-[20px]" />
+        {switching ? <Spinner /> : <Icon name="language" className="text-[20px]" />}
       </button>
 
       {open

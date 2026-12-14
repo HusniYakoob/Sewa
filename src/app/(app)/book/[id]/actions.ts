@@ -10,6 +10,7 @@ import { isUuid } from "@/lib/server/guards";
 import { getMyCompany } from "@/lib/server/company";
 import { getDictionary } from "@/i18n/server";
 import { fill } from "@/i18n/format";
+import { textProblem } from "@/lib/server/content-check";
 
 export interface BookingState {
   error?: string;
@@ -50,6 +51,8 @@ export async function createBooking(
   if (location.length > 300 || notes.length > 1000) {
     return { error: w.shorten };
   }
+  const notesProblem = await textProblem([notes, location]);
+  if (notesProblem) return { error: notesProblem };
   const scheduledAt = new Date(`${date}T${time}:00+05:30`);
   const ms = scheduledAt.getTime();
   if (Number.isNaN(ms) || ms < Date.now() + 30 * 60_000) {

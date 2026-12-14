@@ -7,6 +7,7 @@ import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
 import { serviceLimitFor } from "@/lib/pricing";
 import { AdWizard } from "./ad-wizard";
+import { loadWizardData } from "../ad-data";
 import { getDictionary } from "@/i18n/server";
 import { fill } from "@/i18n/format";
 
@@ -15,27 +16,20 @@ export default async function NewServicePage() {
   const seller = await getCurrentSellerProfile();
   const supabase = await createClient();
 
-  const [{ data: categories }, { count }, { data: guides }] = await Promise.all([
-    supabase
-      .from("categories")
-      .select("id, name, subcategories(id, name, category_id)")
-      .eq("is_active", true)
-      .order("sort_order"),
+  const [{ count }, { data: planData }, data] = await Promise.all([
     supabase
       .from("services")
       .select("id", { count: "exact", head: true })
-      .eq("seller_id", seller?.id ?? ""),
-    supabase.from("price_guides").select("category_id, subcategory_id, low, high"),
+      .eq("seller_id", seller?.id ?? "")
+      .is("deleted_at", null),
+    seller?.plan_id
+      ? supabase.from("plans").select("ad_limit").eq("id", seller.plan_id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    loadWizardData(supabase, seller),
   ]);
 
-  const { data: planData } = seller?.plan_id
-    ? await supabase.from("plans").select("ad_limit").eq("id", seller.plan_id).maybeSingle()
-    : { data: null };
-
-  const limit = planData?.ad_limit ?? serviceLimitFor(false);
-  const atLimit = (count ?? 0) >= limit;
-
-  if (atLimit) {
+  const limit = (planData as { ad_limit?: number } | null)?.ad_limit ?? serviceLimitFor(false);
+  if ((count ?? 0) >= limit) {
     return (
       <div className="pb-24">
         <AppHeader title={t.seller.wizard.title} backHref="/services" backLabel={t.seller.services.title} />
@@ -55,5 +49,5 @@ export default async function NewServicePage() {
     );
   }
 
-  return <AdWizard categories={categories ?? []} guides={guides ?? []} />;
+  return <AdWizard {...data} />;
 }

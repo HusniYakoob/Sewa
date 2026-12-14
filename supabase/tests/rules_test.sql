@@ -8,8 +8,8 @@ update profiles set phone = '+94772222222' where id = '00000000-0000-0000-0000-0
 update profiles set phone = '+94771111111' where id = '00000000-0000-0000-0000-00000000000a';
 insert into categories (id, name, slug) values ('00000000-0000-0000-0000-0000000000c1','Cleaning','cleaning');
 update seller_profiles set nic_verified = true where user_id = '00000000-0000-0000-0000-00000000000b';
-insert into services (id, seller_id, category_id, title, price, status)
- select '00000000-0000-0000-0000-0000000000e1'::text::uuid, id, '00000000-0000-0000-0000-0000000000c1', 'Home cleaning', 5000, 'active' from seller_profiles limit 1;
+insert into services (id, seller_id, category_id, title, price, status, review_status)
+ select '00000000-0000-0000-0000-0000000000e1'::text::uuid, id, '00000000-0000-0000-0000-0000000000c1', 'Home cleaning', 5000, 'active', 'approved' from seller_profiles limit 1;
 insert into bookings (id, buyer_id, seller_id, service_id, scheduled_at, service_amount, buyer_fee, total_charged, seller_commission, seller_net, platform_net, status, paid_at, request_expires_at)
  select '00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-00000000000a', seller_id, id, now() + interval '3 days', 5000, 250, 5250, 500, 4500, 618.75, 'pending', now() - interval '25 hours', now() - interval '1 hour' from services;
 insert into payments (booking_id, buyer_id, seller_id, amount, status) select id, buyer_id, seller_id, 5250, 'succeeded' from bookings;
@@ -216,14 +216,14 @@ reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
 insert into services (id, seller_id, category_id, title, price, status, place_id, lat, lng)
-  select '00000000-0000-0000-0000-0000000000e2', id, '00000000-0000-0000-0000-0000000000c1', 'Garden care', 4000, 'active', 'colombo-03', 6.9, 79.85
+  select '00000000-0000-0000-0000-0000000000e2', id, '00000000-0000-0000-0000-0000000000c1', 'Garden care', 4000, 'draft', 'colombo-03', 6.9, 79.85
   from seller_profiles where user_id = auth.uid()
   returning place_id is null as no_place, lat is null as no_lat, lng is null as no_lng;
 reset role;
 \echo '--- T91 the server sets places (expect 2 rows updated)'
 set role service_role;
 update services set place_id = 'colombo-03', lat = 6.90056, lng = 79.85333 where id = '00000000-0000-0000-0000-0000000000e1';
-update services set place_id = 'gn-1241622', lat = 7.2906, lng = 80.6336 where id = '00000000-0000-0000-0000-0000000000e2';
+update services set place_id = 'gn-1241622', lat = 7.2906, lng = 80.6336, review_status = 'approved', status = 'active' where id = '00000000-0000-0000-0000-0000000000e2';
 reset role;
 \echo '--- T92 seller moves their ad to made-up coordinates (expect colombo-03 6.90056 79.85333, and Deep move title)'
 set role authenticated;
@@ -611,3 +611,68 @@ reset role;
 insert into t select 'h7', pg_temp.mkh(2, interval '30 hours');
 select complete_booking((select id from t where name = 'h7'), 'system') ->> 'billed_hours' as billed,
        (select count(*) from refunds where booking_id = (select id from t where name = 'h7')) as refunds;
+
+-- 0023: ad review, areas, blocked words
+reset role;
+update seller_profiles set suspended = false, strikes = 0;
+\echo '--- T143 a seller cannot insert a live ad (expect Ads are checked by Sewa)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+insert into services (id, seller_id, category_id, title, price, status)
+  select '00000000-0000-0000-0000-0000000000e3', id, '00000000-0000-0000-0000-0000000000c1', 'Tile work', 3000, 'active'
+  from seller_profiles where user_id = auth.uid();
+\echo '--- T144 a seller inserts a draft that claims to be approved (expect draft, no reviewed_at)'
+insert into services (id, seller_id, category_id, title, price, review_status, reviewed_at)
+  select '00000000-0000-0000-0000-0000000000e3', id, '00000000-0000-0000-0000-0000000000c1', 'Tile work', 3000, 'approved', now()
+  from seller_profiles where user_id = auth.uid()
+  returning review_status, reviewed_at is null as no_review;
+\echo '--- T145 send for review, then try to approve it or go live (expect pending with a time, then 2 Ads are checked errors)'
+update services set review_status = 'pending' where id = '00000000-0000-0000-0000-0000000000e3'
+  returning review_status, submitted_at is not null as sent;
+update services set review_status = 'approved' where id = '00000000-0000-0000-0000-0000000000e3';
+update services set status = 'active' where id = '00000000-0000-0000-0000-0000000000e3';
+\echo '--- T146 take it back to a draft (expect draft)'
+update services set review_status = 'draft' where id = '00000000-0000-0000-0000-0000000000e3' returning review_status;
+reset role;
+\echo '--- T147 approved while the seller is not verified: waits as a draft, goes live with the NIC (expect draft, then active)'
+update seller_profiles set nic_verified = false where user_id = '00000000-0000-0000-0000-00000000000b';
+update services set review_status = 'approved', reviewed_at = now() where id = '00000000-0000-0000-0000-0000000000e3' returning status;
+update seller_profiles set nic_verified = true where user_id = '00000000-0000-0000-0000-00000000000b';
+select status from services where id = '00000000-0000-0000-0000-0000000000e3';
+\echo '--- T148 editing a live approved ad keeps it live and marks it edited (expect active approved true)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+update services set title = 'Tile and grout work' where id = '00000000-0000-0000-0000-0000000000e3'
+  returning status, review_status, edited_at is not null as edited;
+\echo '--- T149 pausing does not mark it edited again (expect paused, same edited_at)'
+update services set edited_at = null where id = '00000000-0000-0000-0000-0000000000e3';
+update services set status = 'paused' where id = '00000000-0000-0000-0000-0000000000e3' returning status, edited_at is not null as edited;
+reset role;
+\echo '--- T150 a removed ad cannot be changed by its seller (expect This ad can no longer be changed)'
+update services set review_status = 'removed', status = 'draft' where id = '00000000-0000-0000-0000-0000000000e3';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+update services set review_status = 'pending' where id = '00000000-0000-0000-0000-0000000000e3';
+\echo '--- T151 a seller cannot write areas (expect permission denied)'
+insert into service_areas (service_id, place_id, name, lat, lng) values ('00000000-0000-0000-0000-0000000000e1', 'colombo-05', 'Colombo 05', 6.88, 79.86);
+reset role;
+\echo '--- T152 areas: e2 also covers all of Colombo district (expect e1 about 8 km by its own point, e2 0 km)'
+update services set status = 'active' where id in ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000e2');
+select set_config('request.jwt.claim.sub', '', false);
+insert into service_areas (service_id, district, name, lat, lng)
+  values ('00000000-0000-0000-0000-0000000000e2', 'Colombo', 'All of Colombo', 6.93548, 79.84868);
+set role anon;
+select id, round(km::numeric, 0) as km from services_near(6.85, 79.9, null, 'Colombo') order by id;
+\echo '--- T153 the same buyer without a district gets the distance to the nearest area (expect e2 about 11 km)'
+select round(km::numeric, 0) as km from services_near(6.85, 79.9) where id = '00000000-0000-0000-0000-0000000000e2';
+\echo '--- T154 areas of a draft ad are hidden from buyers (expect 0)'
+reset role;
+update services set status = 'draft' where id = '00000000-0000-0000-0000-0000000000e2';
+set role anon;
+select count(*) as hidden_areas from service_areas where service_id = '00000000-0000-0000-0000-0000000000e2';
+\echo '--- T155 the browser cannot read blocked words (expect permission denied)'
+select * from blocked_words;
+reset role;
+\echo '--- T156 blocked words are stored lower case and trimmed (expect check violation)'
+insert into blocked_words (word) values (' Badword');
+

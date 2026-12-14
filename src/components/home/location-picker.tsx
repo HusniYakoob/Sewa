@@ -8,6 +8,7 @@ import { PlaceChooser } from "@/components/places/place-chooser";
 import { useLocale, useT } from "@/i18n/client";
 import { placeName, type PlaceOption } from "@/lib/place-names";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 /** The cookie that keeps the buyer's place id (PLACE_COOKIE in src/lib/places.ts). */
 const PLACE_COOKIE = "sewa-area";
@@ -41,7 +42,7 @@ export function LocationPicker({
   const locale = useLocale();
   const th = t.browse.home;
   const router = useRouter();
-  const [, startTransition] = useTransition();
+  const [refreshing, startTransition] = useTransition();
   const [chosen, setChosen] = useState<PlaceOption | null>(place);
   const [seenProp, setSeenProp] = useState(place?.id ?? null);
   // The server's value wins when it changes (another tab, a refresh).
@@ -80,10 +81,14 @@ export function LocationPicker({
               {chosen ? placeName(chosen, locale) : th.allAreas}
             </MarqueeText>
           </span>
-          <Icon
-            name="expand_more"
-            className={cn("mt-2.5 flex-none text-[16px] transition-transform duration-200", open && "rotate-180")}
-          />
+          {refreshing ? (
+            <Spinner className="mt-2.5 h-3.5 w-3.5" />
+          ) : (
+            <Icon
+              name="expand_more"
+              className={cn("mt-2.5 flex-none text-[16px] transition-transform duration-200", open && "rotate-180")}
+            />
+          )}
         </button>
       )}
     />

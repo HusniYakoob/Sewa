@@ -6,6 +6,8 @@ import { I18nProvider } from "@/i18n/client";
 import { DICTIONARIES } from "@/i18n/dictionaries";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { NavProgress } from "@/components/nav/nav-progress";
+import { Toaster } from "@/components/ui/toast";
 import { LaunchSplash } from "@/components/launch-splash";
 
 // Brand typeface (Design V2): Manrope, variable weight 400 to 800, SIL Open Font
@@ -57,6 +59,8 @@ export default async function RootLayout({
             {children}
           </I18nProvider>
           <LaunchSplash />
+          <NavProgress />
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>
