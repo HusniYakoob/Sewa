@@ -104,7 +104,7 @@ export function SortMenu({ nearUsable }: { nearUsable: boolean }) {
         }
         className={cn(
           "inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-extrabold tap active:scale-[.98] lg:min-h-[49px] lg:px-4",
-          filters.sort !== "recommended" ? "bg-brand text-brand-foreground" : "bg-surface-muted hover:bg-hover",
+          filters.sort !== "recommended" ? "bg-control text-control-foreground" : "bg-surface-muted hover:bg-hover",
         )}
       >
         <StateArtwork name="sort" size={24} />

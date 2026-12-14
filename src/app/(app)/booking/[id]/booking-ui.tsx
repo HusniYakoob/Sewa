@@ -168,7 +168,7 @@ export function Timeline({ steps, current }: { steps: string[]; current: number 
             <span
               className={cn(
                 "grid h-[19px] w-[19px] flex-none place-items-center rounded-full",
-                isCurrent ? "bg-brand text-brand-foreground" : "border border-border-strong",
+                isCurrent ? "bg-control text-control-foreground" : "border border-border-strong",
               )}
             >
               {done ? <Icon name="check" className="text-[12px]" /> : null}
@@ -285,7 +285,7 @@ export function CalendarCard({
               className={cn(
                 "grid min-h-11 place-items-center rounded-md text-[13px] font-extrabold tabular-nums",
                 isSelected
-                  ? "bg-brand text-brand-foreground"
+                  ? "bg-control text-control-foreground"
                   : disabled
                     ? "text-muted-foreground/40"
                     : "text-foreground hover:bg-hover",
@@ -388,7 +388,7 @@ export function SlotChips({
               onClick={() => onPick(slot)}
               className={cn(
                 "inline-flex min-h-[41px] items-center justify-center rounded-full px-[13px] py-[7px] text-xs font-extrabold transition-colors",
-                on ? "bg-brand text-brand-foreground" : "bg-surface-muted text-foreground hover:bg-hover",
+                on ? "bg-control text-control-foreground" : "bg-surface-muted text-foreground hover:bg-hover",
               )}
             >
               {format(slot)}

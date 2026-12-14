@@ -42,7 +42,7 @@ export default async function LanguagePage({
                     aria-hidden
                     className={cn(
                       "flex h-6 w-6 flex-none items-center justify-center rounded-full border",
-                      current ? "border-brand bg-brand text-brand-foreground" : "border-border-strong",
+                      current ? "border-control bg-control text-control-foreground" : "border-border-strong",
                     )}
                   >
                     <BusyIcon>{current ? <Icon name="check" className="text-sm" /> : null}</BusyIcon>

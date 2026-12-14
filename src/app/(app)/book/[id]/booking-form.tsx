@@ -257,7 +257,7 @@ export function BookingForm({
                 type="checkbox"
                 checked={forCompany}
                 onChange={(e) => setForCompany(e.target.checked)}
-                className="h-5 w-5 flex-none accent-[var(--brand)]"
+                className="h-5 w-5 flex-none accent-[var(--control)]"
               />
               <span className="flex-1 text-[13px]">
                 <span className="block font-extrabold">{fill(w.bookFor, { company: companyName })}</span>

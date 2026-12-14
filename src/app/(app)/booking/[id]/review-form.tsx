@@ -87,7 +87,7 @@ export function ReviewForm({
               className={cn(
                 "inline-flex min-h-[41px] items-center rounded-full px-[13px] py-[7px] text-xs font-extrabold transition-colors",
                 active
-                  ? "bg-brand text-brand-foreground"
+                  ? "bg-control text-control-foreground"
                   : "bg-surface-muted text-foreground hover:bg-hover",
               )}
             >

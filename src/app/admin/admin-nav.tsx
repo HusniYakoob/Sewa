@@ -35,7 +35,7 @@ export function AdminNav() {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-[13px] font-extrabold",
-                active ? "bg-brand text-brand-foreground" : "bg-surface-muted hover:bg-hover",
+                active ? "bg-control text-control-foreground" : "bg-surface-muted hover:bg-hover",
               )}
             >
               {label}

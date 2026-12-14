@@ -147,7 +147,7 @@ export function AuthHeader({
       {kicker ? (
         <p className="mb-1.5 text-[11px] font-extrabold uppercase text-muted-foreground">{kicker}</p>
       ) : null}
-      <h1 className="text-[31px] sm:text-[36px]">{title}</h1>
+      <h1 className="font-display display-md">{title}</h1>
       {subtitle ? <p className="mt-2 text-muted-foreground">{subtitle}</p> : null}
     </header>
   );

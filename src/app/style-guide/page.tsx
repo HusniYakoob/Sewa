@@ -30,6 +30,8 @@ export default function StyleGuidePage() {
       <Section title="Colour tokens">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Swatch name="brand" className="bg-brand" />
+          <Swatch name="control" className="bg-control" />
+          <Swatch name="brand-tint" className="bg-brand-tint" />
           <Swatch name="foreground" className="bg-foreground" />
           <Swatch name="surface-muted" className="bg-surface-muted border" />
           <Swatch name="border" className="bg-border" />
@@ -39,8 +41,21 @@ export default function StyleGuidePage() {
           <Swatch name="info" className="bg-info" />
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          Neutrals are the brand. Status colours are functional and stay coloured
-          so states remain readable.
+          Lime is the main action, forest marks what is selected, and pages stay
+          white or near black. Status colours stay coloured so states remain
+          readable.
+        </p>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+          {["green", "forest", "orange", "purple", "yellow", "gold", "blue", "charcoal", "pink", "maroon"].map((pair) => (
+            <div key={pair} className={`pair-${pair} rounded-xl p-4`}>
+              <p className="font-display text-[28px]">Sewa</p>
+              <p className="mt-1 text-xs font-semibold">pair-{pair}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Colour pairs for bold moments: a bright fill always takes its dark
+          partner for text, and a dark fill takes its bright partner.
         </p>
       </Section>
 

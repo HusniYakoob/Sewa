@@ -144,7 +144,7 @@ export default async function EarningsPage() {
   }
   activity.sort((a, b) => b.at - a.at);
 
-  const tile = "flex min-w-0 flex-col gap-[3px] rounded-xl border p-3 pb-2.5 max-[389px]:p-2 lg:gap-1 lg:p-5";
+  const tile = "flex min-w-0 flex-col gap-[3px] rounded-xl p-3 pb-2.5 max-[389px]:p-2 lg:gap-1 lg:p-5";
   const tileIcon = "mb-1.5 flex h-[31px] w-[31px] items-center justify-center rounded-full";
 
   return (
@@ -152,10 +152,10 @@ export default async function EarningsPage() {
       <AppHeader title={e.title} subtitle={e.subtitle} />
 
       <div className="px-5 pt-4 lg:pt-8">
-        {/* Wallet: available on moss, then held and paid */}
+        {/* Wallet in colour pairs: available green, held yellow, paid blue */}
         <div className="grid grid-cols-3 gap-[9px] lg:gap-4">
-          <div className={`${tile} border-accent bg-accent text-accent-foreground`}>
-            <span className={`${tileIcon} bg-accent-foreground/10`}>
+          <div className={`${tile} pair-green`}>
+            <span className={`${tileIcon} bg-current/10`}>
               <Icon name="account_balance_wallet" className="text-[17px]" />
             </span>
             <span className="text-[11px] font-extrabold lg:text-[13px]">{e.available}</span>
@@ -164,8 +164,8 @@ export default async function EarningsPage() {
             </b>
             <small className="text-[10px]">{e.availableSub}</small>
           </div>
-          <div className={`${tile} border-border bg-surface-muted`}>
-            <span className={`${tileIcon} bg-surface`}>
+          <div className={`${tile} pair-yellow`}>
+            <span className={`${tileIcon} bg-current/10`}>
               <Icon name="schedule" className="text-[17px]" />
             </span>
             <span className="text-[11px] font-extrabold lg:text-[13px]">{e.held}</span>
@@ -173,20 +173,20 @@ export default async function EarningsPage() {
               {formatLKR(held)}
             </b>
             {releaseLabel ? (
-              <small className="text-[10px] text-muted-foreground">
+              <small className="text-[10px] opacity-80">
                 {fill(e.heldNext, { day: releaseLabel })}
               </small>
             ) : null}
           </div>
-          <div className={`${tile} border-border bg-surface-muted`}>
-            <span className={`${tileIcon} bg-surface`}>
+          <div className={`${tile} pair-blue`}>
+            <span className={`${tileIcon} bg-current/10`}>
               <Icon name="check" className="text-[17px]" />
             </span>
             <span className="text-[11px] font-extrabold lg:text-[13px]">{e.paid}</span>
             <b className="break-words text-[16px] font-extrabold leading-tight tracking-tight lg:text-[26px]">
               {formatLKR(paid)}
             </b>
-            <small className="text-[10px] text-muted-foreground">{e.paidSub}</small>
+            <small className="text-[10px] opacity-80">{e.paidSub}</small>
           </div>
         </div>
 

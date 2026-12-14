@@ -46,7 +46,7 @@ export function ReportForm({ bookingId }: { bookingId: string | null }) {
                   key={c.value}
                   className={cn(
                     "inline-flex min-h-[41px] cursor-pointer items-center gap-1.5 rounded-full px-4 text-[13px] font-extrabold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
-                    selected ? "bg-brand text-brand-foreground" : "bg-surface-muted text-foreground hover:bg-hover",
+                    selected ? "bg-control text-control-foreground" : "bg-surface-muted text-foreground hover:bg-hover",
                   )}
                 >
                   <input

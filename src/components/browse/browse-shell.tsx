@@ -62,7 +62,7 @@ function Chip({
       aria-label={label}
       className={cn(
         "inline-flex min-h-10 flex-none items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-extrabold tap active:scale-[.98]",
-        active ? "bg-brand text-brand-foreground" : "bg-surface-muted hover:bg-hover",
+        active ? "bg-control text-control-foreground" : "bg-surface-muted hover:bg-hover",
         className,
       )}
       {...rest}
@@ -285,7 +285,7 @@ export function BrowseShell({
             >
               {tf.filters}
               {active > 0 ? (
-                <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-foreground px-1 text-[11px] text-brand">
+                <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-control-foreground px-1 text-[11px] text-control">
                   {active}
                 </span>
               ) : null}

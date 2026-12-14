@@ -137,7 +137,7 @@ export function Onboarding({
       <AuthShell hero={HERO_HOME} backAction={signOut} corner={<LanguageSwitch />}>
         <header className="px-5 pt-4">
           <StepMark step={1} total={total} />
-          <h1 className="text-[31px] sm:text-[36px]">{r.title}</h1>
+          <h1 className="font-display display-md">{r.title}</h1>
           <p className="mt-2 text-muted-foreground">{r.intro}</p>
         </header>
         <div className="px-5 pt-5">
@@ -168,7 +168,7 @@ export function Onboarding({
           <Icon name="arrow_back" className="text-[20px]" />
         </button>
         <StepMark step={2} total={total} />
-        <h1 className="text-[31px] sm:text-[36px]">{r.aboutTitle}</h1>
+        <h1 className="font-display display-md">{r.aboutTitle}</h1>
         <p className="mt-2 text-muted-foreground">{seller ? r.aboutIntroSeller : r.aboutIntro}</p>
       </header>
 

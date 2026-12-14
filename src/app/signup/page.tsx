@@ -68,7 +68,7 @@ export default function SignupPage() {
             type="checkbox"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
-            className="mt-0.5 h-5 w-5 flex-none rounded-md border-border accent-brand"
+            className="mt-0.5 h-5 w-5 flex-none rounded-md border-border accent-control"
           />
           <span className="text-xs leading-relaxed text-muted-foreground">
             <Rich

@@ -37,7 +37,7 @@ function Choice({
       onClick={onSelect}
       className={cn(
         "inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-extrabold tap active:scale-[.98]",
-        selected ? "bg-brand text-brand-foreground" : "bg-surface-muted hover:bg-hover",
+        selected ? "bg-control text-control-foreground" : "bg-surface-muted hover:bg-hover",
       )}
     >
       {icon ? <Icon name={icon} filled={icon === "star"} className="text-[14px]" /> : null}
@@ -89,7 +89,7 @@ function Toggle({
         aria-hidden
         className={cn(
           "relative h-[26px] w-[44px] flex-none rounded-full transition-colors duration-200",
-          checked ? "bg-brand" : "bg-border-strong",
+          checked ? "bg-control" : "bg-border-strong",
         )}
       >
         <span

@@ -281,7 +281,7 @@ export function ChatThread({
                   <div
                     className={cn(
                       "max-w-[86%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-sm leading-snug lg:max-w-[70%]",
-                      mine ? "bg-brand text-brand-foreground" : "border border-border bg-surface text-foreground",
+                      mine ? "bg-control text-control-foreground" : "border border-border bg-surface text-foreground",
                     )}
                   >
                     {m.body}

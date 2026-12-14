@@ -73,7 +73,7 @@ export function BottomNav({ context, words }: { context: "buyer" | "seller"; wor
                 className={cn(
                   "flex min-h-[50px] w-full min-w-0 flex-col items-center justify-center gap-[3px] rounded-full px-1.5 py-1.5 tap duration-150 active:scale-95",
                   active
-                    ? "bg-brand text-brand-foreground"
+                    ? "bg-control text-control-foreground"
                     : "text-muted-foreground hover:bg-surface-muted hover:text-foreground",
                 )}
               >

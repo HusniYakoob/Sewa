@@ -39,6 +39,9 @@ const GUIDE_STEPS = [
   { title: "guidePayTitle", body: "guidePayBody", art: "earnings" },
 ] as const;
 
+/** Wallet tiles in Wise-style colour pairs: available, pending, paid out. */
+const WALLET_PAIRS = ["pair-green", "pair-yellow", "pair-blue"];
+
 const DISCOVERY_CATEGORIES = ["moving", "gardening", "ac-repair", "pet-care"];
 
 const GIG_SELECT =
@@ -236,7 +239,7 @@ export default async function HomePage() {
           <p className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground lg:text-[13px]">
             {fill(th.greetingName, { greeting: greetingFor(Number(hour), t), name: firstName })}
           </p>
-          <h1 className="mt-1 text-[34px] lg:mt-3 lg:max-w-[520px] lg:text-[56px]">{th.headline}</h1>
+          <h1 className="font-display display-lg mt-1.5 lg:mt-3 lg:max-w-[560px]">{th.headline}</h1>
 
           <HomeSearch
             href="/browse"
@@ -713,7 +716,7 @@ async function SellerHome({
           <p className="text-[11px] font-extrabold uppercase tracking-[.03em] text-muted-foreground">
             {fill(t.browse.home.greetingName, { greeting: greetingFor(Number(hour), t), name: firstName })}
           </p>
-          <h1 className="mt-1 text-[31px] sm:text-[36px] lg:text-[44px]">{tt.title}</h1>
+          <h1 className="font-display display-md mt-1.5">{tt.title}</h1>
           <p className="mt-1 text-[13px] text-muted-foreground lg:text-[15px]">{tt.subtitle}</p>
         </div>
         <Link href="/services/new" className={buttonVariants({ className: "flex-none whitespace-nowrap px-3" })}>
@@ -727,26 +730,19 @@ async function SellerHome({
         {wallet.map((w, i) => (
           <span
             key={w.label}
-            className={
-              i === 0
-                ? "grid min-w-0 gap-[3px] rounded-xl border border-accent bg-accent px-2 py-2 text-accent-foreground sm:px-3 sm:py-2.5 lg:gap-1 lg:p-5"
-                : "grid min-w-0 gap-[3px] rounded-xl border border-border bg-surface-muted px-2 py-2 sm:px-3 sm:py-2.5 lg:gap-1 lg:p-5 lg:hover:bg-hover"
-            }
+            className={cn(
+              "grid min-w-0 gap-[3px] rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 lg:gap-1 lg:p-5",
+              WALLET_PAIRS[i],
+            )}
           >
-            <span
-              className={
-                i === 0
-                  ? "flex h-[31px] w-[31px] items-center justify-center rounded-full bg-accent-foreground/10"
-                  : "flex h-[31px] w-[31px] items-center justify-center rounded-full bg-background"
-              }
-            >
+            <span className="flex h-[31px] w-[31px] items-center justify-center rounded-full bg-current/10">
               <Icon name={w.icon} className="text-[17px]" />
             </span>
             <span className="text-[11px] font-extrabold lg:text-[13px]">{w.label}</span>
             <b className="text-[16px] leading-[1.1] tracking-[-.05em] [overflow-wrap:anywhere] sm:text-[22px] lg:text-[30px]">
               {formatLKR(w.value).replace(/\.00$/, "")}
             </b>
-            <small className={i === 0 ? "text-[10px] lg:text-[12px]" : "text-[10px] text-muted-foreground lg:text-[12px]"}>
+            <small className="text-[10px] opacity-80 lg:text-[12px]">
               {w.note}
             </small>
           </span>
@@ -796,7 +792,7 @@ async function SellerHome({
                       className={
                         isToday
                           ? "w-[min(34px,88%)] rounded-[5px_5px_1px_1px] bg-paid"
-                          : "w-[min(34px,88%)] rounded-[5px_5px_1px_1px] bg-available/55"
+                          : "w-[min(34px,88%)] rounded-[5px_5px_1px_1px] bg-brand/45"
                       }
                       style={{ height: `${Math.max(3, (b.total / maxDay) * 113)}px` }}
                     />

@@ -17,7 +17,7 @@ export function AddPhone() {
         <div className="pt-14">
           <StepMark step={3} total={3} />
         </div>
-        <h1 className="text-[31px] sm:text-[36px]">{r.phoneTitle}</h1>
+        <h1 className="font-display display-md">{r.phoneTitle}</h1>
         <p className="mt-2 text-muted-foreground">{t.auth.phoneSettings.intro}</p>
       </header>
 

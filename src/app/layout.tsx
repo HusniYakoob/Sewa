@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
-import localFont from "next/font/local";
+import { Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil, Sofia_Sans_Semi_Condensed } from "next/font/google";
 import { getLocale } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
 import { DICTIONARIES } from "@/i18n/dictionaries";
@@ -10,12 +9,18 @@ import { NavProgress } from "@/components/nav/nav-progress";
 import { Toaster } from "@/components/ui/toast";
 import { LaunchSplash } from "@/components/launch-splash";
 
-// Brand typeface (Design V2): Manrope, variable weight 400 to 800, SIL Open Font
-// License (src/app/fonts/Manrope-OFL.txt).
-const sans = localFont({
-  src: "./fonts/manrope.woff2",
-  variable: "--font-manrope",
-  weight: "400 800",
+// Interface text is Inter, as on Wise. Hero headlines and big figures use
+// Sofia Sans Semi Condensed in heavy capitals, a free (SIL Open Font
+// License) face close to the shape of Wise Sans.
+const sans = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+const display = Sofia_Sans_Semi_Condensed({
+  variable: "--font-display-face",
+  subsets: ["latin"],
+  weight: "900",
   display: "swap",
 });
 
@@ -61,7 +66,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${sans.variable} ${sinhala.variable} ${tamil.variable} h-full antialiased`}
+      className={`${sans.variable} ${display.variable} ${sinhala.variable} ${tamil.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>

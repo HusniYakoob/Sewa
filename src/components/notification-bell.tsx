@@ -22,7 +22,7 @@ export async function NotificationBell({ size = "md" }: { size?: "sm" | "md" }) 
     >
       <Icon name="notifications" className={size === "sm" ? "text-[17px]" : "text-lg"} />
       {unread ? (
-        <span className="absolute -right-1 -top-1 flex h-[19px] min-w-[19px] items-center justify-center rounded-full border-2 border-background bg-brand px-1 text-[10px] font-extrabold leading-none text-brand-foreground">
+        <span className="absolute -right-1 -top-1 flex h-[19px] min-w-[19px] items-center justify-center rounded-full border-2 border-background bg-control px-1 text-[10px] font-extrabold leading-none text-control-foreground">
           {unread > 9 ? "9+" : unread}
         </span>
       ) : null}

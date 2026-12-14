@@ -95,14 +95,14 @@ export default async function AdminAdsPage({
             aria-current={view === key ? "page" : undefined}
             className={cn(
               "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] font-extrabold",
-              view === key ? "bg-brand text-brand-foreground" : "bg-surface-muted hover:bg-hover",
+              view === key ? "bg-control text-control-foreground" : "bg-surface-muted hover:bg-hover",
             )}
           >
             {label}
             <span
               className={cn(
                 "rounded-full px-2 py-0.5 text-[11px] tabular-nums",
-                view === key ? "bg-brand-foreground/15" : "bg-surface",
+                view === key ? "bg-control-foreground/15" : "bg-surface",
               )}
             >
               {count}

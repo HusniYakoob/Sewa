@@ -58,22 +58,22 @@ export function emailLayout(opts: {
   const banner = opts.bannerUrl
     ? `<img src="${escapeHtml(opts.bannerUrl)}" width="456" alt="" style="display:block;width:100%;max-width:456px;height:auto;margin:0 0 24px;border:0;border-radius:10px;">`
     : "";
-  const font = "'Manrope','Noto Sans Sinhala','Noto Sans Tamil',system-ui,-apple-system,'Segoe UI',Arial,sans-serif";
+  const font = "'Inter','Noto Sans Sinhala','Noto Sans Tamil',system-ui,-apple-system,'Segoe UI',Arial,sans-serif";
   const html = `<!doctype html>
 <html lang="${escapeHtml(opts.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e.title}</title></head>
 <body style="margin:0;padding:0;background:#f6f6f6;">
 <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f6f6f6;"><tr><td align="center" style="padding:32px 16px;">
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#ffffff;border:1px solid #e3e9e5;border-radius:14px;">
-<tr><td style="padding:32px;font-family:${font};color:#071b12;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#ffffff;border:1px solid #e2e2e2;border-radius:14px;">
+<tr><td style="padding:32px;font-family:${font};color:#0e0f0c;">
 <p style="margin:0 0 24px;font-size:24px;font-weight:800;letter-spacing:-1.5px;color:#103b28;">sewa</p>
 ${banner}
-<p style="margin:0 0 8px;font-size:14px;color:#545454;">${e.hello}</p>
-<h1 style="margin:0 0 12px;font-size:21px;line-height:1.35;font-weight:800;">${e.title}</h1>
+<p style="margin:0 0 8px;font-size:14px;color:#454745;">${e.hello}</p>
+<h1 style="margin:0 0 12px;font-size:21px;line-height:1.35;font-weight:600;letter-spacing:-0.3px;">${e.title}</h1>
 <p style="margin:0 0 28px;font-size:15px;line-height:1.65;">${e.body}</p>
-<a href="${e.url}" style="display:inline-block;background:#103b28;color:#ffffff;text-decoration:none;font-weight:800;font-size:15px;padding:14px 22px;border-radius:9px;">${e.button}</a>
-<p style="margin:32px 0 0;font-size:12px;line-height:1.6;color:#545454;">${e.footer}</p>
+<a href="${e.url}" style="display:inline-block;background:#91ec67;color:#103b28;text-decoration:none;font-weight:600;font-size:15px;padding:14px 24px;border-radius:999px;">${e.button}</a>
+<p style="margin:32px 0 0;font-size:12px;line-height:1.6;color:#454745;">${e.footer}</p>
 </td></tr></table>
-<p style="margin:16px 0 0;font-family:${font};font-size:11px;color:#545454;">Sewa · Half Motion</p>
+<p style="margin:16px 0 0;font-family:${font};font-size:11px;color:#454745;">Sewa · Half Motion</p>
 </td></tr></table>
 </body></html>`;
   const text = `${opts.hello}\n\n${opts.title}\n\n${opts.body}\n\n${opts.buttonLabel}: ${opts.buttonUrl}\n\n${opts.footer}\n`;

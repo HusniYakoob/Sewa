@@ -522,7 +522,7 @@ export function AdWizard({
                 className={cn(
                   "flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold",
                   current
-                    ? "bg-brand text-brand-foreground"
+                    ? "bg-control text-control-foreground"
                     : finished
                       ? "bg-accent text-accent-foreground"
                       : "bg-surface-muted text-foreground",

@@ -36,7 +36,7 @@ export default function ResetPasswordPage() {
     t.auth.reset.strengthStrong,
     t.auth.reset.strengthStrong,
   ][score];
-  const color = score >= 3 ? "bg-success" : score === 2 ? "bg-warning" : "bg-danger";
+  const color = score >= 3 ? "bg-success" : score === 2 ? "bg-pending" : "bg-danger";
   const hasMinLength = password.length >= 8;
   const hasLetterAndNumber = /\p{L}/u.test(password) && /\p{N}/u.test(password);
   const mismatch = confirm.length > 0 && password !== confirm;

@@ -178,7 +178,7 @@ export default async function AdminBookingsPage({
               aria-current={filter === key ? "page" : undefined}
               className={cn(
                 "inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-extrabold",
-                filter === key ? "bg-brand text-brand-foreground" : "bg-surface-muted hover:bg-hover",
+                filter === key ? "bg-control text-control-foreground" : "bg-surface-muted hover:bg-hover",
               )}
             >
               {FILTERS[key].label}

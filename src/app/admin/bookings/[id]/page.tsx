@@ -333,7 +333,7 @@ export default async function AdminBookingPage({
                 <span
                   aria-hidden="true"
                   className={`absolute -left-[26px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-background ${
-                    e.kind === "alert" ? "bg-warning" : e.kind === "note" ? "bg-info" : "bg-foreground"
+                    e.kind === "alert" ? "bg-pending" : e.kind === "note" ? "bg-info" : "bg-foreground"
                   }`}
                 />
                 <p className="text-[13px] font-extrabold">
@@ -447,7 +447,7 @@ export default async function AdminBookingPage({
                 <input name="reason" required maxLength={500} placeholder="Shown to both" className={`${field} w-full`} />
               </Labelled>
               <label className="flex min-h-11 items-center gap-2 text-[13px] font-bold">
-                <input type="checkbox" name="strike" className="h-5 w-5 flex-none accent-[var(--brand)]" />
+                <input type="checkbox" name="strike" className="h-5 w-5 flex-none accent-[var(--control)]" />
                 Give the provider a strike
               </label>
               <TypedConfirm word="CANCEL" />

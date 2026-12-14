@@ -111,7 +111,7 @@ export function ChatList({
                       {c.when}
                     </span>
                     {unread ? (
-                      <span className="inline-flex min-w-[22px] items-center justify-center rounded-full bg-brand px-[7px] py-[2px] text-[11px] font-extrabold leading-tight text-brand-foreground tabular-nums">
+                      <span className="inline-flex min-w-[22px] items-center justify-center rounded-full bg-control px-[7px] py-[2px] text-[11px] font-extrabold leading-tight text-control-foreground tabular-nums">
                         <span aria-hidden>{c.unread > 99 ? "99+" : c.unread}</span>
                         <span className="sr-only">{fill(w.unread, { count: c.unread })}</span>
                       </span>
