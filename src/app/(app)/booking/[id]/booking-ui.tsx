@@ -226,6 +226,7 @@ export function CalendarCard({
   today,
   selected,
   onPick,
+  isDisabled,
   onPrev,
   onNext,
   prevLabel,
@@ -237,6 +238,8 @@ export function CalendarCard({
   today: Date;
   selected: Date | null;
   onPick: (d: Date) => void;
+  /** Days that cannot be chosen besides past ones (the seller's days off). */
+  isDisabled?: (d: Date) => boolean;
   onPrev: () => void;
   onNext: () => void;
   prevLabel: string;
@@ -273,7 +276,7 @@ export function CalendarCard({
         ))}
         {days.map((d, i) => {
           if (!d) return <div key={i} />;
-          const disabled = d < today;
+          const disabled = d < today || Boolean(isDisabled?.(d));
           const isSelected = Boolean(selected && d.getTime() === selected.getTime());
           return (
             <button
@@ -367,12 +370,14 @@ export function SlotChips({
   value,
   onPick,
   format,
+  isDisabled,
 }: {
   label: string;
   slots: string[];
   value: string | null;
   onPick: (slot: string) => void;
   format: (slot: string) => string;
+  isDisabled?: (slot: string) => boolean;
 }) {
   return (
     <div>
@@ -380,15 +385,21 @@ export function SlotChips({
       <div className="mt-1.5 flex flex-wrap gap-[7px]">
         {slots.map((slot) => {
           const on = value === slot;
+          const off = Boolean(isDisabled?.(slot));
           return (
             <button
               key={slot}
               type="button"
               aria-pressed={on}
+              disabled={off}
               onClick={() => onPick(slot)}
               className={cn(
-                "inline-flex min-h-[41px] items-center justify-center rounded-full px-[13px] py-[7px] text-xs font-extrabold transition-colors",
-                on ? "bg-control text-control-foreground" : "bg-surface-muted text-foreground hover:bg-hover",
+                "inline-flex min-h-11 items-center justify-center rounded-full px-[13px] py-[7px] text-xs font-extrabold transition-colors",
+                on
+                  ? "bg-control text-control-foreground"
+                  : off
+                    ? "bg-surface-muted text-muted-foreground/40 line-through"
+                    : "bg-surface-muted text-foreground hover:bg-hover",
               )}
             >
               {format(slot)}

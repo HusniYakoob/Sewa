@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Input, FieldLabel } from "@/components/ui/input";
 import { computeFees, formatLKR, hourChoices } from "@/lib/pricing";
 import {
-  CalendarCard,
   DetailRow,
   ErrorLine,
   Notice,
@@ -18,46 +17,12 @@ import {
   PriceRow,
   PriceTotal,
   RowList,
-  SlotChips,
   Stepper,
 } from "@/app/(app)/booking/[id]/booking-ui";
+import { ServiceTimePicker, useServiceTime } from "@/app/(app)/booking/[id]/service-time-picker";
+import type { Holiday, WorkingHours } from "@/lib/service-hours";
 import { useT, useLocale } from "@/i18n/client";
 import { dateTag, fill, hoursLabel, timeTag } from "@/i18n/format";
-
-const AM_SLOTS = ["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM"];
-const PM_SLOTS = ["12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM"];
-/** One-letter weekday names, Sunday first (4 January 2026 was a Sunday). */
-function weekdayLetters(tag: string): string[] {
-  return Array.from({ length: 7 }, (_, i) =>
-    new Date(2026, 0, 4 + i).toLocaleDateString(tag, { weekday: "narrow" }),
-  );
-}
-
-/** A slot such as "8:00 AM" written the local way. */
-function slotLabel(slot: string, clock: string): string {
-  const [h, m] = to24Hour(slot).split(":").map(Number);
-  return new Date(2026, 0, 1, h, m).toLocaleTimeString(clock, { hour: "numeric", minute: "2-digit" });
-}
-
-function buildMonth(monthOffset: number, tag: string) {
-  const base = new Date();
-  const first = new Date(base.getFullYear(), base.getMonth() + monthOffset, 1);
-  const days: (Date | null)[] = [];
-  for (let i = 0; i < first.getDay(); i++) days.push(null);
-  const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-  for (let d = 1; d <= daysInMonth; d++) {
-    days.push(new Date(first.getFullYear(), first.getMonth(), d));
-  }
-  return { label: first.toLocaleDateString(tag, { month: "long", year: "numeric" }), days };
-}
-
-function to24Hour(slot: string): string {
-  const [time, meridiem] = slot.split(" ");
-  const [h, m] = time.split(":").map(Number);
-  let hour = h % 12;
-  if (meridiem === "PM") hour += 12;
-  return `${String(hour).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-}
 
 export function BookingForm({
   serviceId,
@@ -73,6 +38,8 @@ export function BookingForm({
   sellerRating,
   sellerReviews,
   companyName = null,
+  workingHours = null,
+  holidays = [],
 }: {
   serviceId: string;
   title: string;
@@ -88,6 +55,8 @@ export function BookingForm({
   sellerRating: number;
   sellerReviews: number;
   companyName?: string | null;
+  workingHours?: WorkingHours | null;
+  holidays?: Holiday[];
 }) {
   const t = useT();
   const w = t.booking.form;
@@ -97,9 +66,6 @@ export function BookingForm({
   const included = [w.included1, w.included2, w.included3];
   const firstName = sellerName.split(" ")[0];
   const [step, setStep] = useState<"schedule" | "review">("schedule");
-  const [monthOffset, setMonthOffset] = useState(0);
-  const [date, setDate] = useState<Date | null>(null);
-  const [time, setTime] = useState<string | null>(null);
   const [location, setLocation] = useState(area ?? "");
   const [forCompany, setForCompany] = useState(Boolean(companyName));
   const hourly = unit === "hour";
@@ -110,18 +76,14 @@ export function BookingForm({
     {},
   );
 
-  const { label, days } = useMemo(() => buildMonth(monthOffset, tag), [monthOffset, tag]);
-  const dow = useMemo(() => weekdayLetters(tag), [tag]);
-  const today = useMemo(() => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d;
-  }, []);
-
-  const isoDate = date
-    ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
-    : "";
-  const time24 = time ? to24Hour(time) : "";
+  const picker = useServiceTime({
+    hours: hourly ? Number(hours ?? minHours) : 1,
+    workingHours,
+    holidays,
+    leadMinutes: 30,
+  });
+  const { date, time, isoDate } = picker;
+  const time24 = time ?? "";
   const canContinue = Boolean(date && time && location.trim() && (!hourly || hours));
 
   const scheduledAt = useMemo(() => {
@@ -230,6 +192,9 @@ export function BookingForm({
             <Notice icon="info" className="mt-3">
               {fill(w.holdNote, { name: firstName })}
             </Notice>
+            <Notice icon="shield" className="mt-3">
+              {w.coverNote}
+            </Notice>
           </Panel>
 
           {cancelDeadline ? (
@@ -291,33 +256,7 @@ export function BookingForm({
       />
 
       <div className="mt-4 flex flex-col gap-4">
-        <CalendarCard
-          label={label}
-          weekdays={dow}
-          days={days}
-          today={today}
-          selected={date}
-          onPick={setDate}
-          onPrev={() => setMonthOffset((m) => m - 1)}
-          onNext={() => setMonthOffset((m) => m + 1)}
-          prevLabel={sched.prevMonth}
-          nextLabel={sched.nextMonth}
-        />
-
-        <SlotChips
-          label={w.morning}
-          slots={AM_SLOTS}
-          value={time}
-          onPick={setTime}
-          format={(slot) => slotLabel(slot, clock)}
-        />
-        <SlotChips
-          label={w.afternoon}
-          slots={PM_SLOTS}
-          value={time}
-          onPick={setTime}
-          format={(slot) => slotLabel(slot, clock)}
-        />
+        <ServiceTimePicker {...picker} />
 
         {hourly ? (
           <Stepper

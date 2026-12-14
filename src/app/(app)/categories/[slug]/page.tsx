@@ -1,3 +1,4 @@
+import { sellingModeBlock } from "@/components/buying-only";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,6 +14,8 @@ export default async function SubcategoriesPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  const blocked = await sellingModeBlock();
+  if (blocked) return blocked;
   const { slug } = await params;
   const supabase = await createClient();
   const t = await getDictionary();

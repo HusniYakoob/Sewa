@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
+import { AccountAvatarLink } from "./viewer";
 
 /** The round back button of every inner page (also used by pages with a header of their own). */
 export const backButtonClass =
@@ -22,6 +23,8 @@ export const headerTitleClass =
  *
  * Back goes to `backHref`, or runs `onBack` (steps inside one page). `trailing`
  * takes anything else for the right of the row (a step count, a menu).
+ * A page without a back button is a main tab page, so on phones it also
+ * shows your photo at the right, which opens Account.
  */
 export function AppHeader({
   title,
@@ -63,6 +66,8 @@ export function AppHeader({
             <Icon name={action.icon} className="text-lg" />
           </Link>
         ) : null}
+        {/* Main tab pages (no back button): your photo opens Account. */}
+        {!backHref && !onBack ? <AccountAvatarLink /> : null}
       </div>
       {subtitle ? (
         <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground lg:mt-3 lg:max-w-[640px] lg:text-[15px]">

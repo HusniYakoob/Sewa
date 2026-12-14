@@ -3,6 +3,7 @@ import { getCurrentProfile } from "@/lib/auth";
 import { BottomNav } from "@/components/nav/bottom-nav";
 import { TopBar } from "@/components/nav/top-bar";
 import { PageFrame } from "@/components/nav/page-frame";
+import { ViewerProvider } from "@/components/nav/viewer";
 import { Icon } from "@/components/ui/icon";
 import { maintenanceMessage } from "@/lib/server/settings";
 import { getDictionary } from "@/i18n/server";
@@ -40,7 +41,9 @@ export default async function AppLayout({
   return (
     <div className="flex min-h-dvh flex-col bg-background pt-[env(safe-area-inset-top)] sm:pt-0">
       <TopBar context={profile.active_context} name={profile.full_name} avatarUrl={profile.avatar_url} />
-      <PageFrame>{children}</PageFrame>
+      <ViewerProvider value={{ name: profile.full_name, avatarUrl: profile.avatar_url }}>
+        <PageFrame>{children}</PageFrame>
+      </ViewerProvider>
       <BottomNav context={profile.active_context} words={t.nav} />
     </div>
   );

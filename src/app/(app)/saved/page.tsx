@@ -1,3 +1,4 @@
+import { sellingModeBlock } from "@/components/buying-only";
 import Link from "next/link";
 import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -10,6 +11,8 @@ import { coverPhotos } from "@/lib/server/service-covers";
 import { getDictionary } from "@/i18n/server";
 
 export default async function SavedPage() {
+  const blocked = await sellingModeBlock();
+  if (blocked) return blocked;
   const profile = await getCurrentProfile();
   const supabase = await createClient();
   const t = await getDictionary();

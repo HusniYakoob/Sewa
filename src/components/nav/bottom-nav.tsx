@@ -15,18 +15,20 @@ const buyerTabs = (t: NavWords): Tab[] => [
   { href: "/categories", label: t.services, icon: "grid_view" },
   { href: "/bookings", label: t.bookings, icon: "event" },
   { href: "/chats", label: t.chat, icon: "chat_bubble" },
-  { href: "/account", label: t.account, icon: "person" },
 ];
 
 const sellerTabs = (t: NavWords): Tab[] => [
   { href: "/home", label: t.dashboard, icon: "space_dashboard" },
   { href: "/services", label: t.myAds, icon: "campaign" },
   { href: "/bookings", label: t.jobs, icon: "event" },
+  { href: "/chats", label: t.chat, icon: "chat_bubble" },
   { href: "/earnings", label: t.wallet, icon: "account_balance_wallet" },
-  { href: "/account", label: t.account, icon: "person" },
 ];
 
-/** The main sections, shared by the bottom tab bar and the computer top bar. */
+/**
+ * The main sections, shared by the bottom tab bar and the computer top bar.
+ * Account is not a tab: your photo in each main page's header opens it.
+ */
 export function navTabs(context: "buyer" | "seller", words: NavWords): Tab[] {
   return context === "seller" ? sellerTabs(words) : buyerTabs(words);
 }

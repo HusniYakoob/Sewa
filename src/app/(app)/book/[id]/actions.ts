@@ -1,5 +1,6 @@
 "use server";
 
+import { timeProblemFromError, timeProblemText, type TimeProblem } from "@/lib/service-hours";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -117,6 +118,15 @@ export async function createBooking(
   const hours = hourly ? Number(formData.get("hours")) : null;
   if (hourly && !hourChoices(minHours).includes(hours ?? 0)) return { error: w.chooseHours };
 
+  // Sewa's service hours and the seller's own days, hours and holidays
+  // (the database checks the same again when the booking is written).
+  const { data: problem } = await admin.rpc("booking_time_problem", {
+    p_seller: service.seller_id,
+    p_start: scheduledAt.toISOString(),
+    p_hours: hours ?? 1,
+  });
+  if (problem) return { error: timeProblemText(problem as TimeProblem, w) };
+
   let companyId: string | null = null;
   if (forCompany) {
     const company = await getMyCompany();
@@ -160,6 +170,9 @@ export async function createBooking(
     })
     .select("id")
     .single();
-  if (error || !booking) return { error: w.createFailed };
+  if (error || !booking) {
+    const late = timeProblemFromError(error?.message);
+    return { error: late ? timeProblemText(late, w) : w.createFailed };
+  }
   redirect(`/pay/${(booking as { id: string }).id}`);
 }

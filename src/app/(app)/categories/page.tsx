@@ -1,3 +1,4 @@
+import { sellingModeBlock } from "@/components/buying-only";
 /* eslint-disable @next/next/no-img-element */
 import { StateNote } from "@/components/ui/state-artwork";
 import Link from "next/link";
@@ -11,6 +12,8 @@ import { fill } from "@/i18n/format";
 import { ART_SIZES, artImg } from "@/lib/art-image";
 
 export default async function CategoriesPage() {
+  const blocked = await sellingModeBlock();
+  if (blocked) return blocked;
   const supabase = await createClient();
   const t = await getDictionary();
   const tc = t.browse.categories;
@@ -30,7 +33,7 @@ export default async function CategoriesPage() {
 
   return (
     <div>
-      <AppHeader title={tc.title} subtitle={tc.subtitle} backHref="/home" backLabel={t.nav.home} />
+      <AppHeader title={tc.title} subtitle={tc.subtitle} />
       <div className="px-5 pb-6 pt-[18px] lg:pt-8">
         <Link
           href="/browse"

@@ -1,7 +1,9 @@
+import { sellingModeBlock } from "@/components/buying-only";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMyCompany } from "@/lib/server/company";
 import { BookingForm } from "./booking-form";
+import { sellerHours } from "@/lib/server/seller-hours";
 import { getDictionary } from "@/i18n/server";
 
 export default async function BookPage({
@@ -11,19 +13,22 @@ export default async function BookPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ package?: string }>;
 }) {
+  const blocked = await sellingModeBlock();
+  if (blocked) return blocked;
   const { id } = await params;
   const { package: packageId } = await searchParams;
   const supabase = await createClient();
   const { data } = await supabase
     .from("services")
     .select(
-      "id, title, location_area, status, price_unit, min_hours, seller:seller_profiles(rating, total_reviews, nic_verified, profile:profiles(full_name))",
+      "id, title, location_area, status, price_unit, min_hours, seller:seller_profiles(id, rating, total_reviews, nic_verified, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
 
   if (!data || data.status !== "active") notFound();
   const seller = data.seller as unknown as {
+    id: string;
     rating: number;
     total_reviews: number;
     nic_verified: boolean;
@@ -41,7 +46,7 @@ export default async function BookPage({
     pkg = p;
   }
 
-  const company = await getMyCompany();
+  const [company, hours] = await Promise.all([getMyCompany(), sellerHours(seller?.id)]);
   const t = await getDictionary();
   return (
     <BookingForm
@@ -58,6 +63,8 @@ export default async function BookPage({
       sellerVerified={seller?.nic_verified ?? false}
       sellerRating={seller?.rating ?? 0}
       sellerReviews={seller?.total_reviews ?? 0}
+      workingHours={hours.workingHours}
+      holidays={hours.holidays}
     />
   );
 }

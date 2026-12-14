@@ -111,7 +111,7 @@ export default async function BookingsPage({
             title={isCompleted ? w.emptyCompletedTitle : w.emptyTitle}
             description={isCompleted ? w.emptyCompletedBody : w.emptyBody}
             action={
-              !isCompleted ? (
+              !isCompleted && !isSeller ? (
                 <Link href="/categories" className={buttonVariants({ variant: "secondary" })}>
                   {w.browse}
                 </Link>

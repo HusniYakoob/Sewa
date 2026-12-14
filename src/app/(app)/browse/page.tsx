@@ -1,3 +1,4 @@
+import { sellingModeBlock } from "@/components/buying-only";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
@@ -26,6 +27,8 @@ export default async function BrowsePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const blocked = await sellingModeBlock();
+  if (blocked) return blocked;
   const supabase = await createClient();
   const dictionary = getDictionary();
   const [params, t, locale, catalog, place, profile] = await Promise.all([

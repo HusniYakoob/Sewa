@@ -1,5 +1,8 @@
 \set ON_ERROR_STOP 0
 -- Rule checks. Each block prints what it expects. Run with supabase/tests/run.sh.
+-- The service hours check is switched on again for its own tests at the end;
+-- earlier checks book relative to the moment they run.
+set sewa.skip_time_check = on;
 -- seed as owner
 insert into auth.users (id, email, phone, raw_user_meta_data) values
  ('00000000-0000-0000-0000-00000000000a','a@x','+94771111111','{"full_name":"Buyer A"}'),
@@ -675,4 +678,35 @@ select * from blocked_words;
 reset role;
 \echo '--- T156 blocked words are stored lower case and trimmed (expect check violation)'
 insert into blocked_words (word) values (' Badword');
-
+\echo '--- T157 service hours: 6:30 AM, 8:30 PM start, 9 PM for 2 hours and 9 AM (expect outside_service_hours x3, then ok)'
+reset role;
+set sewa.skip_time_check = off;
+select coalesce(booking_time_problem(null, ((current_date + 3) + time '06:30') at time zone 'Asia/Colombo', 1), 'ok') as a,
+       coalesce(booking_time_problem(null, ((current_date + 3) + time '20:30') at time zone 'Asia/Colombo', 1), 'ok') as b,
+       coalesce(booking_time_problem(null, ((current_date + 3) + time '21:00') at time zone 'Asia/Colombo', 2), 'ok') as c,
+       coalesce(booking_time_problem(null, ((current_date + 3) + time '09:00') at time zone 'Asia/Colombo', 1), 'ok') as d;
+\echo '--- T158 seller hours: closed Sundays, 9 to 5 other days (expect seller_day_off, seller_hours, ok)'
+update seller_profiles set working_hours = '{"0":null,"1":{"open":"09:00","close":"17:00"},"2":{"open":"09:00","close":"17:00"},"3":{"open":"09:00","close":"17:00"},"4":{"open":"09:00","close":"17:00"},"5":{"open":"09:00","close":"17:00"},"6":{"open":"09:00","close":"17:00"}}'
+  where user_id = '00000000-0000-0000-0000-00000000000b';
+select coalesce(booking_time_problem(sp.id, (d.sun + time '10:00') at time zone 'Asia/Colombo', 1), 'ok') as sunday,
+       coalesce(booking_time_problem(sp.id, ((d.sun + 1) + time '16:30') at time zone 'Asia/Colombo', 1), 'ok') as late_monday,
+       coalesce(booking_time_problem(sp.id, ((d.sun + 1) + time '10:00') at time zone 'Asia/Colombo', 1), 'ok') as monday
+from seller_profiles sp, (select current_date + 7 - extract(dow from current_date)::int as sun) d
+where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T159 a holiday blocks its days (expect seller_away)'
+insert into seller_holidays (seller_id, starts_on, ends_on)
+  select id, current_date + 8 - extract(dow from current_date)::int, current_date + 9 - extract(dow from current_date)::int
+  from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';
+select booking_time_problem(sp.id, ((current_date + 8 - extract(dow from current_date)::int) + time '10:00') at time zone 'Asia/Colombo', 1) as holiday
+from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T160 a booking outside the hours cannot be written (expect booking_time:outside_service_hours)'
+insert into bookings (buyer_id, seller_id, service_id, scheduled_at, service_amount, total_charged)
+  select '00000000-0000-0000-0000-00000000000a', seller_id, id, ((current_date + 3) + time '23:00') at time zone 'Asia/Colombo', 1, 1
+  from services where id = '00000000-0000-0000-0000-0000000000e1';
+\echo '--- T161 working hours outside the service day are refused (expect check violation)'
+update seller_profiles set working_hours = '{"1":{"open":"06:00","close":"17:00"}}' where user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T162 the browser cannot add holidays (expect permission denied)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+insert into seller_holidays (seller_id, starts_on, ends_on) select id, current_date, current_date from seller_profiles limit 1;
+reset role;

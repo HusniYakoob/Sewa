@@ -1,3 +1,4 @@
+import { sellingModeBlock } from "@/components/buying-only";
 import { StateNote } from "@/components/ui/state-artwork";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -63,6 +64,8 @@ export default async function ServiceDetailPage({
 
   if (!data) notFound();
   const s = data as unknown as ServiceDetail;
+  const blocked = await sellingModeBlock({ ownSellerId: s.seller?.id ?? null });
+  if (blocked) return blocked;
 
   const profile = await getCurrentProfile();
   const [{ data: savedRow }, { data: pkgData }, { data: reviewData }, { data: photoData }] =

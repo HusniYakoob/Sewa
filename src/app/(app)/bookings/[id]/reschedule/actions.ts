@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getDictionary } from "@/i18n/server";
 import { notify, sellerUserId } from "@/lib/server/notify";
 import { textProblem } from "@/lib/server/content-check";
+import { timeProblemFromError, timeProblemText, type TimeProblem } from "@/lib/service-hours";
 
 export interface RescheduleState {
   error?: string;
@@ -47,14 +48,23 @@ export async function requestReschedule(
   // buyer and that the booking is still upcoming, then records the proposal.
   const { data: own } = await supabase
     .from("bookings")
-    .select("id, status, seller_id")
+    .select("id, status, seller_id, paid_hours, duration_hours")
     .eq("id", bookingId)
     .eq("buyer_id", user.id)
     .maybeSingle();
   if (!own || !["pending", "accepted"].includes(own.status)) {
     return { error: w.cannot };
   }
-  const { error } = await createAdminClient()
+  const admin = createAdminClient();
+  // The new time must fit Sewa's service hours and the seller's own days,
+  // hours and holidays (checked again by the database).
+  const { data: problem } = await admin.rpc("booking_time_problem", {
+    p_seller: own.seller_id,
+    p_start: proposed.toISOString(),
+    p_hours: Number(own.paid_hours ?? own.duration_hours ?? 1),
+  });
+  if (problem) return { error: timeProblemText(problem as TimeProblem, t.booking.create) };
+  const { error } = await admin
     .from("bookings")
     .update({
       reschedule_proposed_at: proposed.toISOString(),
@@ -63,7 +73,10 @@ export async function requestReschedule(
     })
     .eq("id", bookingId)
     .eq("buyer_id", user.id);
-  if (error) return { error: t.common.genericError };
+  if (error) {
+    const late = timeProblemFromError(error.message);
+    return { error: late ? timeProblemText(late, t.booking.create) : t.common.genericError };
+  }
   await notify(await sellerUserId(own.seller_id), "booking_time_proposed", {
     bookingId,
     data: { proposed_at: proposed.toISOString() },

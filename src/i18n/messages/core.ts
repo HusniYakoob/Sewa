@@ -42,6 +42,10 @@ const en = {
     myAds: "My Ads",
     jobs: "Jobs",
     wallet: "Wallet",
+    buyingOnlyTitle: "Switch to Buying to See Services",
+    buyingOnlyBody: "You are in Selling mode. Switch to Buying to browse, save and book services.",
+    switchToBuying: "Switch to Buying",
+    backToDashboard: "Back to Dashboard",
   },
   web: {
     selectChat: "Select a Conversation",
@@ -129,6 +133,10 @@ const si: typeof en = {
     myAds: "මගේ දැන්වීම්",
     jobs: "කාර්යයන්",
     wallet: "පසුම්බිය",
+    buyingOnlyTitle: "සේවා බැලීමට මිලදී ගැනීමට මාරු වන්න",
+    buyingOnlyBody: "ඔබ දැන් විකිණීමේ ප්‍රකාරයේ සිටී. සේවා බැලීමට, සුරැකීමට සහ වෙන්කිරීමට මිලදී ගැනීමට මාරු වන්න.",
+    switchToBuying: "මිලදී ගැනීමට මාරු වන්න",
+    backToDashboard: "සාරාංශයට ආපසු",
   },
   web: {
     selectChat: "සංවාදයක් තෝරන්න",
@@ -215,6 +223,10 @@ const ta: typeof en = {
     myAds: "எனது விளம்பரங்கள்",
     jobs: "வேலைகள்",
     wallet: "பணப்பை",
+    buyingOnlyTitle: "சேவைகளைப் பார்க்க வாங்குதலுக்கு மாறவும்",
+    buyingOnlyBody: "நீங்கள் விற்பனை முறையில் உள்ளீர்கள். சேவைகளைப் பார்க்க, சேமிக்க மற்றும் முன்பதிவு செய்ய வாங்குதலுக்கு மாறவும்.",
+    switchToBuying: "வாங்குதலுக்கு மாறவும்",
+    backToDashboard: "டாஷ்போர்டுக்குத் திரும்பு",
   },
   web: {
     selectChat: "ஒரு உரையாடலைத் தேர்ந்தெடுக்கவும்",

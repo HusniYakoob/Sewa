@@ -11,7 +11,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of Service"
-      updated="8 December 2026"
+      updated="14 December 2026"
       intro={
         <p>
           These terms apply when you use Sewa, the marketplace operated by Half Motion Ltd (&quot;we&quot;) that
@@ -37,6 +37,17 @@ export default function TermsPage() {
           Sellers list their services and prices. Buyers book and pay through Sewa. The service itself is a contract
           between the buyer and the seller; Sewa provides the marketplace, holds the payment, and helps when something
           goes wrong.
+        </p>
+        <p>
+          <strong>Service hours.</strong> Jobs booked through Sewa start between 7:00 AM and 8:00 PM and end, extra
+          time included, by 10:00 PM, Sri Lanka time. Sellers may set narrower working hours and days away, and the
+          app only offers times inside them.
+        </p>
+        <p>
+          Sewa&apos;s payment holding, refunds, reports and help cover only work that is booked and paid in the app
+          and done at the booked time. Work done outside these hours, past the booked time without extra time paid in
+          the app, or arranged or paid outside Sewa is a private matter between the buyer and the seller, and Sewa is
+          not responsible for it.
         </p>
       </Section>
 

@@ -10,6 +10,7 @@ import { getDictionary, getLocale } from "@/i18n/server";
 import { sendSoon } from "@/lib/server/notify";
 import { bookingRpcError, type RpcResult } from "./rpc-result";
 import { textProblem } from "@/lib/server/content-check";
+import { timeProblemFromError } from "@/lib/service-hours";
 
 export interface ChargeState {
   error?: string;
@@ -38,7 +39,11 @@ async function run(
   if (!(await allow(`charge:${user.id}`, 30, 3600))) return { error: await tooMany() };
 
   const { data, error } = await createAdminClient().rpc(fn, args(user.id));
-  if (error) return { error: t.common.genericError };
+  if (error) {
+    // Extra time past 10:00 PM is refused by the database (service hours).
+    if (timeProblemFromError(error.message) === "past_closing") return { error: t.booking.errors.pastClosing };
+    return { error: t.common.genericError };
+  }
   const res = (data ?? {}) as RpcResult;
   if (res.error) return { error: bookingRpcError(res.error, t, await getLocale(), res) };
 

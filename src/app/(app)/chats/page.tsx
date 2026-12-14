@@ -1,5 +1,4 @@
 import { StateArtwork } from "@/components/ui/state-artwork";
-import { getCurrentProfile } from "@/lib/auth";
 import { AppHeader } from "@/components/nav/app-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getDictionary } from "@/i18n/server";
@@ -8,20 +7,13 @@ import { loadChatRows } from "./rows";
 import { SafetyNote } from "./safety-note";
 
 export default async function ChatsPage() {
-  const [t, profile, rows] = await Promise.all([getDictionary(), getCurrentProfile(), loadChatRows()]);
-
-  // Chats is a tab for buyers; sellers reach it from Account, so they get a way back.
-  const seller = profile?.active_context === "seller";
+  const [t, rows] = await Promise.all([getDictionary(), loadChatRows()]);
 
   return (
     <>
       {/* Phones and tablets: the list is this page. */}
       <div className="lg:hidden">
-        <AppHeader
-          title={t.account.chats.title}
-          backHref={seller ? "/account" : undefined}
-          backLabel={seller ? t.nav.account : undefined}
-        />
+        <AppHeader title={t.account.chats.title} />
 
         <div className="px-5 pt-4">
           {rows.length === 0 ? (
