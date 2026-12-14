@@ -9,8 +9,9 @@
      deep forest #071B12   forest #103B28   leaf #247E56
      lime        #91EC67   white  #FFFFFF
    Light mode: forest actions on white, lime highlight panels with forest
-   text, greys with a faint green tint. Dark mode: deep forest canvas, lime
-   actions and highlights with deep forest text. Lime is never used for text
+   text, greys with a faint green tint. Dark mode: pure black page and
+   near-neutral dark grey cards (as in Crossed), lime actions and
+   highlights with deep forest text. Lime is never used for text
    on a light background (too faint to read).
 
    Names keep their roles so every screen follows automatically:
@@ -81,30 +82,30 @@
 
 .dark {
   --ink: #ffffff;
-  --reverse: #071b12;
+  --reverse: #000000;
 
   --brand: #91ec67;
   --brand-hover: #a7f286;
   --brand-foreground: #071b12;
   --brand-text: #91ec67;
-  --brand-tint: #133022;
+  --brand-tint: #1d201e;
 
   /* Highlight panels: lime with deep forest text. */
   --accent: #91ec67;
   --accent-foreground: #071b12;
 
-  --background: #071b12;
-  --canvas: #071b12;
+  --background: #000000;
+  --canvas: #000000;
   --foreground: #ffffff;
-  --surface: #0c2519;
-  --surface-muted: #133022;
-  --muted: #133022;
-  --muted-foreground: #a9bfb3;
-  --border: #1e3e2e;
-  --border-strong: #2d5441;
-  --hover: #1e3e2e;
-  --formula: #0a2116;
-  --dock: rgba(7, 27, 18, 0.97);
+  --surface: #151716;
+  --surface-muted: #1d201e;
+  --muted: #1d201e;
+  --muted-foreground: #a8aeaa;
+  --border: #2a2e2b;
+  --border-strong: #3b403c;
+  --hover: #2a2e2b;
+  --formula: #0b0c0b;
+  --dock: rgba(0, 0, 0, 0.97);
   --ring: #91ec67;
 
   --success: #06c167;
@@ -124,7 +125,7 @@
   --available: #5b91f5;
   --pending: #ffc043;
 
-  --brand-deep: #071b12;
+  --brand-deep: #103b28;
   --logo-ink: #ffffff;
 
   --shadow-card: 0 4px 16px rgb(0 0 0 / 0.5);

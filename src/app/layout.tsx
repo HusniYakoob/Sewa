@@ -43,11 +43,11 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Sewa", statusBarStyle: "default" },
 };
 
-/** The browser bar takes the page colour: white in light mode, deep forest in dark. */
+/** The browser bar takes the page colour: white in light mode, black in dark. */
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#071b12" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
 };
 
