@@ -22,7 +22,8 @@ export type BrowseRow = {
   price_unit: string;
   location_area: string | null;
   category: { name: string; slug: string } | null;
-  subcategory: { name: string; slug: string } | null;
+  subcategory: { name: string; slug: string; image_url?: string | null } | null;
+  custom_subcategory: string | null;
   seller: {
     rating: number;
     nic_verified: boolean;
@@ -137,7 +138,7 @@ export async function searchServicesFriendly(
 }
 
 const FULL =
-  "id, title, price, price_unit, location_area, category:categories(name, slug), subcategory:subcategories(name, slug), seller:seller_profiles(rating, nic_verified, total_reviews, plan:plans(key), profile:profiles(full_name, avatar_url))";
+  "id, title, price, price_unit, location_area, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*), seller:seller_profiles(rating, nic_verified, total_reviews, plan:plans(key), profile:profiles(full_name, avatar_url))";
 
 type SortKeys = {
   id: string;

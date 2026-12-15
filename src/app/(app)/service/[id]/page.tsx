@@ -23,7 +23,8 @@ type ServiceDetail = {
   price_unit: "job" | "hour";
   min_hours: number | null;
   category: { name: string; slug: string } | null;
-  subcategory: { name: string; slug: string } | null;
+  subcategory: { name: string; slug: string; image_url?: string | null } | null;
+  custom_subcategory: string | null;
   seller: {
     id: string;
     rating: number;
@@ -57,7 +58,7 @@ export default async function ServiceDetailPage({
   const { data } = await supabase
     .from("services")
     .select(
-      "id, title, description, location_area, price_unit, min_hours, category:categories(name, slug), subcategory:subcategories(name, slug), seller:seller_profiles(id, rating, total_reviews, total_bookings, nic_verified, created_at, plan:plans(key), profile:profiles(full_name, avatar_url))",
+      "id, title, description, location_area, price_unit, min_hours, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*), seller:seller_profiles(id, rating, total_reviews, total_bookings, nic_verified, created_at, plan:plans(key), profile:profiles(full_name, avatar_url))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -207,7 +208,7 @@ export default async function ServiceDetailPage({
             </div>
 
             {/* Seller. No chat here: buyer and seller can message only once a booking is confirmed. */}
-            <div className="mt-4 flex items-center gap-3 rounded-xl border border-border bg-surface p-3.5 lg:mt-6 lg:max-w-[560px] lg:p-4">
+            <div className="card-texture card-texture-profile mt-4 flex items-center gap-3 rounded-xl border border-border p-3.5 lg:mt-6 lg:max-w-[560px] lg:p-4">
               <Avatar
                 avatarUrl={s.seller?.profile?.avatar_url}
                 name={s.seller?.profile?.full_name}

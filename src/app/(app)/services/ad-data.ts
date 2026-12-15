@@ -12,7 +12,7 @@ export async function loadWizardData(supabase: SupabaseClient, seller: SellerPro
   const [{ data: categories }, { data: guides }, { data: nicRow }] = await Promise.all([
     supabase
       .from("categories")
-      .select("id, name, slug, subcategories(id, name, slug, category_id, sort_order, is_active)")
+      .select("id, name, slug, subcategories(*)")
       .eq("is_active", true)
       .order("sort_order"),
     supabase.from("price_guides").select("category_id, subcategory_id, low, high"),
@@ -20,7 +20,7 @@ export async function loadWizardData(supabase: SupabaseClient, seller: SellerPro
       ? supabase.from("nic_verifications").select("status").eq("user_id", seller.user_id).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
-  type Sub = { id: string; name: string; slug: string; category_id: string; sort_order: number; is_active: boolean };
+  type Sub = { id: string; name: string; slug: string; category_id: string; sort_order: number; is_active: boolean; image_url?: string | null };
   const list = ((categories ?? []) as { id: string; name: string; slug: string; subcategories: Sub[] }[]).map((c) => ({
     id: c.id,
     name: c.name,
@@ -28,7 +28,7 @@ export async function loadWizardData(supabase: SupabaseClient, seller: SellerPro
     subcategories: (c.subcategories ?? [])
       .filter((s) => s.is_active)
       .sort((a, b) => a.sort_order - b.sort_order)
-      .map(({ id, name, slug, category_id }) => ({ id, name, slug, category_id })),
+      .map(({ id, name, slug, category_id, image_url }) => ({ id, name, slug, category_id, image_url })),
   }));
   // "Other Services" always comes last, whatever its sort order.
   list.sort((a, b) => Number(a.slug === "other") - Number(b.slug === "other"));

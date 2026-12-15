@@ -49,7 +49,7 @@ export default async function ChatThreadPage({
     const [{ data: bk }, { data: contactRows }] = await Promise.all([
       supabase
         .from("bookings")
-        .select("id, scheduled_at, service:services(title, category:categories(name, slug), subcategory:subcategories(name, slug))")
+        .select("id, scheduled_at, service:services(title, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*))")
         .eq("id", convo.booking_id)
         .maybeSingle(),
       // The phone number only through booking_contact(), which the database

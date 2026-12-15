@@ -64,7 +64,7 @@ function Bar() {
         phase === "end" && "nav-progress-done",
       )}
     >
-      <div className={phase === "run" ? "nav-progress-run h-full rounded-full bg-brand" : "nav-progress-end h-full rounded-full bg-brand"} />
+      <div className={cn("nav-progress-fill h-full rounded-full", phase === "run" ? "nav-progress-run" : "nav-progress-end")} />
     </div>
   );
 }

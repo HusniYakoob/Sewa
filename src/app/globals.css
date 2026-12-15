@@ -742,6 +742,25 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
   display: none;
 }
 
+/* Watercolor from the supplied reference, recolored to Sewa's greens. */
+.card-texture {
+  --texture-surface: var(--surface);
+  --texture-veil: 74%;
+  background-color: var(--texture-surface);
+  background-image:
+    linear-gradient(105deg, var(--texture-surface) 10%, color-mix(in srgb, var(--texture-surface) var(--texture-veil), transparent)),
+    url("/media/textures/green-watercolor.webp");
+  background-position: center, right center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%, cover;
+}
+.card-texture-profile {
+  --texture-surface: var(--brand-tint);
+}
+.dark .card-texture {
+  --texture-veil: 91%;
+}
+
 /* NavProgress (components/nav/nav-progress.tsx): it sits below the phone's
    status bar, centred in the 16px gap above each page's first row (5px
    above, 6px bar, 5px below). From sm the top bar's own 8px gap holds it
@@ -769,6 +788,14 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
 @keyframes sewa-nav-grow {
   from { width: 0; }
   to { width: 88%; }
+}
+.nav-progress-fill {
+  background-color: var(--brand);
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--brand) 85%, transparent), color-mix(in srgb, var(--brand) 40%, transparent)),
+    url("/media/textures/green-watercolor.webp");
+  background-position: center;
+  background-size: 100% 100%, 260px 38px;
 }
 .nav-progress-run {
   width: 0;

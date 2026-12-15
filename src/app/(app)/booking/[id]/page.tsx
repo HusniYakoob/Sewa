@@ -56,7 +56,7 @@ export default async function BookingPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, total_charged, service_amount, seller_net, seller_commission, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, commission_rate, final_service_amount, final_seller_net, unused_refund, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, cancelled_at, completed_at, cancellation_fee, outcome, late_reported_at, late_eta_at, reschedule_proposed_at, reschedule_requested_by, reschedule_note, package:service_packages(name), service:services(title, category:categories(name, slug), subcategory:subcategories(name, slug)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
+      "id, status, total_charged, service_amount, seller_net, seller_commission, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, commission_rate, final_service_amount, final_seller_net, unused_refund, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, cancelled_at, completed_at, cancellation_fee, outcome, late_reported_at, late_eta_at, reschedule_proposed_at, reschedule_requested_by, reschedule_note, package:service_packages(name), service:services(title, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();

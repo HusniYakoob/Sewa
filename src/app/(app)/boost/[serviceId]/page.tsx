@@ -22,7 +22,7 @@ export default async function BoostPage({ params }: { params: Promise<{ serviceI
   const [{ data: service }, { data: options }, { data: live }] = await Promise.all([
     supabase
       .from("services")
-      .select("id, title, seller_id, status, category:categories(name, slug), subcategory:subcategories(name, slug)")
+      .select("id, title, seller_id, status, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*)")
       .eq("id", serviceId)
       .maybeSingle(),
     supabase.from("boost_options").select("id, days, price_lkr").eq("active", true).order("days"),

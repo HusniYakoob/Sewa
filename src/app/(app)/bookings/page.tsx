@@ -48,7 +48,7 @@ export default async function BookingsPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, scheduled_at, total_charged, paid_at, seller_id, service:services(title, category:categories(name, slug), subcategory:subcategories(name, slug)), seller:seller_profiles(profile:profiles(full_name)), buyer:profiles(full_name)",
+      "id, status, scheduled_at, total_charged, paid_at, seller_id, service:services(title, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*)), seller:seller_profiles(profile:profiles(full_name)), buyer:profiles(full_name)",
     )
     .order("scheduled_at", { ascending: false });
 

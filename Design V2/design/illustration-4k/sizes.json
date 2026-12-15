@@ -220,22 +220,22 @@
     "file": "scenes/auth-code.jpg",
     "width": 3840,
     "height": 2875,
-    "sourceWidth": 720,
-    "sourceHeight": 539
+    "sourceWidth": 1440,
+    "sourceHeight": 1079
   },
   {
     "file": "scenes/auth-email.jpg",
     "width": 3840,
     "height": 2875,
-    "sourceWidth": 720,
-    "sourceHeight": 539
+    "sourceWidth": 1440,
+    "sourceHeight": 1079
   },
   {
     "file": "scenes/auth-password.jpg",
     "width": 3840,
     "height": 2880,
-    "sourceWidth": 1448,
-    "sourceHeight": 1086
+    "sourceWidth": 1440,
+    "sourceHeight": 1080
   },
   {
     "file": "scenes/auth-provider.jpg",
@@ -409,8 +409,8 @@
     "file": "scenes/elderly-care.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "scenes/electrical.jpg",
@@ -562,428 +562,428 @@
   {
     "file": "subservices/ac-repair--ac-installation.jpg",
     "width": 3840,
-    "height": 3694,
-    "sourceWidth": 422,
-    "sourceHeight": 406
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/ac-repair--ac-servicing.jpg",
     "width": 3840,
-    "height": 3694,
-    "sourceWidth": 422,
-    "sourceHeight": 406
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/appliance-repair--fridge-repair.jpg",
     "width": 3840,
-    "height": 3694,
-    "sourceWidth": 422,
-    "sourceHeight": 406
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/appliance-repair--washer-repair.jpg",
     "width": 3840,
-    "height": 3694,
-    "sourceWidth": 422,
-    "sourceHeight": 406
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/auto-repair--battery-replacement.jpg",
-    "width": 3803,
+    "width": 3840,
     "height": 3840,
-    "sourceWidth": 412,
-    "sourceHeight": 416
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/auto-repair--vehicle-diagnostics.jpg",
-    "width": 3794,
+    "width": 3840,
     "height": 3840,
-    "sourceWidth": 411,
-    "sourceHeight": 416
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/baby-care--babysitting.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/baby-care--nanny-support.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/beauty--hair-care.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/beauty--makeup.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/car-wash--exterior-wash.jpg",
     "width": 3840,
-    "height": 3504,
-    "sourceWidth": 434,
-    "sourceHeight": 396
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/car-wash--interior-detailing.jpg",
     "width": 3840,
-    "height": 3512,
-    "sourceWidth": 433,
-    "sourceHeight": 396
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/carpentry--furniture-assembly.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/carpentry--woodwork-repairs.jpg",
     "width": 3840,
-    "height": 3694,
-    "sourceWidth": 422,
-    "sourceHeight": 406
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/cleaning--deep-cleaning.jpg",
-    "width": 3840,
-    "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
-  },
-  {
-    "file": "subservices/cleaning--regular-cleaning.jpg",
-    "width": 3840,
-    "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
-  },
-  {
-    "file": "subservices/cooking--catering.jpg",
-    "width": 3840,
-    "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
-  },
-  {
-    "file": "subservices/cooking--home-cooking.jpg",
-    "width": 3840,
-    "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
-  },
-  {
-    "file": "subservices/device-repair--computer-repair.jpg",
-    "width": 3803,
-    "height": 3840,
-    "sourceWidth": 412,
-    "sourceHeight": 416
-  },
-  {
-    "file": "subservices/device-repair--phone-repair.jpg",
-    "width": 3794,
-    "height": 3840,
-    "sourceWidth": 412,
-    "sourceHeight": 417
-  },
-  {
-    "file": "subservices/elderly-care--companionship.jpg",
-    "width": 3840,
-    "height": 3504,
-    "sourceWidth": 434,
-    "sourceHeight": 396
-  },
-  {
-    "file": "subservices/elderly-care--daily-living-support.jpg",
-    "width": 3840,
-    "height": 3512,
-    "sourceWidth": 433,
-    "sourceHeight": 396
-  },
-  {
-    "file": "subservices/electrical--lighting-installation.jpg",
-    "width": 3840,
-    "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
-  },
-  {
-    "file": "subservices/electrical--socket-repair.jpg",
-    "width": 3840,
-    "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
-  },
-  {
-    "file": "subservices/events--event-setup.jpg",
-    "width": 3840,
-    "height": 3503,
-    "sourceWidth": 433,
-    "sourceHeight": 395
-  },
-  {
-    "file": "subservices/events--event-staff.jpg",
-    "width": 3840,
-    "height": 3512,
-    "sourceWidth": 433,
-    "sourceHeight": 396
-  },
-  {
-    "file": "subservices/gardening--garden-maintenance.jpg",
-    "width": 3840,
-    "height": 3694,
-    "sourceWidth": 422,
-    "sourceHeight": 406
-  },
-  {
-    "file": "subservices/gardening--lawn-care.jpg",
-    "width": 3840,
-    "height": 3694,
-    "sourceWidth": 422,
-    "sourceHeight": 406
-  },
-  {
-    "file": "subservices/handyman--minor-repairs.jpg",
-    "width": 3785,
-    "height": 3840,
-    "sourceWidth": 411,
-    "sourceHeight": 417
-  },
-  {
-    "file": "subservices/handyman--wall-mounting.jpg",
-    "width": 3794,
-    "height": 3840,
-    "sourceWidth": 412,
-    "sourceHeight": 417
-  },
-  {
-    "file": "subservices/home-organization--closet-organization.jpg",
-    "width": 3840,
-    "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
-  },
-  {
-    "file": "subservices/home-organization--decluttering.jpg",
-    "width": 3840,
-    "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
-  },
-  {
-    "file": "subservices/internet--network-repairs.jpg",
-    "width": 3803,
-    "height": 3840,
-    "sourceWidth": 412,
-    "sourceHeight": 416
-  },
-  {
-    "file": "subservices/internet--wifi-setup.jpg",
-    "width": 3794,
-    "height": 3840,
-    "sourceWidth": 411,
-    "sourceHeight": 416
-  },
-  {
-    "file": "subservices/laundry--ironing.jpg",
-    "width": 3840,
-    "height": 3512,
-    "sourceWidth": 433,
-    "sourceHeight": 396
-  },
-  {
-    "file": "subservices/laundry--wash-and-fold.jpg",
-    "width": 3840,
-    "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
-  },
-  {
-    "file": "subservices/masonry--plastering.jpg",
-    "width": 3840,
-    "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
-  },
-  {
-    "file": "subservices/masonry--tiling.jpg",
-    "width": 3840,
-    "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
-  },
-  {
-    "file": "subservices/moving--furniture-moving.jpg",
-    "width": 3840,
-    "height": 3694,
-    "sourceWidth": 422,
-    "sourceHeight": 406
-  },
-  {
-    "file": "subservices/moving--packing-help.jpg",
-    "width": 3840,
-    "height": 3694,
-    "sourceWidth": 422,
-    "sourceHeight": 406
-  },
-  {
-    "file": "subservices/other.jpg",
     "width": 3840,
     "height": 3840,
     "sourceWidth": 1254,
     "sourceHeight": 1254
   },
   {
+    "file": "subservices/cleaning--regular-cleaning.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/cooking--catering.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/cooking--home-cooking.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/device-repair--computer-repair.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/device-repair--phone-repair.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/elderly-care--companionship.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/elderly-care--daily-living-support.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/electrical--lighting-installation.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/electrical--socket-repair.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/events--event-setup.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/events--event-staff.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/gardening--garden-maintenance.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/gardening--lawn-care.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/handyman--minor-repairs.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/handyman--wall-mounting.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/home-organization--closet-organization.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/home-organization--decluttering.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/internet--network-repairs.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/internet--wifi-setup.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/laundry--ironing.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/laundry--wash-and-fold.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/masonry--plastering.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/masonry--tiling.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/moving--furniture-moving.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/moving--packing-help.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
+  },
+  {
+    "file": "subservices/other.jpg",
+    "width": 3840,
+    "height": 3840,
+    "sourceWidth": 640,
+    "sourceHeight": 640
+  },
+  {
     "file": "subservices/painting--exterior-painting.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/painting--interior-painting.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/pest-control--household-pest-control.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/pest-control--termite-treatment.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/pet-care--dog-walking.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/pet-care--pet-sitting.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/photography--event-photography.jpg",
     "width": 3840,
-    "height": 3495,
-    "sourceWidth": 434,
-    "sourceHeight": 395
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/photography--portrait-photography.jpg",
     "width": 3840,
-    "height": 3503,
-    "sourceWidth": 433,
-    "sourceHeight": 395
+    "height": 3840,
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/plumbing--drain-unblocking.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/plumbing--leak-repair.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/security--alarm-installation.jpg",
-    "width": 3803,
+    "width": 3840,
     "height": 3840,
-    "sourceWidth": 412,
-    "sourceHeight": 416
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/security--cctv-installation.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/solar--solar-installation.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/solar--solar-maintenance.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/tailoring--clothing-alterations.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/tailoring--zipper-repair.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/tutoring--language-lessons.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/tutoring--school-subjects.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/welding--gate-repair.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   },
   {
     "file": "subservices/welding--metal-fabrication.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 414,
-    "sourceHeight": 414
+    "sourceWidth": 500,
+    "sourceHeight": 500
   }
 ]

@@ -35,7 +35,7 @@ import { PlaceChooser } from "@/components/places/place-chooser";
 import { districtName, placeName, type PlaceOption } from "@/lib/place-names";
 import { fill, formatTime, hoursLabel } from "@/i18n/format";
 
-type Subcategory = { id: string; name: string; slug: string; category_id: string };
+type Subcategory = { id: string; name: string; slug: string; category_id: string; image_url?: string | null };
 type Category = { id: string; name: string; slug: string; subcategories: Subcategory[] };
 type Guide = { category_id: string; subcategory_id: string | null; low: number; high: number };
 
@@ -425,7 +425,7 @@ export function AdWizard({
 
   const cover =
     photos[0]?.src ??
-    listingArt(category ? { category, subcategory: isOtherSub ? null : subcategory, title } : null);
+    listingArt(category ? { category, subcategory, custom_subcategory: isOtherSub ? OTHER : null, title } : null);
   const TIER_LABEL: Record<Tier, string> = { basic: w.tierBasic, standard: w.tierStandard, premium: w.tierPremium };
   const MARK = {
     low: { label: w.markLow, text: w.markLowText, variant: "warning" },

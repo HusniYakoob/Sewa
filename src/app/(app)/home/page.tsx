@@ -10,6 +10,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ServiceCard } from "@/components/service-card";
 import { HomeBar } from "@/components/nav/home-bar";
 import { EmptyState } from "@/components/ui/empty-state";
+import { BackToTop } from "./back-to-top";
 import { CampaignCarousel } from "./campaign-carousel";
 import { SearchField } from "@/components/search/search-field";
 import { getBuyerPlace, placeAreaFilter, toOption } from "@/lib/places";
@@ -45,7 +46,7 @@ const WALLET_PAIRS = ["pair-green", "pair-yellow", "pair-blue"];
 const DISCOVERY_CATEGORIES = ["moving", "gardening", "ac-repair", "pet-care"];
 
 const GIG_SELECT =
-  "id, title, price, price_unit, location_area, category:categories(name, slug), subcategory:subcategories(name, slug), seller:seller_profiles(rating, total_reviews, nic_verified, plan:plans(key), profile:profiles(full_name, avatar_url))";
+  "id, title, price, price_unit, location_area, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*), seller:seller_profiles(rating, total_reviews, nic_verified, plan:plans(key), profile:profiles(full_name, avatar_url))";
 
 type GigRow = {
   id: string;
@@ -54,7 +55,8 @@ type GigRow = {
   price_unit: string;
   location_area: string | null;
   category: { name: string; slug: string } | null;
-  subcategory: { name: string; slug: string } | null;
+  subcategory: { name: string; slug: string; image_url?: string | null } | null;
+  custom_subcategory: string | null;
   seller: {
     rating: number;
     total_reviews: number;
@@ -229,7 +231,7 @@ export default async function HomePage() {
   const byTask = DISCOVERY_CATEGORIES.flatMap((slug) => categories.find((category) => category.slug === slug) ?? []);
 
   return (
-    <div id="home-top" tabIndex={-1} className="scroll-mt-24 px-5 pb-6 pt-4 sm:pt-6 lg:pb-10 lg:pt-10">
+    <div id="home-top" tabIndex={-1} className="px-5 pb-6 pt-4 sm:pt-6 lg:pb-10 lg:pt-10">
       <HomeBar name={profile?.full_name} avatarUrl={profile?.avatar_url} context="buyer" place={place ? toOption(place) : null} />
       {/* Computer: greeting and search on the left, the campaign on the right,
           then every category in one row. Phone: one column, as in the app. */}
@@ -415,7 +417,7 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className="mt-10 rounded-2xl border border-border bg-surface px-4 py-5 lg:mt-14 lg:px-6 lg:py-6">
+      <section className="card-texture mt-10 rounded-2xl border border-border px-4 py-5 lg:mt-14 lg:px-6 lg:py-6">
         <SectionTop title={th.guideTitle} href="/help" label={th.payAction} />
         <ol className="grid gap-3 sm:grid-cols-3">
           {GUIDE_STEPS.map((step) => (
@@ -442,7 +444,7 @@ export default async function HomePage() {
               <SectionTop title={th.upcoming} href="/bookings" label={th.seeAll} />
               <Link
                 href={`/booking/${upcoming.id}`}
-                className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3 hover:bg-formula"
+                className="card-texture card-texture-profile flex items-center gap-3 rounded-xl border border-border p-3 hover:border-border-strong"
               >
                 <Avatar
                   avatarUrl={upcoming.seller?.profile?.avatar_url}
@@ -534,10 +536,7 @@ export default async function HomePage() {
         </section>
       </div>
       <footer className="mt-10 flex justify-center border-t border-border pt-5 lg:mt-14">
-        <a href="#home-top" className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-xs font-bold text-muted-foreground hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
-          <Icon name="keyboard_arrow_up" className="text-base" />
-          {th.backToTop}
-        </a>
+        <BackToTop label={th.backToTop} />
       </footer>
     </div>
   );
