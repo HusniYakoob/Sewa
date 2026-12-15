@@ -7,6 +7,10 @@ as every other Sewa email (`src/lib/email/layout.ts`) by
 To put them live: Supabase, Authentication, Emails, Templates. For each one,
 set the subject and paste the whole file into the message body.
 
+Keep them in step: any change to the email layout, footer, logo, banners or
+sign-in wording means running the script again and pasting all three again.
+Supabase does not read these files, so the live emails stay as last pasted.
+
 | Template       | File                  | Subject                                          |
 | -------------- | --------------------- | ------------------------------------------------ |
 | Confirm signup | `confirm-signup.html` | `{{ .Token }} is your Sewa confirmation code`    |

@@ -3,6 +3,10 @@
  * notices, codes and receipts, and the sign-in emails Supabase sends (built
  * from this file by scripts/auth-emails.mts into supabase/templates).
  *
+ * Changing anything here changes those three sign-in emails too, but only once
+ * the script is run again and the files are pasted into Supabase by hand
+ * (Authentication, Emails, Templates). Say so to the owner in the same reply.
+ *
  * The measure is the 32px gutter: the card's padding on every side and the
  * rhythm everything else hangs off. An email can open with a picture across
  * the top of the card; the logo sits under it, centred, with a clear gap
@@ -162,31 +166,31 @@ export function bannerFor(site: string, name: keyof typeof EMAIL_BANNERS, alt = 
 }
 
 /** Footer words. The policies themselves are in English for now. */
-const FOOTER: Record<string, { help: string; privacy: string; terms: string; by: string }> = {
+const FOOTER: Record<string, { help: string; privacy: string; terms: string; rights: string }> = {
   en: {
     help: "Help Centre",
     privacy: "Privacy Policy",
     terms: "Terms of Service",
-    by: "Sewa is operated by Half Motion (Pvt) Ltd, Colombo, Sri Lanka.",
+    rights: "All rights reserved.",
   },
   si: {
     help: "උදවු මධ්‍යස්ථානය",
     privacy: "රහස්‍යතා ප්‍රතිපත්තිය",
     terms: "සේවා කොන්දේසි",
-    by: "Sewa ක්‍රියාත්මක කරන්නේ Half Motion (Pvt) Ltd, කොළඹ, ශ්‍රී ලංකාව.",
+    rights: "සියලු හිමිකම් ඇවිරිණි.",
   },
   ta: {
     help: "உதவி மையம்",
     privacy: "தனியுரிமைக் கொள்கை",
     terms: "சேவை விதிமுறைகள்",
-    by: "Sewa-வை இயக்குவது Half Motion (Pvt) Ltd, கொழும்பு, இலங்கை.",
+    rights: "அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.",
   },
 };
 
 /**
  * The page around every email: a hidden preview line, the card with an
  * optional picture, the logo and the content, then the footer with why this
- * email came, the help and policy links, and who runs Sewa.
+ * email came, the help and policy links, and the copyright line.
  */
 export function emailBase(opts: {
   site: string;
@@ -238,7 +242,7 @@ export function emailBase(opts: {
         <p style="margin:0 0 8px;font-size:12px;line-height:1.8;color:${C.faint};">
           <a href="${opts.site}/support" style="${link}">${f.help}</a>&nbsp;&nbsp;&bull;&nbsp;&nbsp;<a href="${opts.site}/privacy" style="${link}">${f.privacy}</a>&nbsp;&nbsp;&bull;&nbsp;&nbsp;<a href="${opts.site}/terms" style="${link}">${f.terms}</a>
         </p>
-        <p style="margin:0;font-size:12px;line-height:1.6;color:${C.faint};">&copy; ${year} Sewa. ${f.by}</p>
+        <p style="margin:0;font-size:12px;line-height:1.6;color:${C.faint};">&copy; ${year} Sewa. ${f.rights}</p>
       </td></tr>
     </table>
   </td></tr>

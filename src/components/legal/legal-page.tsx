@@ -54,7 +54,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
             </li>
           </ul>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Sewa is operated by Half Motion (Pvt) Ltd, registered in Sri Lanka.
+            &copy; {new Date().getFullYear()} Sewa. All rights reserved.
             <br />
             Questions:{" "}
             <a href={`mailto:${SUPPORT_EMAIL}`} className="font-extrabold text-foreground underline underline-offset-2">

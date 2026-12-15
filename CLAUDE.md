@@ -30,3 +30,11 @@ Written English, British spelling, no contractions, no idioms, no exclamation ma
 - Before shipping a migration, run `supabase/tests/run.sh` against a local Postgres and add a check for each new rule to `supabase/tests/rules_test.sql`.
 - Setup steps for the owner live in `docs/SETUP_STEPS.md`.
 - Before pushing: type check, lint and production build.
+
+## Sign-in Emails Live in Supabase Too
+
+Supabase sends the sign-up, sign-in and password reset emails itself, from copies the owner pastes in by hand (Supabase, Authentication, Emails, Templates). They are built from `src/lib/email/layout.ts` by `node scripts/auth-emails.mts` into `supabase/templates/`. Whenever the email layout, footer, logo, banners or sign-in wording change, rerun the script, commit the new files, and tell the owner in the reply which templates to paste again and their subjects (listed in `supabase/templates/README.md`). Until they are pasted, the live sign-in emails keep the old look.
+
+## Company Name
+
+Sewa is run by Half Motion (Pvt) Ltd. Name the company only where it is legally needed: the Privacy Policy and the Terms of Service. Everywhere else (email footers, page footers, auth screens) use "© {year} Sewa. All rights reserved." and its Sinhala and Tamil versions in `src/lib/email/layout.ts`.

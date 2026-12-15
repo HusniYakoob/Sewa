@@ -15,7 +15,7 @@ const en = {
   },
   splash: {
     tagline: "Book it. Done.",
-    company: "Half Motion (Pvt) Ltd · Colombo",
+    company: "© 2026 Sewa. All rights reserved.",
     continue: "Continue",
   },
   welcome: {
@@ -258,7 +258,7 @@ const si: typeof en = {
   },
   splash: {
     tagline: "වෙන් කරන්න. එච්චරයි.",
-    company: "Half Motion (Pvt) Ltd · කොළඹ",
+    company: "© 2026 Sewa. සියලු හිමිකම් ඇවිරිණි.",
     continue: "ඉදිරියට",
   },
   welcome: {
@@ -502,7 +502,7 @@ const ta: typeof en = {
   },
   splash: {
     tagline: "முன்பதிவு செய்யுங்கள். அவ்வளவுதான்.",
-    company: "Half Motion (Pvt) Ltd · கொழும்பு",
+    company: "© 2026 Sewa. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.",
     continue: "தொடரவும்",
   },
   welcome: {

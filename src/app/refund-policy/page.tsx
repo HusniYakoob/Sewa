@@ -111,7 +111,6 @@ export default function RefundPolicyPage() {
       </Section>
 
       <Section title="11. Contact">
-        <p>Sewa is operated by Half Motion (Pvt) Ltd, registered in Sri Lanka.</p>
         <ContactLine label="Questions about a refund:" />
       </Section>
     </LegalPage>
