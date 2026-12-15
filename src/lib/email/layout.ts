@@ -125,8 +125,8 @@ export function emailList(items: string[]): string {
  */
 export function emailCode(value: string): string {
   return `<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin:0 0 24px;">
-  <tr><td bgcolor="${C.panel}" style="background-color:${C.panel};border:1px solid ${C.border};border-radius:12px;padding:26px 20px;text-align:center;">
-    <span style="font-family:${EMAIL_FONT};font-size:40px;font-weight:800;letter-spacing:10px;color:${C.forest};line-height:1;">${value}</span>
+  <tr><td bgcolor="${C.panel}" style="background-color:${C.panel};border:1px solid ${C.border};border-radius:12px;padding:24px 12px;text-align:center;">
+    <span style="font-family:${EMAIL_FONT};font-size:36px;font-weight:800;letter-spacing:6px;color:${C.forest};line-height:1;">${value}</span>
   </td></tr>
 </table>`;
 }
@@ -240,7 +240,7 @@ export function emailBase(opts: {
       <tr><td align="center" style="padding:24px ${GUTTER}px 0;text-align:center;font-family:${EMAIL_FONT};">
         ${opts.reason ? `<p style="margin:0 0 14px;font-size:12px;line-height:1.6;color:${C.faint};">${opts.reason}</p>` : ""}
         <p style="margin:0 0 8px;font-size:12px;line-height:1.8;color:${C.faint};">
-          <a href="${opts.site}/support" style="${link}">${f.help}</a>&nbsp;&nbsp;&bull;&nbsp;&nbsp;<a href="${opts.site}/privacy" style="${link}">${f.privacy}</a>&nbsp;&nbsp;&bull;&nbsp;&nbsp;<a href="${opts.site}/terms" style="${link}">${f.terms}</a>
+          <a href="${opts.site}/support" style="${link}">${f.help}</a>&nbsp;&nbsp;&bull;&nbsp; <a href="${opts.site}/privacy" style="${link}">${f.privacy}</a>&nbsp;&nbsp;&bull;&nbsp; <a href="${opts.site}/terms" style="${link}">${f.terms}</a>
         </p>
         <p style="margin:0;font-size:12px;line-height:1.6;color:${C.faint};">&copy; ${year} Sewa. ${f.rights}</p>
       </td></tr>

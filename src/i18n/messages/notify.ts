@@ -156,7 +156,7 @@ const en = {
       body: "There was a new sign-in to your Sewa account from {device} on {date}. {place} If this was not you, change your password and sign out of other devices in Settings, Signed-In Devices.",
     },
     booking_running_late: {
-      title: "Your Provider Is Running Late",
+      title: "Your Provider is Running Late",
       body: "{name} is running late for {service} and now expects to arrive by {eta}. You can wait, or cancel free with a full refund.",
       sms: "Sewa: {name} is running late and expects to arrive by {eta}. You can wait or cancel free in the app.",
     },
@@ -166,7 +166,7 @@ const en = {
       sms: "Sewa: {name} has not arrived for {service}. Open the booking to wait or get a full refund.",
     },
     job_seller_overdue: {
-      title: "You Are Late for a Job",
+      title: "You are Late for a Job",
       body: "The customer is waiting for {service} on {date}. Tap Arrived when you get there. If you cannot come, cancel now so the customer can book someone else.",
     },
     booking_no_show: {
@@ -175,7 +175,7 @@ const en = {
       sms: "Sewa: The provider did not come for {service}. A full refund of {amount} is on its way.",
     },
     booking_customer_absent: {
-      title: "Booking Cancelled: You Were Not There",
+      title: "Booking Cancelled: You were Not There",
       body: "{name} arrived for {service} and waited 30 minutes but could not reach you. The 50% late fee of {fee} pays for their trip, and {amount} will be refunded. If this is wrong, report a problem on the booking within 72 hours.",
       sms: "Sewa: {service} was cancelled after the provider waited 30 minutes. {amount} will be refunded. Report a problem in the app within 72 hours if this is wrong.",
     },
@@ -220,7 +220,7 @@ const en = {
       body: "Your {plan} plan ends on {date}. Renew it on the Plans page to keep its benefits, or your account moves to Starter.",
     },
     plan_expired: {
-      title: "You Are Now on Starter",
+      title: "You are Now on Starter",
       body: "Your {plan} plan has ended, so your account is back on Starter. You can choose a plan again on the Plans page at any time.",
     },
     admin_job_stuck: {
