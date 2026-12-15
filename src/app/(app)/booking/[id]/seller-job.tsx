@@ -49,6 +49,7 @@ export function SellerJob({
   sellerNet,
   buyerName,
   buyerPhone,
+  chatOpen = false,
   review,
   walletStatus,
 }: {
@@ -75,6 +76,8 @@ export function SellerJob({
   sellerNet: number;
   buyerName: string;
   buyerPhone: string | null;
+  /** A confirmed booking: the seller can message the customer. */
+  chatOpen?: boolean;
   review?: { rating: number; comment: string | null } | null;
   walletStatus?: string | null;
 }) {
@@ -108,7 +111,7 @@ export function SellerJob({
         title={status === "in_progress" || status === "arrived" ? j.activeJob : j.job}
         subtitle={status === "pending" ? undefined : t.status[status]}
         backHref="/bookings"
-        action={buyerPhone ? { href: "/chats", icon: "chat_bubble", label: j.messageCustomer } : undefined}
+        action={chatOpen ? { href: `/chats/start?booking=${bookingId}`, icon: "chat_bubble", label: j.messageCustomer } : undefined}
       />
 
       <div className="mt-4 flex flex-col gap-[11px] px-5">

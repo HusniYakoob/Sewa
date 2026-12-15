@@ -55,6 +55,7 @@ export function ChatThread({
   otherVerified,
   otherLastReadAt,
   phone,
+  closed = false,
   bookingContext,
   initialMessages,
 }: {
@@ -66,6 +67,8 @@ export function ChatThread({
   otherLastReadAt: string | null;
   /** Only set when booking_contact() released it (a paid, accepted booking). */
   phone: string | null;
+  /** No confirmed booking between them now: the messages stay, but no one can write. */
+  closed?: boolean;
   bookingContext: BookingContext | null;
   initialMessages: Msg[];
 }) {
@@ -317,6 +320,14 @@ export function ChatThread({
       </div>
 
       {/* Phones: no tab bar on an open chat, so the message box sits at the very bottom, above the home indicator. */}
+      {closed ? (
+        <div className="sticky bottom-0 z-10 bg-background px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 lg:border-t lg:border-border lg:bg-surface lg:pb-4 lg:pt-3">
+          <p className="flex items-start gap-2 rounded-xl bg-surface-muted p-3.5 text-[13px] leading-relaxed text-muted-foreground">
+            <Icon name="lock" className="mt-px flex-none text-base" />
+            {w.closed}
+          </p>
+        </div>
+      ) : (
       <div className="sticky bottom-0 z-10 bg-background px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 lg:border-t lg:border-border lg:bg-surface lg:pb-4 lg:pt-3">
         <div role="group" aria-label={w.quickReplies} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2">
           {QUICK_REPLIES.map(([label, sentence]) => (
@@ -382,6 +393,7 @@ export function ChatThread({
           </button>
         </form>
       </div>
+      )}
       <div ref={bottomRef} className="scroll-mb-32 lg:scroll-mb-0" />
     </div>
   );

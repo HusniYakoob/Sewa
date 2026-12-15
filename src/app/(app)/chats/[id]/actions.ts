@@ -9,6 +9,7 @@ import { cleanImage } from "@/lib/server/images";
 import { allow, tooMany } from "@/lib/server/rate-limit";
 import { getDictionary } from "@/i18n/server";
 import { textProblem } from "@/lib/server/content-check";
+import { chatOpen } from "@/lib/server/chat-access";
 
 export interface MessageState {
   error?: string;
@@ -87,6 +88,7 @@ export async function sendMessage(formData: FormData): Promise<MessageState> {
   const supabase = await createClient();
   const ctx = await requireParticipant(supabase, conversationId);
   if (!ctx) return { error: t.account.chat.notAllowed };
+  if (!(await chatOpen(ctx.buyerId, ctx.sellerId))) return { error: t.account.chat.closed };
   if (!(await allow(`msg:${ctx.userId}`, 30, 60))) return { error: await tooMany() };
 
   // Phone numbers, emails and chat-app links are hidden until the pair has a
@@ -165,6 +167,7 @@ export async function sendPhotoMessage(formData: FormData): Promise<MessageState
   const supabase = await createClient();
   const ctx = await requireParticipant(supabase, conversationId);
   if (!ctx) return { error: t.account.chat.notAllowed };
+  if (!(await chatOpen(ctx.buyerId, ctx.sellerId))) return { error: t.account.chat.closed };
   if (!(await allow(`upload:${ctx.userId}`, 30, 3600))) return { error: await tooMany() };
 
   const img = await cleanImage(formData.get("file"), 1600);

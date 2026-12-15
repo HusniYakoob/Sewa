@@ -231,7 +231,6 @@ const en = {
     noReviews: "No reviews yet",
     photoOf: "Photo {n} of {total}",
     photos: "Photos of This Service",
-    chatSeller: "Message Seller",
   },
   packages: {
     deliveryOne: "Delivery in 1 day",
@@ -490,7 +489,6 @@ const si: typeof en = {
     noReviews: "තවම සමාලෝචන නැත",
     photoOf: "ඡායාරූප {total} න් {n} වැන්න",
     photos: "මෙම සේවාවේ ඡායාරූප",
-    chatSeller: "සේවා සපයන්නාට පණිවිඩයක් යවන්න",
   },
   packages: {
     deliveryOne: "දින 1කින් ලබා දෙයි",
@@ -749,7 +747,6 @@ const ta: typeof en = {
     noReviews: "இன்னும் மதிப்புரைகள் இல்லை",
     photoOf: "{total} இல் {n} ஆவது புகைப்படம்",
     photos: "இந்தச் சேவையின் புகைப்படங்கள்",
-    chatSeller: "வழங்குநருக்குச் செய்தி அனுப்பு",
   },
   packages: {
     deliveryOne: "1 நாளில் வழங்கப்படும்",

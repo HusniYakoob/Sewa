@@ -206,11 +206,8 @@ export default async function ServiceDetailPage({
               ) : null}
             </div>
 
-            {/* Seller */}
-            <Link
-              href={s.seller ? `/chats/start?seller=${s.seller.id}` : "#"}
-              className="mt-4 flex items-center gap-3 rounded-xl border border-border bg-surface p-3.5 tap hover:bg-hover active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:mt-6 lg:max-w-[560px] lg:p-4"
-            >
+            {/* Seller. No chat here: buyer and seller can message only once a booking is confirmed. */}
+            <div className="mt-4 flex items-center gap-3 rounded-xl border border-border bg-surface p-3.5 lg:mt-6 lg:max-w-[560px] lg:p-4">
               <Avatar
                 avatarUrl={s.seller?.profile?.avatar_url}
                 name={s.seller?.profile?.full_name}
@@ -229,10 +226,7 @@ export default async function ServiceDetailPage({
                     : fill(ts.statsMany, { count: s.seller?.total_bookings ?? 0, year: memberSince })}
                 </small>
               </span>
-              <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface-muted">
-                <Icon name="chat" label={ts.chatSeller} className="text-lg" />
-              </span>
-            </Link>
+            </div>
 
             {/* About */}
             {s.description ? (

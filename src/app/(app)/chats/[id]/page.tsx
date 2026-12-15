@@ -5,6 +5,7 @@ import { listingArt, type ListingArtworkSource } from "@/lib/subcategory-art";
 import { ChatThread, type BookingContext, type Msg } from "./chat-thread";
 import { markConversationRead } from "./actions";
 import { getDictionary } from "@/i18n/server";
+import { chatOpen } from "@/lib/server/chat-access";
 
 type Person = { full_name: string; avatar_url: string | null } | null;
 
@@ -70,6 +71,7 @@ export default async function ChatThreadPage({
   }
 
   await markConversationRead(id);
+  const open = await chatOpen(convo.buyer_id, convo.seller_id);
 
   return (
     <ChatThread
@@ -79,7 +81,8 @@ export default async function ChatThreadPage({
       otherAvatarUrl={other?.avatar_url ?? null}
       otherVerified={isBuyer && Boolean(seller?.nic_verified)}
       otherLastReadAt={otherLastReadAt}
-      phone={phone}
+      phone={open ? phone : null}
+      closed={!open}
       bookingContext={bookingContext}
       initialMessages={(msgData ?? []) as unknown as Msg[]}
     />

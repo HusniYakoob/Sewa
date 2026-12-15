@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/nav/app-header";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -114,15 +113,6 @@ export default async function BookingRequestedPage({
         </Panel>
 
         <div className="mt-1 flex flex-col gap-2">
-          {booking.seller ? (
-            <Link
-              href={`/chats/start?seller=${booking.seller.id}`}
-              className={buttonVariants({ variant: "outline", block: true })}
-            >
-              <Icon name="chat_bubble" />
-              {fill(w.message, { name: firstName })}
-            </Link>
-          ) : null}
           <Link href="/bookings" className={buttonVariants({ variant: "secondary", block: true })}>
             {w.viewInBookings}
           </Link>

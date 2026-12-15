@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   Kicker,
@@ -24,6 +25,7 @@ import { listingArt, type ListingArtworkSource } from "@/lib/subcategory-art";
 import { getCurrentSellerProfile } from "@/lib/auth";
 import { RevealPin } from "./reveal-pin";
 import { SellerJob } from "./seller-job";
+import { bookingOpensChat } from "@/lib/chat-rule";
 import { BookingRequestReview } from "./booking-request-review";
 import { ReviewForm } from "./review-form";
 import { CancelForm } from "./cancel-form";
@@ -54,7 +56,7 @@ export default async function BookingPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, total_charged, service_amount, seller_net, seller_commission, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, commission_rate, final_service_amount, final_seller_net, unused_refund, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, cancelled_at, cancellation_fee, outcome, late_reported_at, late_eta_at, reschedule_proposed_at, reschedule_requested_by, reschedule_note, package:service_packages(name), service:services(title, category:categories(name, slug), subcategory:subcategories(name, slug)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
+      "id, status, total_charged, service_amount, seller_net, seller_commission, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, commission_rate, final_service_amount, final_seller_net, unused_refund, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, cancelled_at, completed_at, cancellation_fee, outcome, late_reported_at, late_eta_at, reschedule_proposed_at, reschedule_requested_by, reschedule_note, package:service_packages(name), service:services(title, category:categories(name, slug), subcategory:subcategories(name, slug)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -88,6 +90,7 @@ export default async function BookingPage({
     started_at: string | null;
     arrived_at: string | null;
     cancelled_at: string | null;
+    completed_at: string | null;
     cancellation_fee: number | null;
     outcome: string | null;
     late_reported_at: string | null;
@@ -292,6 +295,7 @@ export default async function BookingPage({
         sellerNet={net}
         buyerName={booking.buyer?.full_name ?? w.customer}
         buyerPhone={booking.buyer?.phone ?? null}
+        chatOpen={bookingOpensChat(booking.status, booking.completed_at)}
         review={review}
         walletStatus={walletStatus}
       />
@@ -493,6 +497,16 @@ export default async function BookingPage({
             </p>
           </div>
         </TicketCard>
+
+        {bookingOpensChat(booking.status, booking.completed_at) ? (
+          <Link
+            href={`/chats/start?booking=${booking.id}`}
+            className={buttonVariants({ variant: "outline", block: true })}
+          >
+            <Icon name="chat_bubble" />
+            {fill(t.booking.requested.message, { name: sellerName?.split(" ")[0] || t.booking.requested.yourPro })}
+          </Link>
+        ) : null}
 
         {outcomeNote ? (
           <Notice tone={booking.outcome === "customer_absent" ? "warning" : "neutral"} icon="info">

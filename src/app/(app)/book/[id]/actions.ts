@@ -52,7 +52,9 @@ export async function createBooking(
   if (location.length > 300 || notes.length > 1000) {
     return { error: w.shorten };
   }
-  const notesProblem = await textProblem([notes, location]);
+  // Contact details stay off the request: the seller sees the buyer's
+  // number only once they accept, and chat opens only then.
+  const notesProblem = (await textProblem([location])) ?? (await textProblem([notes], { contacts: true }));
   if (notesProblem) return { error: notesProblem };
   const scheduledAt = new Date(`${date}T${time}:00+05:30`);
   const ms = scheduledAt.getTime();

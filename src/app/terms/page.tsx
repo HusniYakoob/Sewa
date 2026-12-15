@@ -49,6 +49,10 @@ export default function TermsPage() {
           the app, or arranged or paid outside Sewa is a private matter between the buyer and the seller, and Sewa is
           not responsible for it.
         </p>
+        <p>
+          <strong>Messages.</strong> Buyers and sellers can message each other in the app only once a booking is
+          confirmed, and for 7 days after the job is done. Contact details are shared only for a confirmed booking.
+        </p>
       </Section>
 
       <Section title="3. Payments, Holding and Release">

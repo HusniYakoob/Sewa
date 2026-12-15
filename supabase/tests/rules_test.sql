@@ -710,3 +710,48 @@ set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
 insert into seller_holidays (seller_id, starts_on, ends_on) select id, current_date, current_date from seller_profiles limit 1;
 reset role;
+\echo '--- T163 the browser cannot start a chat (expect permission denied)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+insert into conversations (buyer_id, seller_id)
+  select '00000000-0000-0000-0000-00000000000a', id from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';
+reset role;
+\echo '--- T164 no message before a confirmed booking (expect chat_open f, then row-level security error)'
+set sewa.skip_time_check = on;
+update bookings set status = 'cancelled'
+  where buyer_id = '00000000-0000-0000-0000-00000000000a'
+    and seller_id = (select id from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b');
+insert into conversations (buyer_id, seller_id)
+  select '00000000-0000-0000-0000-00000000000a', id from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b'
+  on conflict do nothing;
+select chat_open('00000000-0000-0000-0000-00000000000a', id) as chat_open
+  from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+insert into messages (conversation_id, sender_id, type, body)
+  select c.id, '00000000-0000-0000-0000-00000000000a', 'text', 'hello' from conversations c
+  where c.buyer_id = '00000000-0000-0000-0000-00000000000a';
+reset role;
+\echo '--- T165 with an accepted booking both sides can message (expect chat_open t, then 2 messages)'
+insert into bookings (buyer_id, seller_id, service_id, scheduled_at, service_amount, total_charged, status)
+  select '00000000-0000-0000-0000-00000000000a', seller_id, id, now() + interval '3 days', 1, 1, 'accepted'
+  from services where id = '00000000-0000-0000-0000-0000000000e1';
+select chat_open('00000000-0000-0000-0000-00000000000a', id) as chat_open
+  from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+insert into messages (conversation_id, sender_id, type, body)
+  select c.id, '00000000-0000-0000-0000-00000000000a', 'text', 'hello' from conversations c
+  where c.buyer_id = '00000000-0000-0000-0000-00000000000a';
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+insert into messages (conversation_id, sender_id, type, body)
+  select c.id, '00000000-0000-0000-0000-00000000000b', 'text', 'hi' from conversations c
+  where c.buyer_id = '00000000-0000-0000-0000-00000000000a';
+reset role;
+select count(*) as messages from messages m join conversations c on c.id = m.conversation_id
+  where c.buyer_id = '00000000-0000-0000-0000-00000000000a';
+\echo '--- T166 a job completed over 7 days ago closes the chat (expect chat_open f)'
+update bookings set status = 'completed', completed_at = now() - interval '8 days'
+  where buyer_id = '00000000-0000-0000-0000-00000000000a' and status = 'accepted';
+select chat_open('00000000-0000-0000-0000-00000000000a', id) as chat_open
+  from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';

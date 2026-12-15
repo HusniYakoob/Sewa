@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/nav/app-header";
 import { Badge } from "@/components/ui/badge";
 import { ServiceTile } from "@/app/(app)/booking/[id]/booking-ui";
+import { bookingOpensChat } from "@/lib/chat-rule";
 import { WithdrawButton } from "@/app/(app)/booking/[id]/requested/withdraw-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonVariants } from "@/components/ui/button";
@@ -234,15 +235,19 @@ export default async function BookingsPage({
                       </Link>
                     </div>
                   ) : null}
-                  {awaiting ? (
-                    <div className="mt-3 flex items-start gap-2">
+                  {!isCompleted && bookingOpensChat(b.status, null) ? (
+                    <div className="mt-2">
                       <Link
-                        href={`/chats/start?seller=${b.seller_id}`}
-                        className={cn(buttonVariants({ variant: "outline", size: "sm", block: true }), "flex-1")}
+                        href={`/chats/start?booking=${b.id}`}
+                        className={buttonVariants({ variant: "outline", size: "sm", block: true })}
                       >
                         <Icon name="chat_bubble" />
                         {w.message}
                       </Link>
+                    </div>
+                  ) : null}
+                  {awaiting ? (
+                    <div className="mt-3 flex items-start gap-2">
                       <WithdrawButton bookingId={b.id} compact />
                     </div>
                   ) : null}
