@@ -31,10 +31,13 @@ export function PageTitle({
   children,
   sub,
   back = ADMIN_HOME,
+  action,
 }: {
   children: React.ReactNode;
   sub?: React.ReactNode;
   back?: { href: string; label: string } | null;
+  /** The page's main button, at the right of the title (for example Add Category). */
+  action?: React.ReactNode;
 }) {
   return (
     <div className="mb-6">
@@ -44,7 +47,8 @@ export function PageTitle({
             <Icon name="arrow_back" className="text-[20px]" />
           </Link>
         ) : null}
-        <h1 className={headerTitleClass}>{children}</h1>
+        <h1 className={cn(headerTitleClass, "min-w-0 flex-1")}>{children}</h1>
+        {action ? <div className="flex-none">{action}</div> : null}
       </div>
       {sub ? (
         <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted-foreground lg:mt-3 lg:text-[15px]">{sub}</p>
@@ -225,5 +229,78 @@ export function AdminSearch({
         <Icon name="search" className="text-[19px]" />
       </button>
     </form>
+  );
+}
+
+/**
+ * A row of filter chips (All 12, Shown 9, Hidden 3), each a link, with room
+ * for one button at the end (for example Change Order).
+ */
+export function FilterChips({
+  items,
+  end,
+}: {
+  items: { label: string; count?: number; href: string; current: boolean }[];
+  end?: React.ReactNode;
+}) {
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-2">
+      {items.map((i) => (
+        <Link
+          key={i.label}
+          href={i.href}
+          aria-current={i.current ? "page" : undefined}
+          className={cn(
+            "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-extrabold tap",
+            i.current ? "border-foreground bg-control text-control-foreground" : "border-border bg-surface hover:bg-formula",
+          )}
+        >
+          {i.label}
+          {i.count !== undefined ? <span className="tabular-nums opacity-70">{i.count}</span> : null}
+        </Link>
+      ))}
+      {end ? <span className="ml-auto">{end}</span> : null}
+    </div>
+  );
+}
+
+/**
+ * A button that opens its own small panel (a reason to pick, fields to fill)
+ * instead of keeping every field open on the page. Danger actions start
+ * closed, so a stray tap never lands on them. Built on <details>, so it works
+ * without JavaScript and keeps keyboard and screen reader behaviour.
+ */
+export function ActionPanel({
+  label,
+  icon,
+  tone = "default",
+  hint,
+  children,
+  className,
+}: {
+  label: React.ReactNode;
+  icon?: string;
+  tone?: "default" | "danger";
+  hint?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <details className={cn("group rounded-xl border", tone === "danger" ? "border-danger/35" : "border-border-strong", className)}>
+      <summary
+        className={cn(
+          "flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3.5 text-[13px] font-extrabold tap hover:bg-formula [&::-webkit-details-marker]:hidden",
+          tone === "danger" && "text-danger",
+        )}
+      >
+        {icon ? <Icon name={icon} className="text-[17px]" /> : null}
+        <span className="min-w-0 flex-1">
+          {label}
+          {hint ? <span className="block text-xs font-semibold text-muted-foreground">{hint}</span> : null}
+        </span>
+        <Icon name="expand_more" className="flex-none text-[18px] transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="flex flex-col gap-[9px] border-t border-border px-3.5 pb-3.5 pt-3">{children}</div>
+    </details>
   );
 }

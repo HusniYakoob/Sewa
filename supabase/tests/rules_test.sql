@@ -755,3 +755,18 @@ update bookings set status = 'completed', completed_at = now() - interval '8 day
   where buyer_id = '00000000-0000-0000-0000-00000000000a' and status = 'accepted';
 select chat_open('00000000-0000-0000-0000-00000000000a', id) as chat_open
   from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T167 catalog images: our bucket link is accepted (expect UPDATE 1)'
+update categories set image_url = 'https://xyz.supabase.co/storage/v1/object/public/catalog-art/categories/a.webp'
+  where id = (select id from categories order by sort_order limit 1);
+\echo '--- T168 a link to another site is refused (expect check constraint error)'
+update categories set image_url = 'https://evil.example/x.webp'
+  where id = (select id from categories order by sort_order limit 1);
+\echo '--- T169 a signed-in person cannot change a category image (expect 0 rows or permission error)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+update categories set image_url = null;
+reset role;
+select count(*) filter (where image_url is not null) as still_set from categories;
+\echo '--- T170 catalog-art bucket is public, WebP only (expect t, {image/webp})'
+select public, allowed_mime_types from storage.buckets where id = 'catalog-art';
+update categories set image_url = null;

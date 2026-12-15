@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, audit, isUuid } from "@/lib/server/guards";
+import { cleanSquareArt } from "@/lib/server/images";
 import { CATEGORY_ICONS } from "./icons";
 
 const LIST = "/admin/categories";
@@ -261,4 +262,62 @@ export async function deleteSub(formData: FormData) {
   await audit(ctx.admin, ctx.adminId, "deleted_subcategory", "subcategory", sub.id, { note: sub.name });
   refresh(sub.category_id);
   back(page, `${sub.name} deleted.`);
+}
+
+// ---------------------------------------------------------------------------
+// Pictures (categories and service types)
+// ---------------------------------------------------------------------------
+
+export type ImageState = { error?: string; ok?: boolean };
+
+const BUCKET = "catalog-art";
+
+/** The stored file behind one of our public links, to remove it when replaced. */
+function storedPath(url: string | null | undefined): string | null {
+  const m = url?.match(/\/storage\/v1\/object\/public\/catalog-art\/([^?]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+/**
+ * Upload or remove the picture of a category or a service type. The file is
+ * cropped square and stored as WebP; the old file is removed once the new one
+ * is saved. With no file (`remove`), the app goes back to Sewa's artwork.
+ */
+export async function setCatalogImage(formData: FormData): Promise<ImageState> {
+  const ctx = await requireAdmin();
+  if (!ctx) return { error: "Please sign in again." };
+  const kind = str(formData, "kind", 12) === "sub" ? "sub" : "category";
+  const id = str(formData, "id", 40);
+  if (!isUuid(id)) return { error: "This item could not be found." };
+  const table = kind === "sub" ? "subcategories" : "categories";
+
+  const { data: row, error: readErr } = await ctx.admin.from(table).select("*").eq("id", id).maybeSingle();
+  if (readErr || !row) return { error: "This item could not be found." };
+  if (!("image_url" in row)) {
+    return { error: "Pictures need the latest database update first. Ask for migration 0027 to be applied." };
+  }
+  const before = (row as { image_url: string | null }).image_url;
+  const categoryId = kind === "sub" ? (row as { category_id: string }).category_id : id;
+
+  let url: string | null = null;
+  if (str(formData, "remove", 2) !== "1") {
+    const img = await cleanSquareArt(formData.get("file"), kind === "sub" ? 640 : 1200);
+    if (!img.ok) return { error: img.error };
+    const path = `${kind === "sub" ? "service-types" : "categories"}/${id}-${Date.now()}.webp`;
+    const { error: upErr } = await ctx.admin.storage
+      .from(BUCKET)
+      .upload(path, img.data, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
+    if (upErr) return { error: "The picture could not be saved. Please try again." };
+    url = ctx.admin.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+
+  const { error } = await ctx.admin.from(table).update({ image_url: url }).eq("id", id);
+  if (error) return { error: "The picture could not be saved. Please try again." };
+  const old = storedPath(before);
+  if (old) await ctx.admin.storage.from(BUCKET).remove([old]);
+  await audit(ctx.admin, ctx.adminId, url ? "set_catalog_image" : "removed_catalog_image", kind === "sub" ? "subcategory" : "category", id, {
+    note: (row as { name: string }).name,
+  });
+  refresh(categoryId);
+  return { ok: true };
 }

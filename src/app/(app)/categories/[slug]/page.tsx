@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/nav/app-header";
-import { categoryArt } from "@/lib/category-art";
+import { categoryImage } from "@/lib/category-art";
 import { subserviceCards } from "@/lib/subcategory-art";
 import { getDictionary } from "@/i18n/server";
 import { ART_SIZES, artImg } from "@/lib/art-image";
@@ -22,7 +22,7 @@ export default async function SubcategoriesPage({
   const tc = t.browse.categories;
   const { data: category } = await supabase
     .from("categories")
-    .select("id, name, slug, description, icon")
+    .select("*")
     .eq("slug", slug)
     .eq("is_active", true)
     .maybeSingle();
@@ -30,13 +30,13 @@ export default async function SubcategoriesPage({
 
   const { data: subs } = await supabase
     .from("subcategories")
-    .select("id, name, slug")
+    .select("*")
     .eq("category_id", category.id)
     .eq("is_active", true)
     .order("sort_order");
 
   const cards = subserviceCards(category.slug, subs ?? [], tc.other);
-  const cover = categoryArt(category.slug, category.name);
+  const cover = categoryImage(category);
 
   return (
     <div>

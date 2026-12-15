@@ -15,7 +15,7 @@ import { formatDateTime } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import { servicePhotoUrl } from "@/app/(app)/services/photo-url";
 import { approveAd, removeAdByConsole, requestAdChanges } from "./actions";
-import { Notice, PageTitle, rowButton } from "../ui";
+import { ActionPanel, Notice, PageTitle, rowButton } from "../ui";
 
 type AdRow = {
   id: string;
@@ -245,7 +245,8 @@ export default async function AdminAdsPage({
                         <Icon name="verified" filled /> {view === "edited" ? "Looks Fine" : "Approve"}
                       </Button>
                     </form>
-                    <form action={requestAdChanges} className="flex flex-col gap-[9px] sm:flex-row">
+                    <ActionPanel icon="edit_note" label="Ask for Changes" hint="Send it back to the seller with a note">
+                    <form action={requestAdChanges} className="flex flex-col gap-[9px]">
                       <input type="hidden" name="id" value={ad.id} />
                       <input type="hidden" name="view" value={view} />
                       <ReasonPicker reasons={AD_CHANGES} required minLength={5} label="What should the seller change?" placeholder="Or type what the seller should change" />
@@ -257,13 +258,15 @@ export default async function AdminAdsPage({
                         confirm={{
                           title: "Send the Ad Back for Changes?",
                           body: "The seller sees your note. The ad stays hidden until they fix it and send it again.",
-                          confirmLabel: "Ask for Changes",
+                          confirmLabel: "Send Back",
                         }}
                       >
-                        <Icon name="edit_note" /> Ask for Changes
+                        <Icon name="edit_note" /> Send Back for Changes
                       </Button>
                     </form>
-                    <form action={removeAdByConsole} className="flex flex-col gap-[9px] sm:flex-row">
+                    </ActionPanel>
+                    <ActionPanel icon="delete" tone="danger" label="Remove Ad" hint="Take it off Sewa for good">
+                    <form action={removeAdByConsole} className="flex flex-col gap-[9px]">
                       <input type="hidden" name="id" value={ad.id} />
                       <input type="hidden" name="view" value={view} />
                       <ReasonPicker reasons={AD_REMOVE} required minLength={5} label="Why the ad is removed" placeholder="Or type the reason shown to the seller" />
@@ -282,9 +285,10 @@ export default async function AdminAdsPage({
                           confirmLabel: "Remove Ad",
                         }}
                       >
-                        Remove
+                        <Icon name="delete" /> Remove Ad
                       </Button>
                     </form>
+                    </ActionPanel>
                   </div>
                 </Card>
               </li>

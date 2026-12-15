@@ -40,3 +40,28 @@ export async function cleanImage(file: unknown, maxSide: number): Promise<ImageR
     return { ok: false, error: words.unreadable };
   }
 }
+
+/**
+ * A console picture for a category or service type: cleaned like any upload,
+ * then cropped to a square from the centre and stored as WebP, the same shape
+ * as Sewa's own artwork, so tiles line up whichever one they show.
+ */
+export async function cleanSquareArt(file: unknown, side: number): Promise<ImageResult> {
+  const words = (await getDictionary()).common.photo;
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: words.choose };
+  if (file.size > MAX_UPLOAD_BYTES) return { ok: false, error: words.tooLarge };
+  try {
+    const input = Buffer.from(await file.arrayBuffer());
+    const meta = await sharp(input, { limitInputPixels: 50_000_000 }).metadata();
+    if (!meta.format || !ACCEPTED.has(meta.format)) return { ok: false, error: words.wrongType };
+    const data = await sharp(input, { limitInputPixels: 50_000_000, animated: false })
+      .rotate()
+      .resize({ width: side, height: side, fit: "cover", position: "attention" })
+      .flatten({ background: "#ffffff" })
+      .webp({ quality: 86 })
+      .toBuffer();
+    return { ok: true, data };
+  } catch {
+    return { ok: false, error: words.unreadable };
+  }
+}

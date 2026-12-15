@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { approveNic, rejectNic } from "../actions";
-import { Notice, PageTitle, rowButton } from "../ui";
+import { ActionPanel, Notice, PageTitle, rowButton } from "../ui";
 
 /**
  * NIC review queue. Photos are shown through links that work for two minutes
@@ -108,7 +108,7 @@ export default async function AdminNicPage({
                     ),
                   )}
                 </div>
-                <div className="mt-4 flex flex-col gap-[9px] border-t border-border pt-4 sm:flex-row sm:items-center">
+                <div className="mt-4 flex flex-col gap-[9px] border-t border-border pt-4">
                   <form action={approveNic}>
                     <input type="hidden" name="user_id" value={r.user_id} />
                     <Button
@@ -126,7 +126,8 @@ export default async function AdminNicPage({
                       <Icon name="verified" filled /> Approve
                     </Button>
                   </form>
-                  <form action={rejectNic} className="flex flex-1 flex-col gap-[9px] sm:flex-row sm:items-start">
+                  <ActionPanel icon="close" tone="danger" label="Reject" hint="The seller sends new photos">
+                  <form action={rejectNic} className="flex flex-col gap-[9px]">
                     <input type="hidden" name="user_id" value={r.user_id} />
                     <ReasonPicker reasons={NIC_REJECT} required label="Reason shown to the seller" placeholder="Or type the reason shown to the seller" />
                     <Button
@@ -141,9 +142,10 @@ export default async function AdminNicPage({
                         confirmLabel: "Reject NIC",
                       }}
                     >
-                      Reject
+                      Reject NIC
                     </Button>
                   </form>
+                  </ActionPanel>
                 </div>
               </Card>
             </li>

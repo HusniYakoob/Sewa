@@ -20,6 +20,7 @@ import {
   rowButton,
   td,
   th,
+  ActionPanel,
 } from "../../ui";
 
 export default async function PayoutRunPage({
@@ -145,7 +146,8 @@ export default async function PayoutRunPage({
                   {p.status === "failed" ? (
                     <Badge variant="danger">Failed</Badge>
                   ) : (
-                    <form action={markPayoutFailed} className="flex flex-col gap-1.5">
+                    <ActionPanel tone="danger" label="Mark Failed" className="w-full sm:w-[300px]">
+                    <form action={markPayoutFailed} className="flex flex-col gap-[9px]">
                       <input type="hidden" name="payout_id" value={p.id} />
                       <input type="hidden" name="run_id" value={runId} />
                       <ReasonPicker reasons={PAYOUT_FAILED} maxLength={200} label="Why it failed" />
@@ -162,9 +164,10 @@ export default async function PayoutRunPage({
                           confirmLabel: "Mark Failed",
                         }}
                       >
-                        Failed
+                        Mark Failed
                       </Button>
                     </form>
+                    </ActionPanel>
                   )}
                 </td>
               </tr>

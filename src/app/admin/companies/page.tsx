@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { Company } from "@/lib/supabase/types";
 import { decideCompany } from "../actions";
-import { Notice, PageTitle, Table, rowButton, td, th } from "../ui";
+import { ActionPanel, Notice, PageTitle, Table, rowButton, td, th } from "../ui";
 
 export default async function AdminCompaniesPage({
   searchParams,
@@ -34,7 +34,7 @@ export default async function AdminCompaniesPage({
       {companies.length === 0 ? (
         <EmptyState icon="apartment" title="No company applications yet" />
       ) : (
-        <Table className="min-w-[760px]">
+        <Table className="sm:min-w-[760px]">
           <thead>
             <tr>
               <th className={th}>Company</th>
@@ -66,11 +66,10 @@ export default async function AdminCompaniesPage({
                   </Badge>
                 </td>
                 <td className={td}>
-                  <form action={decideCompany} className="flex flex-col gap-1.5">
-                    <input type="hidden" name="company_id" value={c.id} />
-                    <ReasonPicker reasons={COMPANY_REJECT} maxLength={300} placeholder="Or type a reason (if not approving)" />
-                    <div className="flex gap-1.5">
-                      {c.status !== "approved" ? (
+                  <div className="flex w-full flex-col gap-[9px] sm:w-[300px]">
+                    {c.status !== "approved" ? (
+                      <form action={decideCompany}>
+                        <input type="hidden" name="company_id" value={c.id} />
                         <Button
                           size="sm"
                           type="submit"
@@ -85,46 +84,54 @@ export default async function AdminCompaniesPage({
                         >
                           Approve
                         </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          type="submit"
-                          name="decision"
-                          value="suspend"
-                          className={rowButton}
-                          confirm={{
-                            level: 2,
-                            tone: "danger",
-                            title: `Suspend ${c.name}?`,
-                            body: "Their staff can no longer book on the company account. Bookings already made stay as they are.",
-                            confirmLabel: "Suspend Company",
-                          }}
-                        >
-                          Suspend
-                        </Button>
-                      )}
-                      {c.status === "pending" ? (
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          type="submit"
-                          name="decision"
-                          value="reject"
-                          className={rowButton}
-                          confirm={{
-                            level: 2,
-                            tone: "danger",
-                            title: `Reject ${c.name}?`,
-                            body: "They are told it was not approved, with the reason you chose.",
-                            confirmLabel: "Reject Company",
-                          }}
-                        >
-                          Reject
-                        </Button>
-                      ) : null}
-                    </div>
-                  </form>
+                      </form>
+                    ) : null}
+                    {c.status === "approved" || c.status === "pending" ? (
+                      <ActionPanel tone="danger" icon="close" label={c.status === "approved" ? "Suspend" : "Reject"}>
+                        <form action={decideCompany} className="flex flex-col gap-[9px]">
+                          <input type="hidden" name="company_id" value={c.id} />
+                          <ReasonPicker reasons={COMPANY_REJECT} maxLength={300} label="Reason" placeholder="Or type the reason" />
+                          {c.status === "approved" ? (
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              type="submit"
+                              name="decision"
+                              value="suspend"
+                              className={rowButton}
+                              confirm={{
+                                level: 2,
+                                tone: "danger",
+                                title: `Suspend ${c.name}?`,
+                                body: "Their staff can no longer book on the company account. Bookings already made stay as they are.",
+                                confirmLabel: "Suspend Company",
+                              }}
+                            >
+                              Suspend Company
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              type="submit"
+                              name="decision"
+                              value="reject"
+                              className={rowButton}
+                              confirm={{
+                                level: 2,
+                                tone: "danger",
+                                title: `Reject ${c.name}?`,
+                                body: "They are told it was not approved, with the reason you chose.",
+                                confirmLabel: "Reject Company",
+                              }}
+                            >
+                              Reject Company
+                            </Button>
+                          )}
+                        </form>
+                      </ActionPanel>
+                    ) : null}
+                  </div>
                 </td>
               </tr>
             ))}

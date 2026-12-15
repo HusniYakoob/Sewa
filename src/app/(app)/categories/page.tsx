@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/ui/icon";
 import { AppHeader } from "@/components/nav/app-header";
-import { categoryArt } from "@/lib/category-art";
+import { categoryImage } from "@/lib/category-art";
 import { getDictionary } from "@/i18n/server";
 import { subserviceCards } from "@/lib/subcategory-art";
 import { fill } from "@/i18n/format";
@@ -45,7 +45,7 @@ export default async function CategoriesPage({
   const searching = Array.from(q).length >= MIN_QUERY;
   const { data: cats } = await supabase
     .from("categories")
-    .select("id, name, slug, icon, subcategories(name, slug, is_active)")
+    .select("*, subcategories(*)")
     .eq("is_active", true)
     .order("sort_order");
 
@@ -54,7 +54,8 @@ export default async function CategoriesPage({
     name: string;
     slug: string;
     icon: string | null;
-    subcategories: { name: string; slug: string; is_active: boolean }[];
+    image_url?: string | null;
+    subcategories: { name: string; slug: string; is_active: boolean; image_url?: string | null }[];
   }[];
 
   return (
@@ -79,7 +80,7 @@ export default async function CategoriesPage({
         ) : null}
         <div className="grid grid-cols-2 gap-[13px] lg:grid-cols-4 lg:gap-x-5 lg:gap-y-7">
           {categories.map((c) => {
-            const art = categoryArt(c.slug, c.name);
+            const art = categoryImage(c);
             const count = subserviceCards(c.slug, c.subcategories.filter((entry) => entry.is_active), tc.other).length;
             return (
               <Link

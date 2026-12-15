@@ -13,7 +13,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { CampaignCarousel } from "./campaign-carousel";
 import { SearchField } from "@/components/search/search-field";
 import { getBuyerPlace, placeAreaFilter, toOption } from "@/lib/places";
-import { categoryArt, CAMPAIGN_ART, CAMPAIGN_DESKTOP_ART } from "@/lib/category-art";
+import { categoryImage, CAMPAIGN_ART, CAMPAIGN_DESKTOP_ART } from "@/lib/category-art";
 import { listingArt } from "@/lib/subcategory-art";
 import { coverPhotos } from "@/lib/server/service-covers";
 import { sponsoredServiceIds } from "@/lib/server/sponsored";
@@ -103,7 +103,7 @@ export default async function HomePage() {
 
   const { data: catData } = await supabase
     .from("categories")
-    .select("id, name, slug, icon")
+    .select("*")
     .eq("is_active", true)
     .order("sort_order");
   const categories = (catData ?? []) as {
@@ -111,6 +111,7 @@ export default async function HomePage() {
     name: string;
     slug: string;
     icon: string | null;
+    image_url?: string | null;
   }[];
   const repair = categories.find((c) => c.slug === "handyman" || c.slug === "carpentry");
 
@@ -257,7 +258,7 @@ export default async function HomePage() {
             className="my-[15px] grid grid-cols-4 gap-2 lg:col-span-2 lg:row-start-2 lg:mb-0 lg:mt-10 lg:grid-flow-col lg:grid-cols-none lg:auto-cols-fr lg:gap-3"
           >
             {categories.slice(0, 8).map((c, i) => {
-              const art = categoryArt(c.slug, c.name);
+              const art = categoryImage(c);
               return (
                 <Link
                   key={c.id}
@@ -399,7 +400,7 @@ export default async function HomePage() {
                 className="group min-w-0 overflow-hidden rounded-xl border border-border bg-surface hover:border-border-strong"
               >
                 <img
-                  {...artImg(categoryArt(category.slug), ART_SIZES.category)}
+                  {...artImg(categoryImage(category), ART_SIZES.category)}
                   alt=""
                   loading="lazy"
                   className="block h-auto w-full group-hover:brightness-[.95]"

@@ -157,8 +157,9 @@ function Brand() {
 
 /**
  * The frame of every console page. On a computer the menu is a sidebar that
- * is always there. On a phone or tablet a top bar holds the menu button on
- * the left; the menu slides in from the left with the same list, and your
+ * is always there. On a phone or tablet a top bar holds the brand on the left
+ * and the menu button on the right, within easy reach of the thumb; the menu
+ * slides in from the right with the same list, and your
  * account and Sign Out sit at its foot, as in the app.
  */
 export function AdminShell({
@@ -218,6 +219,8 @@ export function AdminShell({
       {/* Top bar: phones and tablets. */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden">
         <div className="mx-auto flex h-[60px] max-w-[1000px] items-center gap-2 px-3 sm:px-5">
+          <Brand />
+          <span className="flex-1" />
           <button
             ref={menuBtn}
             type="button"
@@ -232,7 +235,6 @@ export function AdminShell({
               <span aria-hidden className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-surface-muted bg-danger" />
             ) : null}
           </button>
-          <Brand />
         </div>
       </header>
 
@@ -252,8 +254,8 @@ export function AdminShell({
           aria-label="Console menu"
           inert={!open}
           className={cn(
-            "absolute inset-y-0 left-0 flex w-[300px] max-w-[86vw] flex-col bg-background shadow-float transition-transform duration-[260ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none",
-            open ? "translate-x-0" : "-translate-x-full",
+            "absolute inset-y-0 right-0 flex w-[300px] max-w-[86vw] flex-col bg-background shadow-float transition-transform duration-[260ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none",
+            open ? "translate-x-0" : "translate-x-full",
           )}
         >
           <div className="flex h-[60px] flex-none items-center justify-between gap-2 px-3 pt-[env(safe-area-inset-top)] box-content">

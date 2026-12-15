@@ -67,3 +67,11 @@ export function categoryArt(...hints: (string | null | undefined)[]): string | n
   }
   return null;
 }
+
+/**
+ * The picture buyers see for a category: the one set in the console when there
+ * is one, else Sewa's artwork, else null (the tile shows the icon).
+ */
+export function categoryImage(c: { slug: string; name: string; image_url?: string | null }): string | null {
+  return c.image_url || categoryArt(c.slug, c.name);
+}

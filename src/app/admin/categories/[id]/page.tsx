@@ -3,58 +3,36 @@ import { requireAdmin, isUuid } from "@/lib/server/guards";
 import { categoryArt } from "@/lib/category-art";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import {
-  addSub,
-  deleteCategory,
-  deleteSub,
-  moveSub,
-  renameSub,
-  saveCategory,
-  setCategoryActive,
-  setSubActive,
-} from "../actions";
+import Link from "next/link";
+import { subcategoryArt } from "@/lib/subcategory-art";
+import { addSub, deleteCategory, saveCategory, setCategoryActive } from "../actions";
 import { CATEGORY_ICONS } from "../icons";
-import { CategoryThumb } from "../thumb";
+import { ImageEditor } from "../image-editor";
+import { SubRow } from "../sub-row";
 import { CardHeading, Labelled, Notice, PageTitle, SectionTitle, field, rowButton } from "../../ui";
 
-type Sub = { id: string; name: string; slug: string; is_active: boolean; sort_order: number };
-
-function SubMove({ id, dir, disabled }: { id: string; dir: "up" | "down"; disabled: boolean }) {
-  return (
-    <form action={moveSub}>
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="dir" value={dir} />
-      <button
-        type="submit"
-        disabled={disabled}
-        aria-label={dir === "up" ? "Move up" : "Move down"}
-        className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95 disabled:opacity-30"
-      >
-        <Icon name="expand_more" className={dir === "up" ? "rotate-180 text-[19px]" : "text-[19px]"} />
-      </button>
-    </form>
-  );
-}
+type Sub = { id: string; name: string; slug: string; is_active: boolean; sort_order: number; image_url?: string | null };
 
 export default async function AdminCategoryPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ msg?: string }>;
+  searchParams: Promise<{ msg?: string; order?: string }>;
 }) {
-  const [{ id }, { msg }] = await Promise.all([params, searchParams]);
+  const [{ id }, { msg, order }] = await Promise.all([params, searchParams]);
+  const ordering = order === "1";
   const ctx = await requireAdmin();
   if (!ctx) redirect("/home");
   if (!isUuid(id)) notFound();
 
   const [{ data: cat }, { data: subData }, { data: adRows }] = await Promise.all([
-    ctx.admin.from("categories").select("id, name, slug, description, icon, is_active").eq("id", id).maybeSingle(),
+    ctx.admin.from("categories").select("*").eq("id", id).maybeSingle(),
     ctx.admin
       .from("subcategories")
-      .select("id, name, slug, is_active, sort_order")
+      .select("*")
       .eq("category_id", id)
       .order("sort_order")
       .order("name"),
@@ -67,7 +45,8 @@ export default async function AdminCategoryPage({
   for (const r of (adRows ?? []) as { subcategory_id: string | null }[]) {
     if (r.subcategory_id) bySub.set(r.subcategory_id, (bySub.get(r.subcategory_id) ?? 0) + 1);
   }
-  const hasArt = Boolean(categoryArt(cat.slug, cat.name));
+  const art = categoryArt(cat.slug, cat.name);
+  const hasArt = Boolean(art || cat.image_url);
   const here = `/admin/categories/${cat.id}`;
   const shownSubs = subs.filter((s) => s.is_active).length;
 
@@ -78,197 +57,68 @@ export default async function AdminCategoryPage({
         {cat.name}
       </PageTitle>
 
-      <Card className="flex flex-col gap-3 p-[15px] sm:flex-row sm:items-center">
-        <div className="flex min-w-0 flex-1 items-center gap-[11px]">
-          <CategoryThumb slug={cat.slug} name={cat.name} icon={cat.icon} />
-          <div className="min-w-0">
-            <p className="flex flex-wrap items-center gap-1.5 font-extrabold">
+      <Card className="p-[15px]">
+        <ImageEditor kind="category" id={cat.id} name={cat.name} custom={cat.image_url ?? null} fallback={art} icon={cat.icon} />
+        <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-1.5 text-[13px] font-extrabold">
+              Status
               {cat.is_active ? <Badge variant="success">Shown</Badge> : <Badge variant="warning">Hidden</Badge>}
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {cat.is_active
                 ? "Buyers see it on Home and Services, and sellers can post ads in it."
                 : "Buyers do not see it and sellers cannot choose it. Its ads stay as they are."}
             </p>
           </div>
+          <form action={setCategoryActive}>
+            <input type="hidden" name="id" value={cat.id} />
+            <input type="hidden" name="show" value={cat.is_active ? "0" : "1"} />
+            <input type="hidden" name="return_to" value={here} />
+            <Button
+              size="sm"
+              variant={cat.is_active ? "outline" : "primary"}
+              type="submit"
+              className={rowButton}
+              confirm={
+                cat.is_active
+                  ? {
+                      level: 2,
+                      tone: "danger",
+                      title: `Hide ${cat.name}?`,
+                      body: "Buyers stop seeing it on Home and Services, and sellers cannot choose it for new ads.",
+                      sureBody: `Its ${adCount} ${adCount === 1 ? "ad stays" : "ads stay"} as they are, but buyers cannot find them by this category.`,
+                      confirmLabel: "Hide Category",
+                    }
+                  : {
+                      title: `Show ${cat.name}?`,
+                      body: "Buyers see it on Home and Services straight away, and sellers can post ads in it.",
+                      confirmLabel: "Show Category",
+                    }
+              }
+            >
+              <Icon name={cat.is_active ? "visibility_off" : "visibility"} />
+              {cat.is_active ? "Hide Category" : "Show Category"}
+            </Button>
+          </form>
         </div>
-        <form action={setCategoryActive}>
-          <input type="hidden" name="id" value={cat.id} />
-          <input type="hidden" name="show" value={cat.is_active ? "0" : "1"} />
-          <input type="hidden" name="return_to" value={here} />
-          <Button
-            size="sm"
-            variant={cat.is_active ? "secondary" : "primary"}
-            type="submit"
-            className={rowButton}
-            confirm={
-              cat.is_active
-                ? {
-                    level: 2,
-                    tone: "danger",
-                    title: `Hide ${cat.name}?`,
-                    body: "Buyers stop seeing it on Home and Services, and sellers cannot choose it for new ads.",
-                    sureBody: `Its ${adCount} ${adCount === 1 ? "ad stays" : "ads stay"} as they are, but buyers cannot find them by this category.`,
-                    confirmLabel: "Hide Category",
-                  }
-                : {
-                    title: `Show ${cat.name}?`,
-                    body: "Buyers see it on Home and Services straight away, and sellers can post ads in it.",
-                    confirmLabel: "Show Category",
-                  }
-            }
-          >
-            {cat.is_active ? "Hide Category" : "Show Category"}
-          </Button>
-        </form>
+        <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-border pt-4 text-center">
+          <div className="rounded-lg bg-surface-muted px-2 py-2.5">
+            <dt className="text-[11px] font-bold text-muted-foreground">Service types</dt>
+            <dd className="mt-0.5 text-[17px] font-extrabold tabular-nums">{subs.length}</dd>
+          </div>
+          <div className="rounded-lg bg-surface-muted px-2 py-2.5">
+            <dt className="text-[11px] font-bold text-muted-foreground">Shown</dt>
+            <dd className="mt-0.5 text-[17px] font-extrabold tabular-nums">{shownSubs}</dd>
+          </div>
+          <div className="rounded-lg bg-surface-muted px-2 py-2.5">
+            <dt className="text-[11px] font-bold text-muted-foreground">Ads</dt>
+            <dd className="mt-0.5 text-[17px] font-extrabold tabular-nums">{adCount}</dd>
+          </div>
+        </dl>
       </Card>
 
-      <SectionTitle>Service Types</SectionTitle>
-      <p className="-mt-1 mb-3 text-[13px] text-muted-foreground">
-        What sellers choose when they post an ad, in this order. {shownSubs} shown.
-      </p>
-      {subs.length ? (
-        <Card className="px-[15px] py-1">
-          <ul>
-            {subs.map((s, i) => {
-              const ads = bySub.get(s.id) ?? 0;
-              return (
-                <li key={s.id} className="relative border-b border-border py-2.5 last:border-b-0">
-                    <details className="group">
-                      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 pr-[100px] [&::-webkit-details-marker]:hidden">
-                        <span className="min-w-0 flex-1">
-                          <span className="flex flex-wrap items-center gap-1.5 font-extrabold">
-                            {s.name}
-                            {s.is_active ? null : <Badge variant="warning">Hidden</Badge>}
-                          </span>
-                          <span className="block text-xs text-muted-foreground">
-                            {ads} {ads === 1 ? "ad" : "ads"} · Tap to edit
-                          </span>
-                        </span>
-                      </summary>
-                      <div className="mt-2 flex flex-col gap-[9px] rounded-xl bg-surface-muted p-3">
-                        <form action={renameSub} className="flex flex-col gap-[9px] sm:flex-row sm:items-center">
-                          <input type="hidden" name="id" value={s.id} />
-                          <input
-                            name="name"
-                            defaultValue={s.name}
-                            required
-                            minLength={3}
-                            maxLength={60}
-                            aria-label={`New name for ${s.name}`}
-                            className={`${field} w-full bg-surface sm:flex-1`}
-                          />
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            type="submit"
-                            className={rowButton}
-                            confirm={{
-                              title: `Rename ${s.name}?`,
-                              body: "Sellers and buyers see the new name straight away, on every ad of this type too.",
-                              confirmLabel: "Rename",
-                            }}
-                          >
-                            Rename
-                          </Button>
-                        </form>
-                        <form action={setSubActive}>
-                          <input type="hidden" name="id" value={s.id} />
-                          <input type="hidden" name="show" value={s.is_active ? "0" : "1"} />
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            type="submit"
-                            className={rowButton}
-                            confirm={
-                              s.is_active
-                                ? {
-                                    level: 2,
-                                    tone: "danger",
-                                    title: `Hide ${s.name}?`,
-                                    body: "Sellers cannot choose it for new ads, and buyers no longer see its tile.",
-                                    sureBody: `Its ${ads} ${ads === 1 ? "ad stays" : "ads stay"} as they are.`,
-                                    confirmLabel: "Hide",
-                                  }
-                                : {
-                                    title: `Show ${s.name} Again?`,
-                                    body: "Sellers can choose it and buyers see its tile again.",
-                                    confirmLabel: "Show Again",
-                                  }
-                            }
-                          >
-                            {s.is_active ? "Hide From Sellers and Buyers" : "Show Again"}
-                          </Button>
-                        </form>
-                        {ads === 0 ? (
-                          <form action={deleteSub}>
-                            <input type="hidden" name="id" value={s.id} />
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              type="submit"
-                              className={rowButton}
-                              confirm={{
-                                level: 2,
-                                tone: "danger",
-                                title: `Delete ${s.name}?`,
-                                body: "No ad uses it. Its price guide is deleted with it.",
-                                sureBody: "Deleting cannot be undone. Hide it instead if you may want it back.",
-                                confirmLabel: "Delete",
-                              }}
-                            >
-                              Delete {s.name}
-                            </Button>
-                          </form>
-                        ) : (
-                          <p className="text-xs text-muted-foreground">Ads use it, so it can be hidden but not deleted.</p>
-                        )}
-                      </div>
-                    </details>
-                    <div className="absolute right-0 top-2.5 flex gap-1">
-                      <SubMove id={s.id} dir="up" disabled={i === 0} />
-                      <SubMove id={s.id} dir="down" disabled={i === subs.length - 1} />
-                    </div>
-                </li>
-              );
-            })}
-          </ul>
-        </Card>
-      ) : (
-        <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-[13px] text-muted-foreground">
-          No service types yet. Add the first one below.
-        </p>
-      )}
-
-      <Card className="mt-3 p-[15px]">
-        <CardHeading sub="Shown to sellers and buyers straight away.">Add a Service Type</CardHeading>
-        <form action={addSub} className="mt-4 flex flex-col gap-[9px] sm:flex-row sm:items-center">
-          <input type="hidden" name="category_id" value={cat.id} />
-          <input
-            name="name"
-            required
-            minLength={3}
-            maxLength={60}
-            placeholder="For example: Solar Panel Cleaning"
-            aria-label="Service type name"
-            className={`${field} w-full sm:flex-1`}
-          />
-          <Button
-            size="sm"
-            type="submit"
-            className={rowButton}
-            confirm={{
-              title: "Add This Service Type?",
-              body: `Sellers can choose it in ${cat.name} straight away, and buyers see its tile.`,
-              confirmLabel: "Add",
-            }}
-          >
-            <Icon name="add" /> Add
-          </Button>
-        </form>
-      </Card>
-
-      <SectionTitle>Details</SectionTitle>
+      <SectionTitle>Name, Description and Icon</SectionTitle>
       <Card className="p-[15px]">
         <form action={saveCategory} className="flex flex-col gap-[13px]">
           <input type="hidden" name="id" value={cat.id} />
@@ -288,7 +138,7 @@ export default async function AdminCategoryPage({
             <legend className="mb-1.5 text-[13px] font-bold">Icon</legend>
             <p className="mb-2.5 text-xs text-muted-foreground">
               {hasArt
-                ? "This category has Sewa artwork, which buyers see instead. The icon is used in small places."
+                ? "Buyers see the picture above. The icon is used in small places."
                 : "Buyers see this icon on the category tile."}
             </p>
             <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
@@ -319,6 +169,87 @@ export default async function AdminCategoryPage({
             }}
           >
             Save Details
+          </Button>
+        </form>
+      </Card>
+
+      <div className="mb-3 mt-9 flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-[23px]">Service Types</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            {ordering
+              ? "Move them into the order sellers and buyers see. Tap Done when finished."
+              : `What sellers choose when they post an ad. ${shownSubs} of ${subs.length} shown.`}
+          </p>
+        </div>
+        {subs.length > 1 ? (
+          <Link
+            href={ordering ? here : `${here}?order=1`}
+            className={buttonVariants({ size: "sm", variant: ordering ? "primary" : "outline", className: "flex-none" })}
+          >
+            <Icon name={ordering ? "check" : "swap_vert"} />
+            {ordering ? "Done" : "Change Order"}
+          </Link>
+        ) : null}
+      </div>
+      {subs.length ? (
+        <Card className="px-[15px] py-1">
+          <ul>
+            {subs.map((s, i) => (
+              <SubRow
+                key={s.id}
+                ordering={ordering}
+                first={i === 0}
+                last={i === subs.length - 1}
+                sub={{
+                  id: s.id,
+                  name: s.name,
+                  is_active: s.is_active,
+                  image_url: s.image_url ?? null,
+                  art: subcategoryArt(cat.slug, s.slug, s.name),
+                  ads: bySub.get(s.id) ?? 0,
+                }}
+              />
+            ))}
+          </ul>
+        </Card>
+      ) : (
+        <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-[13px] text-muted-foreground">
+          No service types yet. Add the first one below.
+        </p>
+      )}
+      <p className="mt-2.5 text-[13px] text-muted-foreground">
+        Usual prices for these service types are set in{" "}
+        <Link href={`/admin/prices#cat-${cat.id}`} className="font-extrabold text-foreground underline underline-offset-2">
+          Price Guide
+        </Link>
+        .
+      </p>
+
+      <Card className="mt-3 p-[15px]">
+        <CardHeading sub="Shown to sellers and buyers straight away.">Add a Service Type</CardHeading>
+        <form action={addSub} className="mt-4 flex flex-col gap-[9px] sm:flex-row sm:items-center">
+          <input type="hidden" name="category_id" value={cat.id} />
+          <input
+            name="name"
+            required
+            minLength={3}
+            maxLength={60}
+            placeholder="For example: Solar Panel Cleaning"
+            aria-label="Service type name"
+            className={`${field} w-full sm:flex-1`}
+          />
+          <Button
+            size="sm"
+            type="submit"
+            className={rowButton}
+            confirm={{
+              title: "Add This Service Type?",
+              body: `Sellers can choose it in ${cat.name} straight away, and buyers see its tile.`,
+              confirmLabel: "Add",
+            }}
+          >
+            <Icon name="add" /> Add
           </Button>
         </form>
       </Card>

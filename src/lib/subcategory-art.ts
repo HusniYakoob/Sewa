@@ -2,7 +2,7 @@ import { categoryArt } from "@/lib/category-art";
 import catalog from "@/lib/service-art-catalog.json";
 
 type ArtworkSubservice = (typeof catalog)[number]["subcategories"][number];
-type ActiveSubservice = { slug: string; name: string };
+type ActiveSubservice = { slug: string; name: string; image_url?: string | null };
 
 const OTHER_ART = "/media/subservices/other.webp";
 
@@ -60,7 +60,7 @@ export type ListingArtworkSource = {
 export function listingArt(listing: ListingArtworkSource | null | undefined) {
   if (!listing) return null;
   const { category, subcategory, title } = listing;
-  if (subcategory) return subcategoryArt(category?.slug ?? "", subcategory.slug, subcategory.name);
+  if (subcategory) return subcategory.image_url || subcategoryArt(category?.slug ?? "", subcategory.slug, subcategory.name);
 
   // Older listings may have the precise service name but no subcategory record.
   const legacyMatch = category && findArtwork(category.slug, [title]);
@@ -79,13 +79,13 @@ export function subserviceCards(category: string, active: ActiveSubservice[], ot
     .filter((entry) => !isOtherSubservice(entry.slug, entry.name))
     .map((entry) => ({
       name: entry.name,
-      art: subcategoryArt(category, entry.slug, entry.name),
+      art: entry.image_url || subcategoryArt(category, entry.slug, entry.name),
       href: `/browse?${new URLSearchParams({ category, subcategory: entry.slug })}`,
     }));
   const other = active.find((entry) => isOtherSubservice(entry.slug, entry.name));
   return [...rows, {
     name: otherLabel,
-    art: OTHER_ART,
+    art: other?.image_url || OTHER_ART,
     href: `/browse?${new URLSearchParams({ category, subcategory: other?.slug ?? "other" })}`,
   }];
 }
