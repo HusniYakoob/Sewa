@@ -4,8 +4,7 @@
 -- confirmed booking together: accepted, on the way or under way, in a
 -- dispute, or completed in the last 7 days. Before the seller accepts (or
 -- after a cancellation) there is no chat, from either side. The app checks
--- the same rule (src/lib/server/chat-access.ts); a change here must be made
--- there too.
+-- the same rule (src/lib/chat-rule.ts); a change here must be made there too.
 
 create or replace function public.chat_open(p_buyer uuid, p_seller uuid)
 returns boolean language sql stable security definer set search_path = public as $$
