@@ -165,8 +165,8 @@ export async function changeUserEmail(formData: FormData) {
       hello: fill(t.notify.ui.hello, { name: u.full_name || "" }).replace(" ,", ","),
       title: w.changedTitle,
       body: fill(w.changedBody, { email }),
-      buttonLabel: w.open,
-      buttonUrl: `${site}/help`,
+      buttonLabel: w.changedButton,
+      buttonUrl: `${site}/support`,
       footer: "",
       banner: "verification",
     });

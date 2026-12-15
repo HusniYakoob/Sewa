@@ -89,7 +89,7 @@ export async function approveAd(formData: FormData) {
   if (firstApproval) {
     await notify(ad.seller?.user_id, verified ? "ad_approved" : "ad_approved_nic", {
       data: { service: ad.title },
-      link: verified ? `/service/${id}` : "/services",
+      link: verified ? `/service/${id}` : "/verify-nic",
     });
   }
   await audit(ctx.admin, ctx.adminId, firstApproval ? "approved_ad" : "checked_ad_edit", "service", id, {

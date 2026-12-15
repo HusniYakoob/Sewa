@@ -116,6 +116,7 @@ export function renderNotice(locale: Locale, kind: string, data: NoticeData) {
     title: fill(words.title, vars),
     body: (fill(words.body, vars) + extra).replace(/\s+/g, " ").trim(),
     sms: words.sms ? fill(words.sms, vars) : null,
+    button: t.buttons[kind] ?? t.ui.open,
     ui: t.ui,
   };
 }
@@ -238,7 +239,7 @@ async function deliver(admin: Admin, row: OutboxRow): Promise<boolean> {
       hello: fill(words.ui.hello, { name: person.full_name || "" }).replace(" ,", ","),
       title: words.title,
       body: words.body,
-      buttonLabel: words.ui.open,
+      buttonLabel: words.button,
       buttonUrl: url,
       footer: "",
       reason: words.ui.footer,

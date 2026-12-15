@@ -194,6 +194,8 @@ const en = {
     changedTitle: "Your Email was Changed",
     changedBody: "The email on your Sewa account was changed to {email}. If this was not you, contact Sewa support straight away.",
     open: "Open Sewa",
+    mailButton: "Enter the Code",
+    changedButton: "Contact Support",
   },
   phoneSettings: {
     rowTitle: "Phone Number",
@@ -438,6 +440,8 @@ const si: typeof en = {
     changedTitle: "ඔබේ ඊමේල් ලිපිනය වෙනස් කරන ලදී",
     changedBody: "ඔබේ Sewa ගිණුමේ ඊමේල් ලිපිනය {email} ලෙස වෙනස් කරන ලදී. මෙය ඔබ නොකළේ නම්, වහාම Sewa සහාය අමතන්න.",
     open: "Sewa විවෘත කරන්න",
+    mailButton: "කේතය ඇතුළත් කරන්න",
+    changedButton: "සහාය අමතන්න",
   },
   phoneSettings: {
     rowTitle: "දුරකථන අංකය",
@@ -684,6 +688,8 @@ const ta: typeof en = {
     changedTitle: "உங்கள் மின்னஞ்சல் மாற்றப்பட்டது",
     changedBody: "உங்கள் Sewa கணக்கின் மின்னஞ்சல் {email} ஆக மாற்றப்பட்டது. இதை நீங்கள் செய்யவில்லை என்றால், உடனே Sewa ஆதரவைத் தொடர்புகொள்ளவும்.",
     open: "Sewa-வைத் திற",
+    mailButton: "குறியீட்டை உள்ளிடவும்",
+    changedButton: "உதவியைத் தொடர்புகொள்ளவும்",
   },
   phoneSettings: {
     rowTitle: "தொலைபேசி எண்",
