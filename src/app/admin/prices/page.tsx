@@ -31,7 +31,6 @@ export default async function AdminPricesPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
-       
         sub="Set the usual price range (LKR per job). A subcategory range wins over its category."
       >
         Price Guide

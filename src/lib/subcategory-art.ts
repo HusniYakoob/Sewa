@@ -68,10 +68,13 @@ export function listingArt(listing: ListingArtworkSource | null | undefined) {
   return categoryArt(category?.slug, category?.name, title) ?? OTHER_ART;
 }
 
-/** A catalog record links to its exact filter. The additional illustrated tiles use a category-scoped search. */
+/**
+ * The service type tiles of a category: exactly the shown service types the
+ * console keeps (each links to its filter), then Other. The artwork catalog
+ * only lends pictures; it never adds tiles of its own, so hiding a service
+ * type in the console removes it here too.
+ */
 export function subserviceCards(category: string, active: ActiveSubservice[], otherLabel: string) {
-  const entries = categoryByLabel.get(normalize(category))?.subcategories ?? [];
-  const claimed = new Set(active.map(({ slug, name }) => findArtwork(category, [slug, name])?.slug));
   const rows = active
     .filter((entry) => !isOtherSubservice(entry.slug, entry.name))
     .map((entry) => ({
@@ -79,15 +82,8 @@ export function subserviceCards(category: string, active: ActiveSubservice[], ot
       art: subcategoryArt(category, entry.slug, entry.name),
       href: `/browse?${new URLSearchParams({ category, subcategory: entry.slug })}`,
     }));
-  const extra = entries
-    .filter((entry) => entry.slug !== "other" && !claimed.has(entry.slug))
-    .map((entry) => ({
-      name: entry.name,
-      art: `/media/subservices/${entry.art}.webp`,
-      href: `/browse?${new URLSearchParams({ category, q: entry.name })}`,
-    }));
   const other = active.find((entry) => isOtherSubservice(entry.slug, entry.name));
-  return [...rows, ...extra, {
+  return [...rows, {
     name: otherLabel,
     art: OTHER_ART,
     href: `/browse?${new URLSearchParams({ category, subcategory: other?.slug ?? "other" })}`,

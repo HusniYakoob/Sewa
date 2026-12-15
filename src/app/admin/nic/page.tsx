@@ -53,7 +53,6 @@ export default async function AdminNicPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
-       
         sub="Check that the name, NIC photo and selfie match. Photos are deleted once you decide."
       >
         NIC Verification

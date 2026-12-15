@@ -59,7 +59,6 @@ export default async function AdminRefundsPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
-       
         sub="Refunds Sewa owes by its rules go straight to the list to send. Disputes need your decision first."
       >
         Refunds

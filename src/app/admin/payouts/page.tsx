@@ -90,7 +90,6 @@ export default async function AdminPayoutsPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
-       
         sub={
           today
             ? "Today is a payout day (Monday and Thursday)."

@@ -204,3 +204,40 @@ export function RowItem({
     <div className={cls}>{body}</div>
   );
 }
+
+/**
+ * Console search, as in the app: the text field, and the round lime search
+ * button beside it on the right. `keep` carries other filters along.
+ */
+export function AdminSearch({
+  value,
+  label,
+  keep,
+  className,
+}: {
+  value?: string;
+  label: string;
+  keep?: Record<string, string | undefined>;
+  className?: string;
+}) {
+  return (
+    <form role="search" className={cn("mb-5 flex items-center gap-2", className)}>
+      {Object.entries(keep ?? {}).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
+      <input
+        type="search"
+        name="q"
+        defaultValue={value}
+        placeholder={label}
+        aria-label={label}
+        className={cn(field, "min-h-12 min-w-0 flex-1 px-4")}
+      />
+      <button
+        type="submit"
+        aria-label="Search"
+        className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-brand text-brand-foreground tap hover:bg-brand-hover active:scale-95"
+      >
+        <Icon name="search" className="text-[19px]" />
+      </button>
+    </form>
+  );
+}

@@ -33,6 +33,12 @@ function back(path: string, msg?: string): never {
   redirect(msg ? `${path}?msg=${encodeURIComponent(msg)}` : path);
 }
 
+/** Where a person-level action returns: their page in the console, or the list. */
+function personPage(formData: FormData, fallback: string): string {
+  const to = str(formData, "return_to", 60);
+  return /^\/admin\/users\/[0-9a-f-]{36}$/i.test(to) ? to : fallback;
+}
+
 function confirmed(formData: FormData, word: string): boolean {
   return str(formData, "confirm", 20).toUpperCase() === word;
 }
@@ -409,31 +415,34 @@ export async function rejectNic(formData: FormData) {
 /** Set a seller's plan directly (support overrides). */
 export async function setSellerPlan(formData: FormData) {
   const ctx = await ctxOrBack();
+  const page = personPage(formData, "/admin/sellers");
   const sellerId = str(formData, "seller_id", 40);
   const planKey = str(formData, "plan_key", 20);
-  if (!isUuid(sellerId)) back("/admin/sellers");
+  if (!isUuid(sellerId)) back(page);
   const { data: plan } = await ctx.admin
     .from("plans")
     .select("id, commission_rate")
     .eq("key", planKey)
     .maybeSingle();
-  if (!plan) back("/admin/sellers");
+  if (!plan) back(page);
   await ctx.admin
     .from("seller_profiles")
     .update({ plan_id: plan.id, commission_rate: plan.commission_rate, is_pro: planKey !== "starter" })
     .eq("id", sellerId);
   await audit(ctx.admin, ctx.adminId, "set_plan", "seller_profile", sellerId, { changes: { plan: planKey } });
+  revalidatePath(page);
   revalidatePath("/admin/sellers");
-  back("/admin/sellers", "Plan updated.");
+  back(page, "Plan updated.");
 }
 
 /** Pause or restore a seller. Paused sellers' ads are hidden and they cannot accept jobs. */
 export async function setSellerSuspended(formData: FormData) {
   const ctx = await ctxOrBack();
+  const page = personPage(formData, "/admin/sellers");
   const sellerId = str(formData, "seller_id", 40);
   const suspend = str(formData, "suspend", 5) === "1";
   const reason = str(formData, "reason", 300);
-  if (!isUuid(sellerId)) back("/admin/sellers");
+  if (!isUuid(sellerId)) back(page);
   await ctx.admin
     .from("seller_profiles")
     .update({ suspended: suspend, suspended_reason: suspend ? reason || "Paused by Sewa" : null })
@@ -444,16 +453,18 @@ export async function setSellerSuspended(formData: FormData) {
   await audit(ctx.admin, ctx.adminId, suspend ? "suspended_seller" : "restored_seller", "seller_profile", sellerId, {
     note: reason,
   });
+  revalidatePath(page);
   revalidatePath("/admin/sellers");
-  back("/admin/sellers", suspend ? "Seller paused." : "Seller restored.");
+  back(page, suspend ? "Seller paused." : "Seller restored.");
 }
 
 /** Remove a strike given in error. */
 export async function removeStrike(formData: FormData) {
   const ctx = await ctxOrBack();
+  const page = personPage(formData, "/admin/sellers");
   const strikeId = str(formData, "strike_id", 40);
   const note = str(formData, "note", 300) || "Removed by admin";
-  if (!isUuid(strikeId)) back("/admin/sellers");
+  if (!isUuid(strikeId)) back(page);
   const { data } = await ctx.admin
     .from("seller_strikes")
     .update({ removed_at: new Date().toISOString(), removed_by: ctx.adminId, removed_note: note })
@@ -462,40 +473,38 @@ export async function removeStrike(formData: FormData) {
     .select("seller_id");
   if (data?.[0]) await ctx.admin.rpc("recount_seller_strikes", { p_seller: data[0].seller_id });
   await audit(ctx.admin, ctx.adminId, "removed_strike", "seller_strike", strikeId, { note });
+  revalidatePath(page);
   revalidatePath("/admin/sellers");
-  back("/admin/sellers", "Strike removed.");
+  back(page, "Strike removed.");
 }
 
-/** Ban a person: their NIC hash is blocked for good and their seller account paused. */
-export async function banByNic(formData: FormData) {
-  const ctx = await ctxOrBack();
-  const userId = str(formData, "user_id", 40);
-  const reason = str(formData, "reason", 300);
-  if (!isUuid(userId)) back("/admin/sellers");
-  if (!reason) back("/admin/sellers", "Enter a reason for the ban.");
-  if (!confirmed(formData, "BAN")) back("/admin/sellers", "Type BAN to confirm.");
+/**
+ * Block a person's NIC for good, so it cannot be used to sign up or verify
+ * again, and pause their seller account and ads. False when no NIC is on record.
+ */
+async function blockNic(
+  ctx: Ctx,
+  userId: string,
+  reason: string,
+): Promise<boolean> {
   const { data: nic } = await ctx.admin
     .from("nic_verifications")
     .select("nic_hash")
     .eq("user_id", userId)
     .maybeSingle();
-  if (!nic?.nic_hash) back("/admin/sellers", "This person has no NIC on record.");
+  if (!nic?.nic_hash) return false;
   await ctx.admin
     .from("banned_nics")
     .upsert({ nic_hash: nic.nic_hash, reason, banned_by: ctx.adminId }, { onConflict: "nic_hash" });
-  await ctx.admin
+  const { data: sellers } = await ctx.admin
     .from("seller_profiles")
     .update({ suspended: true, suspended_reason: "Banned" })
-    .eq("user_id", userId);
-  await ctx.admin.from("services").update({ status: "paused" }).in(
-    "seller_id",
-    ((await ctx.admin.from("seller_profiles").select("id").eq("user_id", userId)).data ?? []).map(
-      (r: { id: string }) => r.id,
-    ),
-  );
+    .eq("user_id", userId)
+    .select("id");
+  const ids = (sellers ?? []).map((r: { id: string }) => r.id);
+  if (ids.length) await ctx.admin.from("services").update({ status: "paused" }).in("seller_id", ids);
   await audit(ctx.admin, ctx.adminId, "banned_nic", "profile", userId, { note: reason });
-  revalidatePath("/admin/sellers");
-  back("/admin/sellers", "Banned.");
+  return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -615,10 +624,11 @@ const BAN_FOREVER = "876000h";
  */
 export async function banUser(formData: FormData) {
   const ctx = await ctxOrBack();
-  const page = "/admin/users";
+  const page = personPage(formData, "/admin/users");
   const userId = str(formData, "user_id", 40);
   const reason = str(formData, "reason", 300);
   const showReason = str(formData, "show_reason", 5) === "1";
+  const alsoNic = str(formData, "block_nic", 5) === "1";
   if (!isUuid(userId)) back(page);
   if (!reason) back(page, "Enter a reason for the ban.");
   if (!confirmed(formData, "BAN")) back(page, "Type BAN to confirm.");
@@ -641,21 +651,27 @@ export async function banUser(formData: FormData) {
     .eq("suspended", false);
   await audit(ctx.admin, ctx.adminId, "banned_user", "profile", userId, {
     note: reason,
-    changes: { show_reason: showReason },
+    changes: { show_reason: showReason, block_nic: alsoNic },
   });
+  const nicBlocked = alsoNic ? await blockNic(ctx, userId, reason) : false;
   revalidatePath(page);
+  revalidatePath("/admin/users");
   back(
     page,
     flagError
       ? "Sign-in is blocked, but the profile flag was not saved. Please try again."
-      : "Account banned and signed out.",
+      : alsoNic && !nicBlocked
+        ? "Account banned and signed out. There was no NIC on record to block."
+        : alsoNic
+          ? "Account banned, signed out and NIC blocked."
+          : "Account banned and signed out.",
   );
 }
 
 /** Lift a ban: sign-in works again, and a pause the ban set is lifted. */
 export async function unbanUser(formData: FormData) {
   const ctx = await ctxOrBack();
-  const page = "/admin/users";
+  const page = personPage(formData, "/admin/users");
   const userId = str(formData, "user_id", 40);
   if (!isUuid(userId)) back(page);
   const { error: authError } = await ctx.admin.auth.admin.updateUserById(userId, { ban_duration: "none" });
@@ -671,5 +687,6 @@ export async function unbanUser(formData: FormData) {
     .eq("suspended_reason", BAN_PAUSE_REASON);
   await audit(ctx.admin, ctx.adminId, "unbanned_user", "profile", userId);
   revalidatePath(page);
+  revalidatePath("/admin/users");
   back(page, "Ban lifted.");
 }

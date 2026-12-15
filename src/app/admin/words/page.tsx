@@ -23,7 +23,6 @@ export default async function AdminWordsPage({ searchParams }: { searchParams: P
     <div>
       <Notice msg={msg} />
       <PageTitle
-       
         sub="Sewa already blocks rude words and slurs in English, Sinhala, Tamil and Singlish, and contact details in ads, profiles and reviews. Add more words or short phrases here. They apply at once."
       >
         Blocked Words

@@ -2,14 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/guards";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatLKR } from "@/lib/pricing";
 import { formatDateTime } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import type { BookingStatus } from "@/lib/supabase/types";
-import { Notice, PageTitle, RowItem, SectionTitle, field, rowButton } from "../ui";
+import { AdminSearch, Notice, PageTitle, RowItem, SectionTitle } from "../ui";
 import { STATUS, bookingRef, nowMs, stuckReason, type WatchedBooking } from "./shared";
 
 const FILTERS = {
@@ -122,7 +120,6 @@ export default async function AdminBookingsPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
-       
         sub="Every booking, with its timeline. Jobs a timer should already have moved on are listed first."
       >
         Bookings
@@ -151,25 +148,12 @@ export default async function AdminBookingsPage({
       )}
 
       <SectionTitle>All Bookings</SectionTitle>
-      <form className="mb-3 flex gap-[9px]">
-        {filter !== "all" ? <input type="hidden" name="f" value={filter} /> : null}
-        <div className="relative flex-1">
-          <Icon
-            name="search"
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[17px] text-muted-foreground"
-          />
-          <input
-            name="q"
-            defaultValue={needle}
-            placeholder="Reference, name, email or phone"
-            aria-label="Search by reference, name, email or phone"
-            className={`${field} w-full pl-10`}
-          />
-        </div>
-        <Button size="sm" variant="secondary" type="submit" className={rowButton}>
-          Search
-        </Button>
-      </form>
+      <AdminSearch
+        value={needle}
+        label="Reference, name, email or phone"
+        keep={{ f: filter !== "all" ? filter : undefined }}
+        className="mb-3"
+      />
       <ul className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 py-0.5" aria-label="Filter by status">
         {(Object.keys(FILTERS) as Filter[]).map((key) => (
           <li key={key} className="flex-none">

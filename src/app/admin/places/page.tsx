@@ -22,7 +22,6 @@ export default async function AdminPlacesPage({ searchParams }: { searchParams: 
     <div>
       <Notice msg={msg} />
       <PageTitle
-       
         sub="Ads saved before the places list have a typed area but no place, so Home and Browse cannot sort them by distance. Check the matches below, then fill them in. Typed areas are kept as they are."
       >
         Places for Older Ads

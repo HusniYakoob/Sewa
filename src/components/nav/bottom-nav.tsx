@@ -64,7 +64,7 @@ export function BottomNav({ context, words }: { context: "buyer" | "seller"; wor
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
-      <ul className="mx-auto grid max-w-[460px] auto-cols-fr grid-flow-col gap-1 rounded-full border border-border bg-dock p-1.5 shadow-float backdrop-blur-xl">
+      <ul className="mx-auto grid max-w-[460px] auto-cols-fr grid-flow-col gap-1 rounded-full border border-border/70 bg-dock-glass p-1.5 shadow-float backdrop-blur-[40px] backdrop-saturate-[1.8]">
         {tabs.map((tab) => {
           const active = isActiveTab(pathname, tab.href);
           return (

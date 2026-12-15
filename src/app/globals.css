@@ -66,6 +66,7 @@
   --hover: #e1e5de;
   --formula: #f8f9f7;
   --dock: rgba(255, 255, 255, 0.97);
+  --dock-glass: rgba(255, 255, 255, 0.6);
   --ring: #163300;
 
   --success: #054d28;
@@ -136,6 +137,7 @@
   --hover: #343734;
   --formula: #0d0f0c;
   --dock: rgba(18, 21, 17, 0.97);
+  --dock-glass: rgba(18, 21, 17, 0.5);
   --ring: #9fe870;
 
   --success: #9fe870;
@@ -177,6 +179,7 @@
   --color-hover: var(--hover);
   --color-formula: var(--formula);
   --color-dock: var(--dock);
+  --color-dock-glass: var(--dock-glass);
   --color-ring: var(--ring);
   --color-brand-deep: var(--brand-deep);
   --color-logo-ink: var(--logo-ink);
@@ -740,12 +743,18 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
 }
 
 /* NavProgress (components/nav/nav-progress.tsx): it sits below the phone's
-   status bar, appears after a tenth of a second (instant pages show nothing),
-   fills to 100% when the page is on screen, then fades out. */
+   status bar, centred in the 16px gap above each page's first row (5px
+   above, 6px bar, 5px below). From sm the top bar's own 8px gap holds it
+   (2px, 4px bar, 2px). It appears after a tenth of a second (instant pages
+   show nothing), fills to 100% when the page is on screen, then fades out. */
 .nav-progress {
-  top: max(8px, env(safe-area-inset-top));
+  top: calc(env(safe-area-inset-top) + 5px);
+  height: 6px;
   opacity: 0;
   animation: sewa-nav-show 0.15s ease 0.1s forwards;
+}
+@media (min-width: 640px) {
+  .nav-progress { top: 2px; height: 4px; }
 }
 .nav-progress.nav-progress-done {
   opacity: 1;

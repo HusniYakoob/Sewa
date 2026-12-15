@@ -17,7 +17,7 @@ function tidy(raw: string): string {
 
 /**
  * The search field on Home and Services: a real text field with a clear
- * button and a round search button. It opens `path?q=...`. With `live`
+ * button inside it and a round search button beside it, on the right. It opens `path?q=...`. With `live`
  * (the Services page) the results follow as you type, after a short pause;
  * on Home it searches when you press the button or Enter. While the field
  * is empty and not in use, `hints` rotate inside it as examples.
@@ -93,12 +93,9 @@ export function SearchField({
         go(text, live);
         input.current?.blur();
       }}
-      className={cn(
-        "relative flex min-h-[54px] items-center gap-2.5 rounded-xl border border-border bg-surface-muted py-1.5 pl-3.5 pr-1.5 focus-within:border-foreground focus-within:bg-surface focus-within:ring-2 focus-within:ring-ring/30 lg:min-h-[58px] lg:pl-4",
-        className,
-      )}
+      className={cn("flex items-center gap-2", className)}
     >
-      <Icon name="search" className="flex-none text-lg" />
+      <div className="relative flex min-h-[54px] min-w-0 flex-1 items-center gap-1 rounded-xl border border-border bg-surface-muted py-1.5 pl-4 pr-1.5 focus-within:border-foreground focus-within:bg-surface focus-within:ring-2 focus-within:ring-ring/30 lg:min-h-[58px]">
       <span className="relative min-w-0 flex-1">
         <input
           ref={input}
@@ -136,12 +133,13 @@ export function SearchField({
           <Icon name="cancel" className="text-[19px] text-muted-foreground" />
         </button>
       ) : null}
+      </div>
       <button
         type="submit"
         aria-label={label}
-        className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-brand text-brand-foreground hover:bg-brand-hover tap active:scale-95"
+        className="flex h-[54px] w-[54px] flex-none items-center justify-center rounded-full bg-brand lg:h-[58px] lg:w-[58px] text-brand-foreground hover:bg-brand-hover tap active:scale-95"
       >
-        {pending ? <Spinner /> : <Icon name="search" className="text-[18px]" />}
+        {pending ? <Spinner /> : <Icon name="search" className="text-[20px]" />}
       </button>
     </form>
   );

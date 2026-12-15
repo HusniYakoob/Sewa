@@ -15,6 +15,7 @@ const AREAS: { href: string; label: string; icon: string; sub: string }[] = [
   { href: "/admin/payouts", label: "Payouts", icon: "payments", sub: "Pay sellers each run" },
   { href: "/admin/refunds", label: "Refunds", icon: "currency_exchange", sub: "Refunds and disputes" },
   { href: "/admin/ads", label: "Ads", icon: "campaign", sub: "Review new and edited ads" },
+  { href: "/admin/categories", label: "Categories", icon: "category", sub: "Services and service types" },
   { href: "/admin/nic", label: "NIC Checks", icon: "badge", sub: "Verify seller identity" },
   { href: "/admin/sellers", label: "Sellers", icon: "storefront", sub: "Pause or ban sellers" },
   { href: "/admin/users", label: "Users", icon: "group", sub: "Find and ban accounts" },

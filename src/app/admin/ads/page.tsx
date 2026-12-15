@@ -78,7 +78,6 @@ export default async function AdminAdsPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
-       
         sub="Every new ad waits here before it goes live. Check the words, photos, prices and category, then approve it or send it back with a note."
       >
         Ads

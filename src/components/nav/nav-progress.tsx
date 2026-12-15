@@ -60,7 +60,7 @@ function Bar() {
     <div
       aria-hidden
       className={cn(
-        "nav-progress pointer-events-none fixed inset-x-5 z-[100] h-1 overflow-hidden rounded-full bg-hover",
+        "nav-progress pointer-events-none fixed inset-x-5 z-[100] overflow-hidden rounded-full bg-hover",
         phase === "end" && "nav-progress-done",
       )}
     >
