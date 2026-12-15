@@ -14,7 +14,7 @@ import { coverPhotos } from "@/lib/server/service-covers";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill } from "@/i18n/format";
 import { activeFilterCount, parseFilters } from "./filters";
-import { loadCatalog, resolveFilters, searchServices } from "./search";
+import { loadCatalog, resolveFilters, searchServicesFriendly } from "./search";
 
 /**
  * Browse: search and filter the active ads. Everything is read from the
@@ -43,7 +43,7 @@ export default async function BrowsePage({
   const filters = resolveFilters(parseFilters(params), catalog, place);
 
   const [result, savedRows] = await Promise.all([
-    searchServices(supabase, filters, catalog, place),
+    searchServicesFriendly(supabase, filters, catalog, place),
     profile
       ? supabase
           .from("saved_services")
@@ -52,7 +52,7 @@ export default async function BrowsePage({
           .then((r) => r.data)
       : Promise.resolve(null),
   ]);
-  const { rows, count, sponsored, km, nearOk } = result;
+  const { rows, count, sponsored, km, nearOk, correctedTo } = result;
   // Distances could not be worked out: show the search as it ran (no Nearest, no distance).
   const shown = nearOk ? filters : { ...filters, km: null, sort: filters.sort === "nearest" ? "recommended" : filters.sort };
   const covers = await coverPhotos(supabase, rows.map((s) => s.id));
@@ -99,6 +99,11 @@ export default async function BrowsePage({
           />
         ) : (
           <>
+            {correctedTo ? (
+              <p className="mb-3 text-sm text-muted-foreground">
+                {t.browse.categories.showingFor} <b className="text-foreground">{correctedTo}</b>
+              </p>
+            ) : null}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-[13px] lg:grid-cols-3 lg:gap-5">
               {rows.map((s) => {
                 const away = distance(s.id);

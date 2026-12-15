@@ -11,7 +11,7 @@ import { ServiceCard } from "@/components/service-card";
 import { HomeBar } from "@/components/nav/home-bar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CampaignCarousel } from "./campaign-carousel";
-import { HomeSearch } from "@/components/home/home-search";
+import { SearchField } from "@/components/search/search-field";
 import { getBuyerPlace, placeAreaFilter, toOption } from "@/lib/places";
 import { categoryArt, CAMPAIGN_ART, CAMPAIGN_DESKTOP_ART } from "@/lib/category-art";
 import { listingArt } from "@/lib/subcategory-art";
@@ -241,9 +241,10 @@ export default async function HomePage() {
           </p>
           <h1 className="font-display display-lg mt-1.5 lg:mt-3 lg:max-w-[560px]">{th.headline}</h1>
 
-          <HomeSearch
-            href="/browse"
+          <SearchField
+            path="/categories"
             label={th.search}
+            clearLabel={t.browse.categories.clear}
             hints={[th.searchHint1, th.searchHint2, th.searchHint3]}
             className="mt-3 lg:mt-7 lg:max-w-[520px]"
           />

@@ -10,13 +10,39 @@ import { getDictionary } from "@/i18n/server";
 import { subserviceCards } from "@/lib/subcategory-art";
 import { fill } from "@/i18n/format";
 import { ART_SIZES, artImg } from "@/lib/art-image";
+import { SearchField } from "@/components/search/search-field";
+import { ServiceCard } from "@/components/service-card";
+import { buttonVariants } from "@/components/ui/button";
+import { getCurrentProfile } from "@/lib/auth";
+import { getBuyerPlace } from "@/lib/places";
+import { coverPhotos } from "@/lib/server/service-covers";
+import { listingArt } from "@/lib/subcategory-art";
+import { nameMatches } from "@/lib/search-words";
+import { EMPTY_FILTERS, MIN_QUERY, cleanQuery } from "../browse/filters";
+import { loadCatalog, resolveFilters, searchServicesFriendly } from "../browse/search";
 
-export default async function CategoriesPage() {
+/** Ads shown on the Services page for a search; the rest are one tap away in Browse. */
+const SHOWN = 12;
+
+/**
+ * Services: one search field at the top. Empty, the page shows every main
+ * category; typing searches as you go (forgiving typos and word endings, see
+ * lib/search-words.ts) and shows matching service types and ads, with Browse
+ * one tap away for filters and sorting.
+ */
+export default async function CategoriesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const blocked = await sellingModeBlock();
   if (blocked) return blocked;
   const supabase = await createClient();
   const t = await getDictionary();
   const tc = t.browse.categories;
+  const raw = (await searchParams).q;
+  const q = cleanQuery(Array.isArray(raw) ? raw[0] : raw);
+  const searching = Array.from(q).length >= MIN_QUERY;
   const { data: cats } = await supabase
     .from("categories")
     .select("id, name, slug, icon, subcategories(name, slug, is_active)")
@@ -35,18 +61,19 @@ export default async function CategoriesPage() {
     <div>
       <AppHeader title={tc.title} subtitle={tc.subtitle} />
       <div className="px-5 pb-6 pt-[18px] lg:pt-8">
-        <Link
-          href="/browse"
-          className="mb-[18px] flex min-h-[49px] items-center gap-[9px] rounded-xl border border-border bg-surface-muted pl-3 pr-1 hover:bg-hover lg:mb-8 lg:max-w-[560px]"
-        >
-          <Icon name="search" className="text-lg" />
-          <span className="flex-1 text-sm text-muted-foreground">{tc.searchAll}</span>
-          <span className="flex h-11 w-11 items-center justify-center">
-            <Icon name="chevron_right" className="text-lg" />
-          </span>
-        </Link>
+        <SearchField
+          path="/categories"
+          initial={q}
+          live
+          label={tc.searchLabel}
+          clearLabel={tc.clear}
+          className="mb-[18px] lg:mb-8 lg:max-w-[560px]"
+        />
 
-        <h2 className="sr-only">{tc.mainCategories}</h2>
+        {searching ? <SearchResults q={q} /> : null}
+
+        {searching ? <h2 className="mb-3 mt-8 text-[17px] font-extrabold tracking-tight">{tc.allCategories}</h2> : null}
+        {searching ? null : <h2 className="sr-only">{tc.mainCategories}</h2>}
         {categories.length === 0 ? (
           <StateNote artwork="marketplace"><p>{t.browse.browse.emptyAllTitle}</p></StateNote>
         ) : null}
@@ -81,6 +108,128 @@ export default async function CategoriesPage() {
           })}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** What a search on the Services page found: a typo note, service types, then ads. */
+async function SearchResults({ q }: { q: string }) {
+  const supabase = await createClient();
+  const t = await getDictionary();
+  const tc = t.browse.categories;
+  const [catalog, place, profile] = await Promise.all([
+    loadCatalog(supabase, tc.other),
+    getBuyerPlace().catch(() => null),
+    getCurrentProfile(),
+  ]);
+  const filters = resolveFilters({ ...EMPTY_FILTERS, q }, catalog, place);
+  const result = await searchServicesFriendly(supabase, filters, catalog, place);
+  const used = result.correctedTo ?? q;
+  const rows = result.rows.slice(0, SHOWN);
+  const [covers, saved] = await Promise.all([
+    coverPhotos(supabase, rows.map((r) => r.id)),
+    profile
+      ? supabase.from("saved_services").select("service_id").eq("buyer_id", profile.id).then((r) => r.data)
+      : Promise.resolve(null),
+  ]);
+  const savedIds = new Set((saved ?? []).map((r) => r.service_id as string));
+  const cardLabels = { ...t.browse.card, sponsored: t.browse.common.sponsored };
+
+  // Service types whose names match, linking straight to their ads.
+  const catById = new Map(catalog.categories.map((c) => [c.id, c]));
+  const types = [
+    ...catalog.categories
+      .filter((c) => nameMatches(c.name, used))
+      .map((c) => ({ key: `c:${c.id}`, name: c.name, note: null as string | null, href: `/categories/${c.slug}` })),
+    ...catalog.subcategories
+      .filter((sub) => sub.id && nameMatches(sub.name, used))
+      .map((sub) => {
+        const cat = catById.get(sub.category_id);
+        return {
+          key: `s:${sub.id}`,
+          name: sub.name,
+          note: cat?.name ?? null,
+          href: `/browse?category=${cat?.slug ?? ""}&subcategory=${sub.slug}`,
+        };
+      }),
+  ].slice(0, 8);
+  const browseAll = `/browse?q=${encodeURIComponent(used)}`;
+
+  if (!types.length && result.count === 0) {
+    return (
+      <StateNote artwork="search">
+        <p className="font-extrabold text-foreground">{fill(tc.noMatchTitle, { query: q })}</p>
+        <p className="mt-1">{tc.noMatchBody}</p>
+      </StateNote>
+    );
+  }
+
+  return (
+    <div aria-live="polite">
+      {result.correctedTo ? (
+        <p className="mb-4 text-sm text-muted-foreground">
+          {tc.showingFor} <b className="text-foreground">{result.correctedTo}</b>
+        </p>
+      ) : null}
+
+      {types.length ? (
+        <section className="mb-6">
+          <h2 className="mb-2.5 text-[17px] font-extrabold tracking-tight">{tc.servicesFound}</h2>
+          <ul className="flex flex-wrap gap-2">
+            {types.map((ty) => (
+              <li key={ty.key}>
+                <Link
+                  href={ty.href}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface-muted px-4 text-[13px] font-extrabold hover:bg-hover tap active:scale-95"
+                >
+                  {ty.name}
+                  {ty.note ? <span className="font-semibold text-muted-foreground">· {ty.note}</span> : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {rows.length ? (
+        <section>
+          <div className="mb-2.5 flex items-center justify-between gap-3">
+            <h2 className="text-[17px] font-extrabold tracking-tight">{tc.adsFound}</h2>
+            <Link href={browseAll} className="inline-flex min-h-11 items-center gap-1 text-[13px] font-extrabold hover:underline">
+              <Icon name="tune" className="text-base" />
+              {tc.filterSort}
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-[13px] lg:grid-cols-3 lg:gap-5">
+            {rows.map((s) => (
+              <ServiceCard
+                key={s.id}
+                id={s.id}
+                title={s.title}
+                subtitle={s.category?.name}
+                price={s.price}
+                perHour={s.price_unit === "hour"}
+                rating={s.seller?.rating}
+                reviews={s.seller?.total_reviews}
+                sellerName={s.seller?.profile?.full_name ?? t.browse.common.sewaPro}
+                sellerArea={s.location_area}
+                sellerAvatar={s.seller?.profile?.avatar_url}
+                verified={Boolean(s.seller?.nic_verified)}
+                sponsored={result.sponsored.has(s.id)}
+                pro={Boolean(s.seller?.plan?.key && s.seller.plan.key !== "starter")}
+                art={covers.get(s.id) ?? listingArt(s)}
+                saved={savedIds.has(s.id)}
+                labels={cardLabels}
+              />
+            ))}
+          </div>
+          {result.count > rows.length ? (
+            <Link href={browseAll} className={buttonVariants({ variant: "secondary", block: true, className: "mt-4" })}>
+              {fill(tc.seeAll, { count: result.count })}
+            </Link>
+          ) : null}
+        </section>
+      ) : null}
     </div>
   );
 }

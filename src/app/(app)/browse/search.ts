@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { isOtherSubservice } from "@/lib/subcategory-art";
 import type { Place } from "@/lib/places";
 import { sponsoredServiceIds } from "@/lib/server/sponsored";
+import { correctQuery, normalise, searchTerms, vocabulary } from "@/lib/search-words";
 import { PAGE_SIZE, queryWords, type BrowseFilters, type Catalog, type CatalogCategory, type CatalogSubcategory } from "./filters";
 
 /**
@@ -84,18 +85,55 @@ function likeValue(word: string): string {
   return `"${like.replace(/[\\"]/g, "\\$&")}"`;
 }
 
-/** One `or` group per word: the word must appear in the title, description, area, category or subcategory. */
+/**
+ * One `or` group per typed word: the word, its stem ("plumber" to "plumb")
+ * or an everyday synonym ("ac" to air conditioning) must appear in the
+ * title, description, area, category or subcategory.
+ */
 function wordGroups(q: string, catalog: Catalog): string[] {
   return queryWords(q).map((word) => {
-    const w = word.toLocaleLowerCase();
-    const v = likeValue(word);
-    const parts = [`title.ilike.${v}`, `description.ilike.${v}`, `location_area.ilike.${v}`];
-    const cats = catalog.categories.filter((c) => c.name.toLocaleLowerCase().includes(w)).map((c) => c.id);
-    const subs = catalog.subcategories.filter((s) => s.id && s.name.toLocaleLowerCase().includes(w)).map((s) => s.id);
+    const terms = searchTerms(word);
+    const parts: string[] = [];
+    for (const term of terms.length ? terms : [word]) {
+      const v = likeValue(term);
+      parts.push(`title.ilike.${v}`, `description.ilike.${v}`, `location_area.ilike.${v}`);
+    }
+    const hit = (name: string) => terms.some((term) => normalise(name).includes(term));
+    const cats = catalog.categories.filter((c) => hit(c.name)).map((c) => c.id);
+    const subs = catalog.subcategories.filter((s) => s.id && hit(s.name)).map((s) => s.id);
     if (cats.length) parts.push(`category_id.in.(${cats.join(",")})`);
     if (subs.length) parts.push(`subcategory_id.in.(${subs.join(",")})`);
     return parts.join(",");
   });
+}
+
+/** The words Sewa knows: category, service and ad names, for correcting typos. */
+async function knownWords(supabase: SupabaseClient, catalog: Catalog): Promise<Map<string, number>> {
+  const { data } = await supabase.from("services").select("title").eq("status", "active").limit(2000);
+  return vocabulary([
+    ...catalog.categories.map((c) => c.name),
+    ...catalog.subcategories.map((s) => s.name),
+    ...((data ?? []) as { title: string }[]).map((r) => r.title),
+  ]);
+}
+
+/**
+ * The search, forgiving typos: when the words as typed find nothing, the
+ * closest known spelling is searched instead ("plumbng" to "plumbing") and
+ * `correctedTo` says so, for "Showing results for ...".
+ */
+export async function searchServicesFriendly(
+  supabase: SupabaseClient,
+  f: BrowseFilters,
+  catalog: Catalog,
+  place: Place | null,
+): Promise<BrowseResult & { correctedTo: string | null }> {
+  const first = await searchServices(supabase, f, catalog, place);
+  if (first.count > 0 || !f.q) return { ...first, correctedTo: null };
+  const better = correctQuery(f.q, await knownWords(supabase, catalog));
+  if (!better) return { ...first, correctedTo: null };
+  const second = await searchServices(supabase, { ...f, q: better }, catalog, place);
+  return second.count > 0 ? { ...second, correctedTo: better } : { ...first, correctedTo: null };
 }
 
 const FULL =
