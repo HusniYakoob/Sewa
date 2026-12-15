@@ -112,15 +112,17 @@ export async function markPayoutFailed(formData: FormData) {
 /** The bank account name matches the NIC name: payouts may go to it. */
 export async function verifyPayoutAccount(formData: FormData) {
   const ctx = await ctxOrBack();
+  const page = personPage(formData, "/admin/payouts");
   const sellerId = str(formData, "seller_id", 40);
-  if (!isUuid(sellerId)) back("/admin/payouts");
+  if (!isUuid(sellerId)) back(page);
   await ctx.admin
     .from("seller_payout_accounts")
     .update({ verified_at: new Date().toISOString(), verified_by: ctx.adminId })
     .eq("seller_id", sellerId);
   await audit(ctx.admin, ctx.adminId, "verified_payout_account", "seller_profile", sellerId);
   revalidatePath("/admin/payouts");
-  back("/admin/payouts", "Account checked.");
+  revalidatePath(page);
+  back(page, "Account checked.");
 }
 
 // ---------------------------------------------------------------------------

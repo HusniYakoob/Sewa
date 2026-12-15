@@ -107,3 +107,34 @@ export const REFUND_NOTE = [
   "Refund sent by bank transfer.",
   "Not refunded: the job was done as booked.",
 ] as const;
+
+/** Account details edited in the console (kept in the log). */
+export const USER_EDIT = [
+  "Asked by the person through Support",
+  "Name changed to match their NIC",
+  "Phone number or link removed from the text",
+  "Offensive or misleading words removed",
+  "Spelling corrected",
+] as const;
+
+/** Sign-in email or mobile number changed (kept in the log). */
+export const CONTACT_CHANGE = [
+  "Lost access to the old email, identity checked by Support",
+  "Lost the old SIM, identity checked by Support",
+  "Typing mistake when signing up",
+] as const;
+
+/** Profile photo taken down (kept in the log). */
+export const PHOTO_REMOVE = [
+  "Not a photo of the person",
+  "Offensive or inappropriate photo",
+  "Contains a phone number, logo or advert",
+  "Asked by the person",
+] as const;
+
+/** Every session ended (kept in the log). */
+export const SIGN_OUT = [
+  "Phone or computer lost or stolen",
+  "Someone else may have used the account",
+  "Asked by the person",
+] as const;

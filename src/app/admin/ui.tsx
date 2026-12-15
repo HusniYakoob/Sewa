@@ -158,6 +158,7 @@ export const td = "border-b border-border px-[7px] py-2.5 align-top";
 /** A list row: icon tile, bold label, muted second line, something at the end. */
 export function RowItem({
   icon,
+  image,
   title,
   meta,
   end,
@@ -165,6 +166,8 @@ export function RowItem({
   children,
 }: {
   icon: string;
+  /** A round photo in place of the icon tile, for people. */
+  image?: string | null;
   title: React.ReactNode;
   meta?: React.ReactNode;
   end?: React.ReactNode;
@@ -173,9 +176,14 @@ export function RowItem({
 }) {
   const body = (
     <>
-      <div className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
-        <Icon name={icon} className="text-[17px]" />
-      </div>
+      {image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image} alt="" className="h-[37px] w-[37px] flex-none rounded-full border border-border object-cover" />
+      ) : (
+        <div className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+          <Icon name={icon} className="text-[17px]" />
+        </div>
+      )}
       <div className="min-w-0 flex-1">
         <p className="font-extrabold">{title}</p>
         {meta ? <p className="mt-0.5 text-xs text-muted-foreground">{meta}</p> : null}

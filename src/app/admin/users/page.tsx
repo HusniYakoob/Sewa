@@ -10,6 +10,7 @@ type Row = {
   full_name: string | null;
   email: string | null;
   phone: string | null;
+  avatar_url: string | null;
   role: string;
   created_at: string;
   banned_at: string | null;
@@ -17,7 +18,9 @@ type Row = {
   banned_reason_public: boolean | null;
 };
 
-type SellerRow = { user_id: string; suspended: boolean; suspended_reason: string | null };
+const ROLE: Record<string, string> = { buyer: "Customer", seller: "Seller", admin: "Admin" };
+
+type SellerRow = { user_id: string; suspended: boolean; suspended_reason: string | null; nic_verified: boolean };
 
 /** Search words safe to put in a PostgREST filter (no commas, brackets or wildcards). */
 function cleanQuery(q: string | undefined): string {
@@ -36,7 +39,7 @@ export default async function AdminUsersPage({
   const needle = cleanQuery(q);
   let query = ctx.admin
     .from("profiles")
-    .select("id, full_name, email, phone, role, created_at, banned_at, banned_reason, banned_reason_public");
+    .select("id, full_name, email, phone, avatar_url, role, created_at, banned_at, banned_reason, banned_reason_public");
   if (needle) {
     const terms = [`full_name.ilike.*${needle}*`, `email.ilike.*${needle}*`, `phone.ilike.*${needle}*`];
     // 0771234567 is stored as +94771234567.
@@ -52,7 +55,7 @@ export default async function AdminUsersPage({
 
   const ids = users.map((u) => u.id);
   const { data: sellerData } = ids.length
-    ? await ctx.admin.from("seller_profiles").select("user_id, suspended, suspended_reason").in("user_id", ids)
+    ? await ctx.admin.from("seller_profiles").select("user_id, suspended, suspended_reason, nic_verified").in("user_id", ids)
     : { data: [] };
   const sellers = new Map(((sellerData ?? []) as SellerRow[]).map((s) => [s.user_id, s]));
 
@@ -60,7 +63,7 @@ export default async function AdminUsersPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
-        sub="Open a person to see their details, pause them as a seller, or ban them. Banned accounts are listed first."
+        sub="Open a person to see everything about their account: photos, ads, bookings, payouts, reports and devices. Edit their details, pause them as a seller, or ban them. Banned accounts are listed first."
       >
         Users
       </PageTitle>
@@ -80,13 +83,15 @@ export default async function AdminUsersPage({
                   <RowItem
                     href={`/admin/users/${u.id}`}
                     icon="person"
+                    image={u.avatar_url}
                     title={u.full_name || "No name"}
                     meta={[u.phone, u.email].filter(Boolean).join(" · ") || "No contact"}
                   >
                     <span className="mt-1.5 flex flex-wrap gap-1.5">
-                      <Badge variant="neutral" className="capitalize">{u.role}</Badge>
+                      <Badge variant="neutral">{ROLE[u.role] ?? u.role}</Badge>
                       {u.banned_at ? <Badge variant="danger">Banned</Badge> : null}
                       {seller?.suspended ? <Badge variant="warning">Seller Paused</Badge> : null}
+                      {seller?.nic_verified ? <Badge variant="success">NIC Verified</Badge> : null}
                     </span>
                   </RowItem>
                 </li>
