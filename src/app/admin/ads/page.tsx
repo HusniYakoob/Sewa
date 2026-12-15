@@ -16,7 +16,8 @@ import { formatDateTime } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import { servicePhotoUrl } from "@/app/(app)/services/photo-url";
 import { approveAd, removeAdByConsole, requestAdChanges } from "./actions";
-import { ActionPanel, Notice, PageTitle, rowButton } from "../ui";
+import { ActionPanel, AdminSearch, FilterChips, Notice, PageTitle, RowItem, rowButton } from "../ui";
+import { AD_STATES, adStateOf, type AdStateKey } from "./state";
 
 type AdRow = {
   id: string;
@@ -42,19 +43,66 @@ type AdRow = {
 
 const TIER_ORDER = ["basic", "standard", "premium"];
 
-/**
- * Ad review: new ads wait here before they can go live (Waiting), and live
- * ads their sellers changed come back to be looked at (Edited).
- */
+type ListRow = {
+  id: string;
+  title: string;
+  status: string;
+  review_status: string;
+  hidden_at: string | null;
+  edited_at: string | null;
+  created_at: string;
+  category: { name: string } | null;
+  seller: { profile: { full_name: string | null } | null } | null;
+  photos: { path: string; sort_order: number }[];
+};
+
+/** The filters of All Ads, in the order the chips show them. */
+const FILTERS: AdStateKey[] = ["live", "review", "changes", "waiting_nic", "paused", "hidden", "removed", "draft"];
+
+/** The query methods onlyState needs, so it works on any services query. */
+interface Narrowable<T> {
+  eq(column: string, value: string): T;
+  neq(column: string, value: string): T;
+  is(column: string, value: null): T;
+  not(column: string, operator: string, value: null): T;
+}
+
+/** Narrow a services query to one state (matching adStateOf). */
+function onlyState<T extends Narrowable<T>>(q: T, key: AdStateKey): T {
+  switch (key) {
+    case "removed":
+      return q.eq("review_status", "removed");
+    case "hidden":
+      return q.not("hidden_at", "is", null).neq("review_status", "removed");
+    case "review":
+      return q.eq("review_status", "pending").is("hidden_at", null);
+    case "changes":
+      return q.eq("review_status", "changes_needed").is("hidden_at", null);
+    case "draft":
+      return q.eq("review_status", "draft").is("hidden_at", null);
+    case "live":
+      return q.eq("review_status", "approved").eq("status", "active").is("hidden_at", null);
+    case "paused":
+      return q.eq("review_status", "approved").eq("status", "paused").is("hidden_at", null);
+    case "waiting_nic":
+      return q.eq("review_status", "approved").eq("status", "draft").is("hidden_at", null);
+  }
+}
+
 export default async function AdminAdsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ msg?: string; view?: string }>;
+  searchParams: Promise<{ msg?: string; view?: string; state?: string; q?: string }>;
 }) {
-  const { msg, view: rawView } = await searchParams;
-  const view = rawView === "edited" ? "edited" : "waiting";
+  const { msg, view: rawView, state: rawState, q: rawQ } = await searchParams;
+  const view = rawView === "edited" ? "edited" : rawView === "all" ? "all" : "waiting";
   const ctx = await requireAdmin();
   if (!ctx) redirect("/home");
+  if (view === "all") {
+    const key = FILTERS.find((f) => f === rawState);
+    const q = (rawQ ?? "").replace(/[^\p{L}\p{N} '-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+    return <AllAds ctx={ctx} msg={msg} filter={key} q={q} />;
+  }
 
   const select =
     "id, title, description, price_unit, min_hours, status, review_status, custom_category, custom_subcategory, location_area, submitted_at, edited_at, category_id, category:categories(name, slug), subcategory:subcategories(name), seller:seller_profiles(nic_verified, profile:profiles(full_name)), packages:service_packages(tier, price, description), photos:service_photos(path, sort_order), areas:service_areas(name, sort_order)";
@@ -84,34 +132,7 @@ export default async function AdminAdsPage({
         Ads
       </PageTitle>
 
-      <nav aria-label="Ad lists" className="mb-5 flex gap-2">
-        {(
-          [
-            ["waiting", "Waiting", waiting ?? 0, "/admin/ads"],
-            ["edited", "Edited", edited ?? 0, "/admin/ads?view=edited"],
-          ] as const
-        ).map(([key, label, count, href]) => (
-          <Link
-            key={key}
-            href={href}
-            aria-current={view === key ? "page" : undefined}
-            className={cn(
-              "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] font-extrabold",
-              view === key ? "bg-control text-control-foreground" : "bg-surface-muted hover:bg-hover",
-            )}
-          >
-            {label}
-            <span
-              className={cn(
-                "rounded-full px-2 py-0.5 text-[11px] tabular-nums",
-                view === key ? "bg-control-foreground text-control" : "bg-surface",
-              )}
-            >
-              {count}
-            </span>
-          </Link>
-        ))}
-      </nav>
+      <AdTabs view={view} waiting={waiting ?? 0} edited={edited ?? 0} />
 
       {ads.length === 0 ? (
         <EmptyState
@@ -132,7 +153,12 @@ export default async function AdminAdsPage({
                 <Card className="p-[15px]">
                   <div className="flex flex-wrap items-start gap-[11px]">
                     <div className="min-w-0 flex-1">
-                      <p className="break-words text-[17px] font-extrabold">{ad.title}</p>
+                      <Link
+                        href={`/admin/ads/${ad.id}`}
+                        className="break-words text-[17px] font-extrabold underline-offset-2 hover:underline"
+                      >
+                        {ad.title}
+                      </Link>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {ad.seller?.profile?.full_name ?? "Seller"}
                         {when ? ` · ${view === "edited" ? "Edited" : "Sent"} ${formatDateTime(when, "en")}` : ""}
@@ -297,6 +323,140 @@ export default async function AdminAdsPage({
           })}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** Waiting, Edited and All Ads, as tabs. */
+function AdTabs({ view, waiting, edited }: { view: string; waiting: number; edited: number }) {
+  return (
+    <nav aria-label="Ad lists" className="mb-5 flex flex-wrap gap-2">
+      {(
+        [
+          ["waiting", "Waiting", waiting, "/admin/ads"],
+          ["edited", "Edited", edited, "/admin/ads?view=edited"],
+          ["all", "All Ads", null, "/admin/ads?view=all"],
+        ] as const
+      ).map(([key, label, count, href]) => (
+        <Link
+          key={key}
+          href={href}
+          aria-current={view === key ? "page" : undefined}
+          className={cn(
+            "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] font-extrabold",
+            view === key ? "bg-control text-control-foreground" : "bg-surface-muted hover:bg-hover",
+          )}
+        >
+          {label}
+          {count !== null ? (
+            <span
+              className={cn(
+                "rounded-full px-2 py-0.5 text-[11px] tabular-nums",
+                view === key ? "bg-control-foreground text-control" : "bg-surface",
+              )}
+            >
+              {count}
+            </span>
+          ) : null}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+type Ctx = NonNullable<Awaited<ReturnType<typeof requireAdmin>>>;
+
+/**
+ * Every ad on Sewa, whatever its state, newest first: search by title or
+ * seller, filter by state, and open one to manage it.
+ */
+async function AllAds({ ctx, msg, filter, q }: { ctx: Ctx; msg?: string; filter?: AdStateKey; q: string }) {
+  const count = () => ctx.admin.from("services").select("id", { count: "exact", head: true }).is("deleted_at", null);
+  let sellerIds: string[] = [];
+  if (q) {
+    const { data: people } = await ctx.admin.from("profiles").select("id").ilike("full_name", `%${q}%`).limit(50);
+    const userIds = ((people ?? []) as { id: string }[]).map((p) => p.id);
+    if (userIds.length) {
+      const { data: sellers } = await ctx.admin.from("seller_profiles").select("id").in("user_id", userIds);
+      sellerIds = ((sellers ?? []) as { id: string }[]).map((r) => r.id);
+    }
+  }
+  let list = ctx.admin
+    .from("services")
+    .select(
+      "id, title, status, review_status, hidden_at, edited_at, created_at, category:categories(name), seller:seller_profiles(profile:profiles(full_name)), photos:service_photos(path, sort_order)",
+    )
+    .is("deleted_at", null);
+  if (filter) list = onlyState(list, filter);
+  if (q) list = list.or([`title.ilike.*${q}*`, ...(sellerIds.length ? [`seller_id.in.(${sellerIds.join(",")})`] : [])].join(","));
+  const [{ data }, { count: total }, { count: waiting }, { count: edited }, ...counts] = await Promise.all([
+    list.order("created_at", { ascending: false }).limit(60),
+    count(),
+    count().eq("review_status", "pending"),
+    count().eq("review_status", "approved").not("edited_at", "is", null),
+    ...FILTERS.map((f) => onlyState(count(), f)),
+  ]);
+  const ads = (data ?? []) as unknown as ListRow[];
+  const keep = (state?: AdStateKey) => {
+    const p = new URLSearchParams({ view: "all" });
+    if (state) p.set("state", state);
+    if (q) p.set("q", q);
+    return `/admin/ads?${p.toString()}`;
+  };
+
+  return (
+    <div>
+      <Notice msg={msg} />
+      <PageTitle sub="Every ad on Sewa. Open one to approve, send back, hide, show, remove or put it back.">Ads</PageTitle>
+      <AdTabs view="all" waiting={waiting ?? 0} edited={edited ?? 0} />
+      <AdminSearch value={q} label="Search by ad title or seller name" keep={{ view: "all", state: filter }} />
+      <FilterChips
+        items={[
+          { label: "All", count: total ?? 0, href: keep(), current: !filter },
+          ...FILTERS.map((f, i) => ({
+            label: AD_STATES[f].label,
+            count: counts[i]?.count ?? 0,
+            href: keep(f),
+            current: filter === f,
+          })),
+        ]}
+      />
+      {ads.length === 0 ? (
+        <EmptyState
+          icon="campaign"
+          artwork="listings"
+          title={q ? "No ads match your search" : "No ads here"}
+          description={q ? "Try another word, or clear the search." : undefined}
+        />
+      ) : (
+        <Card className="px-[15px]">
+          <ul>
+            {ads.map((ad) => {
+              const photo = [...(ad.photos ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0];
+              const st = AD_STATES[adStateOf(ad)];
+              return (
+                <li key={ad.id} className="[&:last-child>*]:border-b-0">
+                  <RowItem
+                    icon="campaign"
+                    thumb={photo ? servicePhotoUrl(photo.path) : null}
+                    title={<span className="break-words">{ad.title}</span>}
+                    meta={`${ad.seller?.profile?.full_name ?? "Seller"} · ${ad.category?.name ?? "No category"}`}
+                    href={`/admin/ads/${ad.id}`}
+                  >
+                    <span className="mt-1.5 flex flex-wrap gap-1.5">
+                      <Badge variant={st.variant}>{st.label}</Badge>
+                      {ad.edited_at && ad.review_status === "approved" ? <Badge variant="warning">Edited</Badge> : null}
+                    </span>
+                  </RowItem>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
+      {ads.length === 60 ? (
+        <p className="mt-3 text-xs text-muted-foreground">Showing the newest 60. Search or pick a filter to find others.</p>
+      ) : null}
     </div>
   );
 }

@@ -306,11 +306,11 @@ async function ownAd(serviceId: string) {
   if (!seller) return null;
   const { data } = await supabase
     .from("services")
-    .select("id, status, review_status, deleted_at")
+    .select("id, status, review_status, hidden_at, deleted_at")
     .eq("id", serviceId)
     .eq("seller_id", seller.id)
     .maybeSingle();
-  const ad = data as { id: string; status: string; review_status: string; deleted_at: string | null } | null;
+  const ad = data as { id: string; status: string; review_status: string; hidden_at: string | null; deleted_at: string | null } | null;
   if (!ad || ad.deleted_at) return null;
   return { supabase, userId: user.id, seller, ad };
 }
@@ -331,13 +331,14 @@ export async function setAdPaused(serviceId: string, pause: boolean): Promise<Ad
   if (pause && ad.status !== "active") return { ok: true };
   if (!pause) {
     if (ad.review_status !== "approved") return { error: e.errNotApproved };
+    if (ad.hidden_at) return { error: e.errHidden };
     if (!own.seller.nic_verified) return { error: t.common.nicFirst };
   }
   const { error } = await supabase
     .from("services")
     .update({ status: pause ? "paused" : "active" })
     .eq("id", ad.id);
-  if (error) return { error: error.code === "P0001" ? t.common.nicFirst : e.errSave };
+  if (error) return { error: error.code === "P0001" ? t.common.nicFirst : error.code === "P0003" ? e.errHidden : e.errSave };
   revalidatePath("/services");
   revalidatePath(`/service/${ad.id}`);
   return { ok: true };

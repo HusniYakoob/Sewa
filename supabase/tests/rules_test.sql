@@ -770,3 +770,27 @@ select count(*) filter (where image_url is not null) as still_set from categorie
 \echo '--- T170 catalog-art bucket is public, WebP only (expect t, {image/webp})'
 select public, allowed_mime_types from storage.buckets where id = 'catalog-art';
 update categories set image_url = null;
+\echo '--- T171 the console hides an ad (expect UPDATE 1)'
+update services set hidden_at = now(), hidden_reason = 'Checking a complaint', status = 'paused'
+  where id = '00000000-0000-0000-0000-0000000000e1';
+\echo '--- T172 the seller cannot put a hidden ad back live (expect error: Sewa has hidden this ad)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+update services set status = 'active' where id = '00000000-0000-0000-0000-0000000000e1';
+\echo '--- T173 the seller cannot clear the hidden flag (expect hidden t)'
+update services set hidden_at = null, hidden_reason = null where id = '00000000-0000-0000-0000-0000000000e1';
+reset role;
+select hidden_at is not null as hidden, status from services where id = '00000000-0000-0000-0000-0000000000e1';
+\echo '--- T174 a reason without a hidden date is refused (expect check constraint error)'
+update services set hidden_at = null where id = '00000000-0000-0000-0000-0000000000e1';
+\echo '--- T176 even the server cannot put a hidden ad live (expect check constraint services_hidden_offline error)'
+update services set status = 'active' where id = '00000000-0000-0000-0000-0000000000e1';
+\echo '--- T177 a hidden ad waiting for the NIC stays offline when the NIC is approved (expect draft)'
+update services set status = 'draft' where id = '00000000-0000-0000-0000-0000000000e1';
+update seller_profiles set nic_verified = false where user_id = '00000000-0000-0000-0000-00000000000b';
+update seller_profiles set nic_verified = true where user_id = '00000000-0000-0000-0000-00000000000b';
+select status from services where id = '00000000-0000-0000-0000-0000000000e1';
+\echo '--- T175 the console shows it again (expect UPDATE 1, then hidden f, active)'
+update services set hidden_at = null, hidden_reason = null, hidden_by = null, status = 'active'
+  where id = '00000000-0000-0000-0000-0000000000e1';
+select hidden_at is not null as hidden, status from services where id = '00000000-0000-0000-0000-0000000000e1';

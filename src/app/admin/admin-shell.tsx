@@ -38,7 +38,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   {
     title: "Checks",
     items: [
-      { href: "/admin/ads", label: "Ads to Review", icon: "campaign", badge: "ads" },
+      { href: "/admin/ads", label: "Ads", icon: "campaign", badge: "ads" },
       { href: "/admin/nic", label: "NIC Checks", icon: "badge", badge: "nic" },
       { href: "/admin/companies", label: "Companies", icon: "apartment", badge: "companies" },
       { href: "/admin/audit", label: "Reports and Log", icon: "history", badge: "reports" },

@@ -159,6 +159,7 @@ export const td = "border-b border-border px-[7px] py-2.5 align-top";
 export function RowItem({
   icon,
   image,
+  thumb,
   title,
   meta,
   end,
@@ -168,6 +169,8 @@ export function RowItem({
   icon: string;
   /** A round photo in place of the icon tile, for people. */
   image?: string | null;
+  /** A square photo in place of the icon tile, for ads. */
+  thumb?: string | null;
   title: React.ReactNode;
   meta?: React.ReactNode;
   end?: React.ReactNode;
@@ -176,7 +179,10 @@ export function RowItem({
 }) {
   const body = (
     <>
-      {image ? (
+      {thumb ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={thumb} alt="" className="h-12 w-12 flex-none rounded-lg border border-border object-cover" />
+      ) : image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={image} alt="" className="h-[37px] w-[37px] flex-none rounded-full border border-border object-cover" />
       ) : (

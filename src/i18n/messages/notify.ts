@@ -123,6 +123,14 @@ const en = {
       title: "Ad Removed",
       body: "Sewa removed {service}: {reason}",
     },
+    ad_hidden: {
+      title: "Your Ad is Hidden",
+      body: "Sewa has hidden {service} from buyers while we look into it: {reason}",
+    },
+    ad_restored: {
+      title: "Your Ad is Back",
+      body: "Sewa has put {service} back. Buyers can see it again once it is live.",
+    },
     nic_approved: {
       title: "Identity Verified",
       body: "Your NIC is verified. Your approved ads are live, and you can receive payouts.",
@@ -275,6 +283,8 @@ const en = {
     ad_approved_nic: "Verify Your NIC",
     ad_changes: "Edit Your Ad",
     ad_removed: "View Your Ads",
+    ad_hidden: "View Your Ads",
+    ad_restored: "View Your Ads",
     nic_approved: "View Your Ads",
     nic_rejected: "Send Your NIC Again",
     strike_added: "Get Help",
@@ -423,6 +433,14 @@ const si: typeof en = {
     ad_removed: {
       title: "දැන්වීම ඉවත් කළා",
       body: "Sewa {service} ඉවත් කළා: {reason}",
+    },
+    ad_hidden: {
+      title: "ඔබේ දැන්වීම සඟවා ඇත",
+      body: "අපි සොයා බලන අතරතුර Sewa {service} ගැනුම්කරුවන්ගෙන් සඟවා ඇත: {reason}",
+    },
+    ad_restored: {
+      title: "ඔබේ දැන්වීම නැවත ඇත",
+      body: "Sewa {service} නැවත තැබුවා. එය සජීවී වූ පසු ගැනුම්කරුවන්ට නැවත දැකිය හැක.",
     },
     nic_approved: {
       title: "අනන්‍යතාවය තහවුරුයි",
@@ -575,6 +593,8 @@ const si: typeof en = {
     ad_approved_nic: "ඔබේ NIC තහවුරු කරන්න",
     ad_changes: "ඔබේ දැන්වීම සංස්කරණය කරන්න",
     ad_removed: "ඔබේ දැන්වීම් බලන්න",
+    ad_hidden: "ඔබේ දැන්වීම් බලන්න",
+    ad_restored: "ඔබේ දැන්වීම් බලන්න",
     nic_approved: "ඔබේ දැන්වීම් බලන්න",
     nic_rejected: "ඔබේ NIC නැවත යවන්න",
     strike_added: "උදවු ලබා ගන්න",
@@ -723,6 +743,14 @@ const ta: typeof en = {
     ad_removed: {
       title: "விளம்பரம் நீக்கப்பட்டது",
       body: "Sewa {service} ஐ நீக்கியது: {reason}",
+    },
+    ad_hidden: {
+      title: "உங்கள் விளம்பரம் மறைக்கப்பட்டது",
+      body: "நாங்கள் சரிபார்க்கும் வரை Sewa {service} ஐ வாங்குபவர்களிடமிருந்து மறைத்துள்ளது: {reason}",
+    },
+    ad_restored: {
+      title: "உங்கள் விளம்பரம் மீண்டும் வந்துள்ளது",
+      body: "Sewa {service} ஐ மீண்டும் வைத்துள்ளது. நேரலைக்கு வந்ததும் வாங்குபவர்கள் மீண்டும் பார்க்கலாம்.",
     },
     nic_approved: {
       title: "அடையாளம் உறுதிசெய்யப்பட்டது",
@@ -875,6 +903,8 @@ const ta: typeof en = {
     ad_approved_nic: "உங்கள் NIC-ஐ உறுதிசெய்யவும்",
     ad_changes: "உங்கள் விளம்பரத்தைத் திருத்தவும்",
     ad_removed: "உங்கள் விளம்பரங்களைப் பார்க்கவும்",
+    ad_hidden: "உங்கள் விளம்பரங்களைப் பார்க்கவும்",
+    ad_restored: "உங்கள் விளம்பரங்களைப் பார்க்கவும்",
     nic_approved: "உங்கள் விளம்பரங்களைப் பார்க்கவும்",
     nic_rejected: "உங்கள் NIC-ஐ மீண்டும் அனுப்பவும்",
     strike_added: "உதவி பெறவும்",

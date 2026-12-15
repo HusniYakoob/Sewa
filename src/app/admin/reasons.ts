@@ -36,6 +36,29 @@ export const AD_REMOVE = [
   "The changes we asked for were not made.",
 ] as const;
 
+/** Ad hidden while Sewa looks into it. Shown to the seller. */
+export const AD_HIDE = [
+  "We are looking into a report about this ad.",
+  "We are checking the photos in this ad.",
+  "We are checking the prices in this ad.",
+  "We are checking that this service is allowed on Sewa.",
+  "Buyers have raised concerns about jobs from this ad.",
+] as const;
+
+/** Ad shown again after a hide. Kept in the console log. */
+export const AD_SHOW = [
+  "Checked and the ad is fine.",
+  "The seller fixed the problem.",
+  "The ad was hidden by mistake.",
+] as const;
+
+/** Removed ad put back. Kept in the console log. */
+export const AD_RESTORE = [
+  "The ad was removed by mistake.",
+  "The seller appealed and we agreed.",
+  "The seller fixed the problem.",
+] as const;
+
 /** Seller paused. */
 export const SELLER_PAUSE = [
   "Too many cancellations",

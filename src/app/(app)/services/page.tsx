@@ -23,6 +23,8 @@ type Row = {
   status: ServiceStatus;
   review_status: string;
   review_note: string | null;
+  hidden_at: string | null;
+  hidden_reason: string | null;
   total_bookings: number;
   category: { slug: string; name: string } | null;
   subcategory: { slug: string; name: string; image_url?: string | null } | null;
@@ -31,6 +33,7 @@ type Row = {
 
 /** One state for the list, from the ad's visibility and its review. */
 function stateOf(row: Row): AdState {
+  if (row.hidden_at && row.review_status !== "removed") return "hidden";
   switch (row.review_status) {
     case "removed":
       return "removed";
@@ -52,6 +55,7 @@ const BADGE: Record<AdState, "success" | "neutral" | "warning" | "danger" | "bra
   changes: "warning",
   waiting: "warning",
   paused: "neutral",
+  hidden: "danger",
   removed: "danger",
 };
 
@@ -63,7 +67,7 @@ export default async function ServicesPage() {
   const [{ data }, { data: planData }, boostsOn] = await Promise.all([
     supabase
       .from("services")
-      .select("id, title, price, status, review_status, review_note, total_bookings, custom_subcategory, category:categories(slug, name), subcategory:subcategories(*)")
+      .select("id, title, price, status, review_status, review_note, hidden_at, hidden_reason, total_bookings, custom_subcategory, category:categories(slug, name), subcategory:subcategories(*)")
       .eq("seller_id", seller?.id ?? "")
       .is("deleted_at", null)
       .order("created_at", { ascending: false }),
@@ -98,6 +102,7 @@ export default async function ServicesPage() {
     changes: s.statusChanges,
     waiting: s.statusWaitingNic,
     paused: s.statusPaused,
+    hidden: s.statusHidden,
     removed: s.statusRemoved,
   };
 
@@ -194,6 +199,8 @@ export default async function ServicesPage() {
                       ? s.noteWaitingNic
                       : state === "removed"
                         ? fill(s.noteRemoved, { note: svc.review_note ?? "" })
+                        : state === "hidden"
+                          ? fill(s.noteHidden, { note: svc.hidden_reason ?? "" })
                         : state === "draft"
                           ? s.noteDraft
                           : state === "paused"
@@ -206,7 +213,9 @@ export default async function ServicesPage() {
                     ? { href: `/services/${svc.id}/edit`, label: s.editAndSend }
                     : state === "live"
                       ? { href: `/service/${svc.id}`, label: s.viewAd }
-                      : null;
+                      : state === "hidden"
+                        ? { href: "/support", label: s.contactSupport }
+                        : null;
               return (
                 <li key={svc.id} className="border-b border-border py-3">
                   <div className="flex items-start gap-3">
@@ -238,13 +247,13 @@ export default async function ServicesPage() {
                         "mt-2.5 flex items-start gap-1.5 rounded-lg px-3 py-2 text-xs leading-relaxed",
                         state === "changes" || state === "waiting"
                           ? "bg-warning-bg text-warning"
-                          : state === "removed"
+                          : state === "removed" || state === "hidden"
                             ? "bg-danger-bg text-danger"
                             : "bg-surface-muted text-muted-foreground",
                       )}
                     >
                       <Icon
-                        name={state === "review" ? "hourglass_top" : state === "draft" ? "edit_note" : state === "paused" ? "pause_circle" : "info"}
+                        name={state === "review" ? "hourglass_top" : state === "draft" ? "edit_note" : state === "paused" ? "pause_circle" : state === "hidden" ? "visibility_off" : "info"}
                         className="mt-px flex-none text-[14px]"
                       />
                       <span className="min-w-0 whitespace-pre-line break-words">{note}</span>

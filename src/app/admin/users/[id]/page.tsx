@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ReasonPicker } from "@/app/admin/reason-picker";
 import { BAN, CONTACT_CHANGE, PHOTO_REMOVE, SELLER_PAUSE, SIGN_OUT, USER_EDIT } from "@/app/admin/reasons";
 import { servicePhotoUrl } from "@/app/(app)/services/photo-url";
+import { AD_STATES, adStateOf } from "@/app/admin/ads/state";
 import { requireAdmin, isUuid } from "@/lib/server/guards";
 import { formatDay } from "@/lib/server/money";
 import { formatLKR } from "@/lib/pricing";
@@ -29,13 +30,6 @@ const PLAN_KEYS = ["starter", "pro", "business"] as const;
 const ROLE: Record<string, string> = { buyer: "Customer", seller: "Seller", admin: "Admin" };
 const LANG: Record<string, string> = { en: "English", si: "Sinhala", ta: "Tamil" };
 const DAY: Record<string, string> = { "1": "Mon", "2": "Tue", "3": "Wed", "4": "Thu", "5": "Fri", "6": "Sat", "0": "Sun" };
-const AD_STATE: Record<string, { label: string; variant: "neutral" | "success" | "warning" | "danger" }> = {
-  approved: { label: "Live", variant: "success" },
-  pending: { label: "Waiting for Review", variant: "warning" },
-  changes_needed: { label: "Changes Needed", variant: "warning" },
-  removed: { label: "Removed", variant: "danger" },
-  draft: { label: "Draft", variant: "neutral" },
-};
 const PAYOUT: Record<string, { label: string; variant: "neutral" | "success" | "warning" | "danger" }> = {
   pending: { label: "Waiting", variant: "neutral" },
   approved: { label: "In a Run", variant: "warning" },
@@ -280,7 +274,7 @@ export default async function AdminUserPage({
     seller
       ? db
           .from("services")
-          .select("id, title, price, price_unit, review_status, status, created_at, category:categories(name), photos:service_photos(path, sort_order)")
+          .select("id, title, price, price_unit, review_status, status, hidden_at, created_at, category:categories(name), photos:service_photos(path, sort_order)")
           .eq("seller_id", seller.id)
           .is("deleted_at", null)
           .order("created_at", { ascending: false })
@@ -334,6 +328,7 @@ export default async function AdminUserPage({
     price_unit: string | null;
     review_status: string | null;
     status: string;
+    hidden_at: string | null;
     category: { name: string } | null;
     photos: { path: string; sort_order: number }[] | null;
   }[];
@@ -936,10 +931,10 @@ export default async function AdminUserPage({
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {ads.map((a) => {
                 const photo = [...(a.photos ?? [])].sort((x, y) => x.sort_order - y.sort_order)[0];
-                const state = AD_STATE[a.review_status ?? "draft"] ?? AD_STATE.draft;
+                const state = AD_STATES[adStateOf({ review_status: a.review_status ?? "draft", status: a.status, hidden_at: a.hidden_at })];
                 return (
                   <li key={a.id}>
-                    <Link href={`/service/${a.id}`} className="flex gap-3 rounded-xl border border-border bg-card p-2.5 hover:bg-formula">
+                    <Link href={`/admin/ads/${a.id}`} className="flex gap-3 rounded-xl border border-border bg-card p-2.5 hover:bg-formula">
                       {photo ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={servicePhotoUrl(photo.path)} alt="" className="h-20 w-20 flex-none rounded-lg object-cover" />

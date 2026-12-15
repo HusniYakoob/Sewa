@@ -14,7 +14,7 @@ import { toast } from "@/components/ui/toast";
 import { deleteAd, setAdPaused, withdrawAd } from "./actions";
 
 /** What the seller can do with an ad, worked out by the list from its state. */
-export type AdState = "draft" | "review" | "changes" | "waiting" | "live" | "paused" | "removed";
+export type AdState = "draft" | "review" | "changes" | "waiting" | "live" | "paused" | "hidden" | "removed";
 
 type Act = "pause" | "resume" | "withdraw" | "delete";
 
