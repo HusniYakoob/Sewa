@@ -1,3 +1,4 @@
+import { StateNote } from "@/components/ui/state-artwork";
 import { notFound, redirect } from "next/navigation";
 import { requireAdmin, isUuid } from "@/lib/server/guards";
 import { categoryArt } from "@/lib/category-art";
@@ -215,9 +216,9 @@ export default async function AdminCategoryPage({
           </ul>
         </Card>
       ) : (
-        <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-[13px] text-muted-foreground">
-          No service types yet. Add the first one below.
-        </p>
+        <StateNote artwork="categories" size={48} className="rounded-xl border border-dashed border-border px-4">
+          <p>No service types yet. Add the first one below.</p>
+        </StateNote>
       )}
       <p className="mt-2.5 text-[13px] text-muted-foreground">
         Usual prices for these service types are set in{" "}

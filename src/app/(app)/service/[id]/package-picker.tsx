@@ -1,5 +1,6 @@
 "use client";
 
+import { StateNote } from "@/components/ui/state-artwork";
 import { createContext, useContext, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
@@ -225,7 +226,7 @@ export function BookingCard({ noPackages }: { noPackages: string }) {
         {w.choose}
       </h2>
       {packages.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">{noPackages}</p>
+        <StateNote artwork="packages" size={48}><p>{noPackages}</p></StateNote>
       ) : (
         <>
           <div className="mt-4">

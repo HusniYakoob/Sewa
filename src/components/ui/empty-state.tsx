@@ -1,5 +1,4 @@
-import { Icon } from "@/components/ui/icon";
-import { StateArtwork, type StateArt } from "@/components/ui/state-artwork";
+import { StateArtwork, StateIcon, type StateArt } from "@/components/ui/state-artwork";
 
 const ILLUSTRATIONS: Readonly<Record<string, StateArt>> = {
   search_off: "search",
@@ -19,6 +18,7 @@ const ILLUSTRATIONS: Readonly<Record<string, StateArt>> = {
   gavel: "report",
   flag: "report",
   error: "error",
+  category: "categories",
 };
 
 /** Empty state with task-specific artwork, or a symbol when no illustration fits. */
@@ -41,9 +41,7 @@ export function EmptyState({
       {artwork ? (
         <StateArtwork name={artwork} size={96} />
       ) : (
-        <span className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-surface-muted">
-          <Icon name={icon} className="text-[22px] text-foreground" />
-        </span>
+        <StateIcon icon={icon} size={96} />
       )}
       <div>
         <p className="text-[15px] font-extrabold text-foreground">{title}</p>

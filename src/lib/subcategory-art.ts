@@ -1,10 +1,8 @@
-import { categoryArt } from "@/lib/category-art";
+import { categoryArt, OTHER_SERVICE_ART } from "@/lib/category-art";
 import catalog from "@/lib/service-art-catalog.json";
 
 type ArtworkSubservice = (typeof catalog)[number]["subcategories"][number];
 type ActiveSubservice = { slug: string; name: string; image_url?: string | null };
-
-const OTHER_ART = "/media/subservices/other.svg";
 
 function normalize(label: string) {
   return label.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -45,9 +43,9 @@ function findArtwork(category: string, labels: string[]): ArtworkSubservice | un
 /** Match within a parent category so shared names and slugs stay distinct. */
 export function subcategoryArt(category: string, ...labels: (string | null | undefined)[]) {
   const keys = labels.filter((label): label is string => Boolean(label));
-  if (isOtherSubservice(...keys)) return OTHER_ART;
+  if (isOtherSubservice(...keys)) return OTHER_SERVICE_ART;
   const file = findArtwork(category, keys)?.art;
-  return file && file !== "other" ? `/media/subservices/${file}.webp` : OTHER_ART;
+  return file && file !== "other" ? `/media/subservices/${file}.webp` : OTHER_SERVICE_ART;
 }
 
 export type ListingArtworkSource = {
@@ -62,15 +60,15 @@ export function listingArt(listing: ListingArtworkSource | null | undefined) {
   if (!listing) return null;
   const { category, subcategory, title } = listing;
   if (subcategory) {
-    if (isOtherSubservice(subcategory.slug, subcategory.name)) return OTHER_ART;
+    if (isOtherSubservice(subcategory.slug, subcategory.name)) return OTHER_SERVICE_ART;
     return subcategory.image_url || subcategoryArt(category?.slug ?? "", subcategory.slug, subcategory.name);
   }
-  if (listing.custom_subcategory || category?.slug === "other") return OTHER_ART;
+  if (listing.custom_subcategory || category?.slug === "other") return OTHER_SERVICE_ART;
 
   // Older listings may have the precise service name but no subcategory record.
   const legacyMatch = category && findArtwork(category.slug, [title]);
   if (legacyMatch && legacyMatch.slug !== "other") return `/media/subservices/${legacyMatch.art}.webp`;
-  return categoryArt(category?.slug, category?.name, title) ?? OTHER_ART;
+  return categoryArt(category?.slug, category?.name, title) ?? OTHER_SERVICE_ART;
 }
 
 /**
@@ -90,7 +88,7 @@ export function subserviceCards(category: string, active: ActiveSubservice[], ot
   const other = active.find((entry) => isOtherSubservice(entry.slug, entry.name));
   return [...rows, {
     name: otherLabel,
-    art: OTHER_ART,
+    art: OTHER_SERVICE_ART,
     href: `/browse?${new URLSearchParams({ category, subcategory: other?.slug ?? "other" })}`,
   }];
 }

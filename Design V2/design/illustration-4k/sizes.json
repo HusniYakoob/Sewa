@@ -3,43 +3,43 @@
     "file": "email/booking-confirmed.jpg",
     "width": 3840,
     "height": 1920,
-    "sourceWidth": 720,
-    "sourceHeight": 360
+    "sourceWidth": 708,
+    "sourceHeight": 346
   },
   {
     "file": "email/job-completed.jpg",
     "width": 3840,
     "height": 1920,
-    "sourceWidth": 720,
-    "sourceHeight": 360
+    "sourceWidth": 708,
+    "sourceHeight": 346
   },
   {
     "file": "email/payout-sent.jpg",
     "width": 3840,
     "height": 1920,
-    "sourceWidth": 1774,
-    "sourceHeight": 887
+    "sourceWidth": 708,
+    "sourceHeight": 346
   },
   {
     "file": "email/reset-password.jpg",
     "width": 3840,
     "height": 1920,
-    "sourceWidth": 1774,
-    "sourceHeight": 887
+    "sourceWidth": 708,
+    "sourceHeight": 346
   },
   {
     "file": "email/verification.jpg",
     "width": 3840,
     "height": 1920,
-    "sourceWidth": 720,
-    "sourceHeight": 360
+    "sourceWidth": 708,
+    "sourceHeight": 346
   },
   {
     "file": "email/welcome.jpg",
     "width": 3840,
     "height": 1920,
-    "sourceWidth": 720,
-    "sourceHeight": 360
+    "sourceWidth": 708,
+    "sourceHeight": 346
   },
   {
     "file": "icons/activity.webp",
@@ -213,50 +213,50 @@
     "file": "scenes/appliance-repair.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/auth-code.jpg",
     "width": 3840,
     "height": 2875,
-    "sourceWidth": 1440,
-    "sourceHeight": 1079
+    "sourceWidth": 496,
+    "sourceHeight": 372
   },
   {
     "file": "scenes/auth-email.jpg",
     "width": 3840,
     "height": 2875,
-    "sourceWidth": 1440,
-    "sourceHeight": 1079
+    "sourceWidth": 496,
+    "sourceHeight": 372
   },
   {
     "file": "scenes/auth-password.jpg",
     "width": 3840,
     "height": 2880,
-    "sourceWidth": 1440,
-    "sourceHeight": 1080
+    "sourceWidth": 496,
+    "sourceHeight": 372
   },
   {
     "file": "scenes/auth-provider.jpg",
     "width": 3840,
     "height": 2875,
-    "sourceWidth": 720,
-    "sourceHeight": 539
+    "sourceWidth": 496,
+    "sourceHeight": 371
   },
   {
     "file": "scenes/auth-sign-in.jpg",
     "width": 3840,
     "height": 2880,
-    "sourceWidth": 1448,
-    "sourceHeight": 1086
+    "sourceWidth": 496,
+    "sourceHeight": 372
   },
   {
     "file": "scenes/auth-sign-up.jpg",
     "width": 3840,
     "height": 2875,
-    "sourceWidth": 720,
-    "sourceHeight": 539
+    "sourceWidth": 496,
+    "sourceHeight": 371
   },
   {
     "file": "scenes/auth-welcome-desktop.jpg",
@@ -269,295 +269,295 @@
     "file": "scenes/auth-welcome.jpg",
     "width": 3840,
     "height": 2880,
-    "sourceWidth": 1448,
-    "sourceHeight": 1086
+    "sourceWidth": 496,
+    "sourceHeight": 372
   },
   {
     "file": "scenes/auto-repair.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/baby-care.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/beauty.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/campaign-marketplace-wide.jpg",
     "width": 3840,
     "height": 1920,
-    "sourceWidth": 1774,
-    "sourceHeight": 887
+    "sourceWidth": 692,
+    "sourceHeight": 346
   },
   {
     "file": "scenes/campaign-marketplace.jpg",
     "width": 3840,
     "height": 2560,
-    "sourceWidth": 1536,
-    "sourceHeight": 1024
+    "sourceWidth": 496,
+    "sourceHeight": 331
   },
   {
     "file": "scenes/campaign-payment-wide.jpg",
     "width": 3840,
     "height": 1920,
-    "sourceWidth": 1774,
-    "sourceHeight": 887
+    "sourceWidth": 692,
+    "sourceHeight": 346
   },
   {
     "file": "scenes/campaign-payment.jpg",
     "width": 3840,
     "height": 2553,
-    "sourceWidth": 764,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 330
   },
   {
     "file": "scenes/campaign-repair-wide.jpg",
     "width": 3840,
     "height": 1920,
-    "sourceWidth": 1774,
-    "sourceHeight": 887
+    "sourceWidth": 692,
+    "sourceHeight": 346
   },
   {
     "file": "scenes/campaign-repair.jpg",
     "width": 3840,
     "height": 2560,
-    "sourceWidth": 1536,
-    "sourceHeight": 1024
+    "sourceWidth": 496,
+    "sourceHeight": 331
   },
   {
     "file": "scenes/campaign-seller-wide.jpg",
     "width": 3840,
     "height": 1920,
-    "sourceWidth": 1774,
-    "sourceHeight": 887
+    "sourceWidth": 692,
+    "sourceHeight": 346
   },
   {
     "file": "scenes/campaign-seller.jpg",
     "width": 3840,
     "height": 2553,
-    "sourceWidth": 764,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 330
   },
   {
     "file": "scenes/campaign-trusted-wide.jpg",
     "width": 3840,
     "height": 1920,
-    "sourceWidth": 1774,
-    "sourceHeight": 887
+    "sourceWidth": 692,
+    "sourceHeight": 346
   },
   {
     "file": "scenes/campaign-trusted.jpg",
     "width": 3840,
     "height": 2560,
-    "sourceWidth": 1536,
-    "sourceHeight": 1024
+    "sourceWidth": 496,
+    "sourceHeight": 331
   },
   {
     "file": "scenes/car-wash.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/carpentry.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/cleaning.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/cooking.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/cooling.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/device-repair.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/elderly-care.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 500,
-    "sourceHeight": 500
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/electrical.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/events.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/garden.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/guest.jpg",
     "width": 3840,
     "height": 2875,
-    "sourceWidth": 720,
-    "sourceHeight": 539
+    "sourceWidth": 496,
+    "sourceHeight": 371
   },
   {
     "file": "scenes/handyman.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/home-organization.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/internet.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/laundry.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/masonry.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/moving.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/painting.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/pest-control.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/pet-care.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/photography.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/plumbing.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 1254,
-    "sourceHeight": 1254
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/security.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/solar.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/tailoring.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 1254,
-    "sourceHeight": 1254
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/tutoring.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "scenes/weekend.jpg",
     "width": 3840,
     "height": 2875,
-    "sourceWidth": 720,
-    "sourceHeight": 539
+    "sourceWidth": 496,
+    "sourceHeight": 371
   },
   {
     "file": "scenes/welding.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 508,
-    "sourceHeight": 508
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "subservices/ac-repair--ac-installation.jpg",
@@ -843,8 +843,8 @@
     "file": "subservices/other.jpg",
     "width": 3840,
     "height": 3840,
-    "sourceWidth": 640,
-    "sourceHeight": 640
+    "sourceWidth": 496,
+    "sourceHeight": 496
   },
   {
     "file": "subservices/painting--exterior-painting.jpg",

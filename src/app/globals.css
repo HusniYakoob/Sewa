@@ -742,13 +742,21 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
   display: none;
 }
 
-/* Watercolor from the supplied reference, recolored to Sewa's greens. */
+.state-icon {
+  color: var(--brand-text);
+  background:
+    radial-gradient(ellipse at 85% 6%, color-mix(in srgb, var(--bright-yellow) 28%, transparent), transparent 65%),
+    var(--brand-tint);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-text) 10%, transparent);
+}
+
+/* Watercolor from the supplied reference, tinted forest, lime and yellow. */
 .card-texture {
   --texture-surface: var(--surface);
-  --texture-veil: 74%;
+  --texture-veil: 32%;
   background-color: var(--texture-surface);
   background-image:
-    linear-gradient(105deg, var(--texture-surface) 10%, color-mix(in srgb, var(--texture-surface) var(--texture-veil), transparent)),
+    linear-gradient(106deg, var(--texture-surface) 13%, color-mix(in srgb, var(--texture-surface) var(--texture-veil), transparent)),
     url("/media/textures/green-watercolor.webp");
   background-position: center, right center;
   background-repeat: no-repeat;
@@ -757,8 +765,20 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
 .card-texture-profile {
   --texture-surface: var(--brand-tint);
 }
+.card-texture-metric {
+  --texture-surface: var(--accent);
+  --texture-veil: 58%;
+}
 .dark .card-texture {
-  --texture-veil: 91%;
+  --texture-veil: 67%;
+}
+.console-texture {
+  background-color: var(--brand-deep);
+  background-image:
+    linear-gradient(105deg, var(--brand-deep) 15%, rgb(22 51 0 / .84) 54%, rgb(22 51 0 / .18)),
+    url("/media/textures/green-watercolor.webp");
+  background-position: center, right 37%;
+  background-size: cover;
 }
 
 /* NavProgress (components/nav/nav-progress.tsx): it sits below the phone's
@@ -792,7 +812,7 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
 .nav-progress-fill {
   background-color: var(--brand);
   background-image:
-    linear-gradient(90deg, color-mix(in srgb, var(--brand) 85%, transparent), color-mix(in srgb, var(--brand) 40%, transparent)),
+    linear-gradient(90deg, color-mix(in srgb, var(--brand) 20%, transparent), color-mix(in srgb, var(--bright-yellow) 30%, transparent)),
     url("/media/textures/green-watercolor.webp");
   background-position: center;
   background-size: 100% 100%, 260px 38px;

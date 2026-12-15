@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { StateNote } from "@/components/ui/state-artwork";
 import { ReasonPicker } from "@/app/admin/reason-picker";
 import { AD_CHANGES, AD_REMOVE } from "@/app/admin/reasons";
 import Link from "next/link";
@@ -208,7 +209,7 @@ export default async function AdminAdsPage({
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-3 text-xs text-muted-foreground">No photos.</p>
+                    <StateNote artwork="photos" size={44}><p>No photos.</p></StateNote>
                   )}
 
                   <div className="mt-4 flex flex-col gap-[9px] border-t border-border pt-4">

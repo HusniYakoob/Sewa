@@ -87,7 +87,7 @@ export function Metric({
   tone?: "success" | "warning";
 }) {
   return (
-    <div className={cn("rounded-xl p-3.5", strong ? "bg-accent text-accent-foreground" : "bg-surface-muted")}>
+    <div className={cn("rounded-xl p-3.5", strong ? "card-texture card-texture-metric text-accent-foreground" : "bg-surface-muted")}>
       <p className={cn("text-[11px] font-bold", strong ? "text-accent-foreground/80" : "text-muted-foreground")}>
         {label}
       </p>
