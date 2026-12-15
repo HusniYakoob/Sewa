@@ -16,6 +16,7 @@ export type SubItem = {
   name: string;
   is_active: boolean;
   image_url: string | null;
+  editableImage: boolean;
   /** Sewa's artwork for it, shown when nothing is uploaded. */
   art: string | null;
   ads: number;
@@ -176,7 +177,9 @@ export function SubRow({
               </Button>
             </div>
           </form>
-          <ImageEditor kind="sub" id={sub.id} name={sub.name} custom={sub.image_url} fallback={sub.art} size={88} />
+          {sub.editableImage ? (
+            <ImageEditor kind="sub" id={sub.id} name={sub.name} custom={sub.image_url} fallback={sub.art} size={88} />
+          ) : null}
           {sub.ads ? (
             <p className="text-xs text-muted-foreground">Ads use it, so it can be hidden but not deleted.</p>
           ) : null}

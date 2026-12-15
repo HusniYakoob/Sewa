@@ -64,7 +64,7 @@ export default async function SubcategoriesPage({
                   {...artImg(card.art, ART_SIZES.category)}
                   alt=""
                   loading="lazy"
-                  className="mb-[7px] block h-auto w-full rounded-lg group-hover:brightness-[.92]"
+                  className="mb-[7px] block aspect-square w-full rounded-lg object-cover group-hover:brightness-[.92]"
                 />
                 <span className="block break-words text-[15px] font-extrabold leading-[1.3] lg:text-[17px]">{card.name}</span>
               </Link>

@@ -25,7 +25,8 @@ type Row = {
   review_note: string | null;
   total_bookings: number;
   category: { slug: string; name: string } | null;
-  subcategory: { slug: string; name: string } | null;
+  subcategory: { slug: string; name: string; image_url?: string | null } | null;
+  custom_subcategory: string | null;
 };
 
 /** One state for the list, from the ad's visibility and its review. */
@@ -62,7 +63,7 @@ export default async function ServicesPage() {
   const [{ data }, { data: planData }, boostsOn] = await Promise.all([
     supabase
       .from("services")
-      .select("id, title, price, status, review_status, review_note, total_bookings, category:categories(slug, name), subcategory:subcategories(slug, name)")
+      .select("id, title, price, status, review_status, review_note, total_bookings, custom_subcategory, category:categories(slug, name), subcategory:subcategories(*)")
       .eq("seller_id", seller?.id ?? "")
       .is("deleted_at", null)
       .order("created_at", { ascending: false }),
@@ -183,7 +184,7 @@ export default async function ServicesPage() {
               const state = stateOf(svc);
               const cover =
                 covers.get(svc.id) ??
-                listingArt({ category: svc.category ?? null, subcategory: svc.subcategory ?? null, title: svc.title });
+                listingArt(svc);
               const note =
                 state === "review"
                   ? s.noteReview

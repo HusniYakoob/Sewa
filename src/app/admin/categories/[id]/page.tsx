@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
-import { subcategoryArt } from "@/lib/subcategory-art";
+import { isOtherSubservice, subcategoryArt } from "@/lib/subcategory-art";
 import { addSub, deleteCategory, saveCategory, setCategoryActive } from "../actions";
 import { CATEGORY_ICONS } from "../icons";
 import { ImageEditor } from "../image-editor";
@@ -205,7 +205,8 @@ export default async function AdminCategoryPage({
                   id: s.id,
                   name: s.name,
                   is_active: s.is_active,
-                  image_url: s.image_url ?? null,
+                  image_url: isOtherSubservice(s.slug, s.name) ? null : s.image_url ?? null,
+                  editableImage: !isOtherSubservice(s.slug, s.name),
                   art: subcategoryArt(cat.slug, s.slug, s.name),
                   ads: bySub.get(s.id) ?? 0,
                 }}

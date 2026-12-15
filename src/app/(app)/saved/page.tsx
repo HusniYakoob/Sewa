@@ -22,7 +22,7 @@ export default async function SavedPage() {
     ? await supabase
         .from("saved_services")
         .select(
-          "service_id, service:services(id, title, price, price_unit, location_area, category:categories(name, slug), subcategory:subcategories(name, slug), seller:seller_profiles(rating, total_reviews, nic_verified, plan:plans(key), profile:profiles(full_name, avatar_url)))",
+          "service_id, service:services(id, title, price, price_unit, location_area, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*), seller:seller_profiles(rating, total_reviews, nic_verified, plan:plans(key), profile:profiles(full_name, avatar_url)))",
         )
         .eq("buyer_id", profile.id)
         .order("created_at", { ascending: false })
@@ -37,7 +37,8 @@ export default async function SavedPage() {
       price_unit: string;
       location_area: string | null;
       category: { name: string; slug: string } | null;
-      subcategory: { name: string; slug: string } | null;
+      subcategory: { name: string; slug: string; image_url?: string | null } | null;
+      custom_subcategory: string | null;
       seller: {
         rating: number;
         total_reviews: number;

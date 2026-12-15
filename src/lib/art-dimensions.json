@@ -5,11 +5,11 @@
   ],
   "/media/auth-code.webp": [
     1440,
-    1078
+    1079
   ],
   "/media/auth-email.webp": [
     1440,
-    1078
+    1079
   ],
   "/media/auth-password.webp": [
     1440,
@@ -112,8 +112,8 @@
     1440
   ],
   "/media/elderly-care.webp": [
-    1440,
-    1440
+    500,
+    500
   ],
   "/media/electrical.webp": [
     1440,
@@ -280,248 +280,252 @@
     1440
   ],
   "/media/subservices/ac-repair--ac-installation.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/ac-repair--ac-servicing.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/appliance-repair--fridge-repair.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/appliance-repair--washer-repair.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/auto-repair--battery-replacement.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/auto-repair--vehicle-diagnostics.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/baby-care--babysitting.webp": [
-    410,
-    410
+    500,
+    500
   ],
   "/media/subservices/baby-care--nanny-support.webp": [
-    410,
-    410
+    500,
+    500
   ],
   "/media/subservices/beauty--hair-care.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/beauty--makeup.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/car-wash--exterior-wash.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/car-wash--interior-detailing.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/carpentry--furniture-assembly.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/carpentry--woodwork-repairs.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/cleaning--deep-cleaning.webp": [
-    407,
-    407
+    1254,
+    1254
   ],
   "/media/subservices/cleaning--regular-cleaning.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/cooking--catering.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/cooking--home-cooking.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/device-repair--computer-repair.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/device-repair--phone-repair.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/elderly-care--companionship.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/elderly-care--daily-living-support.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/electrical--lighting-installation.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/electrical--socket-repair.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/events--event-setup.webp": [
-    406,
-    406
+    500,
+    500
   ],
   "/media/subservices/events--event-staff.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/gardening--garden-maintenance.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/gardening--lawn-care.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/handyman--minor-repairs.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/handyman--wall-mounting.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/home-organization--closet-organization.webp": [
-    410,
-    410
+    500,
+    500
   ],
   "/media/subservices/home-organization--decluttering.webp": [
-    410,
-    410
+    500,
+    500
   ],
   "/media/subservices/internet--network-repairs.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/internet--wifi-setup.webp": [
-    410,
-    410
+    500,
+    500
   ],
   "/media/subservices/laundry--ironing.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/laundry--wash-and-fold.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/masonry--plastering.webp": [
-    410,
-    410
+    500,
+    500
   ],
   "/media/subservices/masonry--tiling.webp": [
-    410,
-    410
+    500,
+    500
   ],
   "/media/subservices/moving--furniture-moving.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/moving--packing-help.webp": [
-    408,
-    408
+    500,
+    500
+  ],
+  "/media/subservices/other.svg": [
+    256,
+    256
   ],
   "/media/subservices/other.webp": [
-    410,
-    410
+    640,
+    640
   ],
   "/media/subservices/painting--exterior-painting.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/painting--interior-painting.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/pest-control--household-pest-control.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/pest-control--termite-treatment.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/pet-care--dog-walking.webp": [
-    410,
-    410
+    500,
+    500
   ],
   "/media/subservices/pet-care--pet-sitting.webp": [
-    410,
-    410
+    500,
+    500
   ],
   "/media/subservices/photography--event-photography.webp": [
-    406,
-    406
+    500,
+    500
   ],
   "/media/subservices/photography--portrait-photography.webp": [
-    1246,
-    1246
+    500,
+    500
   ],
   "/media/subservices/plumbing--drain-unblocking.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/plumbing--leak-repair.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/security--alarm-installation.webp": [
-    410,
-    410
+    500,
+    500
   ],
   "/media/subservices/security--cctv-installation.webp": [
-    410,
-    410
+    500,
+    500
   ],
   "/media/subservices/solar--solar-installation.webp": [
-    410,
-    410
+    500,
+    500
   ],
   "/media/subservices/solar--solar-maintenance.webp": [
-    410,
-    410
+    500,
+    500
   ],
   "/media/subservices/tailoring--clothing-alterations.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/tailoring--zipper-repair.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/tutoring--language-lessons.webp": [
-    407,
-    407
+    500,
+    500
   ],
   "/media/subservices/tutoring--school-subjects.webp": [
-    408,
-    408
+    500,
+    500
   ],
   "/media/subservices/welding--gate-repair.webp": [
-    879,
-    879
+    500,
+    500
   ],
   "/media/subservices/welding--metal-fabrication.webp": [
-    879,
-    879
+    500,
+    500
   ],
   "/media/tailoring.webp": [
     1440,

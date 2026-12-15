@@ -51,7 +51,7 @@ export default async function ReceiptPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, buyer_id, paid_at, scheduled_at, completed_at, location, service_amount, buyer_fee, total_charged, unused_refund, price_unit, hourly_rate, duration_hours, service_id, service:services(title, category:categories(name, slug), subcategory:subcategories(name, slug)), seller:seller_profiles(rating, total_reviews, profile:profiles(full_name))",
+      "id, status, buyer_id, paid_at, scheduled_at, completed_at, location, service_amount, buyer_fee, total_charged, unused_refund, price_unit, hourly_rate, duration_hours, service_id, service:services(title, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*)), seller:seller_profiles(rating, total_reviews, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();

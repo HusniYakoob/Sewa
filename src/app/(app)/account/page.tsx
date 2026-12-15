@@ -91,7 +91,7 @@ export default async function AccountPage() {
       {/* Computer: the profile card on the left, the menu on the right. */}
       <div className="px-5 pt-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-10 lg:pt-8">
         <div className="lg:sticky lg:top-[100px]">
-          <section className="rounded-xl border border-border bg-surface p-3.5 lg:p-5">
+          <section className="card-texture card-texture-profile rounded-xl border border-border p-3.5 lg:p-5">
             <div className="flex items-center gap-3">
               <Avatar avatarUrl={profile?.avatar_url} name={profile?.full_name} size="lg" />
               <div className="min-w-0 flex-1">

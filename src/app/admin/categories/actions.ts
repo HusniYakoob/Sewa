@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, audit, isUuid } from "@/lib/server/guards";
 import { cleanSquareArt } from "@/lib/server/images";
+import { isOtherSubservice } from "@/lib/subcategory-art";
 import { CATEGORY_ICONS } from "./icons";
 
 const LIST = "/admin/categories";
@@ -301,6 +302,9 @@ export async function setCatalogImage(formData: FormData): Promise<ImageState> {
 
   let url: string | null = null;
   if (str(formData, "remove", 2) !== "1") {
+    if (kind === "sub" && isOtherSubservice(row.slug, row.name)) {
+      return { error: "Other service types use the Sewa icon." };
+    }
     const img = await cleanSquareArt(formData.get("file"), kind === "sub" ? 640 : 1200);
     if (!img.ok) return { error: img.error };
     const path = `${kind === "sub" ? "service-types" : "categories"}/${id}-${Date.now()}.webp`;
