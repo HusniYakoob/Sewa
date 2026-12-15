@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import type { SettingKey } from "@/lib/supabase/types";
 import { setSwitch } from "../actions";
-import { ADMIN_HOME, Notice, PageTitle, TypedConfirm, rowButton } from "../ui";
+import { Notice, PageTitle, TypedConfirm, rowButton } from "../ui";
 
 const SWITCHES: { key: SettingKey; label: string; help: string }[] = [
   { key: "signups", label: "New Accounts", help: "Off: nobody new can sign up. Existing people can still sign in." },
@@ -40,7 +40,7 @@ export default async function AdminSettingsPage({
   return (
     <div>
       <Notice msg={msg} />
-      <PageTitle back={ADMIN_HOME} sub="Each switch applies at once, on the server, for everyone.">
+      <PageTitle sub="Each switch applies at once, on the server, for everyone.">
         Switches
       </PageTitle>
       <ul className="border-t border-border">

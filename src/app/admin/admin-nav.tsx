@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const LINKS: [string, string][] = [
-  ["/admin", "Money"],
+  ["/admin", "Home"],
+  ["/admin/money", "Money"],
   ["/admin/bookings", "Bookings"],
   ["/admin/payouts", "Payouts"],
   ["/admin/refunds", "Refunds"],
@@ -17,6 +18,7 @@ const LINKS: [string, string][] = [
   ["/admin/prices", "Prices"],
   ["/admin/boosts", "Boosts"],
   ["/admin/words", "Words"],
+  ["/admin/places", "Places"],
   ["/admin/settings", "Switches"],
   ["/admin/audit", "Log"],
 ];

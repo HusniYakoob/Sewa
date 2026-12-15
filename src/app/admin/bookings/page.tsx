@@ -9,7 +9,7 @@ import { formatLKR } from "@/lib/pricing";
 import { formatDateTime } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import type { BookingStatus } from "@/lib/supabase/types";
-import { ADMIN_HOME, Notice, PageTitle, RowItem, SectionTitle, field, rowButton } from "../ui";
+import { Notice, PageTitle, RowItem, SectionTitle, field, rowButton } from "../ui";
 import { STATUS, bookingRef, nowMs, stuckReason, type WatchedBooking } from "./shared";
 
 const FILTERS = {
@@ -122,7 +122,7 @@ export default async function AdminBookingsPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
-        back={ADMIN_HOME}
+       
         sub="Every booking, with its timeline. Jobs a timer should already have moved on are listed first."
       >
         Bookings

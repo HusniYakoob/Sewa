@@ -1,28 +1,33 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/guards";
-import { moneyView, nextPayoutDay, formatDay } from "@/lib/server/money";
+import { moneyView } from "@/lib/server/money";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
-import { recordProfitTransfer } from "./actions";
-import {
-  CardHeading,
-  Labelled,
-  Money,
-  Notice,
-  PageTitle,
-  RowItem,
-  SectionTitle,
-  Table,
-  TypedConfirm,
-  field,
-  rowButton,
-  td,
-  th,
-} from "./ui";
+import { cn } from "@/lib/utils";
+import { Notice, PageTitle, RowItem, SectionTitle } from "./ui";
 
-export default async function AdminDashboard({
+/** Every console area, as tiles on the home page. */
+const AREAS: { href: string; label: string; icon: string; sub: string }[] = [
+  { href: "/admin/money", label: "Money", icon: "account_balance", sub: "Balances, profit and statements" },
+  { href: "/admin/bookings", label: "Bookings", icon: "event", sub: "Find a job, cancel or mark done" },
+  { href: "/admin/payouts", label: "Payouts", icon: "payments", sub: "Pay sellers each run" },
+  { href: "/admin/refunds", label: "Refunds", icon: "currency_exchange", sub: "Refunds and disputes" },
+  { href: "/admin/ads", label: "Ads", icon: "campaign", sub: "Review new and edited ads" },
+  { href: "/admin/nic", label: "NIC Checks", icon: "badge", sub: "Verify seller identity" },
+  { href: "/admin/sellers", label: "Sellers", icon: "storefront", sub: "Pause or ban sellers" },
+  { href: "/admin/users", label: "Users", icon: "group", sub: "Find and ban accounts" },
+  { href: "/admin/companies", label: "Companies", icon: "apartment", sub: "Approve company accounts" },
+  { href: "/admin/prices", label: "Prices", icon: "receipt_long", sub: "Fees and price limits" },
+  { href: "/admin/boosts", label: "Boosts", icon: "trending_up", sub: "Paid ad boosts" },
+  { href: "/admin/words", label: "Words", icon: "block", sub: "Words the app refuses" },
+  { href: "/admin/places", label: "Places", icon: "location_on", sub: "Match typed areas to places" },
+  { href: "/admin/settings", label: "Switches", icon: "tune", sub: "Turn features on and off" },
+  { href: "/admin/audit", label: "Log", icon: "history", sub: "Everything admins did" },
+];
+
+export default async function AdminHome({
   searchParams,
 }: {
   searchParams: Promise<{ msg?: string }>;
@@ -31,153 +36,95 @@ export default async function AdminDashboard({
   const ctx = await requireAdmin();
   if (!ctx) redirect("/home");
   const { admin } = ctx;
-  const m = await moneyView(admin);
 
-  const [nicQueue, reports, transfers] = await Promise.all([
+  const [m, nic, ads, reports] = await Promise.all([
+    moneyView(admin),
     admin.from("nic_verifications").select("user_id", { count: "exact", head: true }).eq("status", "pending"),
-    admin.from("reports").select("id", { count: "exact", head: true }).eq("status", "open"),
     admin
-      .from("profit_transfers")
-      .select("id, amount, bank_reference, note, created_at")
-      .order("created_at", { ascending: false })
-      .limit(5),
+      .from("services")
+      .select("id", { count: "exact", head: true })
+      .eq("review_status", "pending")
+      .is("deleted_at", null),
+    admin.from("reports").select("id", { count: "exact", head: true }).eq("status", "open"),
   ]);
 
-  const month = new Date().toISOString().slice(0, 7);
   const queues = [
     { label: "Refunds to send", count: m.refundsToSendCount, href: "/admin/refunds", icon: "payments" },
     { label: "Open disputes", count: m.disputesOpenCount, href: "/admin/refunds", icon: "flag" },
-    { label: "NIC checks", count: nicQueue.count ?? 0, href: "/admin/nic", icon: "verified" },
+    { label: "NIC checks", count: nic.count ?? 0, href: "/admin/nic", icon: "badge" },
+    { label: "Ads to review", count: ads.count ?? 0, href: "/admin/ads", icon: "campaign" },
     { label: "Open reports", count: reports.count ?? 0, href: "/admin/audit", icon: "report" },
   ];
+  const waiting = queues.reduce((n, q) => n + q.count, 0);
 
   return (
     <div>
       <Notice msg={msg} />
-      <PageTitle sub={`Next payout day: ${formatDay(nextPayoutDay())}`}>Money</PageTitle>
+      <PageTitle
+        back={null}
+        sub={waiting ? `${waiting} ${waiting === 1 ? "thing needs" : "things need"} you.` : "Nothing is waiting for you."}
+      >
+        Admin Home
+      </PageTitle>
 
-      <div className="grid grid-cols-1 gap-[9px] sm:grid-cols-2">
-        <Money
-          label="Profit ready to move"
-          value={m.profitReady}
-          strong
-          tone="success"
-          hint="Safe to move to your own account after everything below is set aside."
-        />
-        <Money
-          label="Should be in the Half Motion account"
-          value={m.inAccount}
-          hint="Collected, less PayHere fees (estimate), refunds sent, payouts paid and profit moved."
-        />
-      </div>
-
-      <SectionTitle>Set Aside</SectionTitle>
-      <div className="grid grid-cols-1 gap-[9px] sm:grid-cols-2">
-        <Money
-          label="Owed to sellers"
-          value={m.owedToSellers}
-          hint={`${formatLKR(m.sellerHeld)} in the 72-hour hold, ${formatLKR(m.sellerAvailable)} due next run, ${formatLKR(m.payoutsInRun)} in an open run.`}
-        />
-        <Money
-          label="Refund buffer"
-          value={m.heldForUpcoming}
-          hint={`Paid for ${m.upcomingCount} ${m.upcomingCount === 1 ? "job" : "jobs"} not done yet. Refunded if cancelled.`}
-        />
-        <Money label="Refunds to send" value={m.refundsToSend} tone={m.refundsToSend > 0 ? "warning" : undefined} />
-        <Money label="Open disputes" value={m.disputesOpen} hint="Set aside until each is decided." />
-      </div>
-
-      <SectionTitle>So Far</SectionTitle>
-      <div className="grid grid-cols-2 gap-[9px] sm:grid-cols-4">
-        <Money label="Collected" value={m.collected} />
-        <Money label="PayHere fees (est.)" value={m.gatewayFees} />
-        <Money label="Payouts paid" value={m.payoutsPaid} />
-        <Money label="Profit moved" value={m.profitMoved} />
-      </div>
-
-      <SectionTitle>To Do</SectionTitle>
-      <Card className="px-[15px] pb-1 pt-1">
-        <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+      <Card className="px-[15px] py-1">
+        <ul className="[&>li:last-child>*]:border-b-0">
           {queues.map((q) => (
             <li key={q.label}>
               <RowItem
                 href={q.href}
                 icon={q.icon}
                 title={q.label}
-                end={<span className="text-[17px] font-extrabold tabular-nums">{q.count}</span>}
+                end={
+                  <span
+                    className={cn(
+                      "inline-flex min-w-8 justify-center rounded-full px-2.5 py-1 text-[13px] font-extrabold tabular-nums",
+                      q.count ? "bg-brand text-brand-foreground" : "bg-surface-muted text-muted-foreground",
+                    )}
+                  >
+                    {q.count}
+                  </span>
+                }
               />
             </li>
           ))}
         </ul>
       </Card>
 
-      <Card className="mt-9 p-[15px]">
-        <CardHeading
-          sub={
-            <>
-              After you move money from the Half Motion account to your own, record it here so the numbers
-              above stay right. Up to {formatLKR(m.profitReady)}.
-            </>
-          }
-        >
-          Record a Profit Transfer
-        </CardHeading>
-        <form action={recordProfitTransfer} className="mt-4 flex flex-wrap items-end gap-[9px]">
-          <Labelled label="Amount (LKR)">
-            <input name="amount" inputMode="decimal" required placeholder="Amount (LKR)" className={`${field} w-40`} />
-          </Labelled>
-          <Labelled label="Bank Reference">
-            <input name="bank_reference" placeholder="Bank reference" className={`${field} w-48`} />
-          </Labelled>
-          <Labelled label="Note" className="min-w-48 flex-1">
-            <input name="note" placeholder="Note (optional)" className={`${field} w-full`} />
-          </Labelled>
-          <Labelled label="Confirm">
-            <TypedConfirm word="MOVE" />
-          </Labelled>
-          <Button size="sm" type="submit" className={rowButton}>Record</Button>
-        </form>
-        {(transfers.data ?? []).length ? (
-          <div className="mt-5">
-            <Table>
-              <thead>
-                <tr>
-                  <th className={th}>Date</th>
-                  <th className={th}>Bank Reference</th>
-                  <th className={th}>Note</th>
-                  <th className={`${th} text-right`}>Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(transfers.data ?? []).map((t) => (
-                  <tr key={t.id}>
-                    <td className={`${td} whitespace-nowrap`}>{formatDay(t.created_at)}</td>
-                    <td className={td}>{t.bank_reference || "No reference"}</td>
-                    <td className={`${td} text-muted-foreground`}>{t.note || ""}</td>
-                    <td className={`${td} whitespace-nowrap text-right font-extrabold tabular-nums`}>
-                      {formatLKR(Number(t.amount))}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
+      <SectionTitle>Money</SectionTitle>
+      <Link href="/admin/money" className="block rounded-2xl">
+        <Card className="grid grid-cols-1 gap-4 p-[15px] hover:bg-formula sm:grid-cols-2">
+          <div>
+            <p className="text-[13px] font-bold text-muted-foreground">Profit ready to move</p>
+            <p className="mt-1 font-display text-[29px] font-extrabold tabular-nums">{formatLKR(m.profitReady)}</p>
           </div>
-        ) : null}
-      </Card>
+          <div>
+            <p className="text-[13px] font-bold text-muted-foreground">Owed to sellers</p>
+            <p className="mt-1 font-display text-[29px] font-extrabold tabular-nums">{formatLKR(m.owedToSellers)}</p>
+          </div>
+          <p className="flex items-center gap-1 text-[13px] font-extrabold sm:col-span-2">
+            See All Money <Icon name="chevron_right" className="text-[17px]" />
+          </p>
+        </Card>
+      </Link>
 
-      <Card className="mt-3 p-[15px]">
-        <CardHeading sub="Every payment, refund, payout and profit transfer in a month, for your accountant.">
-          Monthly Statement
-        </CardHeading>
-        <form action="/admin/statement" method="get" className="mt-4 flex flex-wrap items-end gap-[9px]">
-          <Labelled label="Month">
-            <input type="month" name="month" defaultValue={month} className={field} />
-          </Labelled>
-          <Button size="sm" type="submit" className={rowButton}>
-            <Icon name="download" /> Download
-          </Button>
-        </form>
-      </Card>
+      <SectionTitle>All Areas</SectionTitle>
+      <ul className="grid grid-cols-2 gap-[9px] sm:grid-cols-3">
+        {AREAS.map((a) => (
+          <li key={a.href}>
+            <Link
+              href={a.href}
+              className="flex h-full min-h-[104px] flex-col gap-2 rounded-2xl border border-border bg-card p-[13px] hover:bg-formula"
+            >
+              <span className="flex h-[37px] w-[37px] items-center justify-center rounded-lg bg-surface-muted">
+                <Icon name={a.icon} className="text-[17px]" />
+              </span>
+              <span className="font-extrabold">{a.label}</span>
+              <span className="text-xs leading-snug text-muted-foreground">{a.sub}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

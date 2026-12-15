@@ -38,7 +38,7 @@ export default async function AdminLayout({
             </button>
           </form>
         </div>
-        <nav aria-label="Admin" className="mx-auto max-w-[1000px] px-5 pb-3 sm:px-6">
+        <nav aria-label="Admin" className="mx-auto hidden max-w-[1000px] px-5 pb-3 sm:block sm:px-6">
           <AdminNav />
         </nav>
       </header>

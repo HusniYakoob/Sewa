@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ReasonPicker } from "@/app/admin/reason-picker";
+import { REFUND_NOTE } from "@/app/admin/reasons";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/guards";
 import { formatDay } from "@/lib/server/money";
@@ -9,7 +11,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { formatLKR } from "@/lib/pricing";
 import { decideDispute, markRefundSent } from "../actions";
 import {
-  ADMIN_HOME,
   Labelled,
   Notice,
   PageTitle,
@@ -58,7 +59,7 @@ export default async function AdminRefundsPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
-        back={ADMIN_HOME}
+       
         sub="Refunds Sewa owes by its rules go straight to the list to send. Disputes need your decision first."
       >
         Refunds
@@ -98,7 +99,7 @@ export default async function AdminRefundsPage({
                       required
                       placeholder="PayHere refund reference"
                       aria-label="PayHere refund reference"
-                      className={`${field} w-52`}
+                      className={`${field} w-full sm:w-52`}
                     />
                     <Button size="sm" type="submit" className={`${rowButton} whitespace-nowrap`}>
                       Mark Sent
@@ -145,12 +146,10 @@ export default async function AdminRefundsPage({
                       inputMode="decimal"
                       defaultValue={Number(r.amount).toFixed(2)}
                       aria-label="Refund amount"
-                      className={`${field} w-36`}
+                      className={`${field} w-full sm:w-36`}
                     />
                   </Labelled>
-                  <Labelled label="Note" className="min-w-48 flex-1">
-                    <input name="note" placeholder="Note for the record" className={`${field} w-full`} />
-                  </Labelled>
+                  <ReasonPicker name="note" reasons={REFUND_NOTE} label="Note for the record" placeholder="Or type a note for the record" />
                   <Button size="sm" type="submit" name="decision" value="refund" className={rowButton}>
                     Refund
                   </Button>

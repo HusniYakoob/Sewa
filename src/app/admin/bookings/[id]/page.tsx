@@ -1,4 +1,6 @@
 import { notFound, redirect } from "next/navigation";
+import { ReasonPicker } from "@/app/admin/reason-picker";
+import { BOOKING_CANCEL, BOOKING_DONE, BOOKING_NOTE } from "@/app/admin/reasons";
 import { requireAdmin, isUuid } from "@/lib/server/guards";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -402,9 +404,7 @@ export default async function AdminBookingPage({
             </CardHeading>
             <form action={adminCompleteBooking} className="mt-3 flex flex-wrap items-end gap-[9px]">
               <input type="hidden" name="booking_id" value={b.id} />
-              <Labelled label="Note (Optional)" className="min-w-0 flex-1">
-                <input name="note" maxLength={500} placeholder="Why it is done" className={`${field} w-full`} />
-              </Labelled>
+              <ReasonPicker name="note" reasons={BOOKING_DONE} label="Why it is done (optional)" placeholder="Or type why it is done (optional)" />
               <TypedConfirm word="DONE" />
               <Button size="sm" type="submit" className={rowButton}>
                 Mark Done
@@ -440,12 +440,10 @@ export default async function AdminBookingPage({
                   required
                   defaultValue={b.paid_at ? money.total.toFixed(2) : "0.00"}
                   aria-label="Refund to the customer in LKR"
-                  className={`${field} w-36 tabular-nums`}
+                  className={`${field} w-full sm:w-36 tabular-nums`}
                 />
               </Labelled>
-              <Labelled label="Reason" className="min-w-[200px] flex-1">
-                <input name="reason" required maxLength={500} placeholder="Shown to both" className={`${field} w-full`} />
-              </Labelled>
+              <ReasonPicker reasons={BOOKING_CANCEL} required label="Reason, shown to both" placeholder="Or type the reason (shown to both)" />
               <label className="flex min-h-11 items-center gap-2 text-[13px] font-bold">
                 <input type="checkbox" name="strike" className="h-5 w-5 flex-none accent-[var(--control)]" />
                 Give the provider a strike
@@ -462,14 +460,7 @@ export default async function AdminBookingPage({
           <CardHeading sub="Only admins see notes. They go on the timeline and in the log.">Add a Note</CardHeading>
           <form action={adminAddNote} className="mt-3 flex flex-wrap items-end gap-[9px]">
             <input type="hidden" name="booking_id" value={b.id} />
-            <input
-              name="note"
-              required
-              maxLength={500}
-              placeholder="For example: called the provider, on the way"
-              aria-label="Note"
-              className={`${field} min-w-[200px] flex-1`}
-            />
+            <ReasonPicker name="note" reasons={BOOKING_NOTE} required label="Note" placeholder="Or type a note" />
             <Button size="sm" variant="secondary" type="submit" className={rowButton}>
               Add Note
             </Button>

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/guards";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { ADMIN_HOME, Notice, PageTitle, SectionTitle, rowButton } from "../ui";
+import { Notice, PageTitle, SectionTitle, rowButton } from "../ui";
 import { planBackfill } from "./backfill";
 import { fillPlaces } from "./actions";
 
@@ -22,7 +22,7 @@ export default async function AdminPlacesPage({ searchParams }: { searchParams: 
     <div>
       <Notice msg={msg} />
       <PageTitle
-        back={ADMIN_HOME}
+       
         sub="Ads saved before the places list have a typed area but no place, so Home and Browse cannot sort them by distance. Check the matches below, then fill them in. Typed areas are kept as they are."
       >
         Places for Older Ads

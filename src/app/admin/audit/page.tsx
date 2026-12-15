@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/guards";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ADMIN_HOME, PageTitle, SectionTitle, Table, td, th } from "../ui";
+import { PageTitle, SectionTitle, Table, td, th } from "../ui";
 
 /** Every admin action, newest first, plus open reports from users. */
 export default async function AdminAuditPage() {
@@ -24,7 +24,7 @@ export default async function AdminAuditPage() {
 
   return (
     <div>
-      <PageTitle back={ADMIN_HOME}>Reports and Audit Log</PageTitle>
+      <PageTitle>Reports and Audit Log</PageTitle>
       <SectionTitle first>Open Reports</SectionTitle>
       {(reports ?? []).length === 0 ? (
         <EmptyState icon="flag" title="No open reports" />

@@ -1,4 +1,6 @@
 import { notFound, redirect } from "next/navigation";
+import { ReasonPicker } from "@/app/admin/reason-picker";
+import { PAYOUT_FAILED } from "@/app/admin/reasons";
 import { requireAdmin, isUuid } from "@/lib/server/guards";
 import { formatDay } from "@/lib/server/money";
 import { Card } from "@/components/ui/card";
@@ -84,7 +86,7 @@ export default async function PayoutRunPage({
             <form action={markRunPaid} className="mt-4 flex flex-wrap items-end gap-[9px]">
               <input type="hidden" name="run_id" value={runId} />
               <Labelled label="Bank Reference">
-                <input name="bank_reference" required placeholder="Bank reference" className={`${field} w-56`} />
+                <input name="bank_reference" required placeholder="Bank reference" className={`${field} w-full sm:w-56`} />
               </Labelled>
               <Labelled label="Confirm">
                 <TypedConfirm word="PAID" />
@@ -133,10 +135,10 @@ export default async function PayoutRunPage({
                   {p.status === "failed" ? (
                     <Badge variant="danger">Failed</Badge>
                   ) : (
-                    <form action={markPayoutFailed} className="flex items-center gap-1.5">
+                    <form action={markPayoutFailed} className="flex flex-col gap-1.5">
                       <input type="hidden" name="payout_id" value={p.id} />
                       <input type="hidden" name="run_id" value={runId} />
-                      <input name="reason" placeholder="Reason" aria-label="Reason" className={`${field} w-32`} />
+                      <ReasonPicker reasons={PAYOUT_FAILED} maxLength={200} label="Why it failed" />
                       <Button size="sm" variant="secondary" type="submit" className={rowButton}>
                         Failed
                       </Button>

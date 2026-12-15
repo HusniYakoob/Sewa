@@ -313,11 +313,11 @@ export async function recordProfitTransfer(formData: FormData) {
   const amount = round2(Number(str(formData, "amount", 20)));
   const reference = str(formData, "bank_reference", 100);
   const note = str(formData, "note", 200);
-  if (!(amount > 0)) back("/admin", "Enter an amount.");
-  if (!confirmed(formData, "MOVE")) back("/admin", "Type MOVE to confirm.");
+  if (!(amount > 0)) back("/admin/money", "Enter an amount.");
+  if (!confirmed(formData, "MOVE")) back("/admin/money", "Type MOVE to confirm.");
   const view = await moneyView(ctx.admin);
   if (amount > view.profitReady) {
-    back("/admin", "That is more than the profit ready to move.");
+    back("/admin/money", "That is more than the profit ready to move.");
   }
   const { data } = await ctx.admin
     .from("profit_transfers")
@@ -328,8 +328,8 @@ export async function recordProfitTransfer(formData: FormData) {
     changes: { amount },
     note: reference,
   });
-  revalidatePath("/admin");
-  back("/admin", "Transfer recorded.");
+  revalidatePath("/admin/money");
+  back("/admin/money", "Transfer recorded.");
 }
 
 // ---------------------------------------------------------------------------

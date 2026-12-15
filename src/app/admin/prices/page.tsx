@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatLKR } from "@/lib/pricing";
 import { savePriceGuide } from "../actions";
-import { ADMIN_HOME, Notice, PageTitle, field, rowButton } from "../ui";
+import { Notice, PageTitle, field, rowButton } from "../ui";
 
 /**
  * Price guide: the usual range per category (and optionally per
@@ -31,7 +31,7 @@ export default async function AdminPricesPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
-        back={ADMIN_HOME}
+       
         sub="Set the usual price range (LKR per job). A subcategory range wins over its category."
       >
         Price Guide
@@ -69,7 +69,7 @@ export default async function AdminPricesPage({
                             defaultValue={g ? Number(g.low) : ""}
                             placeholder="Low"
                             aria-label={`${r.name} low`}
-                            className={`${field} w-28`}
+                            className={`${field} w-full sm:w-28`}
                           />
                           <input
                             name="high"
@@ -77,7 +77,7 @@ export default async function AdminPricesPage({
                             defaultValue={g ? Number(g.high) : ""}
                             placeholder="High"
                             aria-label={`${r.name} high`}
-                            className={`${field} w-28`}
+                            className={`${field} w-full sm:w-28`}
                           />
                           <Button size="sm" variant="secondary" type="submit" className={rowButton}>Save</Button>
                           {g ? (

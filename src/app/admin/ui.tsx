@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { backButtonClass, headerTitleClass } from "@/components/nav/header-classes";
+export { Table } from "./table";
 
 /** The result line an action leaves in the address (?msg=...). */
 export function Notice({ msg }: { msg?: string }) {
@@ -20,26 +22,33 @@ export function Notice({ msg }: { msg?: string }) {
 /** Back link to the console home, used on the inner admin pages. */
 export const ADMIN_HOME = { href: "/admin", label: "Admin Home" };
 
-/** Page header: optional back link, big title and a muted line under it. */
+/**
+ * Page header, as in the app: one row with the round back button and the
+ * title beside it, a muted line under it. Inner pages go back to Admin Home
+ * unless they say otherwise; the home page passes `back={null}`.
+ */
 export function PageTitle({
   children,
   sub,
-  back,
+  back = ADMIN_HOME,
 }: {
   children: React.ReactNode;
-  sub?: string;
-  back?: { href: string; label: string };
+  sub?: React.ReactNode;
+  back?: { href: string; label: string } | null;
 }) {
   return (
     <div className="mb-6">
-      {back ? (
-        <Link href={back.href} aria-label={back.label}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95">
-          <Icon name="arrow_back" className="text-[20px]" />
-        </Link>
+      <div className="flex min-h-11 items-center gap-3 lg:gap-4">
+        {back ? (
+          <Link href={back.href} aria-label={back.label} className={backButtonClass}>
+            <Icon name="arrow_back" className="text-[20px]" />
+          </Link>
+        ) : null}
+        <h1 className={headerTitleClass}>{children}</h1>
+      </div>
+      {sub ? (
+        <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted-foreground lg:mt-3 lg:text-[15px]">{sub}</p>
       ) : null}
-      <h1 className="text-[31px] sm:text-[36px]">{children}</h1>
-      {sub ? <p className="mt-2 max-w-2xl text-muted-foreground">{sub}</p> : null}
     </div>
   );
 }
@@ -115,12 +124,11 @@ export function Money({
   return <Metric label={label} value={formatLKR(value)} hint={hint} strong={strong} tone={strong ? undefined : tone} />;
 }
 
-/** Quiet filled field (inputs and selects), 44px tall, 8px corners. */
-export const field =
-  "min-h-11 rounded-lg border border-border bg-surface-muted px-3 text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground/55 transition-colors focus-visible:border-foreground focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
+import { field } from "./field-class";
+export { field };
 
-/** Buttons beside fields in a row match the 44px field height. */
-export const rowButton = "min-h-11";
+/** Buttons beside fields in a row match the 44px field height; full width on phones. */
+export const rowButton = "min-h-11 w-full sm:w-auto";
 
 /** A text box the admin must fill with a word before a dangerous action. */
 export function TypedConfirm({ word }: { word: string }) {
@@ -131,7 +139,7 @@ export function TypedConfirm({ word }: { word: string }) {
       autoComplete="off"
       placeholder={`Type ${word}`}
       aria-label={`Type ${word} to confirm`}
-      className={cn(field, "w-32 font-extrabold uppercase placeholder:normal-case")}
+      className={cn(field, "w-full font-extrabold uppercase placeholder:normal-case sm:w-32")}
     />
   );
 }
@@ -147,19 +155,10 @@ export function Labelled({
   children: React.ReactNode;
 }) {
   return (
-    <label className={cn("flex flex-col gap-1.5", className)}>
+    <label className={cn("flex w-full flex-col gap-1.5 sm:w-auto", className)}>
       <span className="text-[13px] font-extrabold">{label}</span>
       {children}
     </label>
-  );
-}
-
-/** Design V2 table: 12px text, muted headers, hairline rows. */
-export function Table({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className={cn("w-full border-collapse text-left text-xs", className)}>{children}</table>
-    </div>
   );
 }
 

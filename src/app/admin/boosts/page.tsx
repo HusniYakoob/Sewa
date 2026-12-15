@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatLKR } from "@/lib/pricing";
 import { saveBoostOption } from "../actions";
-import { ADMIN_HOME, Notice, PageTitle, SectionTitle, Table, field, rowButton, td, th } from "../ui";
+import { Notice, PageTitle, SectionTitle, Table, field, rowButton, td, th } from "../ui";
 
 export default async function AdminBoostsPage({
   searchParams,
@@ -29,7 +29,7 @@ export default async function AdminBoostsPage({
   return (
     <div>
       <Notice msg={msg} />
-      <PageTitle back={ADMIN_HOME} sub="Boosted ads show first, marked Sponsored. Turn the feature on in Switches.">
+      <PageTitle sub="Boosted ads show first, marked Sponsored. Turn the feature on in Switches.">
         Boosted Listings
       </PageTitle>
       <Card className="px-[15px] pb-1.5 pt-[15px]">
@@ -47,15 +47,15 @@ export default async function AdminBoostsPage({
             <li key={o.id || "new"} className="border-b border-border py-2.5 last:border-b-0">
               <form action={saveBoostOption} className="flex flex-wrap items-center gap-[9px] text-sm">
                 <input type="hidden" name="id" value={o.id} />
-                <input name="days" defaultValue={o.days} placeholder="Days" aria-label="Days" className={`${field} w-24`} />
+                <input name="days" defaultValue={o.days} placeholder="Days" aria-label="Days" className={`${field} w-full sm:w-24`} />
                 <input
                   name="price_lkr"
                   defaultValue={o.price_lkr === "" ? "" : Number(o.price_lkr)}
                   placeholder="Price (LKR)"
                   aria-label="Price"
-                  className={`${field} w-32`}
+                  className={`${field} w-full sm:w-32`}
                 />
-                <select name="active" defaultValue={o.active ? "1" : "0"} className={`${field} w-32`} aria-label="Offered">
+                <select name="active" defaultValue={o.active ? "1" : "0"} className={`${field} w-full sm:w-32`} aria-label="Offered">
                   <option value="1">Offered</option>
                   <option value="0">Hidden</option>
                 </select>

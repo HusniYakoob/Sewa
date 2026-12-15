@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { ReasonPicker } from "@/app/admin/reason-picker";
+import { BAN, SELLER_PAUSE } from "@/app/admin/reasons";
 import { requireAdmin } from "@/lib/server/guards";
 import { formatDay } from "@/lib/server/money";
 import { Card } from "@/components/ui/card";
@@ -7,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { banByNic, removeStrike, setSellerPlan, setSellerSuspended } from "../actions";
-import { ADMIN_HOME, Notice, PageTitle, TypedConfirm, field, rowButton } from "../ui";
+import { Notice, PageTitle, TypedConfirm, field, rowButton } from "../ui";
 
 const PLAN_KEYS = ["starter", "pro", "business"] as const;
 
@@ -63,7 +65,7 @@ export default async function AdminSellersPage({
   return (
     <div>
       <Notice msg={msg} />
-      <PageTitle back={ADMIN_HOME} sub="3 cancellations in 90 days pause a seller automatically, until you restore them.">
+      <PageTitle sub="3 cancellations in 90 days pause a seller automatically, until you restore them.">
         Sellers
       </PageTitle>
       <form className="mb-5 flex gap-[9px]">
@@ -156,11 +158,11 @@ export default async function AdminSellersPage({
                     </select>
                     <Button size="sm" variant="secondary" type="submit" className={rowButton}>Set Plan</Button>
                   </form>
-                  <form action={setSellerSuspended} className="flex items-center gap-1.5">
+                  <form action={setSellerSuspended} className="flex w-full flex-col gap-1.5 sm:flex-row sm:items-start">
                     <input type="hidden" name="seller_id" value={s.id} />
                     <input type="hidden" name="suspend" value={s.suspended ? "0" : "1"} />
                     {!s.suspended ? (
-                      <input name="reason" placeholder="Reason" aria-label="Pause reason" className={`${field} w-36`} />
+                      <ReasonPicker reasons={SELLER_PAUSE} maxLength={300} label="Pause reason" />
                     ) : null}
                     <Button size="sm" variant="secondary" type="submit" className={rowButton}>
                       {s.suspended ? "Restore" : "Pause"}
@@ -170,9 +172,9 @@ export default async function AdminSellersPage({
                     <summary className="inline-flex min-h-11 cursor-pointer items-center font-extrabold text-danger">
                       Ban this person
                     </summary>
-                    <form action={banByNic} className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <form action={banByNic} className="mt-2 flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-start">
                       <input type="hidden" name="user_id" value={s.user_id} />
-                      <input name="reason" required placeholder="Reason" aria-label="Ban reason" className={field} />
+                      <ReasonPicker reasons={BAN} required maxLength={300} label="Ban reason" />
                       <TypedConfirm word="BAN" />
                       <Button size="sm" variant="destructive" type="submit" className={rowButton}>Ban</Button>
                     </form>

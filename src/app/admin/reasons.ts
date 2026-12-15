@@ -1,0 +1,109 @@
+/**
+ * Ready reasons for console actions, one list per kind of decision. The
+ * admin picks one (and can still edit it) or types their own. Lists that
+ * say "shown to" are read by the person, so they are written to them.
+ */
+
+/** NIC check rejected (shown to the seller). */
+export const NIC_REJECT = [
+  "The photo of your NIC is blurred or hard to read. Please upload a clear photo.",
+  "Part of the NIC is cut off. Please show the whole card, front and back.",
+  "The name on your NIC does not match the name on your account.",
+  "The selfie does not clearly match the NIC photo. Please take a new selfie in good light.",
+  "The NIC number you entered does not match the card.",
+  "The NIC looks damaged, expired or not genuine.",
+  "Please upload your Sri Lankan National Identity Card, not another document.",
+] as const;
+
+/** Ad sent back for changes (shown to the seller). */
+export const AD_CHANGES = [
+  "Please use photos of your own work. Stock or downloaded images are not allowed.",
+  "Please remove phone numbers, emails, links and social media names from the ad.",
+  "Please give the ad a title that names the service clearly.",
+  "Please say what each package includes and what it does not.",
+  "Please check the price and whether it is per job or per hour.",
+  "The ad is in the wrong category. Please choose the right category and service type.",
+  "Please describe the service in more detail: your experience, tools and the areas you cover.",
+] as const;
+
+/** Ad removed (shown to the seller). */
+export const AD_REMOVE = [
+  "This service is not allowed on Sewa.",
+  "The ad asks people to contact or pay you outside Sewa.",
+  "The photos are not your own work or are not suitable.",
+  "This ad repeats another of your ads.",
+  "The ad or its price is misleading.",
+  "The changes we asked for were not made.",
+] as const;
+
+/** Seller paused. */
+export const SELLER_PAUSE = [
+  "Too many cancellations",
+  "Did not turn up for jobs",
+  "Customer complaints under review",
+  "Asked for contact or payment outside Sewa",
+  "Identity check under review",
+  "Asked by the seller",
+] as const;
+
+/** Account or seller banned. */
+export const BAN = [
+  "Fraud or a scam",
+  "Asked for payment outside Sewa",
+  "Harassment, threats or abuse",
+  "Fake identity or someone else's NIC",
+  "Repeated no-shows or cancellations after warnings",
+  "Fake reviews or bookings",
+  "Spam",
+] as const;
+
+/** Company account not approved (shown to the buyer). */
+export const COMPANY_REJECT = [
+  "The business registration document is unclear or missing.",
+  "The business name does not match the registration document.",
+  "We could not verify the registration number.",
+  "The registration document has expired.",
+] as const;
+
+/** Payout marked failed. */
+export const PAYOUT_FAILED = [
+  "Account number is wrong",
+  "Account name does not match",
+  "Bank or branch is wrong",
+  "Account is closed or dormant",
+  "Bank returned the transfer",
+] as const;
+
+/** Booking cancelled by the console (shown to both). */
+export const BOOKING_CANCEL = [
+  "The provider cannot attend, and the customer agreed to cancel.",
+  "The customer asked to cancel, and the provider agreed.",
+  "The job could not be done safely or as described.",
+  "There was a problem with the payment for this booking.",
+  "The booking was made by mistake or twice.",
+  "Cancelled after we reviewed a report.",
+] as const;
+
+/** Booking marked done by the console. */
+export const BOOKING_DONE = [
+  "The customer confirmed by phone that the job is done.",
+  "The provider sent photos of the finished job.",
+  "The customer did not answer and the job is well past its time.",
+] as const;
+
+/** Note on a booking (admins only). */
+export const BOOKING_NOTE = [
+  "Called the provider",
+  "Called the customer",
+  "The provider is on the way",
+  "Waiting for the customer to answer",
+  "Asked both for photos",
+] as const;
+
+/** Refund or dispute decision note. */
+export const REFUND_NOTE = [
+  "Refund agreed after review.",
+  "Part refund agreed with the customer.",
+  "Refund sent by bank transfer.",
+  "Not refunded: the job was done as booked.",
+] as const;

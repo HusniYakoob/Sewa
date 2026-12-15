@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { ReasonPicker } from "@/app/admin/reason-picker";
+import { COMPANY_REJECT } from "@/app/admin/reasons";
 import { requireAdmin } from "@/lib/server/guards";
 import { formatDay } from "@/lib/server/money";
 import { Badge } from "@/components/ui/badge";
@@ -6,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { Company } from "@/lib/supabase/types";
 import { decideCompany } from "../actions";
-import { ADMIN_HOME, Notice, PageTitle, Table, field, rowButton, td, th } from "../ui";
+import { Notice, PageTitle, Table, rowButton, td, th } from "../ui";
 
 export default async function AdminCompaniesPage({
   searchParams,
@@ -26,7 +28,7 @@ export default async function AdminCompaniesPage({
   return (
     <div>
       <Notice msg={msg} />
-      <PageTitle back={ADMIN_HOME} sub="Check the business registration before approving.">
+      <PageTitle sub="Check the business registration before approving.">
         Companies
       </PageTitle>
       {companies.length === 0 ? (
@@ -66,12 +68,7 @@ export default async function AdminCompaniesPage({
                 <td className={td}>
                   <form action={decideCompany} className="flex flex-col gap-1.5">
                     <input type="hidden" name="company_id" value={c.id} />
-                    <input
-                      name="reason"
-                      placeholder="Reason (if not approving)"
-                      aria-label="Reason (if not approving)"
-                      className={`${field} w-56`}
-                    />
+                    <ReasonPicker reasons={COMPANY_REJECT} maxLength={300} placeholder="Or type a reason (if not approving)" />
                     <div className="flex gap-1.5">
                       {c.status !== "approved" ? (
                         <Button size="sm" type="submit" name="decision" value="approve" className={rowButton}>

@@ -1,11 +1,13 @@
 /* eslint-disable @next/next/no-img-element */
+import { ReasonPicker } from "@/app/admin/reason-picker";
+import { AD_CHANGES, AD_REMOVE } from "@/app/admin/reasons";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/guards";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/input";
+import { Select } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatLKR } from "@/lib/pricing";
@@ -13,7 +15,7 @@ import { formatDateTime } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import { servicePhotoUrl } from "@/app/(app)/services/photo-url";
 import { approveAd, removeAdByConsole, requestAdChanges } from "./actions";
-import { ADMIN_HOME, Notice, PageTitle, TypedConfirm, rowButton } from "../ui";
+import { Notice, PageTitle, TypedConfirm, rowButton } from "../ui";
 
 type AdRow = {
   id: string;
@@ -76,7 +78,7 @@ export default async function AdminAdsPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
-        back={ADMIN_HOME}
+       
         sub="Every new ad waits here before it goes live. Check the words, photos, prices and category, then approve it or send it back with a note."
       >
         Ads
@@ -235,15 +237,7 @@ export default async function AdminAdsPage({
                     <form action={requestAdChanges} className="flex flex-col gap-[9px] sm:flex-row">
                       <input type="hidden" name="id" value={ad.id} />
                       <input type="hidden" name="view" value={view} />
-                      <Input
-                        name="reason"
-                        required
-                        minLength={5}
-                        maxLength={500}
-                        placeholder="What should the seller change?"
-                        aria-label="What should the seller change?"
-                        className="min-h-11"
-                      />
+                      <ReasonPicker reasons={AD_CHANGES} required minLength={5} label="What should the seller change?" placeholder="Or type what the seller should change" />
                       <Button size="sm" variant="outline" type="submit" className={rowButton}>
                         <Icon name="edit_note" /> Ask for Changes
                       </Button>
@@ -251,15 +245,7 @@ export default async function AdminAdsPage({
                     <form action={removeAdByConsole} className="flex flex-col gap-[9px] sm:flex-row">
                       <input type="hidden" name="id" value={ad.id} />
                       <input type="hidden" name="view" value={view} />
-                      <Input
-                        name="reason"
-                        required
-                        minLength={5}
-                        maxLength={500}
-                        placeholder="Reason, shown to the seller"
-                        aria-label="Why the ad is removed"
-                        className="min-h-11"
-                      />
+                      <ReasonPicker reasons={AD_REMOVE} required minLength={5} label="Why the ad is removed" placeholder="Or type the reason shown to the seller" />
                       <TypedConfirm word="REMOVE" />
                       <Button size="sm" variant="destructive" type="submit" className={rowButton}>
                         Remove

@@ -1,14 +1,15 @@
 /* eslint-disable @next/next/no-img-element */
+import { ReasonPicker } from "@/app/admin/reason-picker";
+import { NIC_REJECT } from "@/app/admin/reasons";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/guards";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { approveNic, rejectNic } from "../actions";
-import { ADMIN_HOME, Notice, PageTitle, rowButton } from "../ui";
+import { Notice, PageTitle, rowButton } from "../ui";
 
 /**
  * NIC review queue. Photos are shown through links that work for two minutes
@@ -52,7 +53,7 @@ export default async function AdminNicPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
-        back={ADMIN_HOME}
+       
         sub="Check that the name, NIC photo and selfie match. Photos are deleted once you decide."
       >
         NIC Verification
@@ -115,14 +116,9 @@ export default async function AdminNicPage({
                       <Icon name="verified" filled /> Approve
                     </Button>
                   </form>
-                  <form action={rejectNic} className="flex flex-1 gap-[9px]">
+                  <form action={rejectNic} className="flex flex-1 flex-col gap-[9px] sm:flex-row sm:items-start">
                     <input type="hidden" name="user_id" value={r.user_id} />
-                    <Input
-                      name="reason"
-                      placeholder="Reason shown to the seller"
-                      aria-label="Reason shown to the seller"
-                      className="min-h-11"
-                    />
+                    <ReasonPicker reasons={NIC_REJECT} label="Reason shown to the seller" placeholder="Or type the reason shown to the seller" />
                     <Button size="sm" variant="destructive" type="submit" className={rowButton}>
                       Reject
                     </Button>

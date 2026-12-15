@@ -777,3 +777,34 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
 @keyframes sewa-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .toast-in { animation: sewa-toast-in 0.2s ease-out; }
 @media (prefers-reduced-motion: reduce) { .toast-in { animation: none; } }
+
+/* Console tables on phones: each row is a card, each cell labelled with its column. */
+@media (max-width: 639px) {
+  .admin-table table,
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table td { display: block; width: 100%; }
+  .admin-table thead { display: none; }
+  .admin-table tr {
+    margin-bottom: 9px;
+    padding: 6px 13px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .admin-table td {
+    border: 0 !important;
+    padding: 6px 0 !important;
+    text-align: left !important;
+    white-space: normal !important;
+  }
+  .admin-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted-foreground);
+  }
+  .admin-table td:empty { display: none; }
+}

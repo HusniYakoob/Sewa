@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { ReasonPicker } from "@/app/admin/reason-picker";
+import { BAN } from "@/app/admin/reasons";
 import { requireAdmin } from "@/lib/server/guards";
 import { formatDay } from "@/lib/server/money";
 import { Card } from "@/components/ui/card";
@@ -7,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { banUser, unbanUser } from "../actions";
-import { ADMIN_HOME, Notice, PageTitle, TypedConfirm, field, rowButton } from "../ui";
+import { Notice, PageTitle, TypedConfirm, field, rowButton } from "../ui";
 
 type Row = {
   id: string;
@@ -64,7 +66,7 @@ export default async function AdminUsersPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
-        back={ADMIN_HOME}
+       
         sub="Banned accounts cannot sign in, are signed out everywhere, and see a Suspended screen. A seller's ads are hidden too. Banned accounts are listed first."
       >
         Users
@@ -145,14 +147,7 @@ export default async function AdminUsersPage({
                           </summary>
                           <form action={banUser} className="mt-2 flex flex-col gap-2.5">
                             <input type="hidden" name="user_id" value={u.id} />
-                            <input
-                              name="reason"
-                              required
-                              maxLength={300}
-                              placeholder="Reason (kept in the log)"
-                              aria-label="Ban reason"
-                              className={`${field} w-full`}
-                            />
+                            <ReasonPicker reasons={BAN} required maxLength={300} label="Ban reason" placeholder="Or type a reason (kept in the log)" />
                             <label className="flex min-h-11 items-center gap-2.5 text-[13px] font-bold">
                               <input type="checkbox" name="show_reason" value="1" className="h-[18px] w-[18px] accent-current" />
                               Show the reason to the person on their Suspended screen

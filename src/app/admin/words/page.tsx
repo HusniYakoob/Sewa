@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
 import { formatDate } from "@/i18n/format";
 import { addBlockedWord, removeBlockedWord } from "../ads/actions";
-import { ADMIN_HOME, CardHeading, Notice, PageTitle, rowButton } from "../ui";
+import { CardHeading, Notice, PageTitle, rowButton } from "../ui";
 
 /**
  * Words people may not use anywhere on Sewa, on top of the built-in list
@@ -23,7 +23,7 @@ export default async function AdminWordsPage({ searchParams }: { searchParams: P
     <div>
       <Notice msg={msg} />
       <PageTitle
-        back={ADMIN_HOME}
+       
         sub="Sewa already blocks rude words and slurs in English, Sinhala, Tamil and Singlish, and contact details in ads, profiles and reviews. Add more words or short phrases here. They apply at once."
       >
         Blocked Words

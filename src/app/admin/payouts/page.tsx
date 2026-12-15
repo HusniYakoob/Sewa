@@ -8,7 +8,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { formatLKR, MIN_PAYOUT } from "@/lib/pricing";
 import { createPayoutRun, verifyPayoutAccount } from "../actions";
 import {
-  ADMIN_HOME,
   CardHeading,
   Labelled,
   Metric,
@@ -91,7 +90,7 @@ export default async function AdminPayoutsPage({
     <div>
       <Notice msg={msg} />
       <PageTitle
-        back={ADMIN_HOME}
+       
         sub={
           today
             ? "Today is a payout day (Monday and Thursday)."
