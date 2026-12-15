@@ -185,6 +185,20 @@ async function finish(admin: Admin, id: string, result: { sent?: boolean; skippe
     .eq("id", id);
 }
 
+/** The picture at the top of an email, for the kinds that have one. */
+const EMAIL_BANNER: Record<string, "booking" | "done" | "payout" | "verification" | undefined> = {
+  booking_request: "booking",
+  booking_accepted: "booking",
+  booking_time_accepted: "booking",
+  job_completed: "done",
+  job_completed_seller: "done",
+  payout_paid: "payout",
+  nic_approved: "verification",
+  ad_approved: "verification",
+  ad_approved_nic: "verification",
+  company_approved: "verification",
+};
+
 async function deliver(admin: Admin, row: OutboxRow): Promise<boolean> {
   const { data: person } = await admin
     .from("profiles")
@@ -226,8 +240,9 @@ async function deliver(admin: Admin, row: OutboxRow): Promise<boolean> {
       body: words.body,
       buttonLabel: words.ui.open,
       buttonUrl: url,
-      footer: words.ui.footer,
-      bannerUrl: row.kind === "payout_paid" ? `${SITE()}/media/email/payout-sent.jpg` : undefined,
+      footer: "",
+      reason: words.ui.footer,
+      banner: EMAIL_BANNER[row.kind],
     });
     const res = await sendEmail({ to: person.email, subject: words.title, html, text });
     await finish(admin, row.id, res.ok ? { sent: true } : { error: res.error });

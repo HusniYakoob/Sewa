@@ -14,7 +14,7 @@ export default function TermsPage() {
       updated="14 December 2026"
       intro={
         <p>
-          These terms apply when you use Sewa, the marketplace operated by Half Motion Ltd (&quot;we&quot;) that
+          These terms apply when you use Sewa, the marketplace operated by Half Motion (Pvt) Ltd (&quot;we&quot;) that
           connects people who need a service (&quot;buyers&quot;) with people who provide it (&quot;sellers&quot;). By
           creating an account or using Sewa, you agree to them. Please also read our{" "}
           <Link href="/privacy" className="font-extrabold text-foreground underline">

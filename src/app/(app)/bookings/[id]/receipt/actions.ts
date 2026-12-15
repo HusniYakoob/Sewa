@@ -82,23 +82,23 @@ export async function emailReceipt(bookingId: string): Promise<ReceiptEmailState
     const ref = `SW-${b.id.slice(0, 5).toUpperCase()}`;
     const service = b.service?.title ?? t.booking.form.service;
     const { html, text } = emailLayout({
-      lang: await getLocale(),
+      lang: locale,
       hello: fill(t.notify.ui.hello, { name: person?.full_name ?? "" }).replace(" ,", ","),
       title: fill(w.emailTitle, { service }),
-      body: [
-        fill(w.emailBody, {
-          ref,
-          name: b.seller?.profile?.full_name ?? "",
-          date: formatDate(b.completed_at ?? b.scheduled_at, locale),
-          amount: formatLKR(money.service),
-          fee: formatLKR(money.fee),
-          total: formatLKR(money.total),
-        }),
-        money.extraTotal > 0 ? fill(w.emailAdded, { extras: formatLKR(money.extraTotal) }) : null,
-        money.refund > 0 ? fill(w.emailRefunded, { refund: formatLKR(money.refund) }) : null,
-      ]
+      body: [w.emailLead, money.extraTotal > 0 ? fill(w.emailAdded, { extras: formatLKR(money.extraTotal) }) : null]
         .filter(Boolean)
         .join(" "),
+      rows: [
+        [w.rowBooking, ref],
+        [w.rowWith, b.seller?.profile?.full_name ?? ""],
+        [w.rowDate, formatDate(b.completed_at ?? b.scheduled_at, locale)],
+        [w.rowService, formatLKR(money.service)],
+        [w.rowFee, formatLKR(money.fee)],
+        ...(money.refund > 0 ? ([[w.rowRefund, `- ${formatLKR(money.refund)}`]] as [string, string][]) : []),
+        [w.totalPaid, formatLKR(money.total)],
+      ],
+      totalLast: true,
+      banner: "done",
       buttonLabel: w.emailButton,
       buttonUrl: `${SITE()}/bookings/${b.id}/receipt`,
       footer: w.emailFooter,

@@ -15,7 +15,7 @@ const en = {
   },
   splash: {
     tagline: "Book it. Done.",
-    company: "Half Motion Ltd · Colombo",
+    company: "Half Motion (Pvt) Ltd · Colombo",
     continue: "Continue",
   },
   welcome: {
@@ -189,7 +189,7 @@ const en = {
     codeExpired: "This code has expired. Send a new one.",
     tooManyTries: "Too many wrong codes. Send a new one.",
     mailTitle: "Confirm Your New Email",
-    mailBody: "Your code is {code}. Enter it in Sewa within 15 minutes to add this address to your account. If you did not ask for this, you can ignore this email.",
+    mailBody: "Enter this code in Sewa within 15 minutes to add this address to your account. If you did not ask for this, you can ignore this email.",
     mailFooter: "Sewa never asks for this code by phone or message.",
     changedTitle: "Your Email was Changed",
     changedBody: "The email on your Sewa account was changed to {email}. If this was not you, contact Sewa support straight away.",
@@ -258,7 +258,7 @@ const si: typeof en = {
   },
   splash: {
     tagline: "වෙන් කරන්න. එච්චරයි.",
-    company: "Half Motion Ltd · කොළඹ",
+    company: "Half Motion (Pvt) Ltd · කොළඹ",
     continue: "ඉදිරියට",
   },
   welcome: {
@@ -433,7 +433,7 @@ const si: typeof en = {
     codeExpired: "මෙම කේතය කල් ඉකුත් වී ඇත. නව කේතයක් යවන්න.",
     tooManyTries: "වැරදි කේත වැඩිපුර ඇතුළත් කර ඇත. නව කේතයක් යවන්න.",
     mailTitle: "ඔබේ නව ඊමේල් ලිපිනය තහවුරු කරන්න",
-    mailBody: "ඔබේ කේතය {code}. මෙම ලිපිනය ඔබේ ගිණුමට එක් කිරීමට මිනිත්තු 15ක් ඇතුළත එය Sewa හි ඇතුළත් කරන්න. ඔබ මෙය ඉල්ලුවේ නැත්නම්, මෙම ඊමේල් පණිවිඩය නොසලකා හරින්න.",
+    mailBody: "මෙම ලිපිනය ඔබේ ගිණුමට එක් කිරීමට මිනිත්තු 15ක් ඇතුළත මෙම කේතය Sewa හි ඇතුළත් කරන්න. ඔබ මෙය ඉල්ලුවේ නැත්නම්, මෙම ඊමේල් පණිවිඩය නොසලකා හරින්න.",
     mailFooter: "Sewa කිසි විටෙකත් මෙම කේතය දුරකථනයෙන් හෝ පණිවිඩයකින් ඉල්ලා නොසිටී.",
     changedTitle: "ඔබේ ඊමේල් ලිපිනය වෙනස් කරන ලදී",
     changedBody: "ඔබේ Sewa ගිණුමේ ඊමේල් ලිපිනය {email} ලෙස වෙනස් කරන ලදී. මෙය ඔබ නොකළේ නම්, වහාම Sewa සහාය අමතන්න.",
@@ -502,7 +502,7 @@ const ta: typeof en = {
   },
   splash: {
     tagline: "முன்பதிவு செய்யுங்கள். அவ்வளவுதான்.",
-    company: "Half Motion Ltd · கொழும்பு",
+    company: "Half Motion (Pvt) Ltd · கொழும்பு",
     continue: "தொடரவும்",
   },
   welcome: {
@@ -679,7 +679,7 @@ const ta: typeof en = {
     codeExpired: "இந்தக் குறியீடு காலாவதியாகிவிட்டது. புதியதை அனுப்பவும்.",
     tooManyTries: "அதிகமான தவறான குறியீடுகள். புதியதை அனுப்பவும்.",
     mailTitle: "உங்கள் புதிய மின்னஞ்சலை உறுதிசெய்யவும்",
-    mailBody: "உங்கள் குறியீடு {code}. இந்த முகவரியை உங்கள் கணக்கில் சேர்க்க 15 நிமிடங்களுக்குள் Sewa-வில் உள்ளிடவும். நீங்கள் இதைக் கேட்கவில்லை என்றால், இந்த மின்னஞ்சலைப் புறக்கணிக்கலாம்.",
+    mailBody: "இந்த முகவரியை உங்கள் கணக்கில் சேர்க்க, இந்தக் குறியீட்டை 15 நிமிடங்களுக்குள் Sewa-வில் உள்ளிடவும். நீங்கள் இதைக் கேட்கவில்லை என்றால், இந்த மின்னஞ்சலைப் புறக்கணிக்கலாம்.",
     mailFooter: "Sewa இந்தக் குறியீட்டைத் தொலைபேசியிலோ செய்தியிலோ ஒருபோதும் கேட்காது.",
     changedTitle: "உங்கள் மின்னஞ்சல் மாற்றப்பட்டது",
     changedBody: "உங்கள் Sewa கணக்கின் மின்னஞ்சல் {email} ஆக மாற்றப்பட்டது. இதை நீங்கள் செய்யவில்லை என்றால், உடனே Sewa ஆதரவைத் தொடர்புகொள்ளவும்.",

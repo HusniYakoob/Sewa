@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalPage, Section } from "@/components/legal/legal-page";
+import { ContactLine, LegalPage, Section } from "@/components/legal/legal-page";
 
 export const metadata: Metadata = {
   title: "Privacy Policy · Sewa",
@@ -10,12 +10,12 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="8 December 2026"
+      updated="15 December 2026"
       intro={
         <p>
           This policy explains what personal data Sewa collects, why, who it is shared with, how long it is kept and
           the choices you have. Sewa follows Sri Lanka&apos;s Personal Data Protection Act, No. 9 of 2022. Sewa is
-          operated by Half Motion Ltd (&quot;we&quot;).
+          operated by Half Motion (Pvt) Ltd (&quot;we&quot;).
         </p>
       }
     >
@@ -101,7 +101,35 @@ export default function PrivacyPage() {
         <p>We do not sell your personal data and we do not use advertising trackers.</p>
       </Section>
 
-      <Section title="4. How Long We Keep It">
+      <Section title="4. Emails, Texts and Notifications">
+        <p>
+          We send what you need to use Sewa: codes to confirm your email, sign in or reset your password, booking
+          requests, answers, reminders and changes, refund and payout notices, a receipt when you ask for one, an
+          alert when your account is opened on a new device, and a note to your old address when your email changes.
+          Urgent booking updates can also come by SMS to your verified mobile number.
+        </p>
+        <p>
+          You can turn optional notifications off in Settings. Codes, security alerts, refunds and payouts are always sent.
+          We do not send advertising, and we do not give your email address or number to anyone who does.
+        </p>
+      </Section>
+
+      <Section title="5. Reports and Moderation">
+        <p>
+          When you report a problem, we keep what you reported, the reason you chose, anything you wrote and that the
+          report came from you. The person you report is not told who reported them. We keep reports after an account
+          is blocked or deleted, so we can act on repeat behaviour and settle payment disputes.
+        </p>
+      </Section>
+
+      <Section title="6. Access by Our Team">
+        <p>
+          Sewa staff see personal data only when a task needs it, such as checking an NIC, reviewing a report,
+          settling a refund or sending a payout. Actions taken in the Sewa console are recorded in a log.
+        </p>
+      </Section>
+
+      <Section title="7. How Long We Keep It">
         <p>
           We keep your data while your account is open. When you delete your account in Settings, we remove your
           name, photo, phone number, email address, description, bank details, NIC record and photos, saved ads and
@@ -111,7 +139,7 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
-      <Section title="5. Keeping It Safe">
+      <Section title="8. Keeping It Safe">
         <p>
           Data is encrypted in transit, access to personal data inside Sewa is limited to the person it belongs to
           and the staff who need it, every uploaded photo is cleaned of hidden location data, and sign-in is protected
@@ -120,9 +148,10 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
-      <Section title="6. Your Choices and Rights">
+      <Section title="9. Your Choices and Rights">
         <ul>
           <li>See and correct your details in Account and Settings.</li>
+          <li>See the devices signed in to your account, and sign any of them out, in Settings, Signed-In Devices.</li>
           <li>Delete your account in Settings.</li>
           <li>Turn optional notifications on or off in Settings.</li>
           <li>
@@ -133,22 +162,26 @@ export default function PrivacyPage() {
         </ul>
       </Section>
 
-      <Section title="7. Cookies">
+      <Section title="10. Cookies">
         <p>
           Sewa uses only the cookies and device storage it needs to work: to keep you signed in, to remember your
           language, theme and chosen area, and to protect sign-in forms. We do not use advertising cookies.
         </p>
       </Section>
 
-      <Section title="8. Age">
+      <Section title="11. Age">
         <p>Sewa is for people aged 18 and over.</p>
       </Section>
 
-      <Section title="9. Changes">
+      <Section title="12. Changes">
         <p>
           If we change this policy, we will update the date above, and tell you in the app or by email when a change
           matters to how your data is used.
         </p>
+      </Section>
+      <Section title="13. Contact">
+        <p>Sewa is operated by Half Motion (Pvt) Ltd, registered in Sri Lanka.</p>
+        <ContactLine label="For privacy questions:" />
       </Section>
     </LegalPage>
   );

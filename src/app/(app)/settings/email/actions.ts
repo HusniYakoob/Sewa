@@ -85,10 +85,12 @@ export async function sendEmailChangeCode(
     lang: locale,
     hello: fill(t.notify.ui.hello, { name: me?.full_name || "" }).replace(" ,", ","),
     title: w.mailTitle,
-    body: fill(w.mailBody, { code }),
+    body: w.mailBody,
+    code,
     buttonLabel: w.open,
     buttonUrl: `${SITE()}/settings/email`,
     footer: w.mailFooter,
+    banner: "verification",
   });
   const sent = await sendEmail({ to: email, subject: `${w.mailTitle}: ${code}`, html, text });
   if (!sent.ok) return { error: t.auth.errors.codeNotSent };
@@ -167,7 +169,8 @@ export async function verifyEmailChangeCode(
       body: fill(w.changedBody, { email }),
       buttonLabel: w.open,
       buttonUrl: `${SITE()}/help`,
-      footer: w.mailFooter,
+      footer: "",
+      banner: "verification",
     });
     await sendEmail({ to: oldEmail, subject: w.changedTitle, html, text });
   }
