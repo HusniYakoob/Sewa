@@ -817,3 +817,17 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
   }
   .admin-table td:empty { display: none; }
 }
+
+/* Confirmation dialogs (components/ui/confirm-dialog.tsx): a sheet that rises
+   from the bottom on phones, a card that settles in the middle from sm. */
+@keyframes sewa-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sewa-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes sewa-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+.confirm-sheet[open] { animation: sewa-sheet-up 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+.confirm-sheet[open]::backdrop { animation: sewa-backdrop-in 0.2s ease; }
+@media (min-width: 640px) {
+  .confirm-sheet[open] { animation: sewa-dialog-in 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirm-sheet[open], .confirm-sheet[open]::backdrop { animation: none; }
+}

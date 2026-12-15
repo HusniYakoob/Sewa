@@ -111,14 +111,36 @@ export default async function AdminNicPage({
                 <div className="mt-4 flex flex-col gap-[9px] border-t border-border pt-4 sm:flex-row sm:items-center">
                   <form action={approveNic}>
                     <input type="hidden" name="user_id" value={r.user_id} />
-                    <Button size="sm" type="submit" className={rowButton}>
+                    <Button
+                      size="sm"
+                      type="submit"
+                      className={rowButton}
+                      confirm={{
+                        level: 2,
+                        title: "Approve This NIC?",
+                        body: "Check that the name, number and photo match the card and the selfie. Approving lets this seller publish ads and receive payouts.",
+                        sureBody: "Payouts will only go to a bank account in this NIC's name. Approve only if you are sure it is genuine.",
+                        confirmLabel: "Approve NIC",
+                      }}
+                    >
                       <Icon name="verified" filled /> Approve
                     </Button>
                   </form>
                   <form action={rejectNic} className="flex flex-1 flex-col gap-[9px] sm:flex-row sm:items-start">
                     <input type="hidden" name="user_id" value={r.user_id} />
-                    <ReasonPicker reasons={NIC_REJECT} label="Reason shown to the seller" placeholder="Or type the reason shown to the seller" />
-                    <Button size="sm" variant="destructive" type="submit" className={rowButton}>
+                    <ReasonPicker reasons={NIC_REJECT} required label="Reason shown to the seller" placeholder="Or type the reason shown to the seller" />
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      type="submit"
+                      className={rowButton}
+                      confirm={{
+                        tone: "danger",
+                        title: "Reject This NIC?",
+                        body: "The seller sees your reason and has to send new photos before they can publish ads.",
+                        confirmLabel: "Reject NIC",
+                      }}
+                    >
                       Reject
                     </Button>
                   </form>

@@ -113,7 +113,13 @@ export function SellerDetailsForm({
         </p>
       ) : null}
 
-      <Button type="submit" block disabled={pending} className="mt-1">
+      <Button
+        type="submit"
+        block
+        disabled={pending}
+        className="mt-1"
+        confirm={{ title: t.ask.saveSeller.title, body: t.ask.saveSeller.body, confirmLabel: p.save }}
+      >
         {pending ? t.seller.shared.saving : p.save}
       </Button>
     </form>

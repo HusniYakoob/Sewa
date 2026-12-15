@@ -18,7 +18,8 @@ export function ReviewForm({
   sellerId: string;
   serviceId: string;
 }) {
-  const w = useT().booking.review;
+  const t = useT();
+  const w = t.booking.review;
   const TAGS = [w.tagOnTime, w.tagGreatWork, w.tagFriendly, w.tagRebook];
   const [rating, setRating] = useState(0);
   const [tags, setTags] = useState<string[]>([]);
@@ -114,7 +115,12 @@ export function ReviewForm({
 
       {state.error ? <ErrorLine text={state.error} /> : null}
 
-      <Button type="submit" block disabled={pending || rating === 0}>
+      <Button
+        type="submit"
+        block
+        disabled={pending || rating === 0}
+        confirm={{ title: t.ask.review.title, body: t.ask.review.body, confirmLabel: w.submit }}
+      >
         {pending ? w.submitting : w.submit}
       </Button>
     </form>

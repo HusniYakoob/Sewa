@@ -1111,6 +1111,11 @@ export function AdWizard({
             loading={saving === "submit"}
             disabled={missing.length > 0 || busy}
             onClick={() => save("submit")}
+            confirm={
+              withSewa
+                ? { title: t.ask.adSave.title, body: t.ask.adSave.body, confirmLabel: w.saveChanges }
+                : { title: t.ask.adSend.title, body: t.ask.adSend.body, confirmLabel: w.sendReview }
+            }
           >
             {saving === "submit" ? (
               (uploadText ?? (withSewa ? w.saving : w.sending))

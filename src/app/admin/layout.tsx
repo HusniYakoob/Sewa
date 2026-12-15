@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
 import { requireAdmin } from "@/lib/server/guards";
 import { adminQueues } from "@/lib/server/admin-queues";
+import { I18nProvider } from "@/i18n/client";
+import { DICTIONARIES } from "@/i18n/dictionaries";
 import { AdminShell } from "./admin-shell";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -16,7 +18,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ctx.admin.from("profiles").select("full_name, email").eq("id", ctx.adminId).maybeSingle(),
   ]);
 
+  // The console is in English whatever language this device uses, dialogs included.
   return (
+    <I18nProvider locale="en" t={DICTIONARIES.en}>
     <AdminShell
       name={me?.full_name || profile.full_name || "Admin"}
       email={me?.email ?? null}
@@ -30,5 +34,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     >
       {children}
     </AdminShell>
+    </I18nProvider>
   );
 }

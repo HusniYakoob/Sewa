@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { addHoliday, removeHoliday, saveWorkingHours, type HoursState } from "./actions";
 import { Button } from "@/components/ui/button";
+import { ButtonBase } from "@/components/ui/button-base";
 import { Field, Input, Select } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
 import { toast } from "@/components/ui/toast";
@@ -138,7 +139,13 @@ export function HoursForm({ workingHours, holidays }: { workingHours: WorkingHou
           </Notice>
         </Panel>
         {state.error ? <ErrorLine text={state.error} className="mt-3" /> : null}
-        <Button type="submit" block disabled={pending} className="mt-3">
+        <Button
+          type="submit"
+          block
+          disabled={pending}
+          className="mt-3"
+          confirm={{ title: t.ask.saveHours.title, body: t.ask.saveHours.body, confirmLabel: w.save }}
+        >
           {pending ? w.saving : w.save}
         </Button>
       </form>
@@ -156,13 +163,19 @@ export function HoursForm({ workingHours, holidays }: { workingHours: WorkingHou
                 </span>
                 <form action={removeHoliday}>
                   <input type="hidden" name="id" value={h.id} />
-                  <button
+                  <ButtonBase
                     type="submit"
                     aria-label={fill(w.removeAway, { dates: rangeLabel(h) })}
                     className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-hover"
+                    confirm={{
+                      tone: "danger",
+                      title: t.ask.awayRemove.title,
+                      body: `${rangeLabel(h)}. ${t.ask.awayRemove.body}`,
+                      confirmLabel: t.ask.awayRemove.ok,
+                    }}
                   >
                     <Icon name="close" className="text-lg" />
-                  </button>
+                  </ButtonBase>
                 </form>
               </li>
             ))}
@@ -184,7 +197,13 @@ export function HoursForm({ workingHours, holidays }: { workingHours: WorkingHou
             <Input id="note" name="note" maxLength={80} placeholder={w.awayNotePlaceholder} />
           </Field>
           {away.error ? <ErrorLine text={away.error} /> : null}
-          <Button type="submit" variant="secondary" block disabled={adding}>
+          <Button
+            type="submit"
+            variant="secondary"
+            block
+            disabled={adding}
+            confirm={{ title: t.ask.awayAdd.title, body: t.ask.awayAdd.body, confirmLabel: w.addAway }}
+          >
             <Icon name="add" />
             {adding ? w.adding : w.addAway}
           </Button>

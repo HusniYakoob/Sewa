@@ -76,7 +76,13 @@ export function RescheduleForm({
 
         {state.error ? <ErrorLine text={state.error} /> : null}
 
-        <Button type="submit" block disabled={!date || !time || pending} className="mt-1">
+        <Button
+          type="submit"
+          block
+          disabled={!date || !time || pending}
+          className="mt-1"
+          confirm={{ title: t.ask.reschedule.title, body: t.ask.reschedule.body, confirmLabel: w.send }}
+        >
           {pending ? w.sending : w.send}
         </Button>
       </div>

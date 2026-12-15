@@ -158,7 +158,20 @@ export default async function CompanyPage({
               {isAdmin && m.role !== "owner" ? (
                 <form action={removeCompanyMember}>
                   <input type="hidden" name="user_id" value={m.user_id} />
-                  <Button type="submit" variant="ghost" size="sm" className="min-h-11 text-danger">
+                  <Button
+                    type="submit"
+                    variant="ghost"
+                    size="sm"
+                    className="min-h-11 text-danger"
+                    confirm={{
+                      level: 2,
+                      tone: "danger",
+                      title: t.ask.companyRemove.title,
+                      body: `${nameOf.get(m.user_id) || t.account.company.member}. ${t.ask.companyRemove.body}`,
+                      sureBody: t.ask.companyRemove.sure,
+                      confirmLabel: t.account.company.remove,
+                    }}
+                  >
                     {t.account.company.remove}
                   </Button>
                 </form>

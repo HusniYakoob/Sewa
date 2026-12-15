@@ -30,7 +30,11 @@ async function BuyingOnly() {
       <p className="mt-2 text-muted-foreground">{t.nav.buyingOnlyBody}</p>
       <form action={setActiveContext} className="mt-6 w-full">
         <input type="hidden" name="context" value="buyer" />
-        <Button type="submit" block>
+        <Button
+          type="submit"
+          block
+          confirm={{ title: t.ask.toBuying.title, body: t.ask.toBuying.body, confirmLabel: t.ask.toBuying.ok }}
+        >
           {t.nav.switchToBuying}
         </Button>
       </form>

@@ -9,14 +9,12 @@ import { formatLKR, MIN_PAYOUT } from "@/lib/pricing";
 import { createPayoutRun, verifyPayoutAccount } from "../actions";
 import {
   CardHeading,
-  Labelled,
   Metric,
   Notice,
   PageTitle,
   RowItem,
   SectionTitle,
   Table,
-  TypedConfirm,
   rowButton,
   td,
   th,
@@ -115,10 +113,20 @@ export default async function AdminPayoutsPage({
           <Metric label="Total due" value={formatLKR(dueTotal)} />
         </div>
         <form action={createPayoutRun} className="mt-4 flex flex-wrap items-end gap-[9px]">
-          <Labelled label="Confirm">
-            <TypedConfirm word="RUN" />
-          </Labelled>
-          <Button size="sm" type="submit" disabled={due.length === 0} className={rowButton}>
+          <Button
+            size="sm"
+            type="submit"
+            disabled={due.length === 0}
+            className={rowButton}
+            confirm={{
+              level: 3,
+              word: "RUN",
+              title: `Create a Payout Run for ${formatLKR(dueTotal)}?`,
+              body: `${due.length} ${due.length === 1 ? "seller" : "sellers"}. The amounts are fixed and taken off each seller's available balance.`,
+              sureBody: "After this, send the bank file and mark the run paid once the bank confirms.",
+              confirmLabel: "Create Run",
+            }}
+          >
             Create Payout Run
           </Button>
         </form>
@@ -154,7 +162,19 @@ export default async function AdminPayoutsPage({
                   <td className={td}>
                     <form action={verifyPayoutAccount}>
                       <input type="hidden" name="seller_id" value={s.id} />
-                      <Button size="sm" type="submit" disabled={!s.nic_verified} className="whitespace-nowrap">
+                      <Button
+                        size="sm"
+                        type="submit"
+                        disabled={!s.nic_verified}
+                        className="whitespace-nowrap"
+                        confirm={{
+                          level: 2,
+                          title: "Do the Names Match?",
+                          body: `NIC name: ${nicName.get(s.user_id) ?? "Not verified"}\nAccount name: ${a?.account_name ?? ""}`,
+                          sureBody: "Payouts will go to this account from the next run. Confirm only if the names are the same person.",
+                          confirmLabel: "Names Match",
+                        }}
+                      >
                         Names Match
                       </Button>
                     </form>

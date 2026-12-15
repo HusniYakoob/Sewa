@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
 
 /** Withdraw a paid request. `compact` draws the small in-row button of the bookings list. */
 export function WithdrawButton({ bookingId, compact = false }: { bookingId: string; compact?: boolean }) {
-  const w = useT().booking.requested;
+  const t = useT();
+  const w = t.booking.requested;
   const router = useRouter();
   const [state, action, pending] = useActionState<ActionState, FormData>(
     cancelBooking,
@@ -25,9 +26,6 @@ export function WithdrawButton({ bookingId, compact = false }: { bookingId: stri
     <form
       action={action}
       className={compact ? "flex flex-1 flex-col" : undefined}
-      onSubmit={(e) => {
-        if (!confirm(w.withdrawConfirm)) e.preventDefault();
-      }}
     >
       <input type="hidden" name="booking_id" value={bookingId} />
       <Button
@@ -37,6 +35,14 @@ export function WithdrawButton({ bookingId, compact = false }: { bookingId: stri
         block
         disabled={pending}
         className={cn("text-danger", compact && "flex-1")}
+        confirm={{
+          level: 2,
+          tone: "danger",
+          title: t.ask.withdraw.title,
+          body: t.ask.withdraw.body,
+          sureBody: t.ask.withdraw.sure,
+          confirmLabel: w.withdraw,
+        }}
       >
         {pending ? w.withdrawing : w.withdraw}
       </Button>

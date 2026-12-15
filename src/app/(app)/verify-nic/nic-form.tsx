@@ -15,7 +15,12 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   const t = useT();
   return (
-    <Button type="submit" block disabled={pending}>
+    <Button
+      type="submit"
+      block
+      disabled={pending}
+      confirm={{ title: t.ask.nic.title, body: t.ask.nic.body, confirmLabel: t.ask.nic.ok }}
+    >
       {pending ? t.seller.nic.submitting : t.seller.shared.continue}
     </Button>
   );

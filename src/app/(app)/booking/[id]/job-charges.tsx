@@ -144,7 +144,13 @@ export function ChargeRequest({
         <form action={formAction}>
           <input type="hidden" name="booking_id" value={bookingId} />
           <input type="hidden" name="charge_id" value={charge.id} />
-          <Button type="submit" variant="outline" block disabled={pending}>
+          <Button
+            type="submit"
+            variant="outline"
+            block
+            disabled={pending}
+            confirm={{ tone: "danger", title: t.ask.chargeDecline.title, body: fill(t.ask.chargeDecline.body, { name: sellerName }), confirmLabel: c.decline }}
+          >
             {pending ? c.declining : c.decline}
           </Button>
         </form>
@@ -228,7 +234,13 @@ function WaitingCharge({ bookingId, buyerName, charge }: { bookingId: string; bu
       <form action={formAction} className="mt-3">
         <input type="hidden" name="booking_id" value={bookingId} />
         <input type="hidden" name="charge_id" value={charge.id} />
-        <Button type="submit" variant="outline" block disabled={pending}>
+        <Button
+          type="submit"
+          variant="outline"
+          block
+          disabled={pending}
+          confirm={{ title: t.ask.chargeWithdraw.title, body: t.ask.chargeWithdraw.body, confirmLabel: c.withdraw }}
+        >
           {pending ? c.withdrawing : c.withdraw}
         </Button>
       </form>
@@ -265,7 +277,8 @@ function FormShell({
   canSend: boolean;
   children: React.ReactNode;
 }) {
-  const c = useT().booking.charges;
+  const t = useT();
+  const c = t.booking.charges;
   const [state, formAction, pending] = useActionState<ChargeState, FormData>(action, {});
   if (state.ok) return null;
   return (
@@ -278,7 +291,12 @@ function FormShell({
       {children}
       {state.error ? <ErrorLine text={state.error} /> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" className="flex-1 rounded-xl" disabled={pending || !canSend}>
+        <Button
+          type="submit"
+          className="flex-1 rounded-xl"
+          disabled={pending || !canSend}
+          confirm={{ title: t.ask.chargeSend.title, body: t.ask.chargeSend.body, confirmLabel: c.send }}
+        >
           {pending ? c.sending : c.send}
         </Button>
         <Button type="button" variant="outline" className="flex-1 rounded-xl" disabled={pending} onClick={onClose}>

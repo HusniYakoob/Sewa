@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
-import { ButtonBase } from "./button-base";
+import { ButtonBase, type ConfirmSpec } from "./button-base";
 
 /**
  * Button, styled the way Wise styles its buttons: a solid lime primary with
@@ -47,6 +47,8 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   /** Shows the spinner and holds the button while work started by a tap runs. */
   loading?: boolean;
+  /** Ask before acting: one question, two steps, or two steps and a typed word. */
+  confirm?: ConfirmSpec;
 }
 
 export function Button({

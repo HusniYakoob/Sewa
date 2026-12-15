@@ -102,7 +102,13 @@ export function EditProfileForm({
           </p>
         ) : null}
 
-        <Button type="submit" block disabled={pending} className="mt-5">
+        <Button
+          type="submit"
+          block
+          disabled={pending}
+          className="mt-5"
+          confirm={{ title: t.ask.saveProfile.title, body: t.ask.saveProfile.body, confirmLabel: t.account.edit.save }}
+        >
           {pending ? t.account.edit.saving : t.account.edit.save}
         </Button>
       </form>

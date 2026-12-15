@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Sheet } from "@/components/browse/sheet";
 import { Icon } from "@/components/ui/icon";
-import { Button } from "@/components/ui/button";
+import { ButtonBase, type ConfirmSpec } from "@/components/ui/button-base";
 import { Spinner } from "@/components/ui/spinner";
 import { useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
@@ -20,7 +20,7 @@ type Act = "pause" | "resume" | "withdraw" | "delete";
 
 /**
  * The options of one ad in My Service Ads: a "More" button that opens a
- * bottom sheet. Delete asks first. Each action shows a spinner in its own
+ * bottom sheet. Every action asks first (Delete twice). Each action shows a spinner in its own
  * row, and the list refreshes with a short note when it is done.
  */
 export function AdOptions({
@@ -38,7 +38,6 @@ export function AdOptions({
   const s = t.seller.services;
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [confirm, setConfirm] = useState(false);
   const [running, setRunning] = useState<Act | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
@@ -46,7 +45,6 @@ export function AdOptions({
   function close() {
     if (running) return;
     setOpen(false);
-    setConfirm(false);
     setError(null);
   }
 
@@ -67,7 +65,6 @@ export function AdOptions({
       return;
     }
     setOpen(false);
-    setConfirm(false);
     toast(
       act === "pause" ? s.donePaused : act === "resume" ? s.doneResumed : act === "withdraw" ? s.doneWithdrawn : s.doneDeleted,
     );
@@ -87,66 +84,73 @@ export function AdOptions({
       >
         <Icon name="more_vert" className="text-[20px]" />
       </button>
-      <Sheet
-        open={open}
-        onClose={close}
-        title={confirm ? s.deleteTitle : s.actionsTitle}
-        closeLabel={t.language.close}
-        artwork={confirm ? "delete" : undefined}
-      >
-        {confirm ? (
-          <div className="pt-1">
-            <p className="text-sm leading-relaxed text-muted-foreground">{s.deleteBody}</p>
-            {error ? <Problem text={error} /> : null}
-            <div className="mt-4 flex flex-col gap-2">
-              <Button variant="destructive" block loading={running === "delete"} disabled={Boolean(running)} onClick={() => run("delete")}>
-                <Icon name="delete" /> {s.delete}
-              </Button>
-              <Button variant="outline" block disabled={Boolean(running)} onClick={() => setConfirm(false)}>
-                {s.keepAd}
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <p className="-mt-1 mb-1 break-words text-sm text-muted-foreground">{title}</p>
-            <ul className="border-t border-border">
-              {state !== "removed" ? (
-                <Row href={`/services/${id}/edit`} icon="edit" label={editLabel} disabled={Boolean(running)} />
-              ) : null}
-              {state !== "removed" ? (
-                <Row href={`/services/${id}/photos`} icon="photo_camera" label={t.seller.photos.title} disabled={Boolean(running)} />
-              ) : null}
-              {state === "live" ? (
-                <Row href={`/service/${id}`} icon="visibility" label={s.viewAd} disabled={Boolean(running)} />
-              ) : null}
-              {state === "live" && boost ? (
-                <Row href={`/boost/${id}`} icon="bolt" label={s.boost} disabled={Boolean(running)} />
-              ) : null}
-              {state === "live" ? (
-                <Row icon="pause_circle" label={s.pause} note={s.pauseNote} busy={running === "pause"} disabled={Boolean(running)} onClick={() => run("pause")} />
-              ) : null}
-              {state === "paused" ? (
-                <Row icon="visibility" label={s.resume} note={s.resumeNote} busy={running === "resume"} disabled={Boolean(running)} onClick={() => run("resume")} />
-              ) : null}
-              {state === "review" ? (
-                <Row icon="undo" label={s.withdraw} note={s.withdrawNote} busy={running === "withdraw"} disabled={Boolean(running)} onClick={() => run("withdraw")} />
-              ) : null}
-              <Row
-                icon="delete"
-                label={s.delete}
-                note={s.deleteNote}
-                danger
-                disabled={Boolean(running)}
-                onClick={() => {
-                  setError(null);
-                  setConfirm(true);
-                }}
-              />
-            </ul>
-            {error ? <Problem text={error} /> : null}
-          </>
-        )}
+      <Sheet open={open} onClose={close} title={s.actionsTitle} closeLabel={t.language.close}>
+        <p className="-mt-1 mb-1 break-words text-sm text-muted-foreground">{title}</p>
+        <ul className="border-t border-border">
+          {state !== "removed" ? (
+            <Row href={`/services/${id}/edit`} icon="edit" label={editLabel} disabled={Boolean(running)} />
+          ) : null}
+          {state !== "removed" ? (
+            <Row href={`/services/${id}/photos`} icon="photo_camera" label={t.seller.photos.title} disabled={Boolean(running)} />
+          ) : null}
+          {state === "live" ? (
+            <Row href={`/service/${id}`} icon="visibility" label={s.viewAd} disabled={Boolean(running)} />
+          ) : null}
+          {state === "live" && boost ? (
+            <Row href={`/boost/${id}`} icon="bolt" label={s.boost} disabled={Boolean(running)} />
+          ) : null}
+          {state === "live" ? (
+            <Row
+              icon="pause_circle"
+              label={s.pause}
+              note={s.pauseNote}
+              busy={running === "pause"}
+              disabled={Boolean(running)}
+              onClick={() => run("pause")}
+              confirm={{ title: t.ask.adPause.title, body: s.pauseNote, confirmLabel: s.pause }}
+            />
+          ) : null}
+          {state === "paused" ? (
+            <Row
+              icon="visibility"
+              label={s.resume}
+              note={s.resumeNote}
+              busy={running === "resume"}
+              disabled={Boolean(running)}
+              onClick={() => run("resume")}
+              confirm={{ title: t.ask.adResume.title, body: s.resumeNote, confirmLabel: s.resume }}
+            />
+          ) : null}
+          {state === "review" ? (
+            <Row
+              icon="undo"
+              label={s.withdraw}
+              note={s.withdrawNote}
+              busy={running === "withdraw"}
+              disabled={Boolean(running)}
+              onClick={() => run("withdraw")}
+              confirm={{ title: t.ask.adWithdraw.title, body: s.withdrawNote, confirmLabel: s.withdraw }}
+            />
+          ) : null}
+          <Row
+            icon="delete"
+            label={s.delete}
+            note={s.deleteNote}
+            danger
+            busy={running === "delete"}
+            disabled={Boolean(running)}
+            onClick={() => run("delete")}
+            confirm={{
+              level: 2,
+              tone: "danger",
+              title: s.deleteTitle,
+              body: s.deleteBody,
+              confirmLabel: s.delete,
+              labels: { cancel: s.keepAd },
+            }}
+          />
+        </ul>
+        {error ? <Problem text={error} /> : null}
       </Sheet>
     </>
   );
@@ -171,6 +175,7 @@ function Row({
   busy,
   disabled,
   danger,
+  confirm,
 }: {
   icon: string;
   label: string;
@@ -180,6 +185,7 @@ function Row({
   busy?: boolean;
   disabled?: boolean;
   danger?: boolean;
+  confirm?: ConfirmSpec;
 }) {
   const body = (
     <>
@@ -209,9 +215,9 @@ function Row({
           {body}
         </Link>
       ) : (
-        <button type="button" onClick={onClick} disabled={disabled} aria-busy={busy || undefined} className={cls}>
+        <ButtonBase type="button" onClick={onClick} disabled={disabled} aria-busy={busy || undefined} className={cls} confirm={confirm}>
           {body}
-        </button>
+        </ButtonBase>
       )}
     </li>
   );

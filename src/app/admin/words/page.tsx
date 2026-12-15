@@ -40,7 +40,16 @@ export default async function AdminWordsPage({ searchParams }: { searchParams: P
             aria-label="Word or short phrase"
             className="min-h-11"
           />
-          <Button size="sm" type="submit" className={rowButton}>
+          <Button
+            size="sm"
+            type="submit"
+            className={rowButton}
+            confirm={{
+              title: "Block This Word?",
+              body: "Ads, names, reviews and messages that contain it will be refused from now on.",
+              confirmLabel: "Block Word",
+            }}
+          >
             <Icon name="add" /> Add
           </Button>
         </form>
@@ -60,7 +69,18 @@ export default async function AdminWordsPage({ searchParams }: { searchParams: P
                 </span>
                 <form action={removeBlockedWord}>
                   <input type="hidden" name="word" value={w.word} />
-                  <Button size="sm" variant="outline" type="submit" className={rowButton} aria-label={`Remove ${w.word}`}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    type="submit"
+                    className={rowButton}
+                    aria-label={`Remove ${w.word}`}
+                    confirm={{
+                      title: `Allow "${w.word}" Again?`,
+                      body: "It comes off your list. Words on the built-in list stay blocked.",
+                      confirmLabel: "Remove",
+                    }}
+                  >
                     Remove
                   </Button>
                 </form>

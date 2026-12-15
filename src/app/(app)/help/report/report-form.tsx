@@ -87,7 +87,13 @@ export function ReportForm({ bookingId }: { bookingId: string | null }) {
           </p>
         ) : null}
 
-        <Button type="submit" block disabled={pending} className="mt-5">
+        <Button
+          type="submit"
+          block
+          disabled={pending}
+          className="mt-5"
+          confirm={{ title: t.ask.report.title, body: t.ask.report.body, confirmLabel: t.account.report.submit }}
+        >
           {pending ? t.account.report.sending : t.account.report.submit}
         </Button>
       </form>

@@ -270,7 +270,12 @@ function ArrivedForm({ bookingId }: { bookingId: string }) {
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="booking_id" value={bookingId} />
       {state.error ? <ErrorLine text={state.error} /> : null}
-      <Button type="submit" block disabled={pending}>
+      <Button
+        type="submit"
+        block
+        disabled={pending}
+        confirm={{ title: t.ask.arrived.title, body: t.ask.arrived.body, confirmLabel: t.booking.job.arrived }}
+      >
         <Icon name="location_on" />
         {pending ? t.booking.form.pleaseWait : t.booking.job.arrived}
       </Button>

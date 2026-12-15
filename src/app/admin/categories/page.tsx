@@ -107,7 +107,16 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
           <Labelled label="Short description (optional)" className="sm:w-full">
             <input name="description" maxLength={200} placeholder="What buyers can book here" className={`${field} w-full`} />
           </Labelled>
-          <Button size="sm" type="submit" className={rowButton}>
+          <Button
+            size="sm"
+            type="submit"
+            className={rowButton}
+            confirm={{
+              title: "Add This Category?",
+              body: "It starts hidden. Add its service types next, then show it to buyers.",
+              confirmLabel: "Add Category",
+            }}
+          >
             <Icon name="add" /> Add Category
           </Button>
         </form>

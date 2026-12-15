@@ -17,7 +17,8 @@ const REASONS = ["quality", "incomplete", "no_show", "other"] as const;
  * Available fee: then there is no reason to pick, only what happened.
  */
 export function RefundForm({ bookingId, fee = false }: { bookingId: string; fee?: boolean }) {
-  const w = useT().booking.refund;
+  const t = useT();
+  const w = t.booking.refund;
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<ActionState, FormData>(
     requestRefund,
@@ -69,7 +70,12 @@ export function RefundForm({ bookingId, fee = false }: { bookingId: string; fee?
       />
       {state.error ? <ErrorLine text={state.error} /> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" className="flex-1 rounded-xl" disabled={pending}>
+        <Button
+          type="submit"
+          className="flex-1 rounded-xl"
+          disabled={pending}
+          confirm={{ title: t.ask.refund.title, body: t.ask.refund.body, confirmLabel: w.submit }}
+        >
           {pending ? w.submitting : w.submit}
         </Button>
         <Button type="button" variant="outline" className="flex-1 rounded-xl" onClick={() => setOpen(false)}>

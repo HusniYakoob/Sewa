@@ -130,20 +130,6 @@ export { field };
 /** Buttons beside fields in a row match the 44px field height; full width on phones. */
 export const rowButton = "min-h-11 w-full sm:w-auto";
 
-/** A text box the admin must fill with a word before a dangerous action. */
-export function TypedConfirm({ word }: { word: string }) {
-  return (
-    <input
-      name="confirm"
-      required
-      autoComplete="off"
-      placeholder={`Type ${word}`}
-      aria-label={`Type ${word} to confirm`}
-      className={cn(field, "w-full font-extrabold uppercase placeholder:normal-case sm:w-32")}
-    />
-  );
-}
-
 /** A small label above a form field (12px extrabold), wrapping the field. */
 export function Labelled({
   label,

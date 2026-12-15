@@ -5,6 +5,8 @@ import { getCurrentSellerProfile } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { allow, tooMany } from "@/lib/server/rate-limit";
 import { getDictionary } from "@/i18n/server";
+import { fill } from "@/i18n/format";
+import { BANK_WORD } from "./bank-word";
 
 export interface EarningsState {
   error?: string;
@@ -33,6 +35,10 @@ export async function updateBankDetails(
     return { error: b.errTooLong };
   }
   if (!/^\d{6,20}$/.test(number)) return { error: b.errDigits };
+  // The confirmation dialog asks for BANK to be typed; check it here too.
+  if (String(formData.get("confirm") ?? "").trim().toUpperCase() !== BANK_WORD) {
+    return { error: fill(t.common.confirm.typeLabel, { word: BANK_WORD }) };
+  }
 
   const seller = await getCurrentSellerProfile();
   if (!seller) return { error: t.seller.shared.sellerNotFound };

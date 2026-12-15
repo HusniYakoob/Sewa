@@ -5,7 +5,7 @@ import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
 import { blockOtherParticipant } from "../actions";
 import { getDictionary } from "@/i18n/server";
-import { BusyIcon } from "@/components/ui/busy-icon";
+import { ButtonBase } from "@/components/ui/button-base";
 
 export default async function ChatOptionsPage({
   params,
@@ -55,11 +55,20 @@ export default async function ChatOptionsPage({
             <Icon name="chevron_right" className="text-[15px]" />
           </Link>
           <form action={block}>
-            <button type="submit" className={row}>
+            <ButtonBase
+              type="submit"
+              className={row}
+              confirm={{
+                level: 2,
+                tone: "danger",
+                title: t.ask.block.title,
+                body: t.account.chat.blockNote,
+                sureBody: t.ask.block.sure,
+                confirmLabel: t.account.chat.blockUser,
+              }}
+            >
               <span className={`${tile} bg-danger-bg text-danger`}>
-                <BusyIcon>
-                  <Icon name="block" className="text-[17px]" />
-                </BusyIcon>
+                <Icon name="block" className="text-[17px]" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-extrabold leading-snug text-danger">{t.account.chat.blockUser}</span>
@@ -67,7 +76,7 @@ export default async function ChatOptionsPage({
                   {t.account.chat.blockNote}
                 </span>
               </span>
-            </button>
+            </ButtonBase>
           </form>
         </div>
       </div>

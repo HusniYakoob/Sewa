@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Select } from "@/components/ui/input";
 import { banUser, removeStrike, setSellerPlan, setSellerSuspended, unbanUser } from "../../actions";
-import { CardHeading, Notice, PageTitle, SectionTitle, TypedConfirm, rowButton } from "../../ui";
+import { CardHeading, Notice, PageTitle, SectionTitle, rowButton } from "../../ui";
 
 const PLAN_KEYS = ["starter", "pro", "business"] as const;
 
@@ -155,7 +155,19 @@ export default async function AdminUserPage({
                   </option>
                 ))}
               </Select>
-              <Button size="sm" variant="secondary" type="submit" className={rowButton}>
+              <Button
+                size="sm"
+                variant="secondary"
+                type="submit"
+                className={rowButton}
+                confirm={{
+                  level: 2,
+                  title: "Change This Seller's Plan?",
+                  body: "Their commission changes straight away for new jobs. They are not charged for a plan set here.",
+                  sureBody: "Use this for support cases only, such as fixing a plan that did not start after payment.",
+                  confirmLabel: "Set Plan",
+                }}
+              >
                 Set Plan
               </Button>
             </form>
@@ -178,7 +190,28 @@ export default async function AdminUserPage({
               {!seller.suspended ? (
                 <ReasonPicker reasons={SELLER_PAUSE} maxLength={300} label="Pause reason" />
               ) : null}
-              <Button size="sm" variant="secondary" type="submit" className={rowButton}>
+              <Button
+                size="sm"
+                variant="secondary"
+                type="submit"
+                className={rowButton}
+                confirm={
+                  seller.suspended
+                    ? {
+                        title: "Restore This Seller?",
+                        body: "Their ads show again and they can take new jobs.",
+                        confirmLabel: "Restore",
+                      }
+                    : {
+                        level: 2,
+                        tone: "danger",
+                        title: "Pause This Seller?",
+                        body: "Their ads are hidden and they cannot take new jobs. They are told, with the reason you chose.",
+                        sureBody: "Jobs already confirmed stay as they are, so check them in Bookings.",
+                        confirmLabel: "Pause Seller",
+                      }
+                }
+              >
                 {seller.suspended ? "Restore" : "Pause"}
               </Button>
             </form>
@@ -202,7 +235,17 @@ export default async function AdminUserPage({
                     <form action={removeStrike}>
                       <input type="hidden" name="strike_id" value={k.id} />
                       <input type="hidden" name="return_to" value={here} />
-                      <Button size="sm" variant="outline" type="submit" className={rowButton}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        type="submit"
+                        className={rowButton}
+                        confirm={{
+                          title: "Remove This Strike?",
+                          body: "Only if it was given in error. Their strike count goes down by one, which can lift an automatic pause.",
+                          confirmLabel: "Remove Strike",
+                        }}
+                      >
                         Remove Strike
                       </Button>
                     </form>
@@ -227,7 +270,19 @@ export default async function AdminUserPage({
           <form action={unbanUser} className="mt-4">
             <input type="hidden" name="user_id" value={u.id} />
             <input type="hidden" name="return_to" value={here} />
-            <Button size="sm" variant="secondary" type="submit" className={rowButton}>
+            <Button
+              size="sm"
+              variant="secondary"
+              type="submit"
+              className={rowButton}
+              confirm={{
+                level: 2,
+                title: "Lift the Ban?",
+                body: "They can sign in again, and a seller pause that came with the ban is lifted.",
+                sureBody: "A blocked NIC stays blocked. Check the reason for the ban before you lift it.",
+                confirmLabel: "Lift Ban",
+              }}
+            >
               Lift Ban
             </Button>
           </form>
@@ -267,8 +322,21 @@ export default async function AdminUserPage({
                   Also block their NIC, so it cannot be used on Sewa again
                 </label>
               ) : null}
-              <TypedConfirm word="BAN" />
-              <Button size="sm" variant="destructive" type="submit" className={rowButton}>
+              <Button
+                size="sm"
+                variant="destructive"
+                type="submit"
+                className={rowButton}
+                confirm={{
+                  level: 3,
+                  word: "BAN",
+                  tone: "danger",
+                  title: `Ban ${u.full_name || "This Account"}?`,
+                  body: "They are signed out everywhere and cannot sign in. A seller's ads are hidden. If you ticked it, their NIC is blocked for good.",
+                  sureBody: "Bookings in progress are not cancelled by a ban. Check them in Bookings.",
+                  confirmLabel: "Ban Account",
+                }}
+              >
                 Ban Account
               </Button>
             </form>

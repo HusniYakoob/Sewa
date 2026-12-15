@@ -4,6 +4,7 @@
 import { StateArtwork } from "@/components/ui/state-artwork";
 import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
+import { ButtonBase } from "@/components/ui/button-base";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
@@ -63,17 +64,23 @@ export function PhotoGrid({
                 <span className="rounded-full bg-dock px-2 py-1 text-[11px] font-extrabold">{p.uploading}</span>
               </span>
             ) : (
-              <button
+              <ButtonBase
                 type="button"
                 onClick={() => onRemove(photo.key)}
                 disabled={disabled}
                 aria-label={fill(p.removeN, { n: i + 1 })}
                 className="group absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-none"
+                confirm={{
+                  tone: "danger",
+                  title: t.ask.photoRemove.title,
+                  body: t.ask.photoRemove.body,
+                  confirmLabel: t.ask.photoRemove.ok,
+                }}
               >
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-dock text-foreground shadow-card tap group-active:scale-95 group-focus-visible:ring-2 group-focus-visible:ring-ring">
                   <Icon name="close" className="text-[15px]" />
                 </span>
-              </button>
+              </ButtonBase>
             )}
           </li>
         ))}

@@ -62,7 +62,12 @@ export default async function BannedPage() {
           {w.contactSupport}
         </a>
         <form action={signOut}>
-          <Button type="submit" variant="outline" block>
+          <Button
+            type="submit"
+            variant="outline"
+            block
+            confirm={{ title: t.ask.signOut.title, body: t.ask.signOut.body, confirmLabel: t.ask.signOut.ok }}
+          >
             <Icon name="logout" />
             {w.signOut}
           </Button>

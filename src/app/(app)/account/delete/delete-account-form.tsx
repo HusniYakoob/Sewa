@@ -1,12 +1,11 @@
 "use client";
 
 import { StateArtwork } from "@/components/ui/state-artwork";
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { deleteAccount, type DeleteAccountState } from "./actions";
 import { AppHeader } from "@/components/nav/app-header";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { Input, FieldLabel } from "@/components/ui/input";
 import { useT } from "@/i18n/client";
 
 export function DeleteAccountForm() {
@@ -15,8 +14,7 @@ export function DeleteAccountForm() {
     deleteAccount,
     {},
   );
-  const [confirm, setConfirm] = useState("");
-  const [confirmBefore, confirmAfter = ""] = t.account.delete.typeToConfirm.split("{word}");
+  const a = t.ask.deleteAccount;
 
   return (
     <div>
@@ -46,23 +44,6 @@ export function DeleteAccountForm() {
           </ul>
         </section>
 
-        <FieldLabel htmlFor="delete-confirm" className="mt-5">
-          {confirmBefore}
-          <span className="font-mono">DELETE</span>
-          {confirmAfter}
-        </FieldLabel>
-        <Input
-          id="delete-confirm"
-          name="confirm"
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
-          autoComplete="off"
-          placeholder="DELETE"
-          autoCapitalize="characters"
-          spellCheck={false}
-          className="tracking-wide"
-        />
-
         {state.error ? (
           <p role="alert" className="mt-3 flex items-center gap-1.5 text-sm text-danger">
             <Icon name="error" className="text-base" />
@@ -74,8 +55,18 @@ export function DeleteAccountForm() {
           type="submit"
           variant="destructive"
           block
-          disabled={pending || confirm !== "DELETE"}
+          disabled={pending}
           className="mt-5"
+          confirm={{
+            level: 3,
+            tone: "danger",
+            word: "DELETE",
+            title: a.title,
+            body: a.body,
+            sureTitle: a.sureTitle,
+            sureBody: a.sure,
+            confirmLabel: a.ok,
+          }}
         >
           {pending ? t.account.delete.deleting : t.account.delete.submit}
         </Button>

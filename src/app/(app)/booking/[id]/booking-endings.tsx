@@ -1,6 +1,5 @@
 "use client";
 
-import { StateArtwork } from "@/components/ui/state-artwork";
 import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -29,8 +28,9 @@ function useNow(every = 30_000): number {
 }
 
 /**
- * A button that opens a short confirmation before calling the server. Used
- * for every step that ends or changes a booking, so a stray tap never does.
+ * A button that asks twice before calling the server (confirm-dialog level 2):
+ * what happens, then a last check. Used for every step that ends a booking or
+ * moves money, so a stray tap never does.
  */
 function ConfirmAction({
   bookingId,
@@ -53,50 +53,31 @@ function ConfirmAction({
   tone?: "primary" | "destructive";
   icon: string;
 }) {
-  const w = useT().booking.endings;
-  const [shown, setShown] = useState(false);
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(action, {});
+  const [state, formAction] = useActionState<ActionState, FormData>(action, {});
 
   if (state.ok) return null;
 
-  if (!shown) {
-    return (
+  return (
+    <form action={formAction} className="flex flex-col gap-3">
+      <input type="hidden" name="booking_id" value={bookingId} />
+      {state.error ? <ErrorLine text={state.error} /> : null}
       <Button
-        type="button"
+        type="submit"
         variant="outline"
         block
         className={tone === "destructive" ? "text-danger" : undefined}
-        onClick={() => setShown(true)}
+        confirm={{
+          level: 2,
+          tone: tone === "destructive" ? "danger" : "default",
+          title,
+          body,
+          confirmLabel: confirm,
+          labels: { cancel: keep },
+        }}
       >
         <Icon name={icon} />
         {open}
       </Button>
-    );
-  }
-
-  return (
-    <form action={formAction} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3.5">
-      <input type="hidden" name="booking_id" value={bookingId} />
-      <div className="flex items-center gap-2.5">
-        <StateArtwork name={tone === "destructive" ? "cancel" : "bookings"} size={40} />
-        <h3 className="text-[17px] tracking-tight">{title}</h3>
-      </div>
-      <Notice icon="info">{body}</Notice>
-      {state.error ? <ErrorLine text={state.error} /> : null}
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" variant={tone} className="flex-1 rounded-xl" disabled={pending}>
-          {pending ? w.pleaseWait : confirm}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          className="flex-1 rounded-xl"
-          disabled={pending}
-          onClick={() => setShown(false)}
-        >
-          {keep}
-        </Button>
-      </div>
     </form>
   );
 }
@@ -116,7 +97,8 @@ export function RunningLate({
   scheduledAt: string;
   lateEtaAt: string | null;
 }) {
-  const w = useT().booking.endings;
+  const t = useT();
+  const w = t.booking.endings;
   const locale = useLocale();
   const now = useNow();
   const [shown, setShown] = useState(false);
@@ -158,7 +140,12 @@ export function RunningLate({
       />
       {state.error ? <ErrorLine text={state.error} /> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" className="flex-1 rounded-xl" disabled={pending || !minutes}>
+        <Button
+          type="submit"
+          className="flex-1 rounded-xl"
+          disabled={pending || !minutes}
+          confirm={{ title: t.ask.late.title, body: t.ask.late.body, confirmLabel: w.lateSend }}
+        >
           {pending ? w.lateSending : w.lateSend}
         </Button>
         <Button
@@ -315,7 +302,8 @@ export function TimeChange({
   proposedAt: string;
   note: string | null;
 }) {
-  const w = useT().booking.endings;
+  const t = useT();
+  const w = t.booking.endings;
   const locale = useLocale();
   const now = useNow();
   const [state, formAction, pending] = useActionState<ActionState, FormData>(answerTimeChange, {});
@@ -373,6 +361,7 @@ export function TimeChange({
             className="flex-1 rounded-xl"
             disabled={pending}
             onClick={() => setChoice("accept")}
+            confirm={{ title: t.ask.timeAccept.title, body: t.ask.timeAccept.body, confirmLabel: w.timeAccept }}
           >
             {pending && choice === "accept" ? w.pleaseWait : w.timeAccept}
           </Button>
@@ -385,6 +374,7 @@ export function TimeChange({
           className="flex-1 rounded-xl"
           disabled={pending}
           onClick={() => setChoice("decline")}
+          confirm={{ title: t.ask.timeDecline.title, body: t.ask.timeDecline.body, confirmLabel: w.timeDecline, tone: "danger" }}
         >
           {pending && choice === "decline" ? w.pleaseWait : w.timeDecline}
         </Button>

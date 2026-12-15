@@ -39,7 +39,17 @@ export default async function AdminPlacesPage({ searchParams }: { searchParams: 
               be matched, <b className="font-extrabold">{plan.total - matched}</b> cannot.
             </p>
             <form action={fillPlaces}>
-              <Button type="submit" size="sm" disabled={matched === 0} className={rowButton}>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={matched === 0}
+                className={rowButton}
+                confirm={{
+                  title: `Fill In Places for ${matched} ${matched === 1 ? "Ad" : "Ads"}?`,
+                  body: "Each matched ad gets the place shown above. Ads that cannot be matched stay as they are.",
+                  confirmLabel: "Fill In Places",
+                }}
+              >
                 <Icon name="location_on" />
                 Fill In Places
               </Button>

@@ -16,7 +16,6 @@ import {
   Notice,
   PageTitle,
   Table,
-  TypedConfirm,
   field,
   rowButton,
   td,
@@ -88,10 +87,21 @@ export default async function PayoutRunPage({
               <Labelled label="Bank Reference">
                 <input name="bank_reference" required placeholder="Bank reference" className={`${field} w-full sm:w-56`} />
               </Labelled>
-              <Labelled label="Confirm">
-                <TypedConfirm word="PAID" />
-              </Labelled>
-              <Button size="sm" type="submit" className={rowButton}>Mark Paid</Button>
+              <Button
+                size="sm"
+                type="submit"
+                className={rowButton}
+                confirm={{
+                  level: 3,
+                  word: "PAID",
+                  title: "Mark This Run Paid?",
+                  body: "Only after the bank confirms every transfer in the file. Each seller is told they have been paid.",
+                  sureBody: "A run marked paid cannot be reopened. Payouts that failed must be marked Failed first.",
+                  confirmLabel: "Mark Paid",
+                }}
+              >
+                Mark Paid
+              </Button>
             </form>
           </div>
         </Card>
@@ -139,7 +149,19 @@ export default async function PayoutRunPage({
                       <input type="hidden" name="payout_id" value={p.id} />
                       <input type="hidden" name="run_id" value={runId} />
                       <ReasonPicker reasons={PAYOUT_FAILED} maxLength={200} label="Why it failed" />
-                      <Button size="sm" variant="secondary" type="submit" className={rowButton}>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        type="submit"
+                        className={rowButton}
+                        confirm={{
+                          level: 2,
+                          tone: "danger",
+                          title: `Mark ${p.bank_account_name}'s Payout Failed?`,
+                          body: `${formatLKR(Number(p.amount))} goes back to their available balance for the next run, and they are asked to check their bank details.`,
+                          confirmLabel: "Mark Failed",
+                        }}
+                      >
                         Failed
                       </Button>
                     </form>

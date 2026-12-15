@@ -57,7 +57,13 @@ export function CompanyApplyForm() {
       <Labelled id="company-billing" label={t.account.company.billingAddress}>
         <Input id="company-billing" name="billing_address" required autoComplete="street-address" placeholder={t.ph.address} />
       </Labelled>
-      <Button type="submit" block disabled={pending} className="mt-1.5">
+      <Button
+        type="submit"
+        block
+        disabled={pending}
+        className="mt-1.5"
+        confirm={{ title: t.ask.companyApply.title, body: t.ask.companyApply.body, confirmLabel: t.account.company.apply }}
+      >
         {pending ? t.account.company.sending : t.account.company.apply}
       </Button>
       <Result state={state} />
@@ -79,7 +85,12 @@ export function AddMemberForm() {
           <option value="admin">{t.account.company.companyAdmin}</option>
         </Select>
       </Labelled>
-      <Button type="submit" block disabled={pending}>
+      <Button
+        type="submit"
+        block
+        disabled={pending}
+        confirm={{ title: t.ask.companyAdd.title, body: t.ask.companyAdd.body, confirmLabel: t.account.company.addPerson }}
+      >
         {t.account.company.addPerson}
       </Button>
       <Result state={state} />

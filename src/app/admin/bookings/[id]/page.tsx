@@ -15,7 +15,6 @@ import {
   Notice,
   PageTitle,
   SectionTitle,
-  TypedConfirm,
   field,
   rowButton,
 } from "../../ui";
@@ -405,8 +404,19 @@ export default async function AdminBookingPage({
             <form action={adminCompleteBooking} className="mt-3 flex flex-wrap items-end gap-[9px]">
               <input type="hidden" name="booking_id" value={b.id} />
               <ReasonPicker name="note" reasons={BOOKING_DONE} label="Why it is done (optional)" placeholder="Or type why it is done (optional)" />
-              <TypedConfirm word="DONE" />
-              <Button size="sm" type="submit" className={rowButton}>
+              <Button
+                size="sm"
+                type="submit"
+                className={rowButton}
+                confirm={{
+                  level: 3,
+                  word: "DONE",
+                  title: "Mark This Job Done?",
+                  body: "The payment is released. The provider's share is held for 72 hours, and the customer can still report a problem.",
+                  sureBody: "Both are told the job is done. This cannot be undone from the console.",
+                  confirmLabel: "Mark Done",
+                }}
+              >
                 Mark Done
               </Button>
             </form>
@@ -418,8 +428,21 @@ export default async function AdminBookingPage({
             <CardHeading sub="Full refund to the customer and a strike for the provider.">Provider Did Not Come</CardHeading>
             <form action={adminProviderNoShow} className="mt-3 flex flex-wrap items-end gap-[9px]">
               <input type="hidden" name="booking_id" value={b.id} />
-              <TypedConfirm word="NOSHOW" />
-              <Button size="sm" variant="destructive" type="submit" className={rowButton}>
+              <Button
+                size="sm"
+                variant="destructive"
+                type="submit"
+                className={rowButton}
+                confirm={{
+                  level: 3,
+                  word: "NOSHOW",
+                  tone: "danger",
+                  title: "Close as Provider Did Not Come?",
+                  body: "The customer gets a full refund and the provider gets a strike. Three strikes in 90 days pause a seller.",
+                  sureBody: "Both are told. Make sure you have checked with the provider first.",
+                  confirmLabel: "Close as No-Show",
+                }}
+              >
                 Close as No-Show
               </Button>
             </form>
@@ -448,8 +471,21 @@ export default async function AdminBookingPage({
                 <input type="checkbox" name="strike" className="h-5 w-5 flex-none accent-[var(--control)]" />
                 Give the provider a strike
               </label>
-              <TypedConfirm word="CANCEL" />
-              <Button size="sm" variant="destructive" type="submit" className={rowButton}>
+              <Button
+                size="sm"
+                variant="destructive"
+                type="submit"
+                className={rowButton}
+                confirm={{
+                  level: 3,
+                  word: "CANCEL",
+                  tone: "danger",
+                  title: "Cancel This Booking?",
+                  body: "The refund in the box goes back to the customer, and anything kept is shared like a normal job. Both see the reason.",
+                  sureBody: "The booking ends for good. Check the refund amount and the strike box once more.",
+                  confirmLabel: "Cancel Booking",
+                }}
+              >
                 Cancel Booking
               </Button>
             </form>
@@ -461,7 +497,17 @@ export default async function AdminBookingPage({
           <form action={adminAddNote} className="mt-3 flex flex-wrap items-end gap-[9px]">
             <input type="hidden" name="booking_id" value={b.id} />
             <ReasonPicker name="note" reasons={BOOKING_NOTE} required label="Note" placeholder="Or type a note" />
-            <Button size="sm" variant="secondary" type="submit" className={rowButton}>
+            <Button
+              size="sm"
+              variant="secondary"
+              type="submit"
+              className={rowButton}
+              confirm={{
+                title: "Add This Note?",
+                body: "It goes on the booking timeline and in the log. Notes cannot be edited or removed.",
+                confirmLabel: "Add Note",
+              }}
+            >
               Add Note
             </Button>
           </form>

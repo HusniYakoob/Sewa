@@ -15,7 +15,7 @@ import { formatDateTime } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import { servicePhotoUrl } from "@/app/(app)/services/photo-url";
 import { approveAd, removeAdByConsole, requestAdChanges } from "./actions";
-import { Notice, PageTitle, TypedConfirm, rowButton } from "../ui";
+import { Notice, PageTitle, rowButton } from "../ui";
 
 type AdRow = {
   id: string;
@@ -229,7 +229,19 @@ export default async function AdminAdsPage({
                           ))}
                         </Select>
                       ) : null}
-                      <Button size="sm" type="submit" className={rowButton}>
+                      <Button
+                        size="sm"
+                        type="submit"
+                        className={rowButton}
+                        confirm={{
+                          title: view === "edited" ? "Keep These Changes Live?" : "Approve This Ad?",
+                          body:
+                            view === "edited"
+                              ? "The edited ad stays as it is, and it leaves this list."
+                              : "It goes live for buyers straight away, in the category chosen above.",
+                          confirmLabel: view === "edited" ? "Looks Fine" : "Approve Ad",
+                        }}
+                      >
                         <Icon name="verified" filled /> {view === "edited" ? "Looks Fine" : "Approve"}
                       </Button>
                     </form>
@@ -237,7 +249,17 @@ export default async function AdminAdsPage({
                       <input type="hidden" name="id" value={ad.id} />
                       <input type="hidden" name="view" value={view} />
                       <ReasonPicker reasons={AD_CHANGES} required minLength={5} label="What should the seller change?" placeholder="Or type what the seller should change" />
-                      <Button size="sm" variant="outline" type="submit" className={rowButton}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        type="submit"
+                        className={rowButton}
+                        confirm={{
+                          title: "Send the Ad Back for Changes?",
+                          body: "The seller sees your note. The ad stays hidden until they fix it and send it again.",
+                          confirmLabel: "Ask for Changes",
+                        }}
+                      >
                         <Icon name="edit_note" /> Ask for Changes
                       </Button>
                     </form>
@@ -245,8 +267,21 @@ export default async function AdminAdsPage({
                       <input type="hidden" name="id" value={ad.id} />
                       <input type="hidden" name="view" value={view} />
                       <ReasonPicker reasons={AD_REMOVE} required minLength={5} label="Why the ad is removed" placeholder="Or type the reason shown to the seller" />
-                      <TypedConfirm word="REMOVE" />
-                      <Button size="sm" variant="destructive" type="submit" className={rowButton}>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        type="submit"
+                        className={rowButton}
+                        confirm={{
+                          level: 3,
+                          word: "REMOVE",
+                          tone: "danger",
+                          title: "Remove This Ad?",
+                          body: "It is taken off Sewa and the seller sees your reason. They cannot send this ad again.",
+                          sureBody: "Bookings already made stay as they are. Removing cannot be undone.",
+                          confirmLabel: "Remove Ad",
+                        }}
+                      >
                         Remove
                       </Button>
                     </form>

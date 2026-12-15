@@ -14,7 +14,6 @@ import {
   PageTitle,
   SectionTitle,
   Table,
-  TypedConfirm,
   field,
   rowButton,
   td,
@@ -106,10 +105,21 @@ export default async function AdminMoney({
           <Labelled label="Note" className="min-w-48 flex-1">
             <input name="note" placeholder="Note (optional)" className={`${field} w-full`} />
           </Labelled>
-          <Labelled label="Confirm">
-            <TypedConfirm word="MOVE" />
-          </Labelled>
-          <Button size="sm" type="submit" className={rowButton}>Record</Button>
+          <Button
+            size="sm"
+            type="submit"
+            className={rowButton}
+            confirm={{
+              level: 3,
+              word: "MOVE",
+              title: "Record This Profit Transfer?",
+              body: "Only record money you have already moved from the Half Motion account to your own. It lowers Profit Ready to Move straight away.",
+              sureBody: "Check the amount and bank reference against your bank app. A wrong record makes every money number in the console wrong.",
+              confirmLabel: "Record Transfer",
+            }}
+          >
+            Record
+          </Button>
         </form>
         {(transfers.data ?? []).length ? (
           <div className="mt-5">

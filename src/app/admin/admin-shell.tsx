@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/(auth)/actions";
 import { Logo } from "@/components/brand/logo";
 import { Icon } from "@/components/ui/icon";
-import { BusyIcon } from "@/components/ui/busy-icon";
+import { ButtonBase } from "@/components/ui/button-base";
 import { cn } from "@/lib/utils";
 
 type Item = { href: string; label: string; icon: string; badge?: keyof Counts };
@@ -127,15 +127,18 @@ function Account({ name, email }: { name: string; email: string | null }) {
         </div>
       </div>
       <form action={signOut} className="mt-2">
-        <button
+        <ButtonBase
           type="submit"
+          confirm={{
+            title: "Sign Out of the Console?",
+            body: "You will need your email and password, or Google, to sign in again.",
+            confirmLabel: "Sign Out",
+          }}
           className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-border-strong text-[14px] font-extrabold tap hover:bg-surface-muted active:scale-[.98]"
         >
-          <BusyIcon>
-            <Icon name="logout" className="text-[17px]" />
-          </BusyIcon>
+          <Icon name="logout" className="text-[17px]" />
           Sign Out
-        </button>
+        </ButtonBase>
       </form>
     </div>
   );

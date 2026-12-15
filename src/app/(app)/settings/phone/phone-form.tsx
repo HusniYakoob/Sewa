@@ -166,7 +166,13 @@ export function PhoneForm({
 
           <FormError message={checked.error || sent.error} />
 
-          <Button type="submit" block className="mt-4" disabled={checking || !complete}>
+          <Button
+            type="submit"
+            block
+            className="mt-4"
+            disabled={checking || !complete}
+            confirm={{ title: t.ask.phone.title, body: t.ask.phone.body, confirmLabel: t.auth.phoneSettings.confirm }}
+          >
             {checking ? t.auth.phoneSettings.confirming : t.auth.phoneSettings.confirm}
           </Button>
         </form>

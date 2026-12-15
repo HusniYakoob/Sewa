@@ -140,7 +140,13 @@ export function EmailForm({ current }: { current: string | null }) {
 
           <FormError message={checked.error || sent.error} />
 
-          <Button type="submit" block className="mt-4" disabled={checking || !complete}>
+          <Button
+            type="submit"
+            block
+            className="mt-4"
+            disabled={checking || !complete}
+            confirm={{ title: t.ask.email.title, body: t.ask.email.body, confirmLabel: t.auth.emailSettings.confirm }}
+          >
             {checking ? t.auth.emailSettings.confirming : t.auth.emailSettings.confirm}
           </Button>
         </form>

@@ -16,6 +16,7 @@ import { booking } from "./messages/booking";
 import { seller } from "./messages/seller";
 import { account } from "./messages/account";
 import { notify } from "./messages/notify";
+import { ask } from "./messages/ask";
 
 export const LOCALES = ["en", "si", "ta"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -37,6 +38,7 @@ function build(l: Locale) {
     seller: seller[l],
     account: account[l],
     notify: notify[l],
+    ask: ask[l],
   };
 }
 

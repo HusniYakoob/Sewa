@@ -51,6 +51,7 @@ const SELLER_MENU: { href: string; icon: string; label: MenuKey }[] = [
 
 export default async function AccountPage() {
   const t = await getDictionary();
+  const signOutAsk = { title: t.ask.signOut.title, body: t.ask.signOut.body, confirmLabel: t.ask.signOut.ok };
   const profile = await getCurrentProfile();
   const seller = profile?.role === "seller" || profile?.active_context === "seller"
     ? await getCurrentSellerProfile()
@@ -152,7 +153,7 @@ export default async function AccountPage() {
           ) : null}
 
           <form action={signOut} className="mt-4 hidden lg:block">
-            <Button type="submit" variant="outline" block className="text-danger">
+            <Button type="submit" variant="outline" block className="text-danger" confirm={signOutAsk}>
               <Icon name="logout" />
               {t.account.home.signOut}
             </Button>
@@ -190,7 +191,7 @@ export default async function AccountPage() {
         </nav>
 
         <form action={signOut} className="mt-6 lg:hidden">
-          <Button type="submit" variant="outline" block className="text-danger">
+          <Button type="submit" variant="outline" block className="text-danger" confirm={signOutAsk}>
             <Icon name="logout" />
             {t.account.home.signOut}
           </Button>

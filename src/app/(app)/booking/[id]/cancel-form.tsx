@@ -15,7 +15,8 @@ export function CancelForm({
   bookingId: string;
   note: string;
 }) {
-  const w = useT().booking.cancel;
+  const t = useT();
+  const w = t.booking.cancel;
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<ActionState, FormData>(
     cancelBooking,
@@ -56,7 +57,13 @@ export function CancelForm({
       />
       {state.error ? <ErrorLine text={state.error} /> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" variant="destructive" className="flex-1 rounded-xl" disabled={pending}>
+        <Button
+          type="submit"
+          variant="destructive"
+          className="flex-1 rounded-xl"
+          disabled={pending}
+          confirm={{ tone: "danger", title: t.ask.cancel.title, body: t.ask.cancel.body, confirmLabel: w.confirm, labels: { cancel: w.keep } }}
+        >
           {pending ? w.cancelling : w.confirm}
         </Button>
         <Button type="button" variant="outline" className="flex-1 rounded-xl" onClick={() => setOpen(false)}>

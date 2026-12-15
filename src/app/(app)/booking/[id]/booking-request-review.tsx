@@ -145,7 +145,12 @@ export function BookingRequestReview({
         <div className="mt-1 flex flex-wrap gap-2">
           <form action={approveAction} className="flex-[2]">
             <input type="hidden" name="booking_id" value={bookingId} />
-            <Button type="submit" block disabled={approving || declining}>
+            <Button
+              type="submit"
+              block
+              disabled={approving || declining}
+              confirm={{ title: t.ask.acceptJob.title, body: fill(t.ask.acceptJob.body, { name: buyerFirstName }), confirmLabel: r.confirm }}
+            >
               {approving ? r.confirming : r.confirm}
             </Button>
           </form>
@@ -157,6 +162,14 @@ export function BookingRequestReview({
               block
               className="text-danger"
               disabled={approving || declining}
+              confirm={{
+                level: 2,
+                tone: "danger",
+                title: t.ask.declineJob.title,
+                body: fill(t.ask.declineJob.body, { name: buyerFirstName }),
+                sureBody: t.ask.declineJob.sure,
+                confirmLabel: r.decline,
+              }}
             >
               {declining ? r.declining : r.decline}
             </Button>

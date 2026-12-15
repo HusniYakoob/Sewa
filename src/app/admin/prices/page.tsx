@@ -78,7 +78,19 @@ export default async function AdminPricesPage({
                             aria-label={`${r.name} high`}
                             className={`${field} w-full sm:w-28`}
                           />
-                          <Button size="sm" variant="secondary" type="submit" className={rowButton}>Save</Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            type="submit"
+                            className={rowButton}
+                            confirm={{
+                              title: `Save the Price Guide for ${r.name}?`,
+                              body: "Sellers see it as the usual price range when they set prices for this service.",
+                              confirmLabel: "Save",
+                            }}
+                          >
+                            Save
+                          </Button>
                           {g ? (
                             <span className="text-xs text-muted-foreground">
                               Good: {formatLKR(Number(g.low))} to {formatLKR(Number(g.high))}

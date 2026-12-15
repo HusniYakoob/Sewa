@@ -100,7 +100,18 @@ export default async function AdminRefundsPage({
                       aria-label="PayHere refund reference"
                       className={`${field} w-full sm:w-52`}
                     />
-                    <Button size="sm" type="submit" className={`${rowButton} whitespace-nowrap`}>
+                    <Button
+                      size="sm"
+                      type="submit"
+                      className={`${rowButton} whitespace-nowrap`}
+                      confirm={{
+                        level: 2,
+                        title: `Mark ${formatLKR(Number(r.amount))} as Sent?`,
+                        body: "Only after PayHere shows the refund as done. The customer is told their money is on the way.",
+                        sureBody: "Check the PayHere refund reference you typed. This cannot be marked unsent from the console.",
+                        confirmLabel: "Mark Sent",
+                      }}
+                    >
                       Mark Sent
                     </Button>
                   </form>
@@ -149,7 +160,20 @@ export default async function AdminRefundsPage({
                     />
                   </Labelled>
                   <ReasonPicker name="note" reasons={REFUND_NOTE} label="Note for the record" placeholder="Or type a note for the record" />
-                  <Button size="sm" type="submit" name="decision" value="refund" className={rowButton}>
+                  <Button
+                    size="sm"
+                    type="submit"
+                    name="decision"
+                    value="refund"
+                    className={rowButton}
+                    confirm={{
+                      level: 2,
+                      title: "Refund the Customer?",
+                      body: "The amount in the box goes back to the customer. Anything not refunded is shared like a normal job. Both are told.",
+                      sureBody: "This decides the dispute for good. Check the amount once more.",
+                      confirmLabel: "Refund",
+                    }}
+                  >
                     Refund
                   </Button>
                   <Button
@@ -159,6 +183,14 @@ export default async function AdminRefundsPage({
                     name="decision"
                     value="reject"
                     className={rowButton}
+                    confirm={{
+                      level: 2,
+                      tone: "danger",
+                      title: "Decide With No Refund?",
+                      body: "The customer gets nothing back and the provider is paid as normal. Both are told.",
+                      sureBody: "This decides the dispute for good.",
+                      confirmLabel: "No Refund",
+                    }}
                   >
                     No Refund
                   </Button>

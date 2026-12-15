@@ -71,7 +71,18 @@ export default async function AdminCompaniesPage({
                     <ReasonPicker reasons={COMPANY_REJECT} maxLength={300} placeholder="Or type a reason (if not approving)" />
                     <div className="flex gap-1.5">
                       {c.status !== "approved" ? (
-                        <Button size="sm" type="submit" name="decision" value="approve" className={rowButton}>
+                        <Button
+                          size="sm"
+                          type="submit"
+                          name="decision"
+                          value="approve"
+                          className={rowButton}
+                          confirm={{
+                            title: `Approve ${c.name}?`,
+                            body: "Their staff can book on the company account, and the company is billed for those bookings.",
+                            confirmLabel: "Approve Company",
+                          }}
+                        >
                           Approve
                         </Button>
                       ) : (
@@ -82,6 +93,13 @@ export default async function AdminCompaniesPage({
                           name="decision"
                           value="suspend"
                           className={rowButton}
+                          confirm={{
+                            level: 2,
+                            tone: "danger",
+                            title: `Suspend ${c.name}?`,
+                            body: "Their staff can no longer book on the company account. Bookings already made stay as they are.",
+                            confirmLabel: "Suspend Company",
+                          }}
                         >
                           Suspend
                         </Button>
@@ -94,6 +112,13 @@ export default async function AdminCompaniesPage({
                           name="decision"
                           value="reject"
                           className={rowButton}
+                          confirm={{
+                            level: 2,
+                            tone: "danger",
+                            title: `Reject ${c.name}?`,
+                            body: "They are told it was not approved, with the reason you chose.",
+                            confirmLabel: "Reject Company",
+                          }}
                         >
                           Reject
                         </Button>

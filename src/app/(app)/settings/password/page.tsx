@@ -97,7 +97,19 @@ export default function ChangePasswordPage() {
             </p>
           ) : null}
 
-          <Button type="submit" block disabled={pending} className="mt-1.5">
+          <Button
+            type="submit"
+            block
+            disabled={pending}
+            className="mt-1.5"
+            confirm={{
+              level: 2,
+              title: t.ask.password.title,
+              body: t.ask.password.body,
+              sureBody: t.ask.password.sure,
+              confirmLabel: t.account.password.submit,
+            }}
+          >
             {pending ? t.account.password.updating : t.account.password.submit}
           </Button>
         </form>

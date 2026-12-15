@@ -61,7 +61,11 @@ export default async function BecomeSellerPage() {
         </div>
 
         <form action={becomeSeller} className="mt-6">
-          <Button type="submit" block>
+          <Button
+            type="submit"
+            block
+            confirm={{ title: t.ask.becomeSeller.title, body: t.ask.becomeSeller.body, confirmLabel: t.ask.becomeSeller.ok }}
+          >
             <Icon name="storefront" />
             {words.startSelling}
           </Button>

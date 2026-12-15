@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/client";
+import { BANK_WORD } from "../bank-word";
 
 export function BankForm({
   defaults,
@@ -54,7 +55,20 @@ export function BankForm({
         </p>
       ) : null}
 
-      <Button type="submit" block disabled={pending} className="mt-1">
+      <Button
+        type="submit"
+        block
+        disabled={pending}
+        className="mt-1"
+        confirm={{
+          level: 3,
+          word: BANK_WORD,
+          title: t.ask.bank.title,
+          body: t.ask.bank.body,
+          sureBody: t.ask.bank.sure,
+          confirmLabel: b.save,
+        }}
+      >
         {pending ? t.seller.shared.saving : b.save}
       </Button>
     </form>

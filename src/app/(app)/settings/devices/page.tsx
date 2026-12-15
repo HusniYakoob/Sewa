@@ -147,7 +147,13 @@ export default async function DevicesPage({
                 {!s.current ? (
                   <form action={signOutDevice} className="flex-none">
                     <input type="hidden" name="session_id" value={s.id} />
-                    <SubmitButton size="sm" variant="secondary" label={w.signOut} pendingLabel={w.signingOut} />
+                    <SubmitButton
+                      size="sm"
+                      variant="secondary"
+                      label={w.signOut}
+                      pendingLabel={w.signingOut}
+                      confirm={{ title: t.ask.signOutDevice.title, body: t.ask.signOutDevice.body, confirmLabel: w.signOut }}
+                    />
                   </form>
                 ) : null}
               </li>
@@ -161,7 +167,19 @@ export default async function DevicesPage({
 
         {!loadFailed && others.length > 0 ? (
           <form action={signOutOtherDevices} className="mt-5">
-            <SubmitButton block variant="outline" label={w.signOutOthers} pendingLabel={w.signingOut} />
+            <SubmitButton
+              block
+              variant="outline"
+              label={w.signOutOthers}
+              pendingLabel={w.signingOut}
+              confirm={{
+                level: 2,
+                title: t.ask.signOutOthers.title,
+                body: w.signOutOthersNote,
+                sureBody: t.ask.signOutOthers.sure,
+                confirmLabel: w.signOutOthers,
+              }}
+            />
             <p className="mt-1.5 text-[11px] text-muted-foreground">{w.signOutOthersNote}</p>
           </form>
         ) : null}

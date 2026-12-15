@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import type { SettingKey } from "@/lib/supabase/types";
 import { setSwitch } from "../actions";
-import { Notice, PageTitle, TypedConfirm, rowButton } from "../ui";
+import { Notice, PageTitle, rowButton } from "../ui";
 
 const SWITCHES: { key: SettingKey; label: string; help: string }[] = [
   { key: "signups", label: "New Accounts", help: "Off: nobody new can sign up. Existing people can still sign in." },
@@ -66,8 +66,32 @@ export default async function AdminSettingsPage({
               <form action={setSwitch} className="flex items-center gap-[9px]">
                 <input type="hidden" name="key" value={s.key} />
                 <input type="hidden" name="enabled" value={on ? "0" : "1"} />
-                {s.key === "maintenance" && !on ? <TypedConfirm word="PAUSE" /> : null}
-                <Button size="sm" variant={on ? "secondary" : "primary"} type="submit" className={`${rowButton} min-w-[104px]`}>
+                <Button
+                  size="sm"
+                  variant={on ? "secondary" : "primary"}
+                  type="submit"
+                  className={`${rowButton} min-w-[104px]`}
+                  confirm={
+                    s.key === "maintenance" && !on
+                      ? {
+                          level: 3,
+                          word: "PAUSE",
+                          tone: "danger",
+                          title: "Turn On Maintenance Mode?",
+                          body: "Everyone except admins sees a maintenance screen, and nobody can book, pay or change anything.",
+                          sureBody: "Jobs happening today cannot be started or finished in the app while it is on.",
+                          confirmLabel: "Turn On",
+                        }
+                      : {
+                          level: 2,
+                          tone: on ? "danger" : "default",
+                          title: `${on ? "Turn Off" : "Turn On"} ${s.label}?`,
+                          body: s.help,
+                          sureBody: "This changes the app for everyone straight away.",
+                          confirmLabel: on ? "Turn Off" : "Turn On",
+                        }
+                  }
+                >
                   {on ? "Turn Off" : "Turn On"}
                 </Button>
               </form>

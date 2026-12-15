@@ -17,7 +17,7 @@ import {
 } from "../actions";
 import { CATEGORY_ICONS } from "../icons";
 import { CategoryThumb } from "../thumb";
-import { CardHeading, Labelled, Notice, PageTitle, SectionTitle, TypedConfirm, field, rowButton } from "../../ui";
+import { CardHeading, Labelled, Notice, PageTitle, SectionTitle, field, rowButton } from "../../ui";
 
 type Sub = { id: string; name: string; slug: string; is_active: boolean; sort_order: number };
 
@@ -96,7 +96,28 @@ export default async function AdminCategoryPage({
           <input type="hidden" name="id" value={cat.id} />
           <input type="hidden" name="show" value={cat.is_active ? "0" : "1"} />
           <input type="hidden" name="return_to" value={here} />
-          <Button size="sm" variant={cat.is_active ? "secondary" : "primary"} type="submit" className={rowButton}>
+          <Button
+            size="sm"
+            variant={cat.is_active ? "secondary" : "primary"}
+            type="submit"
+            className={rowButton}
+            confirm={
+              cat.is_active
+                ? {
+                    level: 2,
+                    tone: "danger",
+                    title: `Hide ${cat.name}?`,
+                    body: "Buyers stop seeing it on Home and Services, and sellers cannot choose it for new ads.",
+                    sureBody: `Its ${adCount} ${adCount === 1 ? "ad stays" : "ads stay"} as they are, but buyers cannot find them by this category.`,
+                    confirmLabel: "Hide Category",
+                  }
+                : {
+                    title: `Show ${cat.name}?`,
+                    body: "Buyers see it on Home and Services straight away, and sellers can post ads in it.",
+                    confirmLabel: "Show Category",
+                  }
+            }
+          >
             {cat.is_active ? "Hide Category" : "Show Category"}
           </Button>
         </form>
@@ -137,21 +158,65 @@ export default async function AdminCategoryPage({
                             aria-label={`New name for ${s.name}`}
                             className={`${field} w-full bg-surface sm:flex-1`}
                           />
-                          <Button size="sm" variant="secondary" type="submit" className={rowButton}>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            type="submit"
+                            className={rowButton}
+                            confirm={{
+                              title: `Rename ${s.name}?`,
+                              body: "Sellers and buyers see the new name straight away, on every ad of this type too.",
+                              confirmLabel: "Rename",
+                            }}
+                          >
                             Rename
                           </Button>
                         </form>
                         <form action={setSubActive}>
                           <input type="hidden" name="id" value={s.id} />
                           <input type="hidden" name="show" value={s.is_active ? "0" : "1"} />
-                          <Button size="sm" variant="outline" type="submit" className={rowButton}>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            type="submit"
+                            className={rowButton}
+                            confirm={
+                              s.is_active
+                                ? {
+                                    level: 2,
+                                    tone: "danger",
+                                    title: `Hide ${s.name}?`,
+                                    body: "Sellers cannot choose it for new ads, and buyers no longer see its tile.",
+                                    sureBody: `Its ${ads} ${ads === 1 ? "ad stays" : "ads stay"} as they are.`,
+                                    confirmLabel: "Hide",
+                                  }
+                                : {
+                                    title: `Show ${s.name} Again?`,
+                                    body: "Sellers can choose it and buyers see its tile again.",
+                                    confirmLabel: "Show Again",
+                                  }
+                            }
+                          >
                             {s.is_active ? "Hide From Sellers and Buyers" : "Show Again"}
                           </Button>
                         </form>
                         {ads === 0 ? (
                           <form action={deleteSub}>
                             <input type="hidden" name="id" value={s.id} />
-                            <Button size="sm" variant="destructive" type="submit" className={rowButton}>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              type="submit"
+                              className={rowButton}
+                              confirm={{
+                                level: 2,
+                                tone: "danger",
+                                title: `Delete ${s.name}?`,
+                                body: "No ad uses it. Its price guide is deleted with it.",
+                                sureBody: "Deleting cannot be undone. Hide it instead if you may want it back.",
+                                confirmLabel: "Delete",
+                              }}
+                            >
                               Delete {s.name}
                             </Button>
                           </form>
@@ -188,7 +253,16 @@ export default async function AdminCategoryPage({
             aria-label="Service type name"
             className={`${field} w-full sm:flex-1`}
           />
-          <Button size="sm" type="submit" className={rowButton}>
+          <Button
+            size="sm"
+            type="submit"
+            className={rowButton}
+            confirm={{
+              title: "Add This Service Type?",
+              body: `Sellers can choose it in ${cat.name} straight away, and buyers see its tile.`,
+              confirmLabel: "Add",
+            }}
+          >
             <Icon name="add" /> Add
           </Button>
         </form>
@@ -234,7 +308,16 @@ export default async function AdminCategoryPage({
               ))}
             </div>
           </fieldset>
-          <Button size="sm" type="submit" className={rowButton}>
+          <Button
+            size="sm"
+            type="submit"
+            className={rowButton}
+            confirm={{
+              title: "Save These Details?",
+              body: "Buyers and sellers see the new name, description and icon straight away.",
+              confirmLabel: "Save Details",
+            }}
+          >
             Save Details
           </Button>
         </form>
@@ -262,8 +345,21 @@ export default async function AdminCategoryPage({
             </summary>
             <form action={deleteCategory} className="mt-4 flex flex-col gap-2.5 border-t border-border pt-4">
               <input type="hidden" name="id" value={cat.id} />
-              <TypedConfirm word="DELETE" />
-              <Button size="sm" variant="destructive" type="submit" className={rowButton}>
+              <Button
+                size="sm"
+                variant="destructive"
+                type="submit"
+                className={rowButton}
+                confirm={{
+                  level: 3,
+                  word: "DELETE",
+                  tone: "danger",
+                  title: `Delete ${cat.name}?`,
+                  body: "No ad uses it. Its service types and price guides are deleted with it.",
+                  sureBody: "Deleting cannot be undone. Hide it instead if you may want it back.",
+                  confirmLabel: "Delete Category",
+                }}
+              >
                 Delete Category
               </Button>
             </form>

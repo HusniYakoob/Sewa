@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useFormStatus } from "react-dom";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import { setActiveContext } from "./actions";
-import { BusyIcon } from "@/components/ui/busy-icon";
+import { ButtonBase } from "@/components/ui/button-base";
+import { useT } from "@/i18n/client";
 
 type Mode = "buyer" | "seller";
 
@@ -67,20 +67,18 @@ export function ModeSwitch({
 }
 
 function SwitchButton({ value, icon, label }: { value: Mode; icon: string; label: string }) {
-  const { pending } = useFormStatus();
+  const a = useT().ask;
+  const q = value === "seller" ? a.toSelling : a.toBuying;
   return (
-    <button
+    <ButtonBase
       type="submit"
       name="context"
       value={value}
-      disabled={pending}
-      aria-busy={pending}
-      className={cn(SEGMENT, "cursor-pointer text-muted-foreground hover:text-foreground disabled:cursor-wait disabled:opacity-60")}
+      className={cn(SEGMENT, "cursor-pointer text-muted-foreground hover:text-foreground data-held:cursor-wait")}
+      confirm={{ title: q.title, body: q.body, confirmLabel: q.ok }}
     >
-      <BusyIcon name="context" value={value} className="h-[15px] w-[15px]">
-        <Icon name={icon} className="text-[15px]" />
-      </BusyIcon>
+      <Icon name={icon} className="text-[15px]" />
       <span className="truncate">{label}</span>
-    </button>
+    </ButtonBase>
   );
 }

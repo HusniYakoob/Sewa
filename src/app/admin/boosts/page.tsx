@@ -59,7 +59,17 @@ export default async function AdminBoostsPage({
                   <option value="1">Offered</option>
                   <option value="0">Hidden</option>
                 </select>
-                <Button size="sm" variant={o.id ? "secondary" : "primary"} type="submit" className={rowButton}>
+                <Button
+                  size="sm"
+                  variant={o.id ? "secondary" : "primary"}
+                  type="submit"
+                  className={rowButton}
+                  confirm={{
+                    title: o.id ? "Save This Boost Option?" : "Add This Boost Option?",
+                    body: "Sellers see the new price and days the next time they boost an ad. Boosts already bought keep their price.",
+                    confirmLabel: o.id ? "Save" : "Add",
+                  }}
+                >
                   {o.id ? "Save" : "Add"}
                 </Button>
               </form>
