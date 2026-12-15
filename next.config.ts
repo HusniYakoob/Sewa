@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { ART_VERSION_QUERY } from "./src/lib/art-version";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -44,6 +45,7 @@ const nextConfig: NextConfig = {
   images: {
     // Illustrations are resized per screen (src/lib/art-image.ts).
     qualities: [75, 82, 90],
+    localPatterns: [{ pathname: "/**", search: "" }, { pathname: "/media/**", search: ART_VERSION_QUERY }],
   },
   experimental: {
     // Keep pages you just opened for 30 seconds, so switching tabs back and

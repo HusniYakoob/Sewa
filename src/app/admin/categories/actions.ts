@@ -303,7 +303,7 @@ export async function setCatalogImage(formData: FormData): Promise<ImageState> {
   let url: string | null = null;
   if (str(formData, "remove", 2) !== "1") {
     if (kind === "sub" && isOtherSubservice(row.slug, row.name)) {
-      return { error: "Other service types use the Sewa icon." };
+      return { error: "Other service types share the Sewa service photo." };
     }
     const img = await cleanSquareArt(formData.get("file"), kind === "sub" ? 640 : 1200);
     if (!img.ok) return { error: img.error };

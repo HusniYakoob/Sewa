@@ -264,9 +264,9 @@ export default async function ServiceDetailPage({
               <PackagePicker>{reviewList}</PackagePicker>
             ) : (
               <>
-                <p className="mt-6 rounded-xl border border-border p-3.5 text-sm text-muted-foreground lg:hidden">
-                  {ts.noPackages}
-                </p>
+                <StateNote artwork="packages" size={48} className="mt-6 rounded-xl border border-border lg:hidden">
+                  <p>{ts.noPackages}</p>
+                </StateNote>
                 {reviewList}
               </>
             )}

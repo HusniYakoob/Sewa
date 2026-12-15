@@ -1,5 +1,6 @@
 import { getImageProps } from "next/image";
 import dimensions from "./art-dimensions.json";
+import { ART_VERSION_QUERY } from "./art-version";
 
 const imageSizes: Readonly<Record<string, readonly [number, number] | number[]>> = dimensions;
 
@@ -23,7 +24,8 @@ export function artImg(src: string | null | undefined, sizes: string) {
   if (!src.startsWith("/media/")) return { src };
   const size = imageSizes[src];
   const { props } = getImageProps({
-    src,
+    // Next caches by source URL, so a refreshed bundled photo needs a new key.
+    src: size && src.endsWith(".webp") ? `${src}${ART_VERSION_QUERY}` : src,
     alt: "",
     sizes,
     quality: src.startsWith("/media/empty/") ? 82 : 90,

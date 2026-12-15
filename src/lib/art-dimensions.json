@@ -1,123 +1,123 @@
 {
   "/media/appliance-repair.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/auth-code.webp": [
-    1440,
-    1079
+    496,
+    372
   ],
   "/media/auth-email.webp": [
-    1440,
-    1079
+    496,
+    372
   ],
   "/media/auth-password.webp": [
-    1440,
-    1080
+    496,
+    372
   ],
   "/media/auth-provider.webp": [
-    1440,
-    1078
+    496,
+    371
   ],
   "/media/auth-sign-in.webp": [
-    1440,
-    1080
+    496,
+    372
   ],
   "/media/auth-sign-up.webp": [
-    1440,
-    1078
+    496,
+    371
   ],
   "/media/auth-welcome-desktop.webp": [
     1024,
     1536
   ],
   "/media/auth-welcome.webp": [
-    1448,
-    1086
+    496,
+    372
   ],
   "/media/auto-repair.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/baby-care.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/beauty.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/campaign-marketplace-wide.webp": [
-    1774,
-    887
+    692,
+    346
   ],
   "/media/campaign-marketplace.webp": [
-    1440,
-    960
+    496,
+    331
   ],
   "/media/campaign-payment-wide.webp": [
-    1774,
-    887
+    692,
+    346
   ],
   "/media/campaign-payment.webp": [
-    1440,
-    957
+    496,
+    330
   ],
   "/media/campaign-repair-wide.webp": [
-    1774,
-    887
+    692,
+    346
   ],
   "/media/campaign-repair.webp": [
-    1440,
-    960
+    496,
+    331
   ],
   "/media/campaign-seller-wide.webp": [
-    1774,
-    887
+    692,
+    346
   ],
   "/media/campaign-seller.webp": [
-    1440,
-    957
+    496,
+    330
   ],
   "/media/campaign-trusted-wide.webp": [
-    1774,
-    887
+    692,
+    346
   ],
   "/media/campaign-trusted.webp": [
-    1440,
-    960
+    496,
+    331
   ],
   "/media/car-wash.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/carpentry.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/cleaning.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/cooking.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/cooling.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/device-repair.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/elderly-care.webp": [
-    500,
-    500
+    496,
+    496
   ],
   "/media/electrical.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/empty/activity.png": [
     320,
@@ -216,68 +216,68 @@
     384
   ],
   "/media/events.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/garden.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/guest.webp": [
-    720,
-    539
+    496,
+    371
   ],
   "/media/handyman.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/home-organization.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/internet.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/laundry.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/masonry.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/moving.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/painting.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/pest-control.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/pet-care.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/photography.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/plumbing.webp": [
-    1254,
-    1254
+    496,
+    496
   ],
   "/media/security.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/solar.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/subservices/ac-repair--ac-installation.webp": [
     500,
@@ -439,13 +439,9 @@
     500,
     500
   ],
-  "/media/subservices/other.svg": [
-    256,
-    256
-  ],
   "/media/subservices/other.webp": [
-    640,
-    640
+    496,
+    496
   ],
   "/media/subservices/painting--exterior-painting.webp": [
     500,
@@ -528,19 +524,19 @@
     500
   ],
   "/media/tailoring.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/tutoring.webp": [
-    1440,
-    1440
+    496,
+    496
   ],
   "/media/weekend.webp": [
-    720,
-    539
+    496,
+    371
   ],
   "/media/welding.webp": [
-    1440,
-    1440
+    496,
+    496
   ]
 }

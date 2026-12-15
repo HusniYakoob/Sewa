@@ -1,3 +1,4 @@
+import { StateNote } from "@/components/ui/state-artwork";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/guards";
 import { Card } from "@/components/ui/card";
@@ -58,7 +59,7 @@ export default async function AdminWordsPage({ searchParams }: { searchParams: P
       <Card className="mt-4 p-[15px]">
         <CardHeading sub={`${words.length} added in the console`}>Your List</CardHeading>
         {words.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">No words added yet. The built-in list still applies.</p>
+          <StateNote artwork="words" size={48}><p>No words added yet. The built-in list still applies.</p></StateNote>
         ) : (
           <ul className="mt-2 border-t border-border">
             {words.map((w) => (

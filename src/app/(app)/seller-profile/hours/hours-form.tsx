@@ -1,5 +1,6 @@
 "use client";
 
+import { StateNote } from "@/components/ui/state-artwork";
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { addHoliday, removeHoliday, saveWorkingHours, type HoursState } from "./actions";
 import { Button } from "@/components/ui/button";
@@ -181,7 +182,7 @@ export function HoursForm({ workingHours, holidays }: { workingHours: WorkingHou
             ))}
           </ul>
         ) : (
-          <p className="mt-3 text-[13px] text-muted-foreground">{w.noAway}</p>
+          <StateNote artwork="bookings" size={44}><p>{w.noAway}</p></StateNote>
         )}
 
         <form action={awayAction} className="mt-4 flex flex-col gap-3 border-t border-border pt-4">

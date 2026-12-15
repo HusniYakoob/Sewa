@@ -35,6 +35,8 @@ const ART = [
   { slug: "solar", file: "solar", hints: ["solar", "solar panel", "solar services"] },
 ] as const;
 
+export const OTHER_SERVICE_ART = "/media/subservices/other.webp";
+
 const BY_SLUG = new Map<string, string>(ART.map(({ slug, file }) => [slug, file]));
 
 export const CAMPAIGN_ART = {
@@ -56,7 +58,9 @@ export const CAMPAIGN_DESKTOP_ART = {
 
 export function categoryArt(...hints: (string | null | undefined)[]): string | null {
   for (const hint of hints) {
-    const file = hint && BY_SLUG.get(hint.trim().toLowerCase());
+    const slug = hint?.trim().toLowerCase();
+    if (slug === "other") return OTHER_SERVICE_ART;
+    const file = slug && BY_SLUG.get(slug);
     if (file) return `/media/${file}.webp`;
   }
   for (const hint of hints) {

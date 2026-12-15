@@ -1,3 +1,4 @@
+import { StateNote } from "@/components/ui/state-artwork";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/guards";
@@ -149,9 +150,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       <Notice msg={msg} />
 
       {/* Greeting: where things stand, in one look. */}
-      <section className="relative overflow-hidden rounded-[22px] bg-brand-deep p-5 text-white sm:p-7">
-        <div aria-hidden className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand opacity-[0.14]" />
-        <div aria-hidden className="absolute -bottom-24 right-10 h-40 w-40 rounded-full bg-brand opacity-[0.08]" />
+      <section className="console-texture relative overflow-hidden rounded-[22px] p-5 text-white sm:p-7">
         <p className="relative text-[13px] font-bold text-white/70">
           {new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: TZ })}
         </p>
@@ -175,11 +174,11 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           )}
         </p>
         <div className="relative mt-5 grid grid-cols-2 gap-2 sm:max-w-md">
-          <div className="rounded-2xl bg-white/10 px-3.5 py-3">
+          <div className="rounded-2xl bg-brand-deep/85 px-3.5 py-3">
             <p className="text-[12px] font-bold text-white/70">Jobs today</p>
             <p className="mt-1 text-[24px] font-extrabold leading-none tabular-nums">{todayJobs.count ?? jobs.length}</p>
           </div>
-          <div className="rounded-2xl bg-white/10 px-3.5 py-3">
+          <div className="rounded-2xl bg-brand-deep/85 px-3.5 py-3">
             <p className="text-[12px] font-bold text-white/70">Next payout</p>
             <p className="mt-1 text-[17px] font-extrabold leading-tight">{formatDay(nextPayoutDay())}</p>
           </div>
@@ -257,7 +256,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
         {/* Money at a glance. */}
         <Link href="/admin/money" className="group lg:col-span-2">
-          <Card className="flex h-full flex-col p-[15px] group-hover:bg-formula sm:p-5">
+          <Card className="card-texture card-texture-profile flex h-full flex-col p-[15px] group-hover:border-border-strong sm:p-5">
             <p className="flex items-center justify-between text-[13px] font-bold text-muted-foreground">
               Money
               <Icon name="chevron_right" className="text-[17px] text-foreground" />
@@ -300,9 +299,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
               ))}
             </ul>
           ) : (
-            <p className="mt-3 rounded-xl bg-surface-muted px-4 py-5 text-center text-[13px] text-muted-foreground">
-              No jobs booked for today.
-            </p>
+            <StateNote artwork="bookings" size={48} className="mt-3 rounded-xl bg-surface-muted px-4">
+              <p>No jobs booked for today.</p>
+            </StateNote>
           )}
         </Card>
 
@@ -329,9 +328,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
               ))}
             </ol>
           ) : (
-            <p className="mt-3 rounded-xl bg-surface-muted px-4 py-5 text-center text-[13px] text-muted-foreground">
-              No admin actions yet.
-            </p>
+            <StateNote artwork="activity" size={48} className="mt-3 rounded-xl bg-surface-muted px-4">
+              <p>No admin actions yet.</p>
+            </StateNote>
           )}
         </Card>
       </div>
