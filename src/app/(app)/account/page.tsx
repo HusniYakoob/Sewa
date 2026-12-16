@@ -38,7 +38,6 @@ const BUYER_MENU: { href: string; icon: string; label: MenuKey }[] = [
 
 const SELLER_MENU: { href: string; icon: string; label: MenuKey }[] = [
   { href: "/seller-profile", icon: "storefront", label: "businessProfile" },
-  { href: "/seller-profile/hours", icon: "schedule", label: "workingHours" },
   { href: "/services", icon: "campaign", label: "serviceAds" },
   { href: "/earnings/bank", icon: "account_balance", label: "bankDetails" },
   { href: "/verify-nic", icon: "verified_user", label: "verification" },

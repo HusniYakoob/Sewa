@@ -1,9 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { updateSellerDetails, type SellerDetailsState } from "./actions";
+import { saveAreas, type SellerFormState } from "./actions";
 import { Button } from "@/components/ui/button";
-import { Field, Textarea } from "@/components/ui/input";
+import { Field } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
 import { PlaceChooser } from "@/components/places/place-chooser";
 import { useT } from "@/i18n/client";
@@ -15,37 +15,16 @@ const MAX_AREAS = 20;
 /** A service area chip: a place chosen now (`id`), or a name saved before the places list. */
 type Area = { label: string; id?: string };
 
-export function SellerDetailsForm({
-  description,
-  serviceAreas,
-}: {
-  description: string;
-  serviceAreas: string[];
-}) {
+/** Service Areas: the towns and areas the seller covers, chosen from the places list. */
+export function AreasForm({ serviceAreas }: { serviceAreas: string[] }) {
   const t = useT();
   const p = t.seller.profile;
-  const [state, action, pending] = useActionState<SellerDetailsState, FormData>(
-    updateSellerDetails,
-    {},
-  );
+  const w = t.sp.areas;
+  const [state, action, pending] = useActionState<SellerFormState, FormData>(saveAreas, {});
   const [areas, setAreas] = useState<Area[]>(() => serviceAreas.map((label) => ({ label })));
 
   return (
     <form action={action} className="flex flex-col gap-3">
-      <Field
-        label={p.about}
-        htmlFor="description"
-        hint={p.aboutHint}
-      >
-        <Textarea
-          id="description"
-          name="description"
-          rows={5}
-          defaultValue={description}
-          placeholder={p.aboutPlaceholder}
-        />
-      </Field>
-
       <Field label={p.areas} hint={p.areasHint}>
         {/* Place names are proper nouns, saved and shown in English like the ads' areas. */}
         <ul className="flex flex-wrap items-center gap-1.5">
@@ -118,9 +97,9 @@ export function SellerDetailsForm({
         block
         disabled={pending}
         className="mt-1"
-        confirm={{ title: t.ask.saveSeller.title, body: t.ask.saveSeller.body, confirmLabel: p.save }}
+        confirm={{ title: w.askTitle, body: w.askBody, confirmLabel: w.save }}
       >
-        {pending ? t.seller.shared.saving : p.save}
+        {pending ? t.seller.shared.saving : w.save}
       </Button>
     </form>
   );

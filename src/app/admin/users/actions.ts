@@ -134,6 +134,25 @@ export async function removeUserPhoto(formData: FormData) {
   done(page, "Photo removed.");
 }
 
+/** Take down one work photo from a seller's public page. They can add others. */
+export async function removeWorkPhoto(formData: FormData) {
+  const { ctx, u, page, reason } = await load(formData);
+  const photoId = str(formData, "photo_id", 40);
+  if (!isUuid(photoId)) back(page, "Photo not found.");
+  const { data } = await ctx.admin
+    .from("seller_photos")
+    .select("id, path, seller:seller_profiles!inner(user_id)")
+    .eq("id", photoId)
+    .maybeSingle();
+  const row = data as unknown as { id: string; path: string; seller: { user_id: string } } | null;
+  if (!row || row.seller.user_id !== u.id) back(page, "Photo not found.");
+  const { error } = await ctx.admin.from("seller_photos").delete().eq("id", row.id);
+  if (error) back(page, "The photo was not removed. Please try again.");
+  await ctx.admin.storage.from("seller-photos").remove([row.path]);
+  await audit(ctx.admin, ctx.adminId, "removed_work_photo", "profile", u.id, { note: reason });
+  done(page, "Work photo removed.");
+}
+
 /**
  * Change the sign-in email, for someone who has lost the old one. The new
  * address counts as confirmed, and the old one is told, so a change nobody

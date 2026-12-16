@@ -18,6 +18,7 @@ import { account } from "./messages/account";
 import { notify } from "./messages/notify";
 import { ask } from "./messages/ask";
 import { tasks } from "./messages/tasks";
+import { profile } from "./messages/profile";
 
 export const LOCALES = ["en", "si", "ta"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -41,6 +42,7 @@ function build(l: Locale) {
     notify: notify[l],
     ask: ask[l],
     tasks: tasks[l],
+    sp: profile[l],
   };
 }
 

@@ -18,8 +18,8 @@ export default async function WorkingHoursPage() {
       <AppHeader
         title={t.seller.hours.title}
         subtitle={t.seller.hours.intro}
-        backHref="/account"
-        backLabel={t.nav.account}
+        backHref="/seller-profile"
+        backLabel={t.sp.hub.title}
       />
       <div className="px-5 pt-4">
         <HoursForm workingHours={hours.workingHours ?? FULL_WEEK} holidays={hours.holidays} />

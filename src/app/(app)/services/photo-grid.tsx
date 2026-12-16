@@ -24,6 +24,7 @@ export function PhotoGrid({
   disabled = false,
   error,
   max = MAX_SERVICE_PHOTOS,
+  cover = true,
 }: {
   photos: GridPhoto[];
   onAdd: (files: File[]) => void;
@@ -32,6 +33,8 @@ export function PhotoGrid({
   error?: string | null;
   /** Most photos allowed; ads use their own limit. */
   max?: number;
+  /** Mark the first photo as the cover (ads); off for work photos. */
+  cover?: boolean;
 }) {
   const t = useT();
   const p = t.seller.photos;
@@ -50,7 +53,7 @@ export function PhotoGrid({
               alt={fill(p.photoN, { n: i + 1 })}
               className={cn("h-full w-full object-contain", photo.busy && "opacity-50")}
             />
-            {i === 0 ? (
+            {cover && i === 0 ? (
               <Badge variant="solid" className="absolute bottom-1.5 left-1.5">
                 {p.cover}
               </Badge>

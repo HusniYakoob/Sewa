@@ -15,6 +15,7 @@ import { coverPhotos } from "@/lib/server/service-covers";
 import { listingArt } from "@/lib/subcategory-art";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill, formatDate } from "@/i18n/format";
+import { portfolioLimit, sellerPhotoUrl } from "@/lib/seller-page";
 
 type SellerRow = {
   id: string;
@@ -25,8 +26,11 @@ type SellerRow = {
   total_bookings: number;
   nic_verified: boolean;
   suspended: boolean | null;
+  handle: string | null;
+  headline: string | null;
+  profile_public: boolean | null;
   created_at: string;
-  plan: { key: string } | null;
+  plan: { key: string; portfolio_limit?: number | null } | null;
   profile: { full_name: string; avatar_url: string | null } | null;
 };
 
@@ -74,7 +78,7 @@ export default async function SellerPage({
   const { data } = await supabase
     .from("seller_profiles")
     .select(
-      "id, description, service_areas, rating, total_reviews, total_bookings, nic_verified, suspended, created_at, plan:plans(key), profile:profiles(full_name, avatar_url)",
+      "id, description, service_areas, rating, total_reviews, total_bookings, nic_verified, suspended, handle, headline, profile_public, created_at, plan:plans(key, portfolio_limit), profile:profiles(full_name, avatar_url)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -83,8 +87,24 @@ export default async function SellerPage({
   const own = mine?.id === seller.id;
   // A paused seller is hidden from buyers; they and the console still see it.
   if (seller.suspended && !own && me?.role !== "admin") notFound();
+  // A private profile shows a short note to others; their ads stay bookable.
+  if (seller.profile_public === false && !own && me?.role !== "admin") {
+    return (
+      <div className="pb-24 lg:pb-12">
+        <AppHeader title={w.title} backHref="/categories" backLabel={t.nav.services} />
+        <div className="mx-auto max-w-md px-5 py-14 text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-surface-muted">
+            <Icon name="lock" className="text-[22px]" />
+          </span>
+          <h2 className="mt-4 text-[22px]">{t.sp.card.privateTitle}</h2>
+          <p className="mt-2 text-sm text-muted-foreground">{t.sp.card.privateBody}</p>
+        </div>
+      </div>
+    );
+  }
 
-  const [{ data: serviceData }, { data: reviewData }] = await Promise.all([
+  const photoLimit = portfolioLimit(seller.plan?.key, seller.plan?.portfolio_limit);
+  const [{ data: serviceData }, { data: reviewData }, { data: photoData }] = await Promise.all([
     supabase
       .from("services")
       .select(
@@ -100,7 +120,18 @@ export default async function SellerPage({
       .eq("seller_id", seller.id)
       .order("created_at", { ascending: false })
       .limit(5),
+    supabase
+      .from("seller_photos")
+      .select("id, path, caption")
+      .eq("seller_id", seller.id)
+      .order("sort_order", { ascending: true })
+      .limit(photoLimit),
   ]);
+  const workPhotos = ((photoData ?? []) as { id: string; path: string; caption: string | null }[]).map((p) => ({
+    id: p.id,
+    url: sellerPhotoUrl(p.path),
+    caption: p.caption,
+  }));
   const services = (serviceData ?? []) as unknown as ServiceRow[];
   const reviews = (reviewData ?? []) as unknown as {
     id: string;
@@ -146,6 +177,9 @@ export default async function SellerPage({
                     <Icon name="verified" label={t.browse.card.verified} className="flex-none text-[18px] text-success" />
                   ) : null}
                 </h1>
+                {seller.headline ? (
+                  <p className="mt-0.5 text-[13px] leading-snug lg:text-sm">{seller.headline}</p>
+                ) : null}
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground lg:text-sm">
                   <span>{fill(w.memberSince, { year })}</span>
                   {isPro ? <Badge variant="success">{t.browse.service.proSeller}</Badge> : null}
@@ -173,8 +207,9 @@ export default async function SellerPage({
                     <Icon name="edit" />
                     {w.edit}
                   </Link>
-                  <Link href="/account/edit" className={buttonVariants({ variant: "outline", block: true })}>
-                    {w.editPhoto}
+                  <Link href="/seller-profile/share" className={buttonVariants({ variant: "outline", block: true })}>
+                    <Icon name="share" />
+                    {t.sp.hub.share}
                   </Link>
                 </div>
               </div>
@@ -210,6 +245,28 @@ export default async function SellerPage({
                 >
                   <Icon name="location_on" className="text-[14px]" />
                   {a}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {/* Work photos */}
+        {workPhotos.length > 0 ? (
+          <section className="mt-6" aria-labelledby="seller-photos">
+            <h2 id="seller-photos" className={`mb-2.5 ${LABEL}`}>
+              {t.sp.card.workPhotos}
+            </h2>
+            <ul className="grid grid-cols-3 gap-2 lg:grid-cols-4">
+              {workPhotos.map((p, i) => (
+                <li key={p.id} className="aspect-square overflow-hidden rounded-lg bg-surface-muted">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={p.url}
+                    alt={p.caption || `${t.sp.card.workPhotos} ${i + 1}`}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
                 </li>
               ))}
             </ul>

@@ -883,3 +883,42 @@ insert into task_offers (task_id, seller_id, service_id, price_unit, amount, mes
   select '00000000-0000-0000-0000-0000000000a1', sp.id, '00000000-0000-0000-0000-0000000000e1',
          'job', 6000, 'Too late for this one.', now() + interval '2 days'
   from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+
+-- 0030: the seller's public page
+\echo '--- T194 every seller has a handle made from their name (expect 0 without one, and B''s starts with their name)'
+select count(*) as without_handle from seller_profiles where handle is null;
+select handle ~ '^[a-z0-9-]+-[0-9a-f]{5}$' as shaped from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T195 a seller changes their headline, handle and Public or Private, but not their plan (expect fixer-b, Fix It Fast, f, is_pro f)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+update seller_profiles set handle = 'fixer-b', headline = 'Fix It Fast', profile_public = false, is_pro = true
+  where user_id = auth.uid();
+reset role;
+select handle, headline, profile_public, is_pro from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T196 a badly shaped handle is refused (expect: violates check constraint seller_profiles_handle_shape)'
+update seller_profiles set handle = 'Bad Handle!' where user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T197 two sellers cannot share a handle (expect: duplicate key value)'
+update seller_profiles set handle = 'fixer-b' where user_id = '00000000-0000-0000-0000-00000000000a';
+\echo '--- T198 work photos stop at the plan limit (expect 4 added, then: work photos are full for your plan)'
+update seller_profiles set plan_id = (select id from plans where key = 'starter') where user_id = '00000000-0000-0000-0000-00000000000b';
+insert into seller_photos (seller_id, path, sort_order)
+  select sp.id, 'x/' || g || '.jpg', g from seller_profiles sp, generate_series(1, 4) g
+  where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+select count(*) as added from seller_photos;
+insert into seller_photos (seller_id, path)
+  select sp.id, 'x/5.jpg' from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T199 a private seller''s photos: hidden from others, seen by the seller (expect 0, then 4)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select count(*) from seller_photos;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+select count(*) from seller_photos;
+reset role;
+\echo '--- T200 public again: everyone sees them; the browser cannot add one (expect 4, then permission denied)'
+update seller_profiles set profile_public = true where user_id = '00000000-0000-0000-0000-00000000000b';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select count(*) from seller_photos;
+insert into seller_photos (seller_id, path)
+  select sp.id, 'x/6.jpg' from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+reset role;

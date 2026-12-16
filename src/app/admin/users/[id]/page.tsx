@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ReasonPicker } from "@/app/admin/reason-picker";
 import { BAN, CONTACT_CHANGE, PHOTO_REMOVE, SELLER_PAUSE, SIGN_OUT, USER_EDIT } from "@/app/admin/reasons";
 import { servicePhotoUrl } from "@/app/(app)/services/photo-url";
+import { sellerPhotoUrl } from "@/lib/seller-page";
 import { AD_STATES, adStateOf } from "@/app/admin/ads/state";
 import { TASK_STATES } from "@/app/admin/tasks/state";
 import type { TaskStatus } from "@/lib/tasks";
@@ -21,6 +22,7 @@ import {
   changeUserEmail,
   changeUserPhone,
   removeUserPhoto,
+  removeWorkPhoto,
   signOutUserEverywhere,
   updateSellerAbout,
   updateUserDetails,
@@ -50,6 +52,7 @@ const ACTION: Record<string, string> = {
   edited_user: "Edited details",
   edited_seller_about: "Edited seller About",
   removed_user_photo: "Removed profile photo",
+  removed_work_photo: "Removed a work photo",
   changed_user_email: "Changed email",
   changed_user_phone: "Changed mobile number",
   signed_out_user: "Signed out everywhere",
@@ -330,6 +333,11 @@ export default async function AdminUserPage({
     .limit(20);
   const tasks = (taskData ?? []) as unknown as { id: string; title: string; status: TaskStatus; created_at: string; category: { name: string } | null }[];
   const strikes = (strikeData ?? []) as { id: string; reason: string; created_at: string }[];
+  // Work photos on the seller's public page (0030). Console can take one down.
+  const { data: workData } = seller
+    ? await db.from("seller_photos").select("id, path, created_at").eq("seller_id", seller.id).order("sort_order")
+    : { data: [] };
+  const workPhotos = (workData ?? []) as { id: string; path: string; created_at: string }[];
   const ads = (adData ?? []) as unknown as {
     id: string;
     title: string;
@@ -976,6 +984,41 @@ export default async function AdminUserPage({
           ) : (
             <Empty>No ads yet.</Empty>
           )}
+        </Part>
+      ) : null}
+
+      {seller && workPhotos.length ? (
+        <Part id="work-photos" title="Work Photos">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {workPhotos.map((wp) => (
+              <li key={wp.id} className="rounded-xl border border-border bg-card p-2.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={sellerPhotoUrl(wp.path)} alt="" className="aspect-square w-full rounded-lg object-cover" />
+                <p className="mt-1.5 text-xs text-muted-foreground">Added {formatDay(wp.created_at)}</p>
+                <form action={removeWorkPhoto} className="mt-2 flex flex-col gap-[9px]">
+                  {hidden}
+                  <input type="hidden" name="photo_id" value={wp.id} />
+                  <ReasonPicker reasons={PHOTO_REMOVE} required maxLength={300} label="Reason (kept in the log)" />
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    type="submit"
+                    className={rowButton}
+                    confirm={{
+                      level: 2,
+                      tone: "danger",
+                      title: "Remove This Work Photo?",
+                      body: "It is deleted from their profile and share card. They can add other photos.",
+                      sureBody: "This cannot be undone.",
+                      confirmLabel: "Remove Photo",
+                    }}
+                  >
+                    Remove Photo
+                  </Button>
+                </form>
+              </li>
+            ))}
+          </ul>
         </Part>
       ) : null}
 
