@@ -366,7 +366,7 @@ html:not([lang="en"]) .display-lg {
 [data-marquee]::after {
   content: attr(data-marquee-copy);
   content: attr(data-marquee-copy) / "";
-  padding-left: 40px;
+  padding-left: var(--marquee-gap, 40px);
 }
 
 /* Bright and dark colour pairs: a bright fill takes its dark partner for

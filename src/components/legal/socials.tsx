@@ -32,12 +32,12 @@ const SOCIALS: { name: string; url: string; path: string; shift?: string }[] = [
 ];
 
 const CIRCLE =
-  "flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-brand bg-brand-tint text-brand-tint-foreground";
+  "flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-brand bg-white text-brand";
 
 /**
- * Round social icons in the brand green: a lime ring on a light green fill,
- * the mark in the deep green (lime in dark mode). Each mark is nudged so it
- * sits in the optical middle of its circle.
+ * Round social icons: a white circle with a ring and mark in the primary
+ * green, in light and dark mode. Each mark is nudged so it sits in the
+ * optical middle of its circle.
  */
 export function Socials({ className }: { className?: string }) {
   return (
@@ -51,7 +51,7 @@ export function Socials({ className }: { className?: string }) {
         return (
           <li key={s.name} className="flex">
             {s.url ? (
-              <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} className={`${CIRCLE} tap hover:bg-brand-tint-hover`}>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} className={`${CIRCLE} tap hover:bg-brand-tint`}>
                 {icon}
               </a>
             ) : (
