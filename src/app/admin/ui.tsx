@@ -166,9 +166,12 @@ export function RowItem({
   meta,
   end,
   href,
+  verified,
   children,
 }: {
   icon: string;
+  /** The NIC is checked: a verified mark right after the name. */
+  verified?: boolean;
   /** A round photo in place of the icon tile, for people. */
   image?: string | null;
   /** A square photo in place of the icon tile, for ads. */
@@ -193,7 +196,10 @@ export function RowItem({
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <p className="font-extrabold">{title}</p>
+        <p className="flex min-w-0 items-center gap-1 font-extrabold">
+          <span className="min-w-0 truncate">{title}</span>
+          {verified ? <Icon name="verified" label="NIC verified" className="flex-none text-[15px] text-success" /> : null}
+        </p>
         {meta ? <p className="mt-0.5 text-xs text-muted-foreground">{meta}</p> : null}
         {children}
       </div>

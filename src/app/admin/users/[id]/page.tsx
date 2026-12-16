@@ -441,12 +441,14 @@ export default async function AdminUserPage({
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-[19px] font-extrabold">{name}</p>
+              <p className="flex items-center gap-1.5 text-[19px] font-extrabold">
+                <span className="min-w-0 break-words">{name}</span>
+                {seller?.nic_verified ? <Icon name="verified" label="NIC verified" className="flex-none text-[18px] text-success" /> : null}
+              </p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 <Badge variant="neutral">{ROLE[u.role] ?? u.role}</Badge>
                 {u.banned_at ? <Badge variant="danger">Banned</Badge> : <Badge variant="success">Active</Badge>}
                 {seller?.suspended ? <Badge variant="warning">Seller Paused</Badge> : null}
-                {seller?.nic_verified ? <Badge variant="success">NIC Verified</Badge> : null}
                 {u.onboarding_completed ? null : <Badge variant="warning">Set Up Not Finished</Badge>}
               </div>
               {u.avatar_url ? <p className="mt-2 text-xs text-muted-foreground">Tap the photo to open it full size.</p> : null}

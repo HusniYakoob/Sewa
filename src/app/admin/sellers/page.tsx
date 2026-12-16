@@ -61,10 +61,11 @@ export default async function AdminSellersPage({
                   href={`/admin/users/${s.user_id}`}
                   icon="storefront"
                   title={s.profile?.full_name || "Seller"}
+                  verified={s.nic_verified}
                   meta={`${s.total_bookings} jobs · rating ${Number(s.rating).toFixed(1)} · ${s.plan?.key ?? "starter"} plan`}
                 >
                   <span className="mt-1.5 flex flex-wrap gap-1.5">
-                    {s.nic_verified ? <Badge variant="success">NIC Verified</Badge> : <Badge variant="neutral">No NIC</Badge>}
+                    {s.nic_verified ? null : <Badge variant="neutral">No NIC</Badge>}
                     {s.suspended ? <Badge variant="danger">Paused</Badge> : null}
                     {s.strikes > 0 ? (
                       <Badge variant="warning">

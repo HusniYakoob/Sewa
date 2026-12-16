@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil, Sofia_Sans_Semi_Condensed } from "next/font/google";
+import { Bricolage_Grotesque, Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
 import { getLocale } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
 import { DICTIONARIES } from "@/i18n/dictionaries";
@@ -8,19 +8,18 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { NavProgress } from "@/components/nav/nav-progress";
 import { Toaster } from "@/components/ui/toast";
 import { LaunchSplash } from "@/components/launch-splash";
+import { MarqueeAuto } from "@/components/marquee-auto";
 
-// Interface text is Inter, as on Wise. Hero headlines and big figures use
-// Sofia Sans Semi Condensed in heavy capitals, a free (SIL Open Font
-// License) face close to the shape of Wise Sans.
+// Interface text is Inter. Titles, subtitles, hero headlines and big
+// figures use Bricolage Grotesque (SIL Open Font License), in normal case.
 const sans = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
 });
-const display = Sofia_Sans_Semi_Condensed({
+const display = Bricolage_Grotesque({
   variable: "--font-display-face",
   subsets: ["latin"],
-  weight: "900",
   display: "swap",
 });
 
@@ -75,6 +74,7 @@ export default async function RootLayout({
           </I18nProvider>
           <LaunchSplash />
           <NavProgress />
+          <MarqueeAuto />
           <Toaster />
         </ThemeProvider>
       </body>

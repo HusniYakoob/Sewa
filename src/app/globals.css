@@ -255,11 +255,17 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Titles are Inter 600 with slightly tight spacing, as Wise sets them;
-   Sinhala and Tamil keep normal spacing and taller lines. */
+/* Titles and subtitles are Bricolage Grotesque at 600 with slightly tight
+   spacing. Sinhala and Tamil letters come from Noto through the same stack,
+   with normal spacing and taller lines. `.font-title` gives the same face to
+   a title that is not a heading (a name on a card, a row title). */
 h1,
 h2,
-h3 {
+h3,
+h4,
+legend,
+.font-title {
+  font-family: var(--font-display), system-ui, sans-serif;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -267,59 +273,58 @@ html[lang="en"] h1,
 html[lang="en"] h2 {
   letter-spacing: -0.02em;
 }
-html[lang="en"] h3 {
+html[lang="en"] h3,
+html[lang="en"] h4 {
   letter-spacing: -0.01em;
 }
 html:not([lang="en"]) h1,
 html:not([lang="en"]) h2,
-html:not([lang="en"]) h3 {
+html:not([lang="en"]) h3,
+html:not([lang="en"]) h4 {
   line-height: 1.35;
 }
 
-/* Display type for hero headlines and big figures: heavy, condensed capitals
-   with tight lines, the way Wise uses Wise Sans. Sinhala and Tamil have no
-   capitals, so they keep their own letters at a readable line height. */
+/* Display type for hero headlines and big figures: Bricolage Grotesque,
+   bold, normal case, tight lines. Sinhala and Tamil keep a readable line
+   height. */
 .font-display,
 .display {
   font-family: var(--font-display), system-ui, sans-serif;
-  font-weight: 900;
-  letter-spacing: 0;
-  line-height: 0.88;
-  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
 }
 html:not([lang="en"]) .font-display,
 html:not([lang="en"]) .display {
-  font-family: var(--font-sans), system-ui, sans-serif;
-  font-weight: 700;
+  letter-spacing: 0;
   line-height: 1.3;
 }
 
-/* Display sizes. Capitals in the condensed face need more size than mixed
-   case to carry the same weight; Sinhala and Tamil keep the earlier sizes. */
+/* Display sizes. Sinhala and Tamil letters run wider, so a little smaller. */
 .display-md {
-  font-size: 40px;
+  font-size: 34px;
 }
 .display-lg {
-  font-size: 46px;
+  font-size: 40px;
 }
 @media (min-width: 640px) {
   .display-md {
-    font-size: 48px;
+    font-size: 42px;
   }
 }
 @media (min-width: 1024px) {
   .display-md {
-    font-size: 56px;
+    font-size: 50px;
   }
   .display-lg {
-    font-size: 76px;
+    font-size: 64px;
   }
 }
 html:not([lang="en"]) .display-md {
-  font-size: 31px;
+  font-size: 30px;
 }
 html:not([lang="en"]) .display-lg {
-  font-size: 34px;
+  font-size: 32px;
 }
 @media (min-width: 640px) {
   html:not([lang="en"]) .display-md {
@@ -331,8 +336,22 @@ html:not([lang="en"]) .display-lg {
     font-size: 44px;
   }
   html:not([lang="en"]) .display-lg {
-    font-size: 56px;
+    font-size: 54px;
   }
+}
+
+/* Long one-line text that drifts (components/marquee-auto.tsx). The copy
+   after the text comes from data-marquee-copy and is hidden from screen
+   readers; the edges fade so the text slides out of view. */
+[data-marquee] {
+  text-overflow: clip !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 4px, #000 calc(100% - 18px), transparent 100%);
+}
+[data-marquee]::after {
+  content: attr(data-marquee-copy);
+  content: attr(data-marquee-copy) / "";
+  padding-left: 40px;
 }
 
 /* Bright and dark colour pairs: a bright fill takes its dark partner for

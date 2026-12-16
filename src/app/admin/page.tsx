@@ -151,12 +151,12 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       <Notice msg={msg} />
 
       {/* Greeting: where things stand, in one look. */}
-      <section className="console-texture overflow-hidden rounded-[22px] p-2.5 text-white sm:p-3.5">
-        <div className="rounded-2xl bg-brand-deep p-4 sm:w-fit sm:min-w-[420px] sm:p-6">
-        <p className="relative text-[13px] font-bold text-white/70">
+      <section className="console-texture overflow-hidden rounded-[22px] p-2.5 sm:p-3.5">
+        <div className="texture-plate rounded-2xl p-4 sm:w-fit sm:min-w-[420px] sm:p-6">
+        <p className="relative text-[13px] font-bold text-muted-foreground">
           {new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: TZ })}
         </p>
-        <h1 className="relative mt-1 text-[28px] leading-[1.1] tracking-tight text-white sm:text-[36px]">
+        <h1 className="relative mt-1 text-[28px] leading-[1.1] tracking-tight sm:text-[36px]">
           {greeting(hour)}
           {first ? `, ${first}` : ""}
         </h1>
@@ -170,19 +170,19 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             </>
           ) : (
             <>
-              <Icon name="check_circle" className="text-[20px] text-brand" />
+              <Icon name="check_circle" className="text-[20px] text-success" />
               All clear. Nothing is waiting.
             </>
           )}
         </p>
         </div>
         <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:max-w-md">
-          <div className="rounded-2xl bg-brand-deep px-3.5 py-3">
-            <p className="text-[12px] font-bold text-white/70">Jobs today</p>
+          <div className="texture-plate rounded-2xl px-3.5 py-3">
+            <p className="text-[12px] font-bold text-muted-foreground">Jobs today</p>
             <p className="mt-1 text-[24px] font-extrabold leading-none tabular-nums">{todayJobs.count ?? jobs.length}</p>
           </div>
-          <div className="rounded-2xl bg-brand-deep px-3.5 py-3">
-            <p className="text-[12px] font-bold text-white/70">Next payout</p>
+          <div className="texture-plate rounded-2xl px-3.5 py-3">
+            <p className="text-[12px] font-bold text-muted-foreground">Next payout</p>
             <p className="mt-1 text-[17px] font-extrabold leading-tight">{formatDay(nextPayoutDay())}</p>
           </div>
         </div>

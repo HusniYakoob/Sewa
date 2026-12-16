@@ -85,13 +85,13 @@ export default async function AdminUsersPage({
                     icon="person"
                     image={u.avatar_url}
                     title={u.full_name || "No name"}
+                    verified={Boolean(seller?.nic_verified)}
                     meta={[u.phone, u.email].filter(Boolean).join(" · ") || "No contact"}
                   >
                     <span className="mt-1.5 flex flex-wrap gap-1.5">
                       <Badge variant="neutral">{ROLE[u.role] ?? u.role}</Badge>
                       {u.banned_at ? <Badge variant="danger">Banned</Badge> : null}
                       {seller?.suspended ? <Badge variant="warning">Seller Paused</Badge> : null}
-                      {seller?.nic_verified ? <Badge variant="success">NIC Verified</Badge> : null}
                     </span>
                   </RowItem>
                 </li>
