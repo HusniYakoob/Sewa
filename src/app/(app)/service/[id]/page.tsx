@@ -12,8 +12,9 @@ import { listingArt } from "@/lib/subcategory-art";
 import { servicePhotoUrl } from "@/app/(app)/services/photo-url";
 import { BookingCard, PackageChoice, PackagePicker, type PackageOption } from "./package-picker";
 import { PhotoCarousel, type Slide } from "./photo-carousel";
+import { ReviewsSection, summarise, type ReviewItem } from "./reviews-section";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { fill, formatDate } from "@/i18n/format";
+import { fill } from "@/i18n/format";
 
 type ServiceDetail = {
   id: string;
@@ -69,7 +70,7 @@ export default async function ServiceDetailPage({
   if (blocked) return blocked;
 
   const profile = await getCurrentProfile();
-  const [{ data: savedRow }, { data: pkgData }, { data: reviewData }, { data: photoData }] =
+  const [{ data: savedRow }, { data: pkgData }, { data: reviewData }, { data: photoData }, { data: ratingData }] =
     await Promise.all([
       profile
         ? supabase
@@ -96,23 +97,19 @@ export default async function ServiceDetailPage({
         .eq("service_id", id)
         .order("sort_order")
         .order("created_at"),
+      supabase.from("reviews").select("rating").eq("service_id", id).limit(5000),
     ]);
   const isSaved = Boolean(savedRow);
   const packages = (pkgData ?? []) as PackageOption[];
-  const reviews = (reviewData ?? []) as unknown as {
-    id: string;
-    rating: number;
-    comment: string | null;
-    created_at: string;
-    reviewer: { full_name: string } | null;
-  }[];
+  const reviews = (reviewData ?? []) as unknown as ReviewItem[];
+  const ratings = ((ratingData ?? []) as { rating: number }[]).map((r) => Number(r.rating));
+  const summary = summarise(ratings);
   const photoPaths = ((photoData ?? []) as { path: string }[]).map((p) => p.path);
 
   const memberSince = s.seller?.created_at
     ? new Date(s.seller.created_at).getFullYear()
     : new Date().getFullYear();
   const isPro = s.seller?.plan?.key && s.seller.plan.key !== "starter";
-  const totalReviews = s.seller?.total_reviews ?? 0;
   const art = listingArt(s);
 
   // The seller's portfolio photos; without any, the category picture.
@@ -134,40 +131,9 @@ export default async function ServiceDetailPage({
     />
   );
 
-  const reviewList =
-    reviews.length > 0 ? (
-      <section className="mt-6 lg:mt-10" aria-labelledby="reviews-title">
-        <h2 id="reviews-title" className={`mb-2.5 ${LABEL} lg:mb-4 lg:text-[13px]`}>
-          {fill(ts.reviewsTitle, { count: s.seller?.total_reviews ?? reviews.length })}
-        </h2>
-        <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-2 lg:gap-3">
-          {reviews.map((r) => (
-            <article key={r.id} className="rounded-xl border border-border bg-surface p-3.5">
-              <div className="flex items-center gap-2.5">
-                <Avatar name={r.reviewer?.full_name} size="sm" className="h-8 w-8 text-[11px]" />
-                <span className="min-w-0 flex-1">
-                  <b className="block truncate text-sm">{r.reviewer?.full_name}</b>
-                  <span className="inline-flex items-center gap-1 text-xs font-extrabold">
-                    <Icon name="star" filled className="text-[13px]" />
-                    {r.rating}
-                  </span>
-                </span>
-                <time dateTime={r.created_at} className="flex-none text-xs text-muted-foreground">
-                  {formatDate(r.created_at, locale)}
-                </time>
-              </div>
-              {r.comment ? (
-                <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{r.comment}</p>
-              ) : null}
-            </article>
-          ))}
-        </div>
-      </section>
-    ) : totalReviews === 0 ? (
-      <StateNote artwork="reviews" className="mt-6 rounded-xl border border-border lg:mt-10">
-        <p>{ts.noReviews}</p>
-      </StateNote>
-    ) : null;
+  const reviewList = (
+    <ReviewsSection serviceId={s.id} ratings={ratings} latest={reviews.slice(0, 4)} t={t} locale={locale} />
+  );
 
   return (
     <PackageChoice serviceId={s.id} minHours={s.price_unit === "hour" ? Number(s.min_hours ?? 1) : null} packages={packages}>
@@ -191,12 +157,12 @@ export default async function ServiceDetailPage({
             {/* Heading */}
             <h1 className="mt-4 text-[31px] leading-tight sm:text-[36px] lg:mt-7 lg:text-[44px]">{s.title}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground lg:mt-3 lg:text-[15px]">
-              {totalReviews > 0 ? (
-                <span className="inline-flex items-center gap-1">
+              {summary.count > 0 ? (
+                <a href="#reviews" className="inline-flex items-center gap-1 hover:underline">
                   <Icon name="star" filled className="text-[15px] text-foreground" />
-                  <b className="text-foreground">{(s.seller?.rating ?? 0).toFixed(1)}</b>
-                  {totalReviews === 1 ? ts.reviewsOne : fill(ts.reviewsMany, { count: totalReviews })}
-                </span>
+                  <b className="text-foreground">{summary.average.toFixed(1)}</b>
+                  {summary.count === 1 ? ts.reviewsOne : fill(ts.reviewsMany, { count: summary.count })}
+                </a>
               ) : null}
               {s.category?.name ? <span>{s.category.name}</span> : null}
               {s.location_area ? (
@@ -214,12 +180,11 @@ export default async function ServiceDetailPage({
                 aria-label={fill(t.browse.sellerPage.open, { name: s.seller.profile?.full_name ?? t.browse.common.sewaPro })}
                 className="card-texture mt-4 block rounded-xl border border-border p-2.5 tap hover:border-border-strong active:scale-[.99] lg:mt-6 lg:max-w-[560px] lg:p-3"
               >
-                <span className="texture-plate flex items-center gap-3 px-3 py-2.5">
+                <span className="texture-plate plate-cut flex items-center gap-3 px-3 py-2.5 [--cut-r:26px] [--cut-x:34px]">
                   <Avatar
                     avatarUrl={s.seller.profile?.avatar_url}
                     name={s.seller.profile?.full_name}
                     size="md"
-                    className="texture-ring"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">

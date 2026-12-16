@@ -83,7 +83,6 @@ export function FilterSheet({
       open={open}
       onClose={onClose}
       title={tf.filters}
-      artwork="filters"
       closeLabel={tf.close}
       footer={
         <div className="flex gap-3">

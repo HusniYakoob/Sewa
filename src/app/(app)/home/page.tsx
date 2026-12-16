@@ -21,6 +21,7 @@ import { sponsoredServiceIds } from "@/lib/server/sponsored";
 import { getSellerBalance } from "@/lib/wallet";
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
+import { HomeTasks } from "@/app/(app)/tasks/home-tasks";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill, formatDate, formatDateTime, formatTime, slAddDays, slAddMonths, slDayKey, slDayStart } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -252,27 +253,6 @@ export default async function HomePage() {
             className="mt-3 lg:mt-7 lg:max-w-[520px]"
           />
 
-          {/* Post a Task: describe the job and providers nearby send prices. */}
-          <div className="mt-3 flex items-stretch gap-2 lg:mt-4 lg:max-w-[520px]">
-            <Link
-              href="/tasks/new"
-              className="flex min-h-[58px] min-w-0 flex-1 items-center gap-3 rounded-xl border border-border bg-surface p-3 tap hover:bg-formula active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-brand text-brand-foreground">
-                <Icon name="add" className="text-lg" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <b className="block text-sm">{t.tasks.post}</b>
-                <small className="block text-xs text-muted-foreground">{t.tasks.postSub}</small>
-              </span>
-            </Link>
-            <Link
-              href="/tasks"
-              className="flex min-h-[58px] flex-none items-center rounded-xl border border-border bg-surface px-3 text-[13px] font-extrabold tap hover:bg-formula active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {t.tasks.myTitle}
-            </Link>
-          </div>
         </div>
 
         {/* Category tiles: four on the phone, up to eight in one row on a computer */}
@@ -359,6 +339,9 @@ export default async function HomePage() {
           ]}
         />
       </div>
+
+      {/* Post a Task: the buyer's tasks on the go, or what it is in three steps. */}
+      {profile ? <HomeTasks userId={profile.id} t={t} /> : null}
 
       {/* Active job */}
       {active ? (
@@ -470,12 +453,11 @@ export default async function HomePage() {
                 href={`/booking/${upcoming.id}`}
                 className="card-texture block rounded-xl border border-border p-2.5 hover:border-border-strong"
               >
-                <span className="texture-plate flex items-center gap-3 px-3 py-2.5">
+                <span className="texture-plate plate-cut flex items-center gap-3 px-3 py-2.5 [--cut-r:26px] [--cut-x:34px]">
                 <Avatar
                   avatarUrl={upcoming.seller?.profile?.avatar_url}
                   name={upcoming.seller?.profile?.full_name}
                   size="md"
-                  className="texture-ring"
                 />
                 <span className="min-w-0 flex-1">
                   <b className="block text-sm">

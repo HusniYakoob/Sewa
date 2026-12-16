@@ -9,7 +9,7 @@ import { ErrorLine, PriceRow, PriceTotal } from "@/app/(app)/booking/[id]/bookin
 import { PhotoGrid, type GridPhoto } from "@/app/(app)/services/photo-grid";
 import { shrinkPhoto } from "@/lib/client-images";
 import { computeFees, formatLKR } from "@/lib/pricing";
-import { OFFER_TIMES, offerTotal } from "@/lib/tasks";
+import { MAX_TASK_PHOTOS, OFFER_TIMES, offerTotal } from "@/lib/tasks";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
@@ -61,7 +61,7 @@ export function Choices<V extends string>({
             aria-checked={on}
             onClick={() => onChange(o.value)}
             className={cn(
-              "flex min-h-11 items-center justify-center rounded-xl border px-2 text-center text-[13px] font-extrabold tap active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex min-h-11 items-center justify-center rounded-xl border px-2 text-center text-[13px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               on ? "border-foreground bg-surface text-foreground" : "border-border bg-surface-muted text-muted-foreground hover:bg-hover",
             )}
           >
@@ -174,7 +174,16 @@ export function TaskPhotos({ taskId, initial }: { taskId: string; initial: { id:
     setBusy(false);
   }
 
-  return <PhotoGrid photos={photos} onAdd={handleAdd} onRemove={handleRemove} disabled={busy} error={error} />;
+  return (
+    <PhotoGrid
+      max={MAX_TASK_PHOTOS}
+      photos={photos}
+      onAdd={handleAdd}
+      onRemove={handleRemove}
+      disabled={busy}
+      error={error}
+    />
+  );
 }
 
 export function AnswerForm({ questionId }: { questionId: string }) {

@@ -113,7 +113,7 @@ function PackageOptions({ name, labelledBy }: { name: string; labelledBy: string
           <label
             key={p.id}
             className={cn(
-              "block cursor-pointer rounded-xl border p-3.5 tap active:scale-[.98] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
+              "block cursor-pointer rounded-xl border p-3.5 transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
               isActive ? "border-foreground bg-surface-muted" : "border-border bg-surface hover:bg-hover",
             )}
           >

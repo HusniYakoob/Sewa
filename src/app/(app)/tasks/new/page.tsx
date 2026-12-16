@@ -19,11 +19,13 @@ export default async function NewTaskPage({ searchParams }: { searchParams: Prom
       <div className="px-5 pt-3 lg:max-w-[560px]">
         <TaskForm
           categories={data.categories}
+          subcategories={data.subcategories}
           minDate={data.minDate}
           maxDate={data.maxDate}
           initial={{
             id: null,
             category_id: chosen,
+            subcategory_id: "",
             title: "",
             details: "",
             place: null,

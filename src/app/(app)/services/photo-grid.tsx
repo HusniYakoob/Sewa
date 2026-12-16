@@ -1,7 +1,6 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { StateArtwork } from "@/components/ui/state-artwork";
 import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
 import { ButtonBase } from "@/components/ui/button-base";
@@ -24,21 +23,24 @@ export function PhotoGrid({
   onRemove,
   disabled = false,
   error,
+  max = MAX_SERVICE_PHOTOS,
 }: {
   photos: GridPhoto[];
   onAdd: (files: File[]) => void;
   onRemove: (key: string) => void;
   disabled?: boolean;
   error?: string | null;
+  /** Most photos allowed; ads use their own limit. */
+  max?: number;
 }) {
   const t = useT();
   const p = t.seller.photos;
-  const room = MAX_SERVICE_PHOTOS - photos.length;
+  const room = max - photos.length;
 
   return (
     <div>
       <p className="text-[11px] font-extrabold uppercase text-muted-foreground" aria-live="polite">
-        {fill(p.count, { count: photos.length, max: MAX_SERVICE_PHOTOS })}
+        {fill(p.count, { count: photos.length, max })}
       </p>
       <ul className="mt-2 grid grid-cols-3 gap-2">
         {photos.map((photo, i) => (
@@ -92,11 +94,7 @@ export function PhotoGrid({
                 disabled && "pointer-events-none opacity-60",
               )}
             >
-              {photos.length === 0 ? (
-                <StateArtwork name="photos" size={48} />
-              ) : (
-                <Icon name="add" className="text-[22px]" />
-              )}
+              <Icon name="add" className="text-[22px]" />
               {p.add}
               <input
                 type="file"

@@ -36,7 +36,7 @@ function Choice({
       aria-checked={selected}
       onClick={onSelect}
       className={cn(
-        "inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-extrabold tap active:scale-[.98]",
+        "inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-extrabold transition-colors",
         selected ? "bg-control text-control-foreground" : "bg-surface-muted hover:bg-hover",
       )}
     >

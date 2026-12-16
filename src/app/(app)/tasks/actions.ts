@@ -113,6 +113,7 @@ export async function saveTask(_prev: TaskFormState, fd: FormData): Promise<Task
 
   const taskId = str(fd, "task_id", 40);
   const categoryId = str(fd, "category_id", 40);
+  const subcategoryId = str(fd, "subcategory_id", 40);
   const title = str(fd, "title", 200).replace(/\s+/g, " ");
   const details = str(fd, "details", 2500);
   const placeId = str(fd, "place_id", 80);
@@ -146,10 +147,32 @@ export async function saveTask(_prev: TaskFormState, fd: FormData): Promise<Task
   const admin = createAdminClient();
   const { data: cat } = await admin.from("categories").select("id").eq("id", categoryId).eq("is_active", true).maybeSingle();
   if (!cat) return { error: w.errCategory };
+  // A job type is optional and must belong to the chosen category.
+  let subcategory: string | null = null;
+  if (subcategoryId) {
+    if (!isUuid(subcategoryId)) return { error: w.errCategory };
+    const { data: sub } = await admin
+      .from("subcategories")
+      .select("id")
+      .eq("id", subcategoryId)
+      .eq("category_id", categoryId)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (!sub) return { error: w.errCategory };
+    subcategory = subcategoryId;
+  }
+  // Photos sent with a new task (up to the limit; each one cleaned on the server).
+  const files = taskId ? [] : fd.getAll("photo").filter((f): f is File => f instanceof File && f.size > 0).slice(0, MAX_TASK_PHOTOS);
+  const images: Buffer[] = [];
+  for (const file of files) {
+    const img = await cleanImage(file, 1600);
+    if (!img.ok) return { error: img.error };
+    images.push(img.data);
+  }
 
   const fields = {
     category_id: categoryId,
-    subcategory_id: null,
+    subcategory_id: subcategory,
     title,
     details,
     place_id: place.id,
@@ -183,8 +206,20 @@ export async function saveTask(_prev: TaskFormState, fd: FormData): Promise<Task
     .select("id")
     .single();
   if (error || !row) return { error: error?.code === "P0004" ? w.errLimit : w.errSave };
+  const newId = (row as { id: string }).id;
+  let order = 0;
+  for (const data of images) {
+    const path = `tasks/${newId}/${crypto.randomUUID()}.jpg`;
+    const { error: upErr } = await admin.storage
+      .from("task-photos")
+      .upload(path, data, { contentType: "image/jpeg", cacheControl: "31536000" });
+    if (upErr) continue;
+    order += 1;
+    const { error: photoErr } = await admin.from("task_photos").insert({ task_id: newId, path, sort_order: order });
+    if (photoErr) await admin.storage.from("task-photos").remove([path]);
+  }
   refresh();
-  redirect(`/tasks/${(row as { id: string }).id}?done=posted`);
+  redirect(`/tasks/${newId}?done=posted`);
 }
 
 /** Close a task: no more offers. Offers still waiting are closed and their providers told. */

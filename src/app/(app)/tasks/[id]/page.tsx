@@ -47,6 +47,7 @@ type Task = {
   booking_id: string | null;
   created_at: string;
   category: { name: string } | null;
+  subcategory: { name: string } | null;
   buyer: { full_name: string | null } | null;
   photos: { id: string; path: string; sort_order: number }[];
 };
@@ -121,7 +122,7 @@ export default async function TaskPage({
   const { data } = await admin
     .from("tasks")
     .select(
-      "id, buyer_id, category_id, title, details, area_name, district, when_type, when_date, time_of_day, budget, budget_unit, status, review_note, expires_at, booking_id, created_at, category:categories(name), buyer:profiles!tasks_buyer_id_fkey(full_name), photos:task_photos(id, path, sort_order)",
+      "id, buyer_id, category_id, title, details, area_name, district, when_type, when_date, time_of_day, budget, budget_unit, status, review_note, expires_at, booking_id, created_at, category:categories(name), subcategory:subcategories(name), buyer:profiles!tasks_buyer_id_fkey(full_name), photos:task_photos(id, path, sort_order)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -190,7 +191,7 @@ export default async function TaskPage({
           <ul className="mt-3 flex flex-col gap-2 text-[13px]">
             <li className="flex items-center gap-2">
               <Icon name="briefcase" className="text-[1.05rem] text-muted-foreground" />
-              {task.category?.name}
+              {[task.category?.name, task.subcategory?.name].filter(Boolean).join(" · ")}
             </li>
             <li className="flex items-center gap-2">
               <Icon name="location_on" className="text-[1.05rem] text-muted-foreground" />
@@ -442,7 +443,12 @@ async function BuyerOffers({
                 <div className="flex items-center gap-3">
                   <Avatar avatarUrl={s?.profile?.avatar_url} name={name} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-extrabold">{name}</p>
+                    <p className="flex min-w-0 items-center gap-1 text-[15px] font-extrabold">
+                      <span className="min-w-0 truncate">{name}</span>
+                      {s?.nic_verified ? (
+                        <Icon name="verified" label={t.browse.card.verified} className="flex-none text-[15px] text-success" />
+                      ) : null}
+                    </p>
                     <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                       {s?.total_reviews ? (
                         <span className="flex items-center gap-0.5">
@@ -455,18 +461,13 @@ async function BuyerOffers({
                   </div>
                   {o.status === "accepted" ? <Badge variant="success">{w.offerStatusAccepted}</Badge> : null}
                 </div>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {s?.nic_verified ? (
-                    <Badge variant="success">
-                      <Icon name="verified" /> {w.verified}
-                    </Badge>
-                  ) : null}
-                  {o.low_price ? (
+                {o.low_price ? (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
                     <Badge variant="warning">
                       <Icon name="info" /> {w.lowPrice}
                     </Badge>
-                  ) : null}
-                </div>
+                  </div>
+                ) : null}
                 <div className="mt-3">
                   <OfferPriceLine o={o} w={w} />
                 </div>

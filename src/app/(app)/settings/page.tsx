@@ -65,7 +65,7 @@ export default async function SettingsPage() {
           <ThemeToggle />
         </div>
 
-        <h2 className="mt-7 text-[23px]">{t.account.settings.notifications}</h2>
+        <h2 id="notifications" className="mt-7 scroll-mt-24 text-[23px]">{t.account.settings.notifications}</h2>
         <div className="mt-2">
           <NotificationToggles
             initial={{

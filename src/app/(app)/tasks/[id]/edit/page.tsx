@@ -5,7 +5,8 @@ import { isUuid } from "@/lib/server/guards";
 import { placeById } from "@/lib/places";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getDictionary } from "@/i18n/server";
-import type { TimeOfDay, WhenType } from "@/lib/tasks";
+import { taskPhotoUrl, type TimeOfDay, type WhenType } from "@/lib/tasks";
+import { TaskPhotos } from "../parts";
 import { TaskForm } from "../../task-form";
 import { loadTaskFormData } from "../../form-data";
 
@@ -16,7 +17,7 @@ export default async function EditTaskPage({ params }: { params: Promise<{ id: s
   const admin = createAdminClient();
   const { data } = await admin
     .from("tasks")
-    .select("id, buyer_id, status, category_id, title, details, place_id, when_type, when_date, time_of_day, budget, budget_unit")
+    .select("id, buyer_id, status, category_id, subcategory_id, title, details, place_id, when_type, when_date, time_of_day, budget, budget_unit, photos:task_photos(id, path, sort_order)")
     .eq("id", id)
     .maybeSingle();
   const task = data as {
@@ -24,6 +25,7 @@ export default async function EditTaskPage({ params }: { params: Promise<{ id: s
     buyer_id: string;
     status: string;
     category_id: string;
+    subcategory_id: string | null;
     title: string;
     details: string;
     place_id: string | null;
@@ -32,6 +34,7 @@ export default async function EditTaskPage({ params }: { params: Promise<{ id: s
     time_of_day: TimeOfDay;
     budget: number | null;
     budget_unit: "job" | "hour";
+    photos: { id: string; path: string; sort_order: number }[];
   } | null;
   if (!task || task.buyer_id !== user?.id) notFound();
   if (task.status !== "review" && task.status !== "changes") redirect(`/tasks/${task.id}`);
@@ -44,11 +47,21 @@ export default async function EditTaskPage({ params }: { params: Promise<{ id: s
       <div className="px-5 pt-3 lg:max-w-[560px]">
         <TaskForm
           categories={form.categories}
+          subcategories={form.subcategories}
           minDate={form.minDate}
           maxDate={form.maxDate}
+          photosSlot={
+            <TaskPhotos
+              taskId={task.id}
+              initial={[...(task.photos ?? [])]
+                .sort((a, b) => a.sort_order - b.sort_order)
+                .map((p) => ({ id: p.id, url: taskPhotoUrl(p.path) }))}
+            />
+          }
           initial={{
             id: task.id,
             category_id: task.category_id,
+            subcategory_id: task.subcategory_id ?? "",
             title: task.title,
             details: task.details,
             place: placeById(task.place_id),

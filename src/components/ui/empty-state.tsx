@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
 import { StateArtwork, type StateArt } from "@/components/ui/state-artwork";
 
@@ -31,16 +32,18 @@ export function EmptyState({
   description,
   action,
   artwork: customArtwork,
+  className,
 }: {
   icon: string;
   title: string;
   description?: string;
   action?: React.ReactNode;
   artwork?: StateArt;
+  className?: string;
 }) {
   const artwork = customArtwork ?? (Object.hasOwn(ILLUSTRATIONS, icon) ? ILLUSTRATIONS[icon] : undefined);
   return (
-    <div className="mx-auto my-3 flex flex-col items-center justify-center gap-3 rounded-xl border border-border px-6 py-8 text-center">
+    <div className={cn("mx-auto my-3 flex flex-col items-center justify-center gap-3 rounded-xl border border-border px-6 py-8 text-center", className)}>
       {artwork ? (
         <StateArtwork name={artwork} size={96} />
       ) : (

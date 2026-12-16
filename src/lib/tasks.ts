@@ -3,8 +3,8 @@
  * browser). The database keeps the same limits (migration 0029).
  */
 
-/** Most photos a task may have. */
-export const MAX_TASK_PHOTOS = 6;
+/** Most photos a task may have (the database allows 6; the app asks for up to 5). */
+export const MAX_TASK_PHOTOS = 5;
 /** Days a task stays open for offers once Sewa approves it. */
 export const TASK_OPEN_DAYS = 3;
 /** Most tasks a buyer may have waiting or open at once. */

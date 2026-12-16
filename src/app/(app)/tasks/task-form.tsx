@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { PlaceChooser } from "@/components/places/place-chooser";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -11,11 +11,14 @@ import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/i18n/client";
 import { saveTask, type TaskFormState } from "./actions";
 import { Choices } from "./[id]/parts";
-import type { TimeOfDay, WhenType } from "@/lib/tasks";
+import { PhotoGrid, type GridPhoto } from "@/app/(app)/services/photo-grid";
+import { shrinkPhoto } from "@/lib/client-images";
+import { MAX_TASK_PHOTOS, type TimeOfDay, type WhenType } from "@/lib/tasks";
 
 export type TaskFormValues = {
   id: string | null;
   category_id: string;
+  subcategory_id: string;
   title: string;
   details: string;
   place: PlaceOption | null;
@@ -29,11 +32,16 @@ export type TaskFormValues = {
 /** Post a task, or change one that is still waiting for review. */
 export function TaskForm({
   categories,
+  subcategories,
   initial,
   minDate,
   maxDate,
+  photosSlot,
 }: {
+  /** On an existing task: its stored photos, managed straight away. */
+  photosSlot?: React.ReactNode;
   categories: { id: string; name: string }[];
+  subcategories: { id: string; name: string; category_id: string }[];
   initial: TaskFormValues;
   minDate: string;
   maxDate: string;
@@ -46,13 +54,46 @@ export function TaskForm({
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>(initial.time_of_day);
   const [unit, setUnit] = useState<"job" | "hour">(initial.budget_unit);
   const [state, action, pending] = useActionState<TaskFormState, FormData>(saveTask, {});
+  const [categoryId, setCategoryId] = useState(initial.category_id);
+  const types = subcategories.filter((s) => s.category_id === categoryId);
+  // Photos chosen while posting stay in the browser until the task is sent.
+  const [photos, setPhotos] = useState<(GridPhoto & { file: File })[]>([]);
+  const [preparing, setPreparing] = useState(false);
+  const previews = useRef<string[]>([]);
+  useEffect(() => {
+    const urls = previews.current;
+    return () => urls.forEach((u) => URL.revokeObjectURL(u));
+  }, []);
+  const submitLabel = initial.id ? w.saveChanges : w.sendForReview;
 
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <form
+      action={action}
+      onSubmit={(e) => {
+        if (initial.id || photos.length === 0) return;
+        // New task with photos: send them with the task, made smaller first.
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        setPreparing(true);
+        Promise.all(photos.map((p) => shrinkPhoto(p.file, 1280)))
+          .then((files) => {
+            files.forEach((f) => fd.append("photo", f));
+            startTransition(() => action(fd));
+          })
+          .finally(() => setPreparing(false));
+      }}
+      className="flex flex-col gap-5"
+    >
       {initial.id ? <input type="hidden" name="task_id" value={initial.id} /> : null}
 
       <Field label={w.category} htmlFor="task-category">
-        <Select id="task-category" name="category_id" defaultValue={initial.category_id} required>
+        <Select
+          id="task-category"
+          name="category_id"
+          value={categoryId}
+          onChange={(e) => setCategoryId(e.target.value)}
+          required
+        >
           <option value="" disabled>
             {w.chooseCategory}
           </option>
@@ -63,6 +104,24 @@ export function TaskForm({
           ))}
         </Select>
       </Field>
+
+      {types.length > 0 ? (
+        <Field label={w.jobType} htmlFor="task-type" hint={w.jobTypeHint}>
+          <Select
+            key={categoryId}
+            id="task-type"
+            name="subcategory_id"
+            defaultValue={types.some((s) => s.id === initial.subcategory_id) ? initial.subcategory_id : ""}
+          >
+            <option value="">{w.jobTypeAny}</option>
+            {types.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      ) : null}
 
       <Field label={w.titleLabel} htmlFor="task-title">
         <Input
@@ -148,7 +207,7 @@ export function TaskForm({
               aria-checked={timeOfDay === v}
               onClick={() => setTimeOfDay(v)}
               className={cn(
-                "flex min-h-11 items-center justify-center rounded-xl border px-2 text-[13px] font-extrabold tap active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex min-h-11 items-center justify-center rounded-xl border px-2 text-[13px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 timeOfDay === v
                   ? "border-foreground bg-surface text-foreground"
                   : "border-border bg-surface-muted text-muted-foreground hover:bg-hover",
@@ -178,6 +237,35 @@ export function TaskForm({
         />
       </div>
 
+      {initial.id ? (
+        photosSlot ? (
+          <div>
+            <p className="text-[13px] font-extrabold">{w.photosOptional}</p>
+            <p className="mb-2.5 mt-0.5 text-xs leading-relaxed text-muted-foreground">{w.photosHint}</p>
+            {photosSlot}
+          </div>
+        ) : null
+      ) : (
+        <div>
+          <p className="text-[13px] font-extrabold">{w.photosOptional}</p>
+          <p className="mb-2.5 mt-0.5 text-xs leading-relaxed text-muted-foreground">{w.photosHint}</p>
+          <PhotoGrid
+            max={MAX_TASK_PHOTOS}
+            photos={photos}
+            disabled={pending || preparing}
+            onAdd={(files) => {
+              const added = files.slice(0, MAX_TASK_PHOTOS - photos.length).map((file) => {
+                const src = URL.createObjectURL(file);
+                previews.current.push(src);
+                return { key: `${Date.now()}-${Math.random().toString(36).slice(2)}`, src, file };
+              });
+              setPhotos((list) => [...list, ...added].slice(0, MAX_TASK_PHOTOS));
+            }}
+            onRemove={(key) => setPhotos((list) => list.filter((p) => p.key !== key))}
+          />
+        </div>
+      )}
+
       <p className="flex items-start gap-2 rounded-xl bg-surface-muted p-3 text-xs leading-relaxed text-muted-foreground">
         <Icon name="shield" className="mt-px flex-none text-sm" />
         {w.reviewNote}
@@ -188,15 +276,15 @@ export function TaskForm({
       <Button
         type="submit"
         block
-        loading={pending}
+        loading={pending || preparing}
         disabled={!place}
         confirm={{
-          title: initial.id ? w.saveChanges : w.sendForReview,
+          title: submitLabel,
           body: w.reviewNote,
-          confirmLabel: initial.id ? w.saveChanges : w.sendForReview,
+          confirmLabel: submitLabel,
         }}
       >
-        <Icon name="send" /> {initial.id ? w.saveChanges : w.sendForReview}
+        {submitLabel}
       </Button>
     </form>
   );

@@ -29,6 +29,7 @@ type Row = {
   budget_unit: "job" | "hour";
   opened_at: string | null;
   category: { name: string } | null;
+  subcategory: { name: string } | null;
   offers: { seller_id: string; status: string }[];
 };
 
@@ -73,7 +74,7 @@ export default async function TasksNearPage() {
     const { data } = await admin
       .from("tasks")
       .select(
-        "id, buyer_id, category_id, title, area_name, lat, lng, when_type, when_date, time_of_day, budget, budget_unit, opened_at, category:categories(name), offers:task_offers!task_offers_task_id_fkey(seller_id, status)",
+        "id, buyer_id, category_id, title, area_name, lat, lng, when_type, when_date, time_of_day, budget, budget_unit, opened_at, category:categories(name), subcategory:subcategories(name), offers:task_offers!task_offers_task_id_fkey(seller_id, status)",
       )
       .eq("status", "open")
       .gt("expires_at", hoursAgo(0))
@@ -147,7 +148,7 @@ export default async function TasksNearPage() {
                     )}
                   >
                     <span className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-extrabold uppercase text-muted-foreground">{task.category?.name}</span>
+                      <span className="text-[11px] font-extrabold uppercase text-muted-foreground">{[task.category?.name, task.subcategory?.name].filter(Boolean).join(" · ")}</span>
                       {offered ? <Badge variant="success">{w.youOffered}</Badge> : null}
                     </span>
                     <span className="mt-1.5 block text-base font-extrabold leading-snug tracking-tight [overflow-wrap:anywhere]">

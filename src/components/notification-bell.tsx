@@ -1,11 +1,13 @@
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getDictionary } from "@/i18n/server";
 import { fill } from "@/i18n/format";
 import { Icon } from "@/components/ui/icon";
-import { cn } from "@/lib/utils";
+import { BellLink } from "@/components/notifications/notification-panel";
 
-/** The bell: opens the notification list and shows how many are unread. */
+/**
+ * The bell: shows how many notices are unread. It opens the Notifications
+ * page on a phone and a side panel on a computer (see BellLink).
+ */
 export async function NotificationBell({ size = "md" }: { size?: "sm" | "md" }) {
   const supabase = await createClient();
   const [{ count }, t] = await Promise.all([
@@ -13,12 +15,11 @@ export async function NotificationBell({ size = "md" }: { size?: "sm" | "md" }) 
     getDictionary(),
   ]);
   const unread = count ?? 0;
-  const box = "h-11 w-11";
   return (
-    <Link
-      href="/notifications"
-      aria-label={unread ? `${t.notify.ui.bell}, ${fill(t.notify.ui.unread, { count: unread })}` : t.notify.ui.bell}
-      className={cn("relative flex items-center justify-center rounded-full bg-surface-muted hover:bg-hover", box)}
+    <BellLink
+      unread={unread}
+      label={unread ? `${t.notify.ui.bell}, ${fill(t.notify.ui.unread, { count: unread })}` : t.notify.ui.bell}
+      className="relative flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted hover:bg-hover"
     >
       <Icon name="notifications" className={size === "sm" ? "text-[17px]" : "text-lg"} />
       {unread ? (
@@ -26,6 +27,6 @@ export async function NotificationBell({ size = "md" }: { size?: "sm" | "md" }) 
           {unread > 9 ? "9+" : unread}
         </span>
       ) : null}
-    </Link>
+    </BellLink>
   );
 }
