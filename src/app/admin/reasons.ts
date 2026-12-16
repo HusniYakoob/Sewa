@@ -161,3 +161,44 @@ export const SIGN_OUT = [
   "Someone else may have used the account",
   "Asked by the person",
 ] as const;
+
+/** Task sent back for changes (shown to the buyer). */
+export const TASK_CHANGES = [
+  "Please remove phone numbers, emails, links and social media names from the task.",
+  "Please give the task a title that says what needs doing.",
+  "Please describe the job in more detail: size, materials and access.",
+  "The task is in the wrong category. Please choose the right one.",
+  "Please use photos of the job itself.",
+  "Please check the budget and whether it is for the job or each hour.",
+] as const;
+
+/** Task removed (shown to the buyer). */
+export const TASK_REMOVE = [
+  "This job is not allowed on Sewa.",
+  "The task asks providers to contact or pay outside Sewa.",
+  "This task repeats another of your tasks.",
+  "The task or its photos are not suitable.",
+  "The changes we asked for were not made.",
+] as const;
+
+/** Task closed by the console (shown to the buyer). */
+export const TASK_CLOSE = [
+  "The job has been done outside this task.",
+  "You asked Sewa to close it.",
+  "The date for the job has passed.",
+] as const;
+
+/** Offer removed from a task (shown to the provider). */
+export const OFFER_REMOVE = [
+  "The offer asks the customer to contact or pay outside Sewa.",
+  "The price in the offer is misleading.",
+  "The offer does not match the task.",
+  "The message is not suitable.",
+] as const;
+
+/** Question hidden on a task. Kept in the console log. */
+export const QUESTION_HIDE = [
+  "The question shares contact details.",
+  "The question is not suitable.",
+  "The question is not about the task.",
+] as const;

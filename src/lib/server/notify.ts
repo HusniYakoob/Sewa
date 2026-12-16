@@ -109,6 +109,9 @@ export function renderNotice(locale: Locale, kind: string, data: NoticeData) {
     hours: data.hours != null && Number(data.hours) > 0 ? hoursLabel(Number(data.hours), dict.common) : "",
     title: String(data.title ?? ""),
     refund: formatLKR(Number(data.refund ?? 0)),
+    task: String(data.task ?? ""),
+    area: String(data.area ?? ""),
+    question: String(data.question ?? ""),
   };
   // A finished hourly job tells the buyer about the refund for time not used.
   const extra = kind === "job_completed" && Number(data.refund ?? 0) > 0 ? ` ${fill(t.ui.unusedRefund, vars)}` : "";

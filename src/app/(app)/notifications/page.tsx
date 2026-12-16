@@ -38,6 +38,20 @@ const ICON: Record<string, string> = {
   seller_paused: "pause_circle",
   company_approved: "apartment",
   company_rejected: "apartment",
+  ad_hidden: "visibility_off",
+  ad_restored: "visibility",
+  task_approved: "check_circle",
+  task_changes: "edit",
+  task_removed: "report",
+  task_expired: "event_busy",
+  task_offer: "payments",
+  task_question: "help",
+  task_answer: "chat",
+  task_match: "work",
+  task_won: "task_alt",
+  task_taken: "work",
+  task_closed: "event_busy",
+  task_offer_removed: "report",
 };
 
 /** The notification list. Opening it marks everything read (after the page is sent). */

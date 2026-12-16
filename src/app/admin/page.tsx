@@ -133,6 +133,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     { label: "Refunds to send", count: q.refunds, href: "/admin/refunds", icon: "payments", note: "Approved, not sent" },
     { label: "Disputes", count: q.disputes, href: "/admin/refunds", icon: "flag", note: "Waiting for a decision" },
     { label: "Ads to review", count: q.ads, href: "/admin/ads", icon: "campaign", note: "New ads waiting" },
+    { label: "Tasks to review", count: q.tasks, href: "/admin/tasks", icon: "work", note: "New tasks waiting" },
     { label: "NIC checks", count: q.nic, href: "/admin/nic", icon: "badge", note: "Sellers to verify" },
     { label: "Reports", count: q.reports, href: "/admin/audit", icon: "warning", note: "From users" },
   ];

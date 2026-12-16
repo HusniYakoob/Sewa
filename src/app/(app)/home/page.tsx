@@ -251,6 +251,28 @@ export default async function HomePage() {
             hints={[th.searchHint1, th.searchHint2, th.searchHint3]}
             className="mt-3 lg:mt-7 lg:max-w-[520px]"
           />
+
+          {/* Post a Task: describe the job and providers nearby send prices. */}
+          <div className="mt-3 flex items-stretch gap-2 lg:mt-4 lg:max-w-[520px]">
+            <Link
+              href="/tasks/new"
+              className="flex min-h-[58px] min-w-0 flex-1 items-center gap-3 rounded-xl border border-border bg-surface p-3 tap hover:bg-formula active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-brand text-brand-foreground">
+                <Icon name="add" className="text-lg" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-sm">{t.tasks.post}</b>
+                <small className="block text-xs text-muted-foreground">{t.tasks.postSub}</small>
+              </span>
+            </Link>
+            <Link
+              href="/tasks"
+              className="flex min-h-[58px] flex-none items-center rounded-xl border border-border bg-surface px-3 text-[13px] font-extrabold tap hover:bg-formula active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t.tasks.myTitle}
+            </Link>
+          </div>
         </div>
 
         {/* Category tiles: four on the phone, up to eight in one row on a computer */}
@@ -831,6 +853,20 @@ async function SellerHome({
           ))}
         </div>
       </div>
+
+      <Link
+        href="/tasks/near"
+        className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-surface p-3 hover:bg-formula lg:mt-4 lg:p-4"
+      >
+        <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+          <Icon name="briefcase" className="text-lg" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <b className="block text-sm">{t.tasks.nearTitle}</b>
+          <small className="block text-xs text-muted-foreground">{t.tasks.nearSub}</small>
+        </span>
+        <Icon name="chevron_right" className="text-lg text-muted-foreground" />
+      </Link>
 
       {profileIncomplete ? (
         <Link

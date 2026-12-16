@@ -14,6 +14,7 @@ export type Counts = {
   refunds: number;
   nic: number;
   ads: number;
+  tasks: number;
   companies: number;
   reports: number;
 };
@@ -39,6 +40,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     title: "Checks",
     items: [
       { href: "/admin/ads", label: "Ads", icon: "campaign", badge: "ads" },
+      { href: "/admin/tasks", label: "Tasks", icon: "work", badge: "tasks" },
       { href: "/admin/nic", label: "NIC Checks", icon: "badge", badge: "nic" },
       { href: "/admin/companies", label: "Companies", icon: "apartment", badge: "companies" },
       { href: "/admin/audit", label: "Reports and Log", icon: "history", badge: "reports" },

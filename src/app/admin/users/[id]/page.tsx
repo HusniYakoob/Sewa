@@ -4,6 +4,8 @@ import { ReasonPicker } from "@/app/admin/reason-picker";
 import { BAN, CONTACT_CHANGE, PHOTO_REMOVE, SELLER_PAUSE, SIGN_OUT, USER_EDIT } from "@/app/admin/reasons";
 import { servicePhotoUrl } from "@/app/(app)/services/photo-url";
 import { AD_STATES, adStateOf } from "@/app/admin/ads/state";
+import { TASK_STATES } from "@/app/admin/tasks/state";
+import type { TaskStatus } from "@/lib/tasks";
 import { requireAdmin, isUuid } from "@/lib/server/guards";
 import { formatDay } from "@/lib/server/money";
 import { formatLKR } from "@/lib/pricing";
@@ -320,6 +322,13 @@ export default async function AdminUserPage({
       .order("created_at", { ascending: false })
       .limit(20),
   ]);
+  const { data: taskData } = await db
+    .from("tasks")
+    .select("id, title, status, created_at, category:categories(name)")
+    .eq("buyer_id", u.id)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  const tasks = (taskData ?? []) as unknown as { id: string; title: string; status: TaskStatus; created_at: string; category: { name: string } | null }[];
   const strikes = (strikeData ?? []) as { id: string; reason: string; created_at: string }[];
   const ads = (adData ?? []) as unknown as {
     id: string;
@@ -383,6 +392,7 @@ export default async function AdminUserPage({
     seller ? ["seller", "Seller"] : null,
     seller ? ["ads", `Ads ${ads.length}`] : null,
     ["bookings", "Bookings"],
+    tasks.length ? ["tasks", `Tasks ${tasks.length}`] : null,
     seller ? ["money", "Payouts"] : null,
     ["reports", `Reports ${reportsAgainst.length + reportsBy.length}`],
     ["devices", "Devices"],
@@ -962,6 +972,26 @@ export default async function AdminUserPage({
           ) : (
             <Empty>No ads yet.</Empty>
           )}
+        </Part>
+      ) : null}
+
+      {tasks.length ? (
+        <Part id="tasks" title="Tasks Posted">
+          <ul className="flex flex-col gap-2">
+            {tasks.map((tk) => (
+              <li key={tk.id}>
+                <Link href={`/admin/tasks/${tk.id}`} className="block rounded-xl border border-border bg-card p-2.5 text-[13px] hover:bg-formula">
+                  <span className="block font-extrabold">{tk.title}</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    {tk.category?.name ?? "Other"} · {formatDay(tk.created_at)}
+                  </span>
+                  <span className="mt-1.5 block">
+                    <Badge variant={TASK_STATES[tk.status].variant}>{TASK_STATES[tk.status].label}</Badge>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Part>
       ) : null}
 

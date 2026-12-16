@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createAutoRefund } from "@/lib/server/refunds";
 import { REQUEST_WINDOW_HOURS } from "@/lib/pricing";
 import { notify, sellerUserId, sendSoon } from "@/lib/server/notify";
+import { settleTaskPayment } from "@/lib/server/task-payments";
 import { isUuid } from "@/lib/server/guards";
 
 export const runtime = "nodejs";
@@ -196,7 +197,7 @@ export async function POST(req: Request) {
   // ---- Booking --------------------------------------------------------------
   const { data: bookingRow } = await admin
     .from("bookings")
-    .select("id, status, buyer_id, seller_id, total_charged, paid_at, scheduled_at")
+    .select("id, status, buyer_id, seller_id, total_charged, paid_at, scheduled_at, task_id, offer_id")
     .eq("id", orderId)
     .maybeSingle();
   const booking = bookingRow as {
@@ -207,6 +208,8 @@ export async function POST(req: Request) {
     total_charged: number;
     paid_at: string | null;
     scheduled_at: string;
+    task_id: string | null;
+    offer_id: string | null;
   } | null;
   if (!booking) {
     await logEvent(admin, "unknown_order", p);
@@ -244,6 +247,46 @@ export async function POST(req: Request) {
     .select("id")
     .single();
   const paymentId = (payment as { id: string } | null)?.id ?? null;
+
+  // A booking from a task offer: the buyer chose this provider, so it starts
+  // accepted. If the task or the offer has gone, the buyer gets it all back.
+  if (booking.task_id) {
+    const result = await settleTaskPayment(
+      admin,
+      { id: booking.id, task_id: booking.task_id, offer_id: booking.offer_id, seller_id: booking.seller_id },
+      now.toISOString(),
+    );
+    if (result === "gone") {
+      await admin
+        .from("bookings")
+        .update({
+          status: "cancelled",
+          cancelled_at: now.toISOString(),
+          cancelled_by: "system",
+          cancel_reason: "The offer was no longer open when the payment arrived.",
+          cancellation_fee: 0,
+          outcome: "withdrawn",
+          paid_at: now.toISOString(),
+        })
+        .eq("id", booking.id)
+        .eq("status", "pending");
+      await createAutoRefund(admin, {
+        bookingId: booking.id,
+        buyerId: booking.buyer_id,
+        amount: Number(booking.total_charged),
+        kind: "late_payment",
+        explanation: "Automatic full refund: the offer was no longer open when the payment arrived.",
+      });
+      await logEvent(admin, "task_payment_refunded", p, paymentId);
+      return NextResponse.json({ ok: true });
+    }
+    await admin.from("booking_pins").upsert(
+      { booking_id: booking.id, start_pin: genPin(), end_pin: genPin() },
+      { onConflict: "booking_id", ignoreDuplicates: true },
+    );
+    await logEvent(admin, "task_booking_paid", p, paymentId);
+    return NextResponse.json({ ok: true });
+  }
 
   // The seller answers within 24 hours, or before the job time if sooner.
   const deadline = Math.min(

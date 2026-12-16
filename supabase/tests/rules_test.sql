@@ -794,3 +794,92 @@ select status from services where id = '00000000-0000-0000-0000-0000000000e1';
 update services set hidden_at = null, hidden_reason = null, hidden_by = null, status = 'active'
   where id = '00000000-0000-0000-0000-0000000000e1';
 select hidden_at is not null as hidden, status from services where id = '00000000-0000-0000-0000-0000000000e1';
+
+-- ---------------------------------------------------------------------------
+-- 0029 Post a Task
+-- ---------------------------------------------------------------------------
+\echo '--- T180 a task set for a date needs the date (expect check constraint error)'
+insert into tasks (id, buyer_id, category_id, title, details, area_name, when_type)
+  values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1',
+          'Clean my flat', 'Two bedrooms and a kitchen, this week.', 'Colombo 05', 'on');
+\echo '--- T181 the server adds a task waiting for review (expect INSERT, status review)'
+insert into tasks (id, buyer_id, category_id, title, details, area_name)
+  values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1',
+          'Clean my flat', 'Two bedrooms and a kitchen, this week.', 'Colombo 05');
+select status from tasks where id = '00000000-0000-0000-0000-0000000000a1';
+\echo '--- T182 a seller cannot read a task still in review (expect 0)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+select count(*) from tasks;
+\echo '--- T183 nobody writes tasks from the browser (expect permission denied or 0 rows)'
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+update tasks set status = 'open' where id = '00000000-0000-0000-0000-0000000000a1';
+insert into tasks (buyer_id, category_id, title, details, area_name)
+  values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'Sneaky task', 'Posted from the browser.', 'Kandy');
+reset role;
+select status from tasks where id = '00000000-0000-0000-0000-0000000000a1';
+\echo '--- T184 the console opens it; now the seller can read it (expect 1)'
+update tasks set status = 'open', opened_at = now(), expires_at = now() + interval '3 days'
+  where id = '00000000-0000-0000-0000-0000000000a1';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+select count(*) from tasks;
+reset role;
+\echo '--- T185 at most 3 open tasks per buyer (expect the 4th refused: up to 3 open tasks)'
+insert into tasks (buyer_id, category_id, title, details, area_name)
+  select '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'Task ' || g, 'Some details for this task.', 'Kandy'
+  from generate_series(1, 2) g;
+insert into tasks (buyer_id, category_id, title, details, area_name)
+  values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'Task 4', 'Some details for this task.', 'Kandy');
+\echo '--- T186 a seller offers through their live ad (expect INSERT)'
+insert into task_offers (id, task_id, seller_id, service_id, price_unit, amount, message, start_at)
+  select '00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000a1', sp.id, '00000000-0000-0000-0000-0000000000e1',
+         'job', 6000, 'I can do this on Saturday morning.', now() + interval '2 days'
+  from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T187 a second live offer from the same seller is refused (expect unique violation)'
+insert into task_offers (task_id, seller_id, service_id, price_unit, amount, message, start_at)
+  select '00000000-0000-0000-0000-0000000000a1', sp.id, '00000000-0000-0000-0000-0000000000e1',
+         'job', 5500, 'Cheaper offer from the same seller.', now() + interval '2 days'
+  from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T188 an hourly offer needs hours (expect check constraint error)'
+insert into task_offers (task_id, seller_id, service_id, price_unit, amount, message, start_at, status)
+  select '00000000-0000-0000-0000-0000000000a1', sp.id, '00000000-0000-0000-0000-0000000000e1',
+         'hour', 1500, 'Hourly offer without hours.', now() + interval '2 days', 'withdrawn'
+  from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T189 the buyer reads offers on their task; another user does not (expect 1, then 0)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select count(*) from task_offers;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000ff', false);
+select count(*) from task_offers;
+reset role;
+\echo '--- T190 the seller cannot offer on their own task (expect: cannot send an offer on your own task)'
+insert into tasks (id, buyer_id, category_id, title, details, area_name, status, opened_at, expires_at)
+  values ('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-0000000000c1',
+          'Own task', 'The seller posted this one.', 'Kandy', 'open', now(), now() + interval '3 days');
+insert into task_offers (task_id, seller_id, service_id, price_unit, amount, message, start_at)
+  select '00000000-0000-0000-0000-0000000000a2', sp.id, '00000000-0000-0000-0000-0000000000e1',
+         'job', 6000, 'Offer on my own task.', now() + interval '2 days'
+  from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T191 the daily offer limit holds (expect: most offers your plan allows today)'
+update task_offers set created_at = now() where true;
+insert into task_offers (task_id, seller_id, service_id, price_unit, amount, message, start_at, status)
+  select '00000000-0000-0000-0000-0000000000a1', sp.id, '00000000-0000-0000-0000-0000000000e1',
+         'job', 6000, 'Earlier offer, withdrawn.', now() + interval '2 days', 'withdrawn'
+  from seller_profiles sp, generate_series(1, 4) g where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+update task_offers set status = 'withdrawn' where id = '00000000-0000-0000-0000-0000000000b1';
+insert into task_offers (task_id, seller_id, service_id, price_unit, amount, message, start_at)
+  select '00000000-0000-0000-0000-0000000000a1', sp.id, '00000000-0000-0000-0000-0000000000e1',
+         'job', 6000, 'Sixth offer today.', now() + interval '2 days'
+  from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T192 open time runs out: the task expires and the buyer is told (expect 1, expired, task_expired queued)'
+update tasks set expires_at = now() - interval '1 minute' where id = '00000000-0000-0000-0000-0000000000a1';
+select expire_tasks() >= 1 as expired_some;
+select status from tasks where id = '00000000-0000-0000-0000-0000000000a1';
+select count(*) > 0 as told from notifications where kind = 'task_expired';
+\echo '--- T193 no offers on an expired task (expect: no longer taking offers)'
+update task_offers set created_at = now() - interval '2 days' where true;
+insert into task_offers (task_id, seller_id, service_id, price_unit, amount, message, start_at)
+  select '00000000-0000-0000-0000-0000000000a1', sp.id, '00000000-0000-0000-0000-0000000000e1',
+         'job', 6000, 'Too late for this one.', now() + interval '2 days'
+  from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
