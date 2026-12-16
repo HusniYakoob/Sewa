@@ -1,6 +1,7 @@
 import { sellingModeBlock } from "@/components/buying-only";
 import { StateNote } from "@/components/ui/state-artwork";
 import Link from "next/link";
+import { BackLink } from "@/components/nav/nav-history";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
@@ -270,9 +271,9 @@ function Overlay({
 }) {
   return (
     <>
-      <Link href="/browse" aria-label={backLabel} className={`absolute left-3 top-3 ${OVER}`}>
+      <BackLink href="/browse" label={backLabel} className={`absolute left-3 top-3 ${OVER}`}>
         <Icon name="arrow_back" className="text-[20px]" />
-      </Link>
+      </BackLink>
       <span className="absolute right-3 top-3">
         <SaveButton serviceId={serviceId} initialSaved={isSaved} variant="hero" />
       </span>

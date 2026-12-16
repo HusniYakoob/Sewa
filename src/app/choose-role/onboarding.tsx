@@ -1,5 +1,6 @@
 "use client";
 
+import { backButtonClass } from "@/components/nav/header-classes";
 import { useActionState, useState } from "react";
 import { completeOnboarding, signOut, type OnboardingState } from "../(auth)/actions";
 import { AuthShell, FormError } from "@/app/(auth)/parts";
@@ -159,16 +160,13 @@ export function Onboarding({
   return (
     <AuthShell>
       <header className="px-5 pt-4">
-        <button
-          type="button"
-          onClick={() => go(1)}
-          aria-label={t.common.back}
-          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95"
-        >
-          <Icon name="arrow_back" className="text-[20px]" />
-        </button>
         <StepMark step={2} total={total} />
-        <h1 className="font-display display-md">{r.aboutTitle}</h1>
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={() => go(1)} aria-label={t.common.back} className={backButtonClass}>
+            <Icon name="arrow_back" className="text-[20px]" />
+          </button>
+          <h1 className="font-display min-w-0 flex-1 text-[26px] leading-tight lg:text-[34px]">{r.aboutTitle}</h1>
+        </div>
         <p className="mt-2 text-muted-foreground">{seller ? r.aboutIntroSeller : r.aboutIntro}</p>
       </header>
 

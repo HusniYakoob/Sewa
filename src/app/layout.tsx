@@ -9,6 +9,7 @@ import { NavProgress } from "@/components/nav/nav-progress";
 import { Toaster } from "@/components/ui/toast";
 import { LaunchSplash } from "@/components/launch-splash";
 import { MarqueeAuto } from "@/components/marquee-auto";
+import { NavHistory } from "@/components/nav/nav-history";
 
 // Interface text is Inter. Titles, subtitles, hero headlines and big
 // figures use Bricolage Grotesque (SIL Open Font License), in normal case.
@@ -75,6 +76,7 @@ export default async function RootLayout({
           <LaunchSplash />
           <NavProgress />
           <MarqueeAuto />
+          <NavHistory />
           <Toaster />
         </ThemeProvider>
       </body>

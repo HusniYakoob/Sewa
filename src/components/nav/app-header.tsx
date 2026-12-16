@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import { AccountAvatarLink } from "./viewer";
+import { BackLink } from "./nav-history";
 import { backButtonClass, headerTitleClass } from "./header-classes";
 
 export { backButtonClass, headerTitleClass };
@@ -16,7 +17,8 @@ export { backButtonClass, headerTitleClass };
  * muted text. On a computer the logo bar sits above it (components/nav/top-bar)
  * and the title is set larger, in the same row.
  *
- * Back goes to `backHref`, or runs `onBack` (steps inside one page). `trailing`
+ * Back goes to the page you came from (see nav-history), or to `backHref`
+ * when there is none in this tab; `onBack` runs steps inside one page. `trailing`
  * takes anything else for the right of the row (a step count, a menu).
  * A page without a back button is a main tab page, so on phones it also
  * shows your photo at the right, which opens Account.
@@ -50,9 +52,9 @@ export function AppHeader({
             <Icon name="arrow_back" className="text-[20px]" />
           </button>
         ) : backHref ? (
-          <Link href={backHref} aria-label={backLabel ?? t.common.back} className={backButtonClass}>
+          <BackLink href={backHref} label={backLabel ?? t.common.back} className={backButtonClass}>
             <Icon name="arrow_back" className="text-[20px]" />
-          </Link>
+          </BackLink>
         ) : null}
         <h1 className={headerTitleClass}>{title}</h1>
         {trailing}

@@ -5,6 +5,7 @@ import { artImg } from "@/lib/art-image";
 import { StateNote } from "@/components/ui/state-artwork";
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { BackLink } from "@/components/nav/nav-history";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { createClient } from "@/lib/supabase/client";
@@ -169,13 +170,13 @@ export function ChatThread({
     <div className="flex min-h-[calc(100dvh_-_env(safe-area-inset-top))] flex-col sm:min-h-[calc(100dvh_-_61px)] lg:min-h-full">
       {/* On a computer the list is beside the chat, so the header stays at the top of the pane without a back button. */}
       <header className="flex items-center gap-3 px-5 pt-4 lg:sticky lg:top-0 lg:z-10 lg:border-b lg:border-border lg:bg-surface lg:pb-4">
-        <Link
+        <BackLink
           href="/chats"
-          aria-label={t.account.chats.title}
+          label={t.account.chats.title}
           className={cn(roundButton, "bg-surface-muted hover:bg-hover lg:hidden")}
         >
           <Icon name="arrow_back" className="text-[20px]" />
-        </Link>
+        </BackLink>
         <Avatar avatarUrl={otherAvatarUrl} name={otherName} />
         <h1 className="flex min-w-0 flex-1 items-center gap-1 text-[17px] leading-snug">
           <span className="truncate">{otherName}</span>

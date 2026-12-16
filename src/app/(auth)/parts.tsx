@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { BackLink } from "@/components/nav/nav-history";
+import { backButtonClass } from "@/components/nav/header-classes";
 import { Logo } from "@/components/brand/logo";
 import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/client";
@@ -75,13 +77,13 @@ export function AuthShell({
               </button>
             </form>
           ) : backHref ? (
-            <Link
+            <BackLink
               href={backHref}
-              aria-label={t.common.back}
+              label={t.common.back}
               className={cn("absolute left-4 top-[calc(env(safe-area-inset-top)+12px)]", BACK_CLASS)}
             >
               <Icon name="arrow_back" className="text-[20px]" />
-            </Link>
+            </BackLink>
           ) : null}
         </div>
         {/* Outside the picture, so the sheet (and on a computer the right half) never covers it. */}
@@ -135,19 +137,19 @@ export function AuthHeader({
   const t = useT();
   return (
     <header className="px-5 pt-4">
-      {backHref ? (
-        <Link
-          href={backHref}
-          aria-label={t.common.back}
-          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted tap hover:bg-hover active:scale-95"
-        >
-          <Icon name="arrow_back" className="text-[20px]" />
-        </Link>
-      ) : null}
       {kicker ? (
         <p className="mb-1.5 text-[11px] font-extrabold uppercase text-muted-foreground">{kicker}</p>
       ) : null}
-      <h1 className="font-display display-md">{title}</h1>
+      {backHref ? (
+        <div className="flex items-center gap-3">
+          <BackLink href={backHref} label={t.common.back} className={backButtonClass}>
+            <Icon name="arrow_back" className="text-[20px]" />
+          </BackLink>
+          <h1 className="font-display min-w-0 flex-1 text-[26px] leading-tight lg:text-[34px]">{title}</h1>
+        </div>
+      ) : (
+        <h1 className="font-display display-md">{title}</h1>
+      )}
       {subtitle ? <p className="mt-2 text-muted-foreground">{subtitle}</p> : null}
     </header>
   );

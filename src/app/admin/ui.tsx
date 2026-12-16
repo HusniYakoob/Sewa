@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackLink } from "@/components/nav/nav-history";
 import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
@@ -43,9 +44,9 @@ export function PageTitle({
     <div className="mb-6">
       <div className="flex min-h-11 items-center gap-3 lg:gap-4">
         {back ? (
-          <Link href={back.href} aria-label={back.label} className={backButtonClass}>
+          <BackLink href={back.href} label={back.label} className={backButtonClass}>
             <Icon name="arrow_back" className="text-[20px]" />
-          </Link>
+          </BackLink>
         ) : null}
         <h1 className={cn(headerTitleClass, "min-w-0 flex-1")}>{children}</h1>
         {action ? <div className="flex-none">{action}</div> : null}
