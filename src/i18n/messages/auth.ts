@@ -171,6 +171,13 @@ const en = {
   emailSettings: {
     rowTitle: "Email Address",
     rowNote: "Change the email on your account",
+    rowNoteLocked: "Your sign-in email. Ask Support to change it",
+    rowNoteAdd: "Add an email for notices and receipts",
+    locked:
+      "Your email keeps your account safe, so it cannot be changed in the app. If you need a different address, ask Support. We check that it is you first.",
+    askSupport: "Ask Support to Change",
+    lockedError: "Your email cannot be changed in the app. Ask Support to change it.",
+    introAdd: "Add an email for notices and receipts. You can also sign in with it. We send a 6-digit code to confirm it. Once added, only Support can change it.",
     title: "Email Address",
     intro:
       "Notices and receipts are sent to this address, and you can sign in with it. We send a 6-digit code to a new address to confirm it.",
@@ -200,6 +207,7 @@ const en = {
   phoneSettings: {
     rowTitle: "Phone Number",
     rowNote: "Add a number to sign in with",
+    rowNoteHas: "Change or confirm your number",
     title: "Phone Number",
     intro:
       "Add your mobile number to this account, so that you can also sign in with it. We send a 6-digit code by SMS to confirm it.",
@@ -417,6 +425,13 @@ const si: typeof en = {
   emailSettings: {
     rowTitle: "ඊමේල් ලිපිනය",
     rowNote: "ඔබේ ගිණුමේ ඊමේල් ලිපිනය වෙනස් කරන්න",
+    rowNoteLocked: "ඔබේ පිවිසුම් ඊමේල්. එය වෙනස් කිරීමට සහාය ඉල්ලන්න",
+    rowNoteAdd: "දැනුම්දීම් සහ රිසිට්පත් සඳහා ඊමේල් එකක් එක් කරන්න",
+    locked:
+      "ඔබේ ඊමේල් ඔබේ ගිණුම ආරක්ෂිතව තබයි, එබැවින් එය යෙදුම තුළ වෙනස් කළ නොහැක. වෙනත් ලිපිනයක් අවශ්‍ය නම් සහාය ඉල්ලන්න. පළමුව එය ඔබ බව අපි තහවුරු කරගන්නෙමු.",
+    askSupport: "වෙනස් කිරීමට සහාය ඉල්ලන්න",
+    lockedError: "ඔබේ ඊමේල් යෙදුම තුළ වෙනස් කළ නොහැක. එය වෙනස් කිරීමට සහාය ඉල්ලන්න.",
+    introAdd: "දැනුම්දීම් සහ රිසිට්පත් සඳහා ඊමේල් එකක් එක් කරන්න. ඔබට එයින් පිවිසිය හැක. එය තහවුරු කිරීමට අපි ඉලක්කම් 6ක කේතයක් එවන්නෙමු. එක් කළ පසු එය වෙනස් කළ හැක්කේ සහාය කණ්ඩායමට පමණි.",
     title: "ඊමේල් ලිපිනය",
     intro:
       "දැනුම්දීම් සහ රිසිට්පත් මෙම ලිපිනයට යවනු ලබන අතර ඔබට එයින් පිවිසිය හැක. නව ලිපිනයක් තහවුරු කිරීමට අපි එයට ඉලක්කම් 6ක කේතයක් එවන්නෙමු.",
@@ -446,6 +461,7 @@ const si: typeof en = {
   phoneSettings: {
     rowTitle: "දුරකථන අංකය",
     rowNote: "පිවිසීමට අංකයක් එක් කරන්න",
+    rowNoteHas: "ඔබේ අංකය වෙනස් කරන්න හෝ තහවුරු කරන්න",
     title: "දුරකථන අංකය",
     intro:
       "මෙම ගිණුමට ඔබේ ජංගම දුරකථන අංකය එක් කරන්න, එවිට ඔබට එයින්ද පිවිසිය හැක. එය තහවුරු කිරීමට අපි SMS මගින් ඉලක්කම් 6ක කේතයක් එවන්නෙමු.",
@@ -665,6 +681,13 @@ const ta: typeof en = {
   emailSettings: {
     rowTitle: "மின்னஞ்சல் முகவரி",
     rowNote: "உங்கள் கணக்கின் மின்னஞ்சலை மாற்றவும்",
+    rowNoteLocked: "உங்கள் உள்நுழைவு மின்னஞ்சல். மாற்ற உதவியைக் கேளுங்கள்",
+    rowNoteAdd: "அறிவிப்புகள் மற்றும் ரசீதுகளுக்கு ஒரு மின்னஞ்சலைச் சேர்க்கவும்",
+    locked:
+      "உங்கள் மின்னஞ்சல் உங்கள் கணக்கைப் பாதுகாக்கிறது, எனவே அதைச் செயலியில் மாற்ற முடியாது. வேறு முகவரி தேவைப்பட்டால் உதவியைக் கேளுங்கள். முதலில் அது நீங்கள்தான் என்பதை உறுதிசெய்வோம்.",
+    askSupport: "மாற்ற உதவியைக் கேளுங்கள்",
+    lockedError: "உங்கள் மின்னஞ்சலைச் செயலியில் மாற்ற முடியாது. மாற்ற உதவியைக் கேளுங்கள்.",
+    introAdd: "அறிவிப்புகள் மற்றும் ரசீதுகளுக்கு ஒரு மின்னஞ்சலைச் சேர்க்கவும். அதைக் கொண்டும் உள்நுழையலாம். உறுதிப்படுத்த 6 இலக்கக் குறியீட்டை அனுப்புவோம். சேர்த்த பின் உதவிக் குழு மட்டுமே அதை மாற்ற முடியும்.",
     title: "மின்னஞ்சல் முகவரி",
     intro:
       "அறிவிப்புகளும் ரசீதுகளும் இந்த முகவரிக்கு அனுப்பப்படும், இதைக் கொண்டு உள்நுழையலாம். புதிய முகவரியை உறுதிசெய்ய அதற்கு 6 இலக்கக் குறியீட்டை அனுப்புவோம்.",
@@ -694,6 +717,7 @@ const ta: typeof en = {
   phoneSettings: {
     rowTitle: "தொலைபேசி எண்",
     rowNote: "உள்நுழைய ஓர் எண்ணைச் சேர்க்கவும்",
+    rowNoteHas: "உங்கள் எண்ணை மாற்றவும் அல்லது உறுதிப்படுத்தவும்",
     title: "தொலைபேசி எண்",
     intro:
       "இந்தக் கணக்கில் உங்கள் கைபேசி எண்ணைச் சேர்த்தால், அதன் மூலமும் உள்நுழையலாம். அதை உறுதிப்படுத்த 6 இலக்கக் குறியீட்டை SMS மூலம் அனுப்புவோம்.",

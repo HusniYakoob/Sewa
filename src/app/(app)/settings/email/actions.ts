@@ -64,7 +64,9 @@ export async function sendEmailChangeCode(
 
   const admin = createAdminClient();
   const { data: me } = await admin.from("profiles").select("email, full_name").eq("id", user.id).maybeSingle();
-  if ((me?.email ?? user.email ?? "").toLowerCase() === email) return { error: w.sameEmail };
+  // Once an account has an email it is locked: only Support changes it
+  // (console, user page). The app can only add the first one.
+  if (me?.email || user.email) return { error: w.lockedError };
   const { data: inUse, error: checkError } = await admin.rpc("email_in_use", { p_email: email, p_except: user.id });
   if (checkError) return { error: t.common.genericError };
   if (inUse === true) return { error: w.cannotUse };
@@ -120,6 +122,8 @@ export async function verifyEmailChangeCode(
   if (!(await allow(`mailotp:${user.id}`, 10, 900))) return { error: await tooMany(), sentTo: email };
 
   const admin = createAdminClient();
+  const { data: mine } = await admin.from("profiles").select("email").eq("id", user.id).maybeSingle();
+  if (mine?.email || user.email) return { error: w.lockedError };
   const { data: row } = await admin
     .from("email_change_codes")
     .select("email, code_hash, expires_at, attempts")

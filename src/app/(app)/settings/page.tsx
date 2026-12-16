@@ -6,15 +6,18 @@ import { NotificationToggles } from "./notification-toggles";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { LOCALE_NAMES } from "@/i18n/dictionaries";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentProfile } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
-  const [locale, t, { data: notif }] = await Promise.all([
+  const [locale, t, { data: notif }, me] = await Promise.all([
     getLocale(),
     getDictionary(),
     supabase.from("notification_settings").select("bookings, messages, promo").maybeSingle(),
+    getCurrentProfile(),
   ]);
+  const profile = { phone: me?.phone ?? null, email: me?.email ?? null };
   return (
     <div>
       <AppHeader title={t.account.settings.title} backHref="/account" backLabel={t.nav.account} />
@@ -43,13 +46,13 @@ export default async function SettingsPage() {
             href="/settings/phone"
             icon="call"
             title={t.auth.phoneSettings.rowTitle}
-            note={t.auth.phoneSettings.rowNote}
+            note={profile.phone ? t.auth.phoneSettings.rowNoteHas : t.auth.phoneSettings.rowNote}
           />
           <SettingsRow
             href="/settings/email"
             icon="mail"
             title={t.auth.emailSettings.rowTitle}
-            note={t.auth.emailSettings.rowNote}
+            note={profile.email ? t.auth.emailSettings.rowNoteLocked : t.auth.emailSettings.rowNoteAdd}
           />
           <SettingsRow
             href="/account/delete"

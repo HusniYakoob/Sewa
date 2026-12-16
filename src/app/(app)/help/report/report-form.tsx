@@ -18,10 +18,11 @@ const CATEGORIES = [
   { value: "other", icon: "more_horiz" },
 ] as const;
 
-export function ReportForm({ bookingId }: { bookingId: string | null }) {
+export function ReportForm({ bookingId, about = null }: { bookingId: string | null; about?: "email" | null }) {
   const t = useT();
   const [state, action, pending] = useActionState<ReportState, FormData>(fileReport, {});
-  const [category, setCategory] = useState<string>("");
+  // Opened from Settings, Email Address: a request to change the locked email.
+  const [category, setCategory] = useState<string>(about === "email" ? "other" : "");
 
   return (
     <div>
@@ -68,7 +69,12 @@ export function ReportForm({ bookingId }: { bookingId: string | null }) {
         <FieldLabel htmlFor="report-subject" className="mt-5">
           {t.account.report.subject}
         </FieldLabel>
-        <Input id="report-subject" name="subject" placeholder={t.account.report.subjectPlaceholder} />
+        <Input
+          id="report-subject"
+          name="subject"
+          placeholder={t.account.report.subjectPlaceholder}
+          defaultValue={about === "email" ? t.account.report.emailSubject : undefined}
+        />
 
         <FieldLabel htmlFor="report-details" className="mt-3.5">
           {t.account.report.details}
@@ -78,6 +84,7 @@ export function ReportForm({ bookingId }: { bookingId: string | null }) {
           name="details"
           rows={4}
           placeholder={t.account.report.detailsPlaceholder}
+          defaultValue={about === "email" ? t.account.report.emailDetails : undefined}
         />
 
         {state.error ? (

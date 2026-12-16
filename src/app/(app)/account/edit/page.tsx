@@ -8,6 +8,7 @@ export default async function EditProfilePage() {
     <EditProfileForm
       fullName={profile?.full_name ?? ""}
       phone={profile?.phone ?? ""}
+      phoneVerified={Boolean(profile?.phone_verified)}
       email={profile?.email ?? ""}
       avatarUrl={profile?.avatar_url ?? null}
     />
