@@ -7,12 +7,10 @@ import { Icon } from "@/components/ui/icon";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Logo } from "@/components/brand/logo";
-import { Socials } from "@/components/legal/socials";
 import { ServiceCard } from "@/components/service-card";
 import { HomeBar } from "@/components/nav/home-bar";
 import { EmptyState } from "@/components/ui/empty-state";
-import { BackToTop } from "./back-to-top";
+import { Rail } from "./rail";
 import { CampaignCarousel } from "./campaign-carousel";
 import { SearchField } from "@/components/search/search-field";
 import { getBuyerPlace, placeAreaFilter, toOption } from "@/lib/places";
@@ -66,47 +64,6 @@ const DIFFERENCE = [
 ] as const;
 
 /** The link columns at the end of Home. */
-const FOOTER_LINKS = [
-  {
-    title: "footerExplore",
-    links: [
-      { href: "/categories", label: (t: Dictionary) => t.nav.services },
-      { href: "/help", label: (t: Dictionary) => t.browse.home.guideTitle },
-      {
-        href: "/become-seller",
-        label: (t: Dictionary) => t.browse.home.promoSellerTitle,
-      },
-      { href: "/tasks/new", label: (t: Dictionary) => t.nav.postTaskLabel },
-    ],
-  },
-  {
-    title: "footerSupport",
-    links: [
-      { href: "/help", label: (t: Dictionary) => t.account.menu.help },
-      {
-        href: "/help/report",
-        label: (t: Dictionary) => t.account.report.title,
-      },
-      { href: "/safety", label: (t: Dictionary) => t.account.help.safety },
-      {
-        href: "/refund-policy",
-        label: (t: Dictionary) => t.account.help.refundPolicy,
-      },
-    ],
-  },
-  {
-    title: "footerLegal",
-    links: [
-      { href: "/terms", label: (t: Dictionary) => t.account.help.terms },
-      { href: "/privacy", label: (t: Dictionary) => t.account.help.privacy },
-      {
-        href: "/community-guidelines",
-        label: (t: Dictionary) => t.account.help.guidelines,
-      },
-    ],
-  },
-] as const;
-
 const GUIDE_STEPS = [
   { title: "guideFindTitle", body: "guideFindBody", art: "search" },
   { title: "guideBookTitle", body: "guideBookBody", art: "bookings" },
@@ -169,7 +126,7 @@ function SectionTop({
           aria-label={label}
           className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface-muted hover:bg-hover"
         >
-          <Icon name="arrow_forward" className="text-lg" />
+          <Icon name="chevron_right" className="text-lg" />
         </Link>
       ) : null}
     </div>
@@ -543,15 +500,14 @@ export default async function HomePage() {
       {/* Featured sellers: watercolour cards, the photo in a white ring */}
       {topPros.length > 0 ? (
         <section className="mt-10 lg:mt-14">
-          <SectionTop title={th.topPros} />
-          <ul className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0">
+          <Rail title={th.topPros} prevLabel={th.railPrev} nextLabel={th.railNext}>
             {topPros.map((g) => {
               const sellerName =
                 g.seller?.profile?.full_name ?? t.browse.common.sewaPro;
               return (
                 <li
                   key={g.id}
-                  className="w-[210px] flex-none snap-start lg:w-auto"
+                  className="w-[210px] flex-none snap-start lg:w-[calc((100%-60px)/4)]"
                 >
                   <Link
                     href={
@@ -595,7 +551,7 @@ export default async function HomePage() {
                 </li>
               );
             })}
-          </ul>
+          </Rail>
         </section>
       ) : null}
 
@@ -708,10 +664,10 @@ export default async function HomePage() {
       ) : null}
 
       {/* Earn with Sewa */}
-      <section className="mt-10 flex items-center gap-4 rounded-2xl bg-brand-tint p-4 text-brand-tint-foreground lg:mt-14 lg:p-6">
+      <section className="mt-10 flex items-center gap-4 rounded-2xl bg-brand-tint p-4 lg:mt-14 lg:p-6">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[20px] lg:text-[24px]">{th.sellerCta}</h2>
-          <p className="mt-1 text-[13px] leading-relaxed opacity-85 lg:text-sm">
+          <h2 className="text-[20px] text-brand-text lg:text-[24px]">{th.sellerCta}</h2>
+          <p className="mt-1 text-[13px] leading-relaxed text-foreground lg:text-sm">
             {th.sellerCtaBody}
           </p>
           <Link
@@ -719,7 +675,7 @@ export default async function HomePage() {
             className={buttonVariants({ size: "sm", className: "mt-3" })}
           >
             {th.sellerCtaAction}
-            <Icon name="arrow_forward" className="text-base" />
+            <Icon name="chevron_right" className="text-base" />
           </Link>
         </div>
         <StateArtwork name="providers" size={88} className="flex-none" />
@@ -750,48 +706,15 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      {/* The end of Home, as apps close a long page: who we are, where to go, back to top */}
-      <footer className="mt-12 rounded-2xl bg-surface-muted px-5 pb-5 pt-6 lg:mt-16 lg:px-8 lg:pt-8">
-        <div className="lg:flex lg:items-start lg:justify-between lg:gap-10">
-          <div className="lg:max-w-[300px]">
-            <Logo size={26} />
-            <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-              {t.sp.card.tagline}
-            </p>
-            <Socials className="mt-4 flex flex-wrap gap-2" />
-          </div>
-          <nav
-            aria-label={th.footerExplore}
-            className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:mt-0 lg:flex-1"
-          >
-            {FOOTER_LINKS.map((col) => (
-              <div key={col.title}>
-                <h2 className="text-[12px] font-extrabold uppercase tracking-[.03em] text-muted-foreground">
-                  {th[col.title]}
-                </h2>
-                <ul className="mt-1.5">
-                  {col.links.map((l) => (
-                    <li key={l.href}>
-                      <Link
-                        href={l.href}
-                        className="inline-flex min-h-10 items-center text-[13px] font-extrabold hover:underline"
-                      >
-                        {l.label(t)}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        </div>
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-          <p className="text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} Sewa. All rights reserved.
-          </p>
-          <BackToTop label={th.backToTop} />
-        </div>
-      </footer>
+      {/* The end of Home, the way apps close a long feed: a quiet sign-off
+          in large faded type, no website footer. Help, legal pages and
+          social links live in Account. */}
+      <div className="mt-14 pb-4 lg:mt-20" aria-hidden>
+        <p className="font-title max-w-[12ch] text-[44px] leading-[1.02] tracking-[-0.02em] text-muted-foreground/35 sm:text-[56px] lg:text-[72px]">
+          {th.endTitle}
+        </p>
+        <p className="mt-3 text-[13px] text-muted-foreground/70">{t.sp.card.tagline}</p>
+      </div>
     </div>
   );
 }

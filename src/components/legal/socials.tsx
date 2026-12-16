@@ -32,10 +32,10 @@ const SOCIALS: { name: string; url: string; path: string; shift?: string }[] = [
 ];
 
 const CIRCLE =
-  "flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-brand bg-white text-brand";
+  "flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-brand bg-transparent text-brand";
 
 /**
- * Round social icons: a white circle with a ring and mark in the primary
+ * Round social icons: a clear circle with a ring and mark in the primary
  * green, in light and dark mode. Each mark is nudged so it sits in the
  * optical middle of its circle.
  */

@@ -49,8 +49,9 @@ const MATERIAL_TO_SEWA: Record<string, string> = {
   done: "check",
   close: "close",
   arrow_back: "back",
-  arrow_forward: "arrow",
-  east: "arrow",
+  // Buttons never point with an arrow: forward is always the chevron.
+  arrow_forward: "chevronRight",
+  east: "chevronRight",
   chevron_right: "chevronRight",
   chevron_left: "chevronLeft",
   expand_more: "down",

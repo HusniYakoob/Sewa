@@ -104,7 +104,7 @@ export function PhotoCarousel({
             aria-label={t.web.previousPhoto}
             className={cn(arrow, "left-3")}
           >
-            <Icon name="arrow_back" className="text-[20px]" />
+            <Icon name="chevron_left" className="text-[20px]" />
           </button>
           <button
             type="button"
@@ -113,7 +113,7 @@ export function PhotoCarousel({
             aria-label={t.web.nextPhoto}
             className={cn(arrow, "right-3")}
           >
-            <Icon name="arrow_forward" className="text-[20px]" />
+            <Icon name="chevron_right" className="text-[20px]" />
           </button>
         </>
       ) : null}
