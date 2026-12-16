@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { ModeSwitch } from "./mode-switch";
 import { getDictionary } from "@/i18n/server";
 import { fill, slAddMonths, slDayKey, slDayStart } from "@/i18n/format";
+import type { Dictionary } from "@/i18n/dictionaries";
 
 type MenuKey =
   | "myBookings"
@@ -27,37 +28,123 @@ type MenuKey =
   | "notifications"
   | "settings";
 
-const BUYER_MENU: { href: string; icon: string; label: MenuKey }[] = [
-  { href: "/bookings", icon: "event", label: "myBookings" },
-  { href: "/tasks", icon: "task_alt", label: "myTasks" },
-  { href: "/chats", icon: "chat", label: "messages" },
-  { href: "/notifications", icon: "notifications", label: "notifications" },
-  { href: "/saved", icon: "favorite", label: "saved" },
-  { href: "/company", icon: "apartment", label: "company" },
-  { href: "/settings/language", icon: "translate", label: "language" },
-  { href: "/settings", icon: "settings", label: "settings" },
-  { href: "/help", icon: "help", label: "help" },
-];
+type Row = {
+  href: string;
+  icon: string;
+  label: (t: Dictionary) => string;
+  note?: (t: Dictionary) => string;
+};
+type Group = { title: (t: Dictionary) => string; rows: Row[] };
 
-const SELLER_MENU: { href: string; icon: string; label: MenuKey }[] = [
-  { href: "/seller-profile", icon: "storefront", label: "businessProfile" },
-  { href: "/services", icon: "campaign", label: "serviceAds" },
-  { href: "/earnings/bank", icon: "account_balance", label: "bankDetails" },
-  { href: "/verify-nic", icon: "verified_user", label: "verification" },
-  { href: "/chats", icon: "chat", label: "messages" },
-  { href: "/notifications", icon: "notifications", label: "notifications" },
-  { href: "/settings/language", icon: "translate", label: "language" },
-  { href: "/settings", icon: "settings", label: "settings" },
-  { href: "/help", icon: "help", label: "help" },
-];
+const menu = (key: MenuKey) => ({
+  label: (t: Dictionary) => t.account.menu[key],
+  note: (t: Dictionary) => t.account.menuNote[key],
+});
+
+/** Support and the policies, the same for buyers and sellers. */
+const SUPPORT: Group = {
+  title: (t) => t.account.home.groupSupport,
+  rows: [
+    { href: "/help", icon: "help", ...menu("help") },
+    { href: "/privacy", icon: "lock", label: (t) => t.account.help.privacy },
+    { href: "/terms", icon: "gavel", label: (t) => t.account.help.terms },
+    {
+      href: "/refund-policy",
+      icon: "payments",
+      label: (t) => t.account.help.refundPolicy,
+    },
+  ],
+};
+
+const PREFERENCES: Group = {
+  title: (t) => t.account.home.groupPreferences,
+  rows: [
+    { href: "/notifications", icon: "notifications", ...menu("notifications") },
+    { href: "/settings/language", icon: "translate", ...menu("language") },
+    { href: "/settings", icon: "settings", ...menu("settings") },
+  ],
+};
+
+/** Buying: what you booked and posted first, then the account, then the rest (as Crossed groups Profile). */
+function buyerGroups(hasSeller: boolean): Group[] {
+  return [
+    {
+      title: (t) => t.account.home.groupActivity,
+      rows: [
+        { href: "/bookings", icon: "event", ...menu("myBookings") },
+        { href: "/tasks", icon: "task_alt", ...menu("myTasks") },
+        { href: "/chats", icon: "chat", ...menu("messages") },
+        { href: "/saved", icon: "favorite", ...menu("saved") },
+      ],
+    },
+    {
+      title: (t) => t.account.home.groupAccount,
+      rows: [
+        ...(hasSeller
+          ? []
+          : [
+              {
+                href: "/become-seller",
+                icon: "handyman",
+                label: (t: Dictionary) => t.account.home.becomeSeller,
+                note: (t: Dictionary) => t.account.home.becomeSellerNote,
+              },
+            ]),
+        { href: "/company", icon: "apartment", ...menu("company") },
+      ],
+    },
+    PREFERENCES,
+    SUPPORT,
+  ];
+}
+
+/** Selling: the business first, then messages, preferences and support. */
+function sellerGroups(planTitle: string, premium: boolean): Group[] {
+  return [
+    {
+      title: (t) => t.account.home.groupBusiness,
+      rows: [
+        {
+          href: "/seller-profile",
+          icon: "storefront",
+          ...menu("businessProfile"),
+        },
+        { href: "/services", icon: "campaign", ...menu("serviceAds") },
+        {
+          href: "/plans",
+          icon: premium ? "crown" : "workspace_premium",
+          label: () => planTitle,
+          note: (t) => t.account.home.managePlan,
+        },
+        {
+          href: "/earnings/bank",
+          icon: "account_balance",
+          ...menu("bankDetails"),
+        },
+        { href: "/verify-nic", icon: "verified_user", ...menu("verification") },
+      ],
+    },
+    {
+      title: (t) => t.account.home.groupActivity,
+      rows: [{ href: "/chats", icon: "chat", ...menu("messages") }],
+    },
+    PREFERENCES,
+    SUPPORT,
+  ];
+}
 
 export default async function AccountPage() {
   const t = await getDictionary();
-  const signOutAsk = { title: t.ask.signOut.title, body: t.ask.signOut.body, confirmLabel: t.ask.signOut.ok };
+  const signOutAsk = {
+    title: t.ask.signOut.title,
+    body: t.ask.signOut.body,
+    confirmLabel: t.ask.signOut.ok,
+  };
   const profile = await getCurrentProfile();
-  const seller = profile?.role === "seller" || profile?.active_context === "seller"
-    ? await getCurrentSellerProfile()
-    : null;
+  const seller =
+    profile?.role === "seller" || profile?.active_context === "seller"
+      ? await getCurrentSellerProfile()
+      : null;
   const supabase = await createClient();
   const hasSeller = Boolean(seller);
   const selling = profile?.active_context === "seller" && hasSeller;
@@ -78,33 +165,55 @@ export default async function AccountPage() {
   let planName = "Starter";
   let planKey = "starter";
   if (seller?.plan_id) {
-    const { data: plan } = await supabase.from("plans").select("name, key").eq("id", seller.plan_id).maybeSingle();
+    const { data: plan } = await supabase
+      .from("plans")
+      .select("name, key")
+      .eq("id", seller.plan_id)
+      .maybeSingle();
     planName = plan?.name ?? planName;
     planKey = plan?.key ?? planKey;
   }
 
   const location = seller?.service_areas?.[0];
-  const menu = selling ? SELLER_MENU : BUYER_MENU;
+  const groups = selling
+    ? sellerGroups(
+        fill(t.account.home.plan, { plan: planName }),
+        Boolean(planKey && planKey !== "starter"),
+      )
+    : buyerGroups(hasSeller);
 
   return (
     <div>
-      <AppHeader title={t.account.home.title} backHref="/home" backLabel={t.nav.home} />
+      <AppHeader
+        title={t.account.home.title}
+        backHref="/home"
+        backLabel={t.nav.home}
+      />
 
       {/* Computer: the profile card on the left, the menu on the right. */}
       <div className="px-5 pt-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-10 lg:pt-8">
         <div className="lg:sticky lg:top-[100px]">
           <section className="card-texture rounded-xl border border-border p-2.5 lg:p-3.5">
-            <div className="texture-plate plate-cut flex items-center gap-3 py-3 pl-3 pr-[14px] [--cut-r:31px] [--cut-x:36px]">
-              <Avatar avatarUrl={profile?.avatar_url} name={profile?.full_name} size="lg" className="photo-ring" />
+            <div className="texture-plate plate-cut flex items-center gap-3 py-3 pl-3 pr-[14px] [--cut-r:26px] [--cut-x:36px]">
+              <Avatar
+                avatarUrl={profile?.avatar_url}
+                name={profile?.full_name}
+                size="lg"
+                className="photo-ring"
+              />
               <div className="min-w-0 flex-1">
                 <h2 className="flex items-center gap-1.5 text-[19px]">
-                  <span className="min-w-0 break-words">{profile?.full_name || t.account.home.you}</span>
+                  <span className="min-w-0 break-words">
+                    {profile?.full_name || t.account.home.you}
+                  </span>
                   {selling && seller?.nic_verified ? (
                     <Icon name="verified" className="text-base text-success" />
                   ) : null}
                 </h2>
                 {profile?.email ? (
-                  <p className="mt-1 break-all text-xs text-muted-foreground">{profile.email}</p>
+                  <p className="mt-1 break-all text-xs text-muted-foreground">
+                    {profile.email}
+                  </p>
                 ) : null}
                 <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
                   <span>
@@ -114,7 +223,9 @@ export default async function AccountPage() {
                   {selling && seller ? (
                     <span className="inline-flex items-center gap-0.5 text-foreground">
                       <Icon name="star" filled className="text-[13px]" />
-                      {seller.total_reviews > 0 ? Number(seller.rating).toFixed(1) : t.browse.card.newSeller}
+                      {seller.total_reviews > 0
+                        ? Number(seller.rating).toFixed(1)
+                        : t.browse.card.newSeller}
                     </span>
                   ) : null}
                 </p>
@@ -123,7 +234,10 @@ export default async function AccountPage() {
                 href="/account/edit"
                 aria-label={t.account.edit.title}
                 title={t.account.edit.title}
-                className={cn(buttonVariants({ variant: "secondary", size: "icon" }), "border-[2.5px] bg-surface")}
+                className={cn(
+                  buttonVariants({ variant: "secondary", size: "icon" }),
+                  "border-2 bg-surface",
+                )}
               >
                 <Icon name="edit" className="text-[18px]" />
               </Link>
@@ -145,17 +259,33 @@ export default async function AccountPage() {
 
           {selling ? (
             <div className="mt-3 grid grid-cols-3 gap-2">
-              <StatChip value={Math.round(monthEarnings).toLocaleString("en-LK")} label={t.account.home.statMonth} />
-              <StatChip value={String(seller?.total_bookings ?? 0)} label={t.account.home.statJobs} />
               <StatChip
-                value={seller && seller.total_reviews > 0 ? Number(seller.rating).toFixed(1) : t.browse.card.newSeller}
+                value={Math.round(monthEarnings).toLocaleString("en-LK")}
+                label={t.account.home.statMonth}
+              />
+              <StatChip
+                value={String(seller?.total_bookings ?? 0)}
+                label={t.account.home.statJobs}
+              />
+              <StatChip
+                value={
+                  seller && seller.total_reviews > 0
+                    ? Number(seller.rating).toFixed(1)
+                    : t.browse.card.newSeller
+                }
                 label={t.account.home.statRating}
               />
             </div>
           ) : null}
 
           <form action={signOut} className="mt-4 hidden lg:block">
-            <Button type="submit" variant="outline" block className="text-danger" confirm={signOutAsk}>
+            <Button
+              type="submit"
+              variant="outline"
+              block
+              className="text-danger"
+              confirm={signOutAsk}
+            >
               <Icon name="logout" />
               {t.account.home.signOut}
             </Button>
@@ -164,36 +294,36 @@ export default async function AccountPage() {
 
         <nav
           aria-label={t.account.home.title}
-          className="mt-4 border-t border-border lg:mt-0 lg:grid lg:grid-cols-2 lg:gap-x-8"
+          className="mt-6 flex flex-col gap-5 lg:mt-0"
         >
-          {!hasSeller ? (
-            <MenuRow
-              href="/become-seller"
-              icon="handyman"
-              title={t.account.home.becomeSeller}
-              note={t.account.home.becomeSellerNote}
-            />
-          ) : (
-            <MenuRow
-              href="/plans"
-              icon={planKey && planKey !== "starter" ? "crown" : "workspace_premium"}
-              title={fill(t.account.home.plan, { plan: planName })}
-              note={t.account.home.managePlan}
-            />
-          )}
-          {menu.map((m) => (
-            <MenuRow
-              key={m.href}
-              href={m.href}
-              icon={m.icon}
-              title={t.account.menu[m.label]}
-              note={t.account.menuNote[m.label]}
-            />
+          {groups.map((g) => (
+            <section key={g.title(t)}>
+              <h2 className="px-1 text-[11px] font-extrabold uppercase tracking-[.08em] text-muted-foreground">
+                {g.title(t)}
+              </h2>
+              <div className="mt-2 divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+                {g.rows.map((r) => (
+                  <MenuRow
+                    key={r.href}
+                    href={r.href}
+                    icon={r.icon}
+                    title={r.label(t)}
+                    note={r.note?.(t)}
+                  />
+                ))}
+              </div>
+            </section>
           ))}
         </nav>
 
-        <form action={signOut} className="mt-6 lg:hidden">
-          <Button type="submit" variant="outline" block className="text-danger" confirm={signOutAsk}>
+        <form action={signOut} className="mt-6 pb-6 lg:hidden">
+          <Button
+            type="submit"
+            variant="outline"
+            block
+            className="text-danger"
+            confirm={signOutAsk}
+          >
             <Icon name="logout" />
             {t.account.home.signOut}
           </Button>
@@ -203,21 +333,40 @@ export default async function AccountPage() {
   );
 }
 
-/** A Design V2 list row: icon tile, bold label, muted second line, chevron. */
-function MenuRow({ href, icon, title, note }: { href: string; icon: string; title: string; note: string }) {
+/** One row in a group: icon tile, bold label, an optional muted line, chevron. */
+function MenuRow({
+  href,
+  icon,
+  title,
+  note,
+}: {
+  href: string;
+  icon: string;
+  title: string;
+  note?: string;
+}) {
   return (
     <Link
       href={href}
-      className="flex min-h-[55px] items-center gap-[11px] border-b border-border py-[11px] transition-colors hover:bg-formula"
+      className="flex min-h-[56px] items-center gap-[11px] px-3.5 py-2.5 transition-colors hover:bg-hover"
     >
-      <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
-        <Icon name={icon} className="text-[17px]" />
+      <span className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+        <Icon name={icon} className="text-[16px]" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-extrabold leading-snug">{title}</span>
-        <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{note}</span>
+        <span className="block text-[14px] font-extrabold leading-snug">
+          {title}
+        </span>
+        {note ? (
+          <span className="mt-0.5 block truncate text-xs leading-snug text-muted-foreground">
+            {note}
+          </span>
+        ) : null}
       </span>
-      <Icon name="chevron_right" className="text-[15px]" />
+      <Icon
+        name="chevron_right"
+        className="text-[15px] text-muted-foreground"
+      />
     </Link>
   );
 }
@@ -226,7 +375,9 @@ function StatChip({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex flex-col justify-between gap-1 rounded-xl bg-surface-muted p-3">
       <p className="text-[11px] leading-snug text-muted-foreground">{label}</p>
-      <p className="text-[20px] font-extrabold leading-tight tracking-tight">{value}</p>
+      <p className="text-[20px] font-extrabold leading-tight tracking-tight">
+        {value}
+      </p>
     </div>
   );
 }

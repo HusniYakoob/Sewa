@@ -10,6 +10,9 @@ export const EXTRA_ICONS: Record<string, string> = {
   add_box: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 8v8M8 12h8"/>',
   // Three lines: the console menu button.
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  // A chevron pointing up: Back to Top, and opening upwards.
+  expand_less: '<path d="m6 15 6-6 6 6"/>',
+  keyboard_arrow_up: '<path d="m6 15 6-6 6 6"/>',
   // A minus: one step less (the hours stepper).
   remove: '<path d="M5 12h14"/>',
   // A crown: Pro sellers and paid plans.

@@ -173,7 +173,11 @@ export function CampaignCarousel({
     <section
       aria-label={label}
       aria-roledescription="carousel"
-      onFocus={() => setPaused(true)}
+      // Keyboard focus pauses it (to read a slide); a tap or click on a dot
+      // also focuses the dot, but autoplay carries on from the new slide.
+      onFocus={(e) => {
+        if ((e.target as HTMLElement).matches?.(":focus-visible")) setPaused(true);
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false);
       }}

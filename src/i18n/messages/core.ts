@@ -52,7 +52,7 @@ const en = {
     myAds: "My Ads",
     jobs: "Jobs",
     wallet: "Wallet",
-    postTask: "Post a Task",
+    postTask: "Post Task",
     postTaskLabel: "Post a Task",
     buyingOnlyTitle: "Switch to Buying to See Services",
     buyingOnlyBody: "You are in Selling mode. Switch to Buying to browse, save and book services.",

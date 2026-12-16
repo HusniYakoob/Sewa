@@ -29,9 +29,9 @@ const SOCIALS: { name: string; url: string; path: string }[] = [
   },
 ];
 
-const CIRCLE = "inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted";
+const CIRCLE = "inline-flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-control text-control";
 
-/** Round social icons, as on the Crossed site. */
+/** Round social icons in green outlined circles, as on the Crossed site. */
 export function Socials({ className }: { className?: string }) {
   return (
     <ul className={className ?? "flex flex-wrap gap-2"} aria-label="Sewa on social media">
@@ -44,11 +44,11 @@ export function Socials({ className }: { className?: string }) {
         return (
           <li key={s.name}>
             {s.url ? (
-              <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} className={`${CIRCLE} tap hover:bg-hover`}>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} className={`${CIRCLE} tap hover:bg-brand-tint`}>
                 {icon}
               </a>
             ) : (
-              <span title={`${s.name}: Coming Soon`} aria-label={`${s.name}: Coming Soon`} className={`${CIRCLE} text-muted-foreground opacity-60`}>
+              <span title={`${s.name}: Coming Soon`} aria-label={`${s.name}: Coming Soon`} className={`${CIRCLE} opacity-60`}>
                 {icon}
               </span>
             )}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { buttonVariants } from "@/components/ui/button";
 import { POLICY_LINKS, SUPPORT_EMAIL } from "@/lib/help-faqs";
 import { BackButton } from "./back-button";
 import { Socials } from "./socials";
@@ -29,26 +30,32 @@ export function PublicShell({
           >
             <Logo size={26} />
           </Link>
-          <nav className="flex gap-4 text-sm font-extrabold">
-            <Link
-              href="/support"
-              className="min-h-11 content-center hover:underline"
-            >
-              Help
+          {simple ? (
+            <Link href="/" className={buttonVariants({ size: "sm" })}>
+              Open Sewa
             </Link>
-            <Link
-              href="/privacy"
-              className="min-h-11 content-center hover:underline"
-            >
-              Privacy
-            </Link>
-            <Link
-              href="/terms"
-              className="min-h-11 content-center hover:underline"
-            >
-              Terms
-            </Link>
-          </nav>
+          ) : (
+            <nav className="flex gap-4 text-sm font-extrabold">
+              <Link
+                href="/support"
+                className="min-h-11 content-center hover:underline"
+              >
+                Help
+              </Link>
+              <Link
+                href="/privacy"
+                className="min-h-11 content-center hover:underline"
+              >
+                Privacy
+              </Link>
+              <Link
+                href="/terms"
+                className="min-h-11 content-center hover:underline"
+              >
+                Terms
+              </Link>
+            </nav>
+          )}
         </div>
       </div>
       {children}

@@ -116,7 +116,7 @@ const en = {
     preview: "Card Preview",
   },
   card: {
-    since: "On Sewa since {year}",
+    since: "Sewa Member Since {year}",
     jobs: "Jobs",
     rating: "Rating",
     reviews: "Reviews",
@@ -252,7 +252,7 @@ const si: typeof en = {
     preview: "කාඩ්පත් පෙරදසුන",
   },
   card: {
-    since: "{year} සිට Sewa හි",
+    since: "{year} සිට Sewa සාමාජික",
     jobs: "රැකියා",
     rating: "ශ්‍රේණිගත කිරීම",
     reviews: "සමාලෝචන",
@@ -388,7 +388,7 @@ const ta: typeof en = {
     preview: "அட்டை முன்னோட்டம்",
   },
   card: {
-    since: "{year} முதல் Sewa இல்",
+    since: "{year} முதல் Sewa உறுப்பினர்",
     jobs: "வேலைகள்",
     rating: "மதிப்பீடு",
     reviews: "மதிப்புரைகள்",
