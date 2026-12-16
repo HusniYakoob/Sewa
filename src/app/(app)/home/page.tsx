@@ -73,9 +73,9 @@ function greetingFor(hour: number, t: Dictionary) {
 }
 
 /** Section heading with the round arrow button (Design V2 "section-top"). */
-function SectionTop({ title, href, label }: { title: string; href?: string; label?: string }) {
+function SectionTop({ title, href, label, flush }: { title: string; href?: string; label?: string; flush?: boolean }) {
   return (
-    <div className="mb-[11px] flex items-center justify-between gap-3">
+    <div className={`${flush ? "" : "mb-[11px] "}flex items-center justify-between gap-3`}>
       <h2 className="text-[23px] lg:text-[28px]">{title}</h2>
       {href ? (
         <Link
@@ -439,13 +439,15 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className="card-texture mt-10 rounded-2xl border border-border px-4 py-5 lg:mt-14 lg:px-6 lg:py-6">
-        <SectionTop title={th.guideTitle} href="/help" label={th.payAction} />
-        <ol className="grid gap-3 sm:grid-cols-3">
+      <section className="card-texture mt-10 rounded-2xl border border-border p-2.5 lg:mt-14 lg:p-3.5">
+        <div className="texture-plate mb-2.5 py-1 pl-4 pr-1.5 lg:pl-5">
+          <SectionTop title={th.guideTitle} href="/help" label={th.payAction} flush />
+        </div>
+        <ol className="grid gap-2.5 sm:grid-cols-3">
           {GUIDE_STEPS.map((step) => (
             <li
               key={step.title}
-              className="flex items-center gap-3 rounded-xl bg-surface-muted p-3 sm:flex-col sm:items-start lg:p-4"
+              className="texture-plate flex items-center gap-3 p-3 sm:flex-col sm:items-start lg:p-4"
             >
               <StateArtwork name={step.art} size={52} />
               <div>
@@ -466,13 +468,15 @@ export default async function HomePage() {
               <SectionTop title={th.upcoming} href="/bookings" label={th.seeAll} />
               <Link
                 href={`/booking/${upcoming.id}`}
-                className="card-texture card-texture-profile flex items-center gap-3 rounded-xl border border-border p-3 hover:border-border-strong"
+                className="card-texture flex items-center gap-3 rounded-xl border border-border p-2.5 hover:border-border-strong"
               >
                 <Avatar
                   avatarUrl={upcoming.seller?.profile?.avatar_url}
                   name={upcoming.seller?.profile?.full_name}
                   size="md"
+                  className="texture-ring ml-1"
                 />
+                <span className="texture-plate flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5">
                 <span className="min-w-0 flex-1">
                   <b className="block text-sm">
                     {upcoming.seller?.profile?.full_name ?? t.browse.common.sewaPro}
@@ -490,6 +494,7 @@ export default async function HomePage() {
                 </span>
                 <Badge variant="success">{t.status.accepted}</Badge>
                 <Icon name="chevron_right" className="text-lg text-muted-foreground" />
+                </span>
               </Link>
             </section>
           ) : null}

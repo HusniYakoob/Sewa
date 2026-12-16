@@ -742,42 +742,30 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
   display: none;
 }
 
-.state-icon {
-  color: var(--brand-text);
-  background:
-    radial-gradient(ellipse at 85% 6%, color-mix(in srgb, var(--bright-yellow) 28%, transparent), transparent 65%),
-    var(--brand-tint);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-text) 10%, transparent);
-}
-
-/* Watercolor from the supplied reference, tinted forest, lime and yellow. */
+/* Watercolor from the supplied reference, shown as it is: no colour wash
+   on top. Words never sit straight on it; they go on a solid .texture-plate
+   inside the card, and photos get a white .texture-ring, so everything
+   stays readable in light and dark. */
 .card-texture {
-  --texture-surface: var(--surface);
-  --texture-veil: 32%;
-  background-color: var(--texture-surface);
-  background-image:
-    linear-gradient(106deg, var(--texture-surface) 13%, color-mix(in srgb, var(--texture-surface) var(--texture-veil), transparent)),
-    url("/media/textures/green-watercolor.webp");
-  background-position: center, right center;
+  background-color: var(--brand-deep);
+  background-image: url("/media/textures/green-watercolor.webp");
+  background-position: center;
   background-repeat: no-repeat;
-  background-size: 100% 100%, cover;
+  background-size: cover;
 }
-.card-texture-profile {
-  --texture-surface: var(--brand-tint);
+.texture-plate {
+  background-color: var(--surface);
+  color: var(--foreground);
+  border-radius: 10px;
 }
-.card-texture-metric {
-  --texture-surface: var(--accent);
-  --texture-veil: 58%;
-}
-.dark .card-texture {
-  --texture-veil: 67%;
+.texture-ring {
+  box-shadow: 0 0 0 3px #fff;
 }
 .console-texture {
   background-color: var(--brand-deep);
-  background-image:
-    linear-gradient(105deg, var(--brand-deep) 15%, rgb(22 51 0 / .84) 54%, rgb(22 51 0 / .18)),
-    url("/media/textures/green-watercolor.webp");
-  background-position: center, right 37%;
+  background-image: url("/media/textures/green-watercolor.webp");
+  background-position: center;
+  background-repeat: no-repeat;
   background-size: cover;
 }
 

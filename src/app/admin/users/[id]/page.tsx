@@ -428,18 +428,18 @@ export default async function AdminUserPage({
 
       <section id="details" className="scroll-mt-24">
         <Card className="p-[15px] text-[13px]">
-          <div className="flex items-start gap-4">
+          <div className="card-texture flex items-center gap-4 rounded-xl p-2.5 sm:p-3">
             {u.avatar_url ? (
-              <a href={u.avatar_url} target="_blank" rel="noreferrer" className="flex-none" aria-label="Open profile photo">
+              <a href={u.avatar_url} target="_blank" rel="noreferrer" className="ml-1 flex-none rounded-full" aria-label="Open profile photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={u.avatar_url} alt="" className="h-20 w-20 rounded-full border border-border object-cover" />
+                <img src={u.avatar_url} alt="" className="texture-ring h-20 w-20 rounded-full object-cover" />
               </a>
             ) : (
-              <span className="flex h-20 w-20 flex-none items-center justify-center rounded-full bg-brand-tint text-[24px] font-extrabold text-brand-tint-foreground">
+              <span className="texture-ring ml-1 flex h-20 w-20 flex-none items-center justify-center rounded-full bg-brand-tint text-[24px] font-extrabold text-brand-tint-foreground">
                 {initials(u.full_name)}
               </span>
             )}
-            <div className="min-w-0 flex-1">
+            <div className="texture-plate min-w-0 flex-1 p-3">
               <p className="text-[19px] font-extrabold">{name}</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 <Badge variant="neutral">{ROLE[u.role] ?? u.role}</Badge>

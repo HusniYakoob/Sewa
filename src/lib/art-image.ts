@@ -25,7 +25,7 @@ export function artImg(src: string | null | undefined, sizes: string) {
   const size = imageSizes[src];
   const { props } = getImageProps({
     // Next caches by source URL, so a refreshed bundled photo needs a new key.
-    src: size && src.endsWith(".webp") ? `${src}${ART_VERSION_QUERY}` : src,
+    src: size && (src.endsWith(".webp") || src.startsWith("/media/empty/")) ? `${src}${ART_VERSION_QUERY}` : src,
     alt: "",
     sizes,
     quality: src.startsWith("/media/empty/") ? 82 : 90,

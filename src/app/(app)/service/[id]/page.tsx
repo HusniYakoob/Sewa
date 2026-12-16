@@ -208,13 +208,14 @@ export default async function ServiceDetailPage({
             </div>
 
             {/* Seller. No chat here: buyer and seller can message only once a booking is confirmed. */}
-            <div className="card-texture card-texture-profile mt-4 flex items-center gap-3 rounded-xl border border-border p-3.5 lg:mt-6 lg:max-w-[560px] lg:p-4">
+            <div className="card-texture mt-4 flex items-center gap-3 rounded-xl border border-border p-2.5 lg:mt-6 lg:max-w-[560px] lg:p-3">
               <Avatar
                 avatarUrl={s.seller?.profile?.avatar_url}
                 name={s.seller?.profile?.full_name}
                 size="md"
+                className="texture-ring ml-1"
               />
-              <span className="min-w-0 flex-1">
+              <span className="texture-plate min-w-0 flex-1 px-3 py-2.5">
                 <span className="flex items-center gap-1.5">
                   <b className="truncate text-base">{s.seller?.profile?.full_name}</b>
                   {s.seller?.nic_verified ? (

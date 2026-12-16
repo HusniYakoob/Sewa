@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
 import { cn } from "@/lib/utils";
-import { Icon } from "./icon";
 
 /**
  * How firmly an action asks before it runs. Sewa's rule:
@@ -104,17 +103,8 @@ export function ConfirmDialog({
     >
       <div className="rounded-t-[28px] bg-surface px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 shadow-float sm:rounded-[28px] sm:p-6">
         <div aria-hidden className="mx-auto mb-4 h-1 w-10 rounded-full bg-border-strong sm:hidden" />
-        <div className="flex items-start gap-3.5">
-          <span
-            aria-hidden
-            className={cn(
-              "flex h-11 w-11 flex-none items-center justify-center rounded-full",
-              danger ? "bg-danger-bg text-danger" : "bg-brand-tint text-brand-tint-foreground",
-            )}
-          >
-            <Icon name={danger ? "warning" : step === 2 ? "shield" : "info"} className="text-[21px]" />
-          </span>
-          <div className="min-w-0 flex-1 pt-0.5">
+        <div>
+          <div className="min-w-0">
             {total > 1 ? (
               <p className="mb-1 text-[12px] font-extrabold text-muted-foreground">
                 {fill(w.step, { n: step, total })}

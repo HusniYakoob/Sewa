@@ -87,8 +87,9 @@ export function Metric({
   tone?: "success" | "warning";
 }) {
   return (
-    <div className={cn("rounded-xl p-3.5", strong ? "card-texture card-texture-metric text-accent-foreground" : "bg-surface-muted")}>
-      <p className={cn("text-[11px] font-bold", strong ? "text-accent-foreground/80" : "text-muted-foreground")}>
+    <div className={cn("rounded-xl", strong ? "card-texture p-2" : "bg-surface-muted p-3.5")}>
+      <div className={cn(strong && "texture-plate p-3")}>
+      <p className="text-[11px] font-bold text-muted-foreground">
         {label}
       </p>
       <p
@@ -102,8 +103,9 @@ export function Metric({
         {value}
       </p>
       {hint ? (
-        <p className={cn("mt-1.5 text-xs", strong ? "text-accent-foreground/80" : "text-muted-foreground")}>{hint}</p>
+        <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
       ) : null}
+      </div>
     </div>
   );
 }

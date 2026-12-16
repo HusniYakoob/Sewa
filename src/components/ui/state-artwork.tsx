@@ -1,60 +1,40 @@
-import { Icon } from "@/components/ui/icon";
+/* eslint-disable @next/next/no-img-element */
+import { artImg } from "@/lib/art-image";
 import { cn } from "@/lib/utils";
 
-const STATE_ICONS = {
-  search: "search",
-  saved: "favorite",
-  bookings: "event",
-  messages: "chat",
-  notifications: "notifications",
-  listings: "briefcase",
-  earnings: "account_balance_wallet",
-  marketplace: "storefront",
-  providers: "group",
-  photos: "photo_camera",
-  reviews: "star",
-  activity: "receipt_long",
-  cancel: "cancel",
-  report: "flag",
-  refund: "currency_exchange",
-  identity: "badge",
-  delete: "delete",
-  reschedule: "schedule",
-  location: "location_on",
-  filters: "tune",
-  language: "language",
-  sort: "swap_vert",
-  devices: "monitor",
-  error: "error",
-  categories: "grid_view",
-  packages: "layers",
-  words: "menu_book",
-} as const;
+/** The illustrated empty-state pictures in public/media/empty. */
+type Drawn =
+  | "search" | "saved" | "bookings" | "messages" | "notifications" | "listings"
+  | "earnings" | "marketplace" | "providers" | "photos" | "reviews" | "activity"
+  | "cancel" | "report" | "refund" | "identity" | "delete" | "reschedule"
+  | "location" | "filters" | "language" | "sort" | "devices" | "error";
 
-export type StateArt = keyof typeof STATE_ICONS;
+/** Names used by screens that have no picture of their own, shown with the nearest one. */
+const SAME_AS = { categories: "marketplace", packages: "listings", words: "filters" } as const satisfies Record<string, Drawn>;
 
-export function StateIcon({ icon, size = 64, className }: {
-  icon: string;
-  size?: number;
-  className?: string;
-}) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn("state-icon inline-flex shrink-0 items-center justify-center rounded-[28%]", className)}
-      style={{ width: size, height: size }}
-    >
-      <Icon name={icon} style={{ fontSize: Math.round(size * 0.48) }} />
-    </span>
-  );
-}
+export type StateArt = Drawn | keyof typeof SAME_AS;
 
-export function StateArtwork({ name, size, className }: {
+export function StateArtwork({
+  name,
+  size = 64,
+  className,
+}: {
   name: StateArt;
   size?: number;
   className?: string;
 }) {
-  return <StateIcon icon={STATE_ICONS[name]} size={size} className={className} />;
+  const file = (SAME_AS as Record<string, Drawn>)[name] ?? name;
+  return (
+    <img
+      {...artImg(`/media/empty/${file}.png`, `${size}px`)}
+      alt=""
+      width={size}
+      height={size}
+      loading="lazy"
+      decoding="async"
+      className={cn("shrink-0 object-contain", className)}
+    />
+  );
 }
 
 /** Use inside a card, list or sheet that already supplies its own container. */
