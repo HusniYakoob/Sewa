@@ -6,6 +6,7 @@ import { AppHeader } from "@/components/nav/app-header";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { cn } from "@/lib/utils";
 import { ModeSwitch } from "./mode-switch";
 import { getDictionary } from "@/i18n/server";
 import { fill, slAddMonths, slDayKey, slDayStart } from "@/i18n/format";
@@ -93,7 +94,7 @@ export default async function AccountPage() {
       <div className="px-5 pt-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-10 lg:pt-8">
         <div className="lg:sticky lg:top-[100px]">
           <section className="card-texture rounded-xl border border-border p-2.5 lg:p-3.5">
-            <div className="texture-plate flex items-center gap-3 p-3">
+            <div className="texture-plate plate-cut flex items-center gap-3 py-3 pl-3 pr-[14px] [--cut-r:31px] [--cut-x:36px]">
               <Avatar avatarUrl={profile?.avatar_url} name={profile?.full_name} size="lg" className="photo-ring" />
               <div className="min-w-0 flex-1">
                 <h2 className="flex items-center gap-1.5 text-[19px]">
@@ -122,7 +123,7 @@ export default async function AccountPage() {
                 href="/account/edit"
                 aria-label={t.account.edit.title}
                 title={t.account.edit.title}
-                className={buttonVariants({ variant: "secondary", size: "icon", className: "self-start border-2" })}
+                className={cn(buttonVariants({ variant: "secondary", size: "icon" }), "border-[2.5px] bg-surface")}
               >
                 <Icon name="edit" className="text-[18px]" />
               </Link>

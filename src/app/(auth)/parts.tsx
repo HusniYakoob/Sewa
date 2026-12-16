@@ -14,8 +14,6 @@ import { BusyIcon } from "@/components/ui/busy-icon";
 /** A picture across the top of an auth screen. */
 export interface AuthHero {
   src: string;
-  /** Portrait composition for the desktop side panel. */
-  desktopSrc?: string;
 }
 
 /** Shows a picture that was already loaded (cached) before the page hydrated. */
@@ -43,74 +41,49 @@ export function AuthShell({
 }) {
   const t = useT();
   if (hero) {
-    const desktopArt = artImg(hero.desktopSrc, "50vw");
-    // Tablets and computers: the left half is a full-height panel. A tall
-    // picture made for it fills it; the others (small, landscape) sit in the
-    // middle as a rounded card at a size that stays sharp.
-    const fills = Boolean(hero.desktopSrc);
+    // Every size: the picture on top, the form under it. Tablets and
+    // computers keep the phone's layout in a centred column, the picture as
+    // a rounded card, so it stays sharp and the form stays close to it.
     return (
-      <main className="flex min-h-dvh flex-col bg-background md:flex-row md:items-start">
-        <div
-          className={cn(
-            "relative w-full shrink-0 md:sticky md:top-0 md:flex md:h-dvh md:w-1/2 md:items-center md:justify-center md:p-4 lg:p-5",
-            !fills && "md:bg-surface-muted",
-          )}
-        >
-          <picture className={cn("block", fills ? "md:h-full md:w-full" : "md:w-[min(86%,480px)]")}>
-            {hero.desktopSrc ? (
-              <source
-                media="(min-width: 768px)"
-                srcSet={desktopArt.srcSet}
-                sizes={desktopArt.sizes}
-                width={desktopArt.width}
-                height={desktopArt.height}
-              />
-            ) : null}
+      <main className="flex min-h-dvh flex-col bg-background">
+        <div className="mx-auto flex w-full flex-1 flex-col md:max-w-[560px] md:px-5 md:pt-6 lg:pt-8">
+          <div className="relative w-full shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element -- artImg already gives a srcset */}
             <img
-              {...artImg(hero.src, "(min-width: 768px) 480px, 100vw")}
+              {...artImg(hero.src, "(min-width: 768px) 520px, 100vw")}
               alt=""
               fetchPriority="high"
               loading="eager"
               decoding="async"
               ref={markLoaded}
               onLoad={(e) => (e.currentTarget.dataset.loaded = "1")}
-              className={cn(
-                "auth-img block h-auto w-full md:rounded-[24px]",
-                fills ? "md:h-full md:object-cover" : "md:shadow-md",
-              )}
+              className="auth-img block h-auto w-full md:rounded-[24px]"
             />
-          </picture>
-          {backAction ? (
-            <form action={backAction} className="absolute left-4 top-[calc(env(safe-area-inset-top)+12px)] md:left-8 md:top-8">
-              <button type="submit" aria-label={t.common.back} className={BACK_CLASS}>
-                <BusyIcon>
-                  <Icon name="arrow_back" className="text-[20px]" />
-                </BusyIcon>
-              </button>
-            </form>
-          ) : backHref ? (
-            <BackLink
-              href={backHref}
-              label={t.common.back}
-              className={cn("absolute left-4 top-[calc(env(safe-area-inset-top)+12px)] md:left-8 md:top-8", BACK_CLASS)}
-            >
-              <Icon name="arrow_back" className="text-[20px]" />
-            </BackLink>
+            {backAction ? (
+              <form action={backAction} className="absolute left-4 top-[calc(env(safe-area-inset-top)+12px)] md:top-4">
+                <button type="submit" aria-label={t.common.back} className={BACK_CLASS}>
+                  <BusyIcon>
+                    <Icon name="arrow_back" className="text-[20px]" />
+                  </BusyIcon>
+                </button>
+              </form>
+            ) : backHref ? (
+              <BackLink
+                href={backHref}
+                label={t.common.back}
+                className={cn("absolute left-4 top-[calc(env(safe-area-inset-top)+12px)] md:top-4", BACK_CLASS)}
+              >
+                <Icon name="arrow_back" className="text-[20px]" />
+              </BackLink>
+            ) : null}
+          </div>
+          {/* Outside the picture, so the form never covers it; on a computer, the top right of the screen. */}
+          {corner ? (
+            <div className="absolute right-4 top-[calc(env(safe-area-inset-top)+12px)] z-20 md:fixed md:right-6 md:top-6">
+              {corner}
+            </div>
           ) : null}
-        </div>
-        {/* Outside the picture, so the sheet (and on a computer the right half) never covers it. */}
-        {corner ? (
-          <div className="absolute right-4 top-[calc(env(safe-area-inset-top)+12px)] z-20 md:fixed md:right-6 md:top-6">
-            {corner}
-          </div>
-        ) : null}
-        <div className="relative z-10 flex w-full flex-1 flex-col bg-background pb-8 pt-3 md:min-h-dvh md:w-1/2 md:justify-center md:py-10">
-          <div className="page-in-self mx-auto w-full max-w-md">
-            <Link href="/" className="mb-6 hidden min-h-11 items-center px-5 md:flex">
-              <Logo size={27} />
-            </Link>
-            {children}
-          </div>
+          <div className="page-in-self relative z-10 w-full flex-1 bg-background pb-8 pt-3 md:pb-12 md:pt-5">{children}</div>
         </div>
       </main>
     );
@@ -153,16 +126,21 @@ export function AuthHeader({
         <p className="mb-1.5 text-[11px] font-extrabold uppercase text-muted-foreground">{kicker}</p>
       ) : null}
       {backHref ? (
-        <div className="flex items-center gap-3">
+        <div className="flex items-start gap-3">
           <BackLink href={backHref} label={t.common.back} className={backButtonClass}>
             <Icon name="arrow_back" className="text-[20px]" />
           </BackLink>
-          <h1 className="font-display min-w-0 flex-1 text-[26px] leading-tight lg:text-[34px]">{title}</h1>
+          <div className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
+            <h1 className="font-display text-[26px] leading-tight lg:text-[34px]">{title}</h1>
+            {subtitle ? <p className="mt-1 text-[14px] leading-snug text-muted-foreground">{subtitle}</p> : null}
+          </div>
         </div>
       ) : (
-        <h1 className="font-display display-md">{title}</h1>
+        <>
+          <h1 className="font-display display-md">{title}</h1>
+          {subtitle ? <p className="mt-2 text-muted-foreground">{subtitle}</p> : null}
+        </>
       )}
-      {subtitle ? <p className="mt-2 text-muted-foreground">{subtitle}</p> : null}
     </header>
   );
 }

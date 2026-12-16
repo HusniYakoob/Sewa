@@ -42,7 +42,7 @@ export default async function SellerLinkPage({ params }: { params: Promise<{ han
   if (!card || ((!card.isPublic || card.suspended) && !own && me?.role !== "admin")) {
     const hiddenSeller = Boolean(card);
     return (
-      <PublicShell>
+      <PublicShell simple>
         <div className="mx-auto max-w-md px-5 py-16 text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-surface-muted">
             <Icon name={hiddenSeller ? "lock" : "search"} className="text-[22px]" />
@@ -60,7 +60,7 @@ export default async function SellerLinkPage({ params }: { params: Promise<{ han
   const url = `${siteUrl()}/s/${card.handle}`;
   const more = card.serviceCount - card.services.length;
   return (
-    <PublicShell>
+    <PublicShell simple>
       <div className="mx-auto max-w-xl px-5 pb-16 pt-8">
         {own && !card.isPublic ? (
           <p className="mb-5 flex items-start gap-2 rounded-xl bg-surface-muted p-3 text-[13px]">
@@ -80,10 +80,8 @@ export default async function SellerLinkPage({ params }: { params: Promise<{ han
             jobs: card.jobs,
             areas: card.areas,
             since: card.since,
-            link: url.replace(/^https?:\/\//, ""),
           }}
         />
-        <p className="mt-3 text-center text-xs text-muted-foreground">{c.hint}</p>
 
         <div className="mt-6 flex flex-col gap-2">
           <Link href={`/seller/${card.id}`} className={buttonVariants({ block: true })}>
@@ -134,7 +132,6 @@ export default async function SellerLinkPage({ params }: { params: Promise<{ han
           </section>
         ) : null}
 
-        <p className="mt-10 text-center text-sm text-muted-foreground">{c.tagline}</p>
       </div>
     </PublicShell>
   );

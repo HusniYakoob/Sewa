@@ -23,6 +23,8 @@ const ILLUSTRATIONS: Readonly<Record<string, StateArt>> = {
   category: "marketplace",
   briefcase: "listings",
   block: "cancel",
+  storefront: "listings",
+  delete: "delete",
 };
 
 /** Empty state with task-specific artwork, or a symbol when no illustration fits. */

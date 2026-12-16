@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { shrinkPhoto } from "@/lib/client-images";
 import { useT } from "@/i18n/client";
+import { StateNote } from "@/components/ui/state-artwork";
 import { addWorkPhoto, removeWorkPhoto } from "../actions";
 import { PhotoGrid, type GridPhoto } from "../../services/photo-grid";
 
@@ -70,5 +71,14 @@ export function WorkPhotos({ initial, max }: { initial: { id: string; url: strin
     setBusy(false);
   }
 
-  return <PhotoGrid photos={photos} onAdd={add} onRemove={remove} disabled={busy} error={error} max={max} cover={false} />;
+  return (
+    <>
+      {photos.length === 0 ? (
+        <StateNote artwork="photos" size={96} className="mb-2">
+          <p className="font-extrabold text-foreground">{w.none}</p>
+        </StateNote>
+      ) : null}
+      <PhotoGrid photos={photos} onAdd={add} onRemove={remove} disabled={busy} error={error} max={max} cover={false} />
+    </>
+  );
 }

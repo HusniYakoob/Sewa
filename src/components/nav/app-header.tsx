@@ -6,15 +6,15 @@ import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import { AccountAvatarLink } from "./viewer";
 import { BackLink } from "./nav-history";
-import { backButtonClass, headerTitleClass } from "./header-classes";
+import { backButtonClass, headerSubClass, headerTextClass, headerTitleClass } from "./header-classes";
 
 export { backButtonClass, headerTitleClass };
 
 /**
  * Page header, app style (as in Crossed): one row with the round back button,
- * the page title beside it, vertically centred, and an optional round action
- * on the right. A subtitle, when there is one, sits below the row as small
- * muted text. On a computer the logo bar sits above it (components/nav/top-bar)
+ * the page title beside it, and an optional round action on the right. A
+ * subtitle, when there is one, sits right under the title in the same box,
+ * as small muted text. On a computer the logo bar sits above it (components/nav/top-bar)
  * and the title is set larger, in the same row.
  *
  * Back goes to the page you came from (see nav-history), or to `backHref`
@@ -46,7 +46,7 @@ export function AppHeader({
   const t = useT();
   return (
     <header className={cn("px-5 pt-4 lg:pt-10", className)}>
-      <div className="flex min-h-11 items-center gap-3 lg:gap-4">
+      <div className="flex items-start gap-3 lg:gap-4">
         {onBack ? (
           <button type="button" onClick={onBack} aria-label={backLabel ?? t.common.back} className={backButtonClass}>
             <Icon name="arrow_back" className="text-[20px]" />
@@ -56,7 +56,10 @@ export function AppHeader({
             <Icon name="arrow_back" className="text-[20px]" />
           </BackLink>
         ) : null}
-        <h1 className={headerTitleClass}>{title}</h1>
+        <div className={headerTextClass}>
+          <h1 className={headerTitleClass}>{title}</h1>
+          {subtitle ? <p className={headerSubClass}>{subtitle}</p> : null}
+        </div>
         {trailing}
         {action ? (
           <Link href={action.href} aria-label={action.label} className={backButtonClass}>
@@ -66,11 +69,6 @@ export function AppHeader({
         {/* Main tab pages (no back button): your photo opens Account. */}
         {!backHref && !onBack ? <AccountAvatarLink /> : null}
       </div>
-      {subtitle ? (
-        <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground lg:mt-3 lg:max-w-[640px] lg:text-[15px]">
-          {subtitle}
-        </p>
-      ) : null}
     </header>
   );
 }

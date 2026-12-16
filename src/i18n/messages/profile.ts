@@ -30,7 +30,7 @@ const en = {
     rowServices: "Show or Hide Services",
     rowServicesN: "{live} live, {hidden} hidden",
     rowShare: "Profile Link and Card",
-    rowVisibility: "Public or Private",
+    rowVisibility: "Public Profile",
     rowVisibilityPublic: "Public: anyone with your link can see it",
     rowVisibilityPrivate: "Private: your profile page is hidden",
     rowContact: "Contact Details",
@@ -59,6 +59,7 @@ const en = {
     askBody: "Your profile and ads show the new areas straight away.",
   },
   photos: {
+    none: "No work photos yet.",
     title: "Work Photos",
     intro: "Photos of jobs you have done. They show on your profile and share card.",
     plan: "Your plan allows {max} work photos.",
@@ -132,7 +133,6 @@ const en = {
     privateBody: "The seller has made their profile private. Their services may still be on Sewa.",
     notFoundTitle: "Profile Not Found",
     notFoundBody: "This link may have changed. Search for the seller on Sewa.",
-    hint: "Move over the card or tilt it.",
   },
 };
 
@@ -166,7 +166,7 @@ const si: typeof en = {
     rowServices: "සේවා පෙන්වන්න හෝ සඟවන්න",
     rowServicesN: "සජීවී {live}, සඟවා ඇති {hidden}",
     rowShare: "පැතිකඩ සබැඳිය සහ කාඩ්පත",
-    rowVisibility: "පොදු හෝ පෞද්ගලික",
+    rowVisibility: "පොදු පැතිකඩ",
     rowVisibilityPublic: "පොදු: ඔබේ සබැඳිය ඇති ඕනෑම අයෙකුට එය දැකිය හැක",
     rowVisibilityPrivate: "පෞද්ගලික: ඔබේ පැතිකඩ පිටුව සඟවා ඇත",
     rowContact: "සම්බන්ධතා විස්තර",
@@ -195,6 +195,7 @@ const si: typeof en = {
     askBody: "ඔබේ පැතිකඩ සහ දැන්වීම් නව ප්‍රදේශ වහාම පෙන්වයි.",
   },
   photos: {
+    none: "තවම වැඩ ඡායාරූප නැත.",
     title: "වැඩ ඡායාරූප",
     intro: "ඔබ කළ රැකියාවල ඡායාරූප. ඒවා ඔබේ පැතිකඩේ සහ බෙදාගැනීමේ කාඩ්පතේ පෙන්වයි.",
     plan: "ඔබේ සැලැස්ම වැඩ ඡායාරූප {max}කට ඉඩ දෙයි.",
@@ -268,7 +269,6 @@ const si: typeof en = {
     privateBody: "විකුණුම්කරු ඔවුන්ගේ පැතිකඩ පෞද්ගලික කර ඇත. ඔවුන්ගේ සේවා තවමත් Sewa හි තිබිය හැක.",
     notFoundTitle: "පැතිකඩ හමු නොවීය",
     notFoundBody: "මෙම සබැඳිය වෙනස් වී ඇති විය හැක. Sewa හි විකුණුම්කරු සොයන්න.",
-    hint: "කාඩ්පත මත ගෙන යන්න හෝ ඇල කරන්න.",
   },
 };
 
@@ -302,7 +302,7 @@ const ta: typeof en = {
     rowServices: "சேவைகளைக் காட்டு அல்லது மறை",
     rowServicesN: "{live} நேரலை, {hidden} மறைக்கப்பட்டவை",
     rowShare: "சுயவிவர இணைப்பும் அட்டையும்",
-    rowVisibility: "பொது அல்லது தனிப்பட்டது",
+    rowVisibility: "பொது சுயவிவரம்",
     rowVisibilityPublic: "பொது: உங்கள் இணைப்பு உள்ள எவரும் பார்க்கலாம்",
     rowVisibilityPrivate: "தனிப்பட்டது: உங்கள் சுயவிவரப் பக்கம் மறைக்கப்பட்டுள்ளது",
     rowContact: "தொடர்பு விவரங்கள்",
@@ -331,6 +331,7 @@ const ta: typeof en = {
     askBody: "உங்கள் சுயவிவரமும் விளம்பரங்களும் புதிய பகுதிகளை உடனே காட்டும்.",
   },
   photos: {
+    none: "இன்னும் வேலைப் புகைப்படங்கள் இல்லை.",
     title: "வேலைப் புகைப்படங்கள்",
     intro: "நீங்கள் செய்த வேலைகளின் புகைப்படங்கள். அவை உங்கள் சுயவிவரத்திலும் பகிர்வு அட்டையிலும் தெரியும்.",
     plan: "உங்கள் திட்டம் {max} வேலைப் புகைப்படங்களை அனுமதிக்கிறது.",
@@ -404,7 +405,6 @@ const ta: typeof en = {
     privateBody: "விற்பனையாளர் தங்கள் சுயவிவரத்தைத் தனிப்பட்டதாக்கியுள்ளார். அவர்களின் சேவைகள் இன்னும் Sewa இல் இருக்கலாம்.",
     notFoundTitle: "சுயவிவரம் கிடைக்கவில்லை",
     notFoundBody: "இந்த இணைப்பு மாறியிருக்கலாம். Sewa இல் விற்பனையாளரைத் தேடுங்கள்.",
-    hint: "அட்டையின் மேல் நகர்த்துங்கள் அல்லது சாய்க்கவும்.",
   },
 };
 

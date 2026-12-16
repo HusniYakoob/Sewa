@@ -12,6 +12,7 @@ import { profilePath, siteUrl } from "@/lib/seller-page";
 import { getDictionary } from "@/i18n/server";
 import { fill } from "@/i18n/format";
 import { cn } from "@/lib/utils";
+import { VisibilitySwitch } from "./share/share-forms";
 
 /**
  * Seller Profile: one place for everything buyers see about the seller,
@@ -109,12 +110,7 @@ export default async function SellerProfilePage() {
 
         <Group title={h.groupSharing}>
           <Row href="/seller-profile/share" icon="link" title={h.rowShare} note={url.replace(/^https?:\/\//, "")} />
-          <Row
-            href="/seller-profile/share#visibility"
-            icon={card.isPublic ? "visibility" : "lock"}
-            title={h.rowVisibility}
-            note={card.isPublic ? h.rowVisibilityPublic : h.rowVisibilityPrivate}
-          />
+          <VisibilitySwitch isPublic={card.isPublic} />
         </Group>
 
         <Group title={h.groupPrivate} note={h.groupPrivateNote}>

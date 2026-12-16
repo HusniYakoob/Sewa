@@ -1,10 +1,7 @@
 import type { AuthHero } from "./parts";
 
 /** Decorative illustrations for the sign-in and onboarding steps. */
-export const HERO_WELCOME: AuthHero = {
-  src: "/media/auth-welcome.webp",
-  desktopSrc: "/media/auth-welcome-desktop.webp",
-};
+export const HERO_WELCOME: AuthHero = { src: "/media/auth-welcome.webp" };
 export const HERO_SIGN_IN: AuthHero = { src: "/media/auth-sign-in.webp" };
 export const HERO_SIGN_UP: AuthHero = { src: "/media/auth-sign-up.webp" };
 export const HERO_CODE: AuthHero = { src: "/media/auth-code.webp" };

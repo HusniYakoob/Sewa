@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { saveHandle, saveVisibility, type SellerFormState } from "../actions";
 import { Button } from "@/components/ui/button";
+import { ButtonBase } from "@/components/ui/button-base";
 import { Field, Input } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
 import { toast } from "@/components/ui/toast";
@@ -13,7 +15,10 @@ import { cn } from "@/lib/utils";
 export function HandleForm({ handle, base }: { handle: string; base: string }) {
   const t = useT();
   const w = t.sp.share;
-  const [state, action, pending] = useActionState<SellerFormState, FormData>(saveHandle, {});
+  const [state, action, pending] = useActionState<SellerFormState, FormData>(
+    saveHandle,
+    {},
+  );
   const [value, setValue] = useState(handle);
   useEffect(() => {
     if (state.ok) toast(w.handleSaved);
@@ -23,7 +28,10 @@ export function HandleForm({ handle, base }: { handle: string; base: string }) {
     <form action={action} className="flex flex-col gap-3">
       <Field label={w.handle} htmlFor="share-handle" hint={w.handleHint}>
         <div className="flex min-h-12 items-center overflow-hidden rounded-xl border border-border bg-surface-muted focus-within:border-foreground">
-          <span className="flex-none pl-3.5 text-sm text-muted-foreground" data-no-marquee>
+          <span
+            className="flex-none pl-3.5 text-sm text-muted-foreground"
+            data-no-marquee
+          >
             {base}/s/
           </span>
           <Input
@@ -40,7 +48,10 @@ export function HandleForm({ handle, base }: { handle: string; base: string }) {
         </div>
       </Field>
       {state.error ? (
-        <p role="alert" className="flex items-center gap-1.5 text-sm text-danger">
+        <p
+          role="alert"
+          className="flex items-center gap-1.5 text-sm text-danger"
+        >
           <Icon name="error" className="text-base" />
           {state.error}
         </p>
@@ -50,7 +61,11 @@ export function HandleForm({ handle, base }: { handle: string; base: string }) {
         variant="outline"
         block
         disabled={pending || clean === handle || clean.length < 3}
-        confirm={{ title: w.askHandleTitle, body: w.askHandleBody, confirmLabel: w.handleSave }}
+        confirm={{
+          title: w.askHandleTitle,
+          body: w.askHandleBody,
+          confirmLabel: w.handleSave,
+        }}
       >
         {pending ? t.seller.shared.saving : w.handleSave}
       </Button>
@@ -58,65 +73,81 @@ export function HandleForm({ handle, base }: { handle: string; base: string }) {
   );
 }
 
-/** Public or Private: two choices, saved with a confirmation. */
-export function VisibilityForm({ isPublic }: { isPublic: boolean }) {
+/**
+ * Public or Private as one switch row (on the Seller Profile screen): on is
+ * Public. It asks first, then saves straight away.
+ */
+export function VisibilitySwitch({ isPublic }: { isPublic: boolean }) {
   const t = useT();
   const w = t.sp.share;
-  const [state, action, pending] = useActionState<SellerFormState, FormData>(saveVisibility, {});
-  const [choice, setChoice] = useState<"public" | "private">(isPublic ? "public" : "private");
-  const saved = isPublic ? "public" : "private";
-  const options = [
-    { value: "public" as const, label: w.publicLabel, body: w.publicBody, icon: "visibility" },
-    { value: "private" as const, label: w.privateLabel, body: w.privateBody, icon: "lock" },
-  ];
+  const h = t.sp.hub;
+  const router = useRouter();
+  const [on, setOn] = useState(isPublic);
+  const [busy, setBusy] = useState(false);
+  const [, start] = useTransition();
   return (
-    <form action={action} className="flex flex-col gap-3">
-      <fieldset className="flex flex-col gap-2">
-        <legend className="sr-only">{w.visibility}</legend>
-        {options.map((o) => (
-          <label
-            key={o.value}
-            className={cn(
-              "flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-              choice === o.value ? "border-foreground bg-surface" : "border-border hover:bg-hover",
-            )}
-          >
-            <input
-              type="radio"
-              name="visibility"
-              value={o.value}
-              checked={choice === o.value}
-              onChange={() => setChoice(o.value)}
-              className="mt-1 h-4 w-4 flex-none accent-[var(--control)]"
-            />
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5 font-extrabold">
-                <Icon name={o.icon} className="text-[16px]" />
-                {o.label}
-              </span>
-              <span className="mt-0.5 block text-[13px] leading-relaxed text-muted-foreground">{o.body}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-      {state.error ? (
-        <p role="alert" className="flex items-center gap-1.5 text-sm text-danger">
-          <Icon name="error" className="text-base" />
-          {state.error}
-        </p>
-      ) : null}
-      <Button
-        type="submit"
-        block
-        disabled={pending || choice === saved}
+    <div className="flex min-h-[58px] items-center gap-[11px] border-b border-border py-[11px]">
+      <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+        <Icon name={on ? "visibility" : "lock"} className="text-[17px]" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span
+          id="visibility-label"
+          className="block font-extrabold leading-snug"
+        >
+          {h.rowVisibility}
+        </span>
+        <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+          {on ? h.rowVisibilityPublic : h.rowVisibilityPrivate}
+        </span>
+      </span>
+      <ButtonBase
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-labelledby="visibility-label"
+        loading={busy}
         confirm={
-          choice === "private"
-            ? { title: w.askPrivateTitle, body: w.askPrivateBody, confirmLabel: w.privateLabel }
-            : { title: w.askPublicTitle, body: w.askPublicBody, confirmLabel: w.publicLabel }
+          on
+            ? {
+                title: w.askPrivateTitle,
+                body: w.askPrivateBody,
+                confirmLabel: w.privateLabel,
+              }
+            : {
+                title: w.askPublicTitle,
+                body: w.askPublicBody,
+                confirmLabel: w.publicLabel,
+              }
         }
+        onClick={async () => {
+          setBusy(true);
+          const form = new FormData();
+          form.set("visibility", on ? "private" : "public");
+          const res = await saveVisibility({}, form);
+          setBusy(false);
+          if (res.error) {
+            toast(res.error);
+            return;
+          }
+          setOn(!on);
+          start(() => router.refresh());
+        }}
+        className={cn(
+          "relative inline-flex h-8 w-[52px] flex-none items-center rounded-full border transition-colors",
+          on
+            ? "border-control bg-control"
+            : "border-border-strong bg-surface-muted",
+        )}
       >
-        {pending ? t.seller.shared.saving : w.saveVisibility}
-      </Button>
-    </form>
+        <span
+          aria-hidden
+          className={cn(
+            "absolute top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-surface shadow-sm transition-[left] duration-200",
+            on ? "left-[24px]" : "left-[3px]",
+          )}
+        />
+      </ButtonBase>
+    </div>
   );
 }

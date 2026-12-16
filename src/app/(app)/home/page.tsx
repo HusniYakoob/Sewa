@@ -565,8 +565,19 @@ async function SellerHome({
   const locale = await getLocale();
   const tt = t.browse.sellerHome;
   const sellerId = seller?.id ?? "";
-  const profileIncomplete =
-    !seller?.description?.trim() || (seller?.service_areas?.length ?? 0) === 0;
+  // Seller Profile steps: photo, headline, about, areas and one work photo.
+  const { count: workPhotos } = await supabase
+    .from("seller_photos")
+    .select("id", { count: "exact", head: true })
+    .eq("seller_id", sellerId);
+  const profileSteps = [
+    Boolean(avatarUrl),
+    Boolean((seller as { headline?: string | null } | null)?.headline?.trim()),
+    Boolean(seller?.description?.trim()),
+    (seller?.service_areas?.length ?? 0) > 0,
+    (workPhotos ?? 0) > 0,
+  ];
+  const profilePercent = Math.round((profileSteps.filter(Boolean).length / profileSteps.length) * 100);
 
   // Days and months are Sri Lanka days, whatever clock the server keeps.
   const todayKey = slDayKey();
@@ -717,6 +728,19 @@ async function SellerHome({
   return (
     <div className="px-5 pb-6 pt-4 sm:pt-6 lg:pb-10 lg:pt-10">
       <HomeBar name={name} avatarUrl={avatarUrl} context="seller" />
+      {profilePercent < 100 ? (
+        <Link
+          href="/seller-profile"
+          className="mb-[17px] flex items-center gap-3 rounded-xl bg-brand-tint p-3 text-brand-tint-foreground hover:bg-brand-tint-hover lg:mb-6 lg:max-w-[560px] lg:p-4"
+        >
+          <ProgressDonut percent={profilePercent} />
+          <span className="min-w-0 flex-1">
+            <b className="block text-sm leading-snug">{tt.profileTitle}</b>
+            <small className="block text-xs opacity-80">{fill(tt.profileBody, { percent: profilePercent })}</small>
+          </span>
+          <Icon name="chevron_right" className="text-lg" />
+        </Link>
+      ) : null}
       {/* Header */}
       <div className="mb-[17px] flex flex-wrap items-center justify-between gap-3 lg:mb-8">
         <div className="min-w-[min(100%,200px)] flex-1">
@@ -852,22 +876,6 @@ async function SellerHome({
         <Icon name="chevron_right" className="text-lg text-muted-foreground" />
       </Link>
 
-      {profileIncomplete ? (
-        <Link
-          href="/seller-profile"
-          className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-surface-muted p-3 hover:bg-hover lg:mt-4 lg:p-4"
-        >
-          <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-background">
-            <Icon name="edit_note" className="text-lg" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <b className="block text-sm">{tt.profileTitle}</b>
-            <small className="block text-xs text-muted-foreground">{tt.profileBody}</small>
-          </span>
-          <Icon name="chevron_right" className="text-lg text-muted-foreground" />
-        </Link>
-      ) : null}
-
       {/* Computer: upcoming work beside recent payouts */}
       <div className={cn(recent.length > 0 && "lg:grid lg:grid-cols-2 lg:items-start lg:gap-4")}>
         {/* Upcoming work */}
@@ -956,5 +964,29 @@ async function SellerHome({
         </div>
       </section>
     </div>
+  );
+}
+
+/** A small ring that fills as the share goes up, the number in the middle. */
+function ProgressDonut({ percent }: { percent: number }) {
+  const r = 18;
+  const c = 2 * Math.PI * r;
+  return (
+    <span className="relative flex h-11 w-11 flex-none items-center justify-center" aria-hidden>
+      <svg viewBox="0 0 44 44" className="absolute inset-0 h-full w-full -rotate-90">
+        <circle cx="22" cy="22" r={r} fill="none" stroke="currentColor" strokeOpacity={0.15} strokeWidth={5} />
+        <circle
+          cx="22"
+          cy="22"
+          r={r}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={5}
+          strokeLinecap="round"
+          strokeDasharray={`${(percent / 100) * c} ${c}`}
+        />
+      </svg>
+      <span className="text-[11px] font-extrabold">{percent}%</span>
+    </span>
   );
 }

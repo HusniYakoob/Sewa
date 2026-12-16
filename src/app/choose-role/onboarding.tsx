@@ -161,13 +161,15 @@ export function Onboarding({
     <AuthShell>
       <header className="px-5 pt-4">
         <StepMark step={2} total={total} />
-        <div className="flex items-center gap-3">
+        <div className="flex items-start gap-3">
           <button type="button" onClick={() => go(1)} aria-label={t.common.back} className={backButtonClass}>
             <Icon name="arrow_back" className="text-[20px]" />
           </button>
-          <h1 className="font-display min-w-0 flex-1 text-[26px] leading-tight lg:text-[34px]">{r.aboutTitle}</h1>
+          <div className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
+            <h1 className="font-display text-[26px] leading-tight lg:text-[34px]">{r.aboutTitle}</h1>
+            <p className="mt-1 text-[14px] leading-snug text-muted-foreground">{seller ? r.aboutIntroSeller : r.aboutIntro}</p>
+          </div>
         </div>
-        <p className="mt-2 text-muted-foreground">{seller ? r.aboutIntroSeller : r.aboutIntro}</p>
       </header>
 
       <div className="px-5 pt-6">

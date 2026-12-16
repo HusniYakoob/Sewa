@@ -9,7 +9,6 @@ import { Icon } from "@/components/ui/icon";
 import { Input, FieldLabel } from "@/components/ui/input";
 import { AvatarUpload } from "@/components/avatar-upload";
 import { useT } from "@/i18n/client";
-import { cn } from "@/lib/utils";
 
 export function EditProfileForm({
   fullName,
@@ -77,49 +76,51 @@ export function EditProfileForm({
         </Button>
       </form>
 
-      {/* Phone and email are changed in one place only: Settings. The email
-          is locked once added (Support changes it), so it shows a lock. */}
+      {/* Phone is changed in Settings. The email cannot be changed here once
+          added, so it shows as a disabled field. */}
       <section aria-labelledby="edit-contact" className="px-5 pb-8 pt-8">
         <h2 id="edit-contact" className="text-[17px]">
           {t.account.edit.contactTitle}
         </h2>
         <p className="mt-0.5 text-xs text-muted-foreground">{t.account.edit.contactNote}</p>
-        <div className="mt-2.5 overflow-hidden rounded-xl border border-border">
-          <Link
-            href="/settings/phone"
-            className="flex min-h-[60px] items-center gap-3 border-b border-border px-4 py-2.5 hover:bg-hover"
-          >
-            <Icon name="call" className="flex-none text-[18px] text-muted-foreground" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[12px] font-extrabold text-muted-foreground">{t.account.edit.phone}</span>
-              <span className="flex items-center gap-1.5 font-extrabold">
-                <span className="truncate">{phone || t.auth.phoneSettings.none}</span>
-                {phone ? (
-                  <span
-                    className={cn(
-                      "flex-none rounded-full px-2 py-0.5 text-[10px]",
-                      phoneVerified ? "bg-success-bg text-success" : "bg-warning-bg text-warning",
-                    )}
-                  >
-                    {phoneVerified ? t.auth.phoneSettings.verified : t.auth.phoneSettings.notVerified}
-                  </span>
-                ) : null}
-              </span>
-              <span className="block text-xs text-muted-foreground">{t.account.edit.phoneManage}</span>
-            </span>
-            <Icon name="chevron_right" className="flex-none text-[18px] text-muted-foreground" />
-          </Link>
-          <Link href="/settings/email" className="flex min-h-[60px] items-center gap-3 px-4 py-2.5 hover:bg-hover">
-            <Icon name="mail" className="flex-none text-[18px] text-muted-foreground" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[12px] font-extrabold text-muted-foreground">{t.account.edit.email}</span>
-              <span className="block truncate font-extrabold">{email || t.auth.emailSettings.none}</span>
-              <span className="block text-xs text-muted-foreground">
-                {email ? t.account.edit.emailLocked : t.auth.emailSettings.rowNoteAdd}
-              </span>
-            </span>
-            <Icon name={email ? "lock" : "chevron_right"} className="flex-none text-[18px] text-muted-foreground" />
-          </Link>
+
+        <div className="mt-3.5 flex flex-col gap-3.5">
+          <div>
+            <FieldLabel htmlFor="edit-email">{t.account.edit.email}</FieldLabel>
+            {email ? (
+              <Input id="edit-email" type="email" value={email} disabled readOnly />
+            ) : (
+              <Link
+                href="/settings/email"
+                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border px-4 hover:bg-hover"
+              >
+                <span className="text-muted-foreground">{t.auth.emailSettings.rowNoteAdd}</span>
+                <Icon name="chevron_right" className="flex-none text-[18px] text-muted-foreground" />
+              </Link>
+            )}
+          </div>
+
+          <div>
+            <FieldLabel htmlFor="edit-phone-link">{t.account.edit.phone}</FieldLabel>
+            <Link
+              id="edit-phone-link"
+              href="/settings/phone"
+              className="flex min-h-12 items-center gap-2.5 rounded-xl border border-border px-4 py-2 hover:bg-hover"
+            >
+              <span className="min-w-0 flex-1 truncate font-extrabold">{phone || t.auth.phoneSettings.none}</span>
+              {phone && phoneVerified ? (
+                <span className="inline-flex flex-none items-center gap-1 rounded-full bg-success-bg px-2 py-0.5 text-[11px] font-extrabold text-success">
+                  <Icon name="verified" className="text-[13px]" />
+                  {t.auth.phoneSettings.verified}
+                </span>
+              ) : (
+                <span className="flex-none text-[13px] font-extrabold underline underline-offset-2">
+                  {phone ? t.auth.phoneSettings.verifyNumber : t.auth.phoneSettings.rowTitle}
+                </span>
+              )}
+              <Icon name="chevron_right" className="flex-none text-[18px] text-muted-foreground" />
+            </Link>
+          </div>
         </div>
       </section>
     </div>

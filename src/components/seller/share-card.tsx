@@ -22,7 +22,6 @@ export type ShareCardData = {
   areas: string[];
   since: number;
   /** Shown at the foot of the card, without https:// */
-  link: string;
 };
 
 /**
@@ -31,7 +30,13 @@ export type ShareCardData = {
  * shows on the way round), then tilts in 3D toward the pointer or finger.
  * Reduced motion: no turn and no tilt.
  */
-export function ShareCard({ data, spin = true }: { data: ShareCardData; spin?: boolean }) {
+export function ShareCard({
+  data,
+  spin = true,
+}: {
+  data: ShareCardData;
+  spin?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const bounds = useRef<DOMRect | null>(null);
   const turn = useMotionValue(0);
@@ -43,8 +48,19 @@ export function ShareCard({ data, spin = true }: { data: ShareCardData; spin?: b
   useEffect(() => {
     if (!spin || still) return;
     const el = ref.current;
-    const stop = turn.on("change", (v) => el?.style.setProperty("--spin", `${v}deg`));
-    const controls = animate(turn, 360, { duration: 2, ease: [0.33, 1, 0.68, 1], onComplete: () => setTurned(true) });
+    const stop = turn.on("change", (v) =>
+      el?.style.setProperty("--spin", `${v}deg`),
+    );
+    // A fresh page load shows the launch splash for about 2.3 seconds
+    // (launch-splash in globals.css), so the turn waits until it has gone;
+    // opened from inside the app, it starts almost at once.
+    const delay = Math.max(0.3, 2.7 - performance.now() / 1000);
+    const controls = animate(turn, 360, {
+      delay,
+      duration: 2.8,
+      ease: [0.45, 0, 0.2, 1],
+      onComplete: () => setTurned(true),
+    });
     return () => {
       controls.stop();
       stop();
@@ -66,7 +82,10 @@ export function ShareCard({ data, spin = true }: { data: ShareCardData; spin?: b
   };
 
   return (
-    <div className="mx-auto w-full max-w-[340px]" style={{ perspective: "1100px" }}>
+    <div
+      className="mx-auto w-full max-w-[340px]"
+      style={{ perspective: "1100px" }}
+    >
       <div
         ref={ref}
         onPointerEnter={(e) => {
@@ -78,7 +97,8 @@ export function ShareCard({ data, spin = true }: { data: ShareCardData; spin?: b
         className="relative touch-pan-y"
         style={{
           transformStyle: "preserve-3d",
-          transform: "rotateX(var(--rx,0deg)) rotateY(calc(var(--spin,0deg) + var(--ry,0deg)))",
+          transform:
+            "rotateX(var(--rx,0deg)) rotateY(calc(var(--spin,0deg) + var(--ry,0deg)))",
           transition: ready ? "transform 0.15s ease-out" : "none",
         }}
       >
@@ -112,9 +132,13 @@ function CardFront({ data }: { data: ShareCardData }) {
         <div className="flex w-full items-center justify-between">
           <Logo size={15} />
           {data.isPro ? (
-            <span className="rounded-full bg-control px-2 py-0.5 text-[10px] font-extrabold text-control-foreground">Pro</span>
+            <span className="rounded-full bg-control px-2 py-0.5 text-[10px] font-extrabold text-control-foreground">
+              Pro
+            </span>
           ) : (
-            <span className="text-[11px] font-extrabold text-muted-foreground">{fill(c.since, { year: data.since })}</span>
+            <span className="text-[11px] font-extrabold text-muted-foreground">
+              {fill(c.since, { year: data.since })}
+            </span>
           )}
         </div>
         <Avatar
@@ -123,18 +147,55 @@ function CardFront({ data }: { data: ShareCardData }) {
           className="mt-4 h-[92px] w-[92px] text-[28px] ring-4 ring-surface"
         />
         <p className="mt-3 flex max-w-full items-center justify-center gap-1.5">
-          <span className="font-title truncate text-[22px] leading-tight" data-no-marquee>
+          <span
+            className="font-title truncate text-[22px] leading-tight"
+            data-no-marquee
+          >
             {data.name}
           </span>
-          {data.verified ? <Icon name="verified" label={c.verified} className="flex-none text-[18px] text-success" /> : null}
+          {data.verified ? (
+            <Icon
+              name="verified"
+              label={c.verified}
+              className="flex-none text-[18px] text-success"
+            />
+          ) : null}
         </p>
         {data.headline ? (
-          <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-muted-foreground">{data.headline}</p>
+          <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-muted-foreground">
+            {data.headline}
+          </p>
+        ) : null}
+
+        {shown.length ? (
+          <ul
+            className="mt-3 flex max-w-full flex-wrap justify-center gap-1.5"
+            aria-label={c.areas}
+          >
+            {shown.map((a) => (
+              <li
+                key={a}
+                className="inline-flex max-w-[140px] items-center gap-1 rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-extrabold"
+              >
+                <Icon name="location_on" className="flex-none text-[12px]" />
+                <span className="truncate" data-no-marquee>
+                  {a}
+                </span>
+              </li>
+            ))}
+            {more > 0 ? (
+              <li className="rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-extrabold">
+                +{more}
+              </li>
+            ) : null}
+          </ul>
         ) : null}
 
         <dl className="mt-4 grid w-full grid-cols-3 divide-x divide-border rounded-xl border border-border bg-surface">
           <div className="px-1 py-2">
-            <dt className="text-[10px] font-extrabold uppercase text-muted-foreground">{c.rating}</dt>
+            <dt className="text-[10px] font-extrabold uppercase text-muted-foreground">
+              {c.rating}
+            </dt>
             <dd className="mt-0.5 flex items-center justify-center gap-0.5 text-[15px] font-extrabold">
               {data.reviews > 0 ? (
                 <>
@@ -147,34 +208,20 @@ function CardFront({ data }: { data: ShareCardData }) {
             </dd>
           </div>
           <div className="px-1 py-2">
-            <dt className="text-[10px] font-extrabold uppercase text-muted-foreground">{c.reviews}</dt>
-            <dd className="mt-0.5 text-[15px] font-extrabold">{data.reviews}</dd>
+            <dt className="text-[10px] font-extrabold uppercase text-muted-foreground">
+              {c.reviews}
+            </dt>
+            <dd className="mt-0.5 text-[15px] font-extrabold">
+              {data.reviews}
+            </dd>
           </div>
           <div className="px-1 py-2">
-            <dt className="text-[10px] font-extrabold uppercase text-muted-foreground">{c.jobs}</dt>
+            <dt className="text-[10px] font-extrabold uppercase text-muted-foreground">
+              {c.jobs}
+            </dt>
             <dd className="mt-0.5 text-[15px] font-extrabold">{data.jobs}</dd>
           </div>
         </dl>
-
-        {shown.length ? (
-          <ul className="mt-3 flex max-w-full flex-wrap justify-center gap-1.5" aria-label={c.areas}>
-            {shown.map((a) => (
-              <li key={a} className="inline-flex max-w-[140px] items-center gap-1 rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-extrabold">
-                <Icon name="location_on" className="flex-none text-[12px]" />
-                <span className="truncate" data-no-marquee>
-                  {a}
-                </span>
-              </li>
-            ))}
-            {more > 0 ? (
-              <li className="rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-extrabold">+{more}</li>
-            ) : null}
-          </ul>
-        ) : null}
-
-        <p className="mt-4 w-full truncate border-t border-border pt-3 text-[11px] font-extrabold text-muted-foreground" data-no-marquee>
-          {data.link}
-        </p>
       </div>
     </div>
   );
@@ -183,7 +230,15 @@ function CardFront({ data }: { data: ShareCardData }) {
 const noop = () => () => {};
 
 /** Share (the phone's share sheet where there is one) and Copy Link. */
-export function ShareButtons({ url, title, className }: { url: string; title: string; className?: string }) {
+export function ShareButtons({
+  url,
+  title,
+  className,
+}: {
+  url: string;
+  title: string;
+  className?: string;
+}) {
   const t = useT();
   const h = t.sp.hub;
   // The phone's share sheet, where the browser has one (false while rendering on the server).
@@ -201,7 +256,13 @@ export function ShareButtons({ url, title, className }: { url: string; title: st
     }
   };
   return (
-    <div className={cn("grid gap-2", canShare ? "grid-cols-2" : "grid-cols-1", className)}>
+    <div
+      className={cn(
+        "grid gap-2",
+        canShare ? "grid-cols-2" : "grid-cols-1",
+        className,
+      )}
+    >
       {canShare ? (
         <button
           type="button"

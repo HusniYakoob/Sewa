@@ -5,9 +5,9 @@ import { ShareButtons, ShareCard } from "@/components/seller/share-card";
 import { loadSellerCard } from "@/lib/server/seller-card";
 import { profilePath, siteUrl } from "@/lib/seller-page";
 import { getDictionary } from "@/i18n/server";
-import { HandleForm, VisibilityForm } from "./share-forms";
+import { HandleForm } from "./share-forms";
 
-/** Profile Link and Card: the share card, its link, the address and Public or Private. */
+/** Profile Link and Card: the share card, its link and the address. Public or Private is on the Seller Profile screen. */
 export default async function SellerSharePage() {
   const [seller, t] = await Promise.all([getCurrentSellerProfile(), getDictionary()]);
   if (!seller) redirect("/account");
@@ -34,10 +34,8 @@ export default async function SellerSharePage() {
             jobs: card.jobs,
             areas: card.areas,
             since: card.since,
-            link: url.replace(/^https?:\/\//, ""),
           }}
         />
-        <p className="mt-3 text-center text-xs text-muted-foreground">{t.sp.card.hint}</p>
 
         <section className="mt-6">
           <h2 className="text-[17px]">{w.link}</h2>
@@ -49,12 +47,6 @@ export default async function SellerSharePage() {
           <HandleForm handle={card.handle ?? ""} base={host} />
         </section>
 
-        <section id="visibility" className="mt-8 scroll-mt-24">
-          <h2 className="text-[17px]">{w.visibility}</h2>
-          <div className="mt-3">
-            <VisibilityForm isPublic={card.isPublic} />
-          </div>
-        </section>
       </div>
     </div>
   );

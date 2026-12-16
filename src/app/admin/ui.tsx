@@ -3,7 +3,7 @@ import { BackLink } from "@/components/nav/nav-history";
 import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
-import { backButtonClass, headerTitleClass } from "@/components/nav/header-classes";
+import { backButtonClass, headerSubClass, headerTextClass, headerTitleClass } from "@/components/nav/header-classes";
 export { Table } from "./table";
 
 /** The result line an action leaves in the address (?msg=...). */
@@ -25,7 +25,7 @@ export const ADMIN_HOME = { href: "/admin", label: "Admin Home" };
 
 /**
  * Page header, as in the app: one row with the round back button and the
- * title beside it, a muted line under it. Inner pages go back to Admin Home
+ * title beside it, a muted line right under the title in the same box. Inner pages go back to Admin Home
  * unless they say otherwise; the home page passes `back={null}`.
  */
 export function PageTitle({
@@ -42,18 +42,18 @@ export function PageTitle({
 }) {
   return (
     <div className="mb-6">
-      <div className="flex min-h-11 items-center gap-3 lg:gap-4">
+      <div className="flex items-start gap-3 lg:gap-4">
         {back ? (
           <BackLink href={back.href} label={back.label} className={backButtonClass}>
             <Icon name="arrow_back" className="text-[20px]" />
           </BackLink>
         ) : null}
-        <h1 className={cn(headerTitleClass, "min-w-0 flex-1")}>{children}</h1>
-        {action ? <div className="flex-none">{action}</div> : null}
+        <div className={headerTextClass}>
+          <h1 className={headerTitleClass}>{children}</h1>
+          {sub ? <p className={headerSubClass}>{sub}</p> : null}
+        </div>
+        {action ? <div className="flex min-h-11 flex-none items-center">{action}</div> : null}
       </div>
-      {sub ? (
-        <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted-foreground lg:mt-3 lg:text-[15px]">{sub}</p>
-      ) : null}
     </div>
   );
 }
