@@ -309,6 +309,7 @@ const en = {
     subtitle: "Add the account used for payouts.",
   },
   profile: {
+    viewPublic: "See Your Public Profile",
     title: "Seller Profile",
     intro:
       "This is what buyers see on your listings: a short bio, what you offer and the areas you cover.",
@@ -729,6 +730,7 @@ const si: typeof en = {
     subtitle: "ගෙවීම් සඳහා භාවිත කරන ගිණුම එක් කරන්න.",
   },
   profile: {
+    viewPublic: "ඔබේ පොදු පැතිකඩ බලන්න",
     title: "විකුණුම්කරු පැතිකඩ",
     intro:
       "ඔබේ දැන්වීම්වල ගැනුම්කරුවන් දකින්නේ මෙයයි: කෙටි හැඳින්වීමක්, ඔබ ලබා දෙන දේ සහ ඔබ සේවය කරන ප්‍රදේශ.",
@@ -1149,6 +1151,7 @@ const ta: typeof en = {
     subtitle: "கொடுப்பனவுகளுக்குப் பயன்படுத்தப்படும் கணக்கைச் சேர்க்கவும்.",
   },
   profile: {
+    viewPublic: "உங்கள் பொது சுயவிவரத்தைப் பார்க்கவும்",
     title: "விற்பனையாளர் சுயவிவரம்",
     intro:
       "உங்கள் விளம்பரங்களில் வாங்குபவர்கள் பார்ப்பது இதுதான்: ஒரு சிறு அறிமுகம், நீங்கள் வழங்குவது மற்றும் நீங்கள் சேவை செய்யும் பகுதிகள்.",

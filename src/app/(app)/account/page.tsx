@@ -92,9 +92,8 @@ export default async function AccountPage() {
       <div className="px-5 pt-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-10 lg:pt-8">
         <div className="lg:sticky lg:top-[100px]">
           <section className="card-texture rounded-xl border border-border p-2.5 lg:p-3.5">
-            <div className="flex items-center gap-3">
-              <Avatar avatarUrl={profile?.avatar_url} name={profile?.full_name} size="lg" className="texture-ring ml-1" />
-              <div className="texture-plate flex min-w-0 flex-1 items-start gap-2 p-3">
+            <div className="texture-plate flex items-center gap-3 p-3">
+              <Avatar avatarUrl={profile?.avatar_url} name={profile?.full_name} size="lg" className="texture-ring" />
               <div className="min-w-0 flex-1">
                 <h2 className="flex items-center gap-1.5 text-[19px]">
                   <span className="min-w-0 break-words">{profile?.full_name || t.account.home.you}</span>
@@ -126,7 +125,6 @@ export default async function AccountPage() {
               >
                 <Icon name="edit" className="text-[18px]" />
               </Link>
-              </div>
             </div>
             {profile?.role !== "admin" ? (
               <div className="mt-2.5">

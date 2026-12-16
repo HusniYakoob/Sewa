@@ -468,15 +468,15 @@ export default async function HomePage() {
               <SectionTop title={th.upcoming} href="/bookings" label={th.seeAll} />
               <Link
                 href={`/booking/${upcoming.id}`}
-                className="card-texture flex items-center gap-3 rounded-xl border border-border p-2.5 hover:border-border-strong"
+                className="card-texture block rounded-xl border border-border p-2.5 hover:border-border-strong"
               >
+                <span className="texture-plate flex items-center gap-3 px-3 py-2.5">
                 <Avatar
                   avatarUrl={upcoming.seller?.profile?.avatar_url}
                   name={upcoming.seller?.profile?.full_name}
                   size="md"
-                  className="texture-ring ml-1"
+                  className="texture-ring"
                 />
-                <span className="texture-plate flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5">
                 <span className="min-w-0 flex-1">
                   <b className="block text-sm">
                     {upcoming.seller?.profile?.full_name ?? t.browse.common.sewaPro}

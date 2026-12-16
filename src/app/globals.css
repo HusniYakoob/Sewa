@@ -744,7 +744,8 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
 
 /* Watercolor from the supplied reference, shown as it is: no colour wash
    on top. Words never sit straight on it; they go on a solid .texture-plate
-   inside the card, and photos get a white .texture-ring, so everything
+   inside the card (full width, photo included), and photos get a white
+   .texture-ring with a thin edge so it shows on a white plate too. Everything
    stays readable in light and dark. */
 .card-texture {
   background-color: var(--brand-deep);
@@ -759,7 +760,7 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
   border-radius: 10px;
 }
 .texture-ring {
-  box-shadow: 0 0 0 3px #fff;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--border-strong);
 }
 .console-texture {
   background-color: var(--brand-deep);

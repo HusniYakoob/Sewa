@@ -208,27 +208,36 @@ export default async function ServiceDetailPage({
             </div>
 
             {/* Seller. No chat here: buyer and seller can message only once a booking is confirmed. */}
-            <div className="card-texture mt-4 flex items-center gap-3 rounded-xl border border-border p-2.5 lg:mt-6 lg:max-w-[560px] lg:p-3">
-              <Avatar
-                avatarUrl={s.seller?.profile?.avatar_url}
-                name={s.seller?.profile?.full_name}
-                size="md"
-                className="texture-ring ml-1"
-              />
-              <span className="texture-plate min-w-0 flex-1 px-3 py-2.5">
-                <span className="flex items-center gap-1.5">
-                  <b className="truncate text-base">{s.seller?.profile?.full_name}</b>
-                  {s.seller?.nic_verified ? (
-                    <Icon name="verified" label={t.browse.card.verified} className="flex-none text-[15px] text-success" />
-                  ) : null}
+            {s.seller ? (
+              <Link
+                href={`/seller/${s.seller.id}?from=${s.id}`}
+                aria-label={fill(t.browse.sellerPage.open, { name: s.seller.profile?.full_name ?? t.browse.common.sewaPro })}
+                className="card-texture mt-4 block rounded-xl border border-border p-2.5 tap hover:border-border-strong active:scale-[.99] lg:mt-6 lg:max-w-[560px] lg:p-3"
+              >
+                <span className="texture-plate flex items-center gap-3 px-3 py-2.5">
+                  <Avatar
+                    avatarUrl={s.seller.profile?.avatar_url}
+                    name={s.seller.profile?.full_name}
+                    size="md"
+                    className="texture-ring"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5">
+                      <b className="truncate text-base">{s.seller.profile?.full_name}</b>
+                      {s.seller.nic_verified ? (
+                        <Icon name="verified" label={t.browse.card.verified} className="flex-none text-[15px] text-success" />
+                      ) : null}
+                    </span>
+                    <small className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                      {(s.seller.total_bookings ?? 0) === 1
+                        ? fill(ts.statsOne, { year: memberSince })
+                        : fill(ts.statsMany, { count: s.seller.total_bookings ?? 0, year: memberSince })}
+                    </small>
+                  </span>
+                  <Icon name="chevron_right" className="flex-none text-lg text-muted-foreground" />
                 </span>
-                <small className="mt-0.5 block text-xs leading-snug text-muted-foreground">
-                  {(s.seller?.total_bookings ?? 0) === 1
-                    ? fill(ts.statsOne, { year: memberSince })
-                    : fill(ts.statsMany, { count: s.seller?.total_bookings ?? 0, year: memberSince })}
-                </small>
-              </span>
-            </div>
+              </Link>
+            ) : null}
 
             {/* About */}
             {s.description ? (
