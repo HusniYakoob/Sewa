@@ -17,7 +17,7 @@ returns boolean language sql stable security definer set search_path = public as
     where b.service_id = p_service and b.buyer_id = auth.uid()
   );
 $$;
-revoke all on function public.has_booked_service(uuid) from public;
+revoke all on function public.has_booked_service(uuid) from public, anon;
 grant execute on function public.has_booked_service(uuid) to authenticated;
 
 drop policy if exists "active services readable" on public.services;
