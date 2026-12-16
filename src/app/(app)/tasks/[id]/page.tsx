@@ -134,10 +134,10 @@ export default async function TaskPage({
     ? { data: null }
     : await admin
         .from("seller_profiles")
-        .select("id, nic_verified, suspended, commission_rate")
+        .select("id, nic_verified, suspended, commission_rate, profile_public")
         .eq("user_id", user.id)
         .maybeSingle();
-  const seller = sellerRow as { id: string; nic_verified: boolean; suspended: boolean; commission_rate: number } | null;
+  const seller = sellerRow as { id: string; nic_verified: boolean; suspended: boolean; commission_rate: number; profile_public: boolean } | null;
 
   // The provider's own offers on this task, newest first.
   const { data: mineData } = seller
@@ -272,7 +272,7 @@ export default async function TaskPage({
                 ))}
               </ul>
             )}
-            {!isBuyer && task.status === "open" && seller?.nic_verified && !seller.suspended ? (
+            {!isBuyer && task.status === "open" && seller?.nic_verified && !seller.suspended && seller.profile_public !== false ? (
               <div className="mt-4 border-t border-border pt-4">
                 <AskForm taskId={task.id} />
               </div>
@@ -498,7 +498,7 @@ async function ProviderOffer({
   locale,
 }: {
   task: Task;
-  seller: { id: string; nic_verified: boolean; suspended: boolean; commission_rate: number } | null;
+  seller: { id: string; nic_verified: boolean; suspended: boolean; commission_rate: number; profile_public: boolean } | null;
   mine: Offer[];
   t: Dictionary;
   locale: Locale;
@@ -525,6 +525,17 @@ async function ProviderOffer({
             <Icon name="verified" /> {t.seller.services.verifyNic}
           </Link>
         ) : null}
+      </Panel>
+    );
+  }
+
+  if (seller.profile_public === false) {
+    return (
+      <Panel title={w.yourOffer}>
+        <p className="text-[13px] leading-relaxed text-muted-foreground">{w.errPrivate}</p>
+        <Link href="/seller-profile" className={cn(buttonVariants({ variant: "secondary", block: true }), "mt-3")}>
+          <Icon name="visibility" /> {t.sp.hub.title}
+        </Link>
       </Panel>
     );
   }

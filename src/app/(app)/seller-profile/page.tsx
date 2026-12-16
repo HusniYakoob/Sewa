@@ -75,14 +75,16 @@ export default async function SellerProfilePage() {
                   {card.isPublic ? h.statusPublic : h.statusPrivate}
                 </span>
               </div>
+              <Link
+                href={path}
+                aria-label={h.publicPreview}
+                title={h.publicPreview}
+                className={cn(buttonVariants({ variant: "secondary", size: "icon" }), "h-10 w-10 flex-none self-start")}
+              >
+                <Icon name="visibility" className="text-[18px]" />
+              </Link>
             </div>
-            <p className="mt-3 truncate rounded-lg bg-surface-muted px-3 py-2 text-[12px] font-extrabold" data-no-marquee>
-              {url.replace(/^https?:\/\//, "")}
-            </p>
-            <ShareButtons url={url} title={name} className="mt-2.5" />
-            <Link href={path} className={buttonVariants({ variant: "ghost", block: true, className: "mt-1.5" })}>
-              {h.viewPublic}
-            </Link>
+            <ShareButtons url={url} title={name} className="mt-3.5" />
           </div>
         </section>
 

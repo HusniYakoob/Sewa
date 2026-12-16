@@ -1,16 +1,14 @@
-/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
 import { PublicShell } from "@/components/legal/legal-page";
-import { ShareButtons, ShareCard } from "@/components/seller/share-card";
+import { ShareCard } from "@/components/seller/share-card";
 import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { getCurrentProfile } from "@/lib/auth";
 import { HANDLE_RE, siteUrl } from "@/lib/seller-page";
 import { loadSellerCard } from "@/lib/server/seller-card";
 import { getDictionary } from "@/i18n/server";
-import { fill } from "@/i18n/format";
 
 const load = cache(async (handle: string) => (HANDLE_RE.test(handle) ? loadSellerCard({ handle }) : null));
 
@@ -29,7 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
 
 /**
  * A seller's own link, like a business card: the share card (it turns once,
- * then tilts), their work photos and live services, and a way into Sewa.
+ * then tilts) and one button to their full profile, where the bio, work
+ * photos and services are.
  * Open to everyone, signed in or not. A private or paused seller shows a
  * short note instead; the seller still sees their own card.
  */
@@ -57,11 +56,10 @@ export default async function SellerLinkPage({ params }: { params: Promise<{ han
     );
   }
 
-  const url = `${siteUrl()}/s/${card.handle}`;
-  const more = card.serviceCount - card.services.length;
   return (
     <PublicShell simple>
-      <div className="mx-auto max-w-xl px-5 pb-16 pt-8">
+      <div className="flex flex-1 flex-col justify-center px-5 py-8 sm:py-12">
+        <div className="mx-auto w-full max-w-[340px]">
         {own && !card.isPublic ? (
           <p className="mb-5 flex items-start gap-2 rounded-xl bg-surface-muted p-3 text-[13px]">
             <Icon name="lock" className="mt-0.5 flex-none text-[15px]" />
@@ -82,56 +80,10 @@ export default async function SellerLinkPage({ params }: { params: Promise<{ han
             since: card.since,
           }}
         />
-
-        <div className="mt-6 flex flex-col gap-2">
-          <Link href={`/seller/${card.id}`} className={buttonVariants({ block: true })}>
-            {c.seeProfile}
-          </Link>
-          <ShareButtons url={url} title={card.name} />
+        <Link href={`/seller/${card.id}`} className={buttonVariants({ block: true, className: "mt-6" })}>
+          {c.seeProfile}
+        </Link>
         </div>
-
-        {card.bio ? <p className="mt-8 whitespace-pre-line leading-relaxed">{card.bio}</p> : null}
-
-        {card.photos.length ? (
-          <section className="mt-8">
-            <h2 className="text-[19px]">{c.workPhotos}</h2>
-            <ul className="mt-3 grid grid-cols-3 gap-2">
-              {card.photos.map((p, i) => (
-                <li key={p.id} className="aspect-square overflow-hidden rounded-lg bg-surface-muted">
-                  <img
-                    src={p.url}
-                    alt={p.caption || `${c.workPhotos} ${i + 1}`}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {card.services.length ? (
-          <section className="mt-8">
-            <h2 className="text-[19px]">{c.services}</h2>
-            <ul className="mt-2 border-t border-border">
-              {card.services.map((s) => (
-                <li key={s.id}>
-                  <Link
-                    href={`/service/${s.id}`}
-                    className="flex min-h-[52px] items-center gap-3 border-b border-border py-2.5 hover:bg-formula"
-                  >
-                    <span className="min-w-0 flex-1 truncate font-extrabold">{s.title}</span>
-                    <Icon name="chevron_right" className="text-[15px]" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {more > 0 ? (
-              <p className="mt-2 text-sm text-muted-foreground">{fill(c.moreServices, { count: more })}</p>
-            ) : null}
-          </section>
-        ) : null}
-
       </div>
     </PublicShell>
   );

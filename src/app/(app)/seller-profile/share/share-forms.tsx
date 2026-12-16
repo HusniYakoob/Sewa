@@ -112,12 +112,16 @@ export function VisibilitySwitch({ isPublic }: { isPublic: boolean }) {
             ? {
                 title: w.askPrivateTitle,
                 body: w.askPrivateBody,
-                confirmLabel: w.privateLabel,
+                sureBody: w.askPrivateSure,
+                confirmLabel: w.makePrivate,
+                level: 2,
               }
             : {
                 title: w.askPublicTitle,
                 body: w.askPublicBody,
-                confirmLabel: w.publicLabel,
+                sureBody: w.askPublicSure,
+                confirmLabel: w.makePublic,
+                level: 2,
               }
         }
         onClick={async () => {

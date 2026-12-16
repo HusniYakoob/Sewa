@@ -4,7 +4,9 @@ import { useEffect } from "react";
 
 const SPEED = 30; // pixels per second: slow enough to read
 const GAP = 40; // between the end of the text and its next copy
-const PAUSE_MS = 1000; // still at the start of every pass
+const PAUSE_MS = 1200; // still at the start of every pass
+const FADE_PX = 14; // the soft left edge while moving
+const FADE_MS = 350; // how quickly that edge fades in and out
 const SELECTOR = ".truncate, [data-marquee-auto]";
 const BLOCKISH = new Set(["block", "inline-block", "list-item", "flow-root", "table-cell"]);
 
@@ -27,9 +29,11 @@ type State = { anim: Animation | null; shift: number; text: string; width: numbe
  * `data-marquee-auto`); `data-no-marquee` on an element or a parent keeps it
  * still. Text that fits is left exactly as it was.
  *
- * Each pass starts with the text still for one second. A copy follows a gap
- * behind (drawn by CSS from `data-marquee-copy`, hidden from screen readers),
- * so the loop has no jump, and the edges fade. It moves only while on
+ * Each pass starts with the text still and whole at its start (left-aligned
+ * while it drifts, even in a centred line), with no fade on that edge. A
+ * copy follows a gap behind (drawn by CSS from `data-marquee-copy`, hidden
+ * from screen readers), so the loop has no jump; while the text moves the
+ * left edge fades in, and the right edge always fades. It moves only while on
  * screen, and never with reduced motion. Mounted once in the root layout.
  */
 export function MarqueeAuto() {
@@ -85,7 +89,11 @@ export function MarqueeAuto() {
       const style = getComputedStyle(el);
       const pad = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
       const room = el.clientWidth - pad;
-      const need = el.scrollWidth - pad;
+      // The text's own width, wherever it is aligned: centred text that
+      // overflows spills out on both sides, which scrollWidth does not count.
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const need = Math.max(range.getBoundingClientRect().width, el.scrollWidth - pad);
       s.text = text;
       s.width = el.clientWidth;
       if (room <= 0 || need - room <= 1) {
@@ -99,11 +107,17 @@ export function MarqueeAuto() {
       if (typeof el.animate !== "function") return;
       const moving = (shift / SPEED) * 1000;
       const total = PAUSE_MS + moving;
+      const rest = PAUSE_MS / total;
+      // The left fade is only there while the text moves, so the first
+      // letters sit sharp and whole during the pause.
+      const ease = Math.min(FADE_MS, moving / 4) / total;
       s.anim = el.animate(
         [
-          { textIndent: "0px", offset: 0 },
-          { textIndent: "0px", offset: PAUSE_MS / total },
-          { textIndent: `-${shift}px`, offset: 1 },
+          { textIndent: "0px", ["--marquee-fade" as string]: "0px", offset: 0 },
+          { textIndent: "0px", ["--marquee-fade" as string]: "0px", offset: rest },
+          { ["--marquee-fade" as string]: `${FADE_PX}px`, offset: rest + ease },
+          { ["--marquee-fade" as string]: `${FADE_PX}px`, offset: 1 - ease },
+          { textIndent: `-${shift}px`, ["--marquee-fade" as string]: "0px", offset: 1 },
         ],
         { duration: total, iterations: Infinity, easing: "linear" },
       );

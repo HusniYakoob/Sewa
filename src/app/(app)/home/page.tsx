@@ -1385,8 +1385,8 @@ function ProgressDonut({ percent }: { percent: number }) {
           cy="22"
           r={r}
           fill="none"
-          stroke="currentColor"
-          strokeOpacity={0.15}
+          stroke="#fff"
+          strokeOpacity={0.7}
           strokeWidth={5}
         />
         <circle

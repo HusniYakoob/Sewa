@@ -18,7 +18,9 @@ import { cn } from "@/lib/utils";
 
 const SPEED = 30; // pixels per second: slow enough to read
 const GAP = 40; // between the end of the text and its next copy
-const PAUSE_MS = 1000; // still at the start of every pass, however long the text
+const PAUSE_MS = 1200; // still at the start of every pass, however long the text
+const FADE_PX = 14; // the soft left edge while moving
+const FADE_MS = 350; // how quickly that edge fades in and out
 
 function useOverflow(box: RefObject<HTMLElement | null>, text: RefObject<HTMLElement | null>, key: unknown) {
   const [shift, setShift] = useState(0);
@@ -54,32 +56,54 @@ function useOverflow(box: RefObject<HTMLElement | null>, text: RefObject<HTMLEle
  * length of the text, so it is set from the text's own width rather than as
  * a share of a stylesheet loop. It pauses while off screen.
  */
-function useLoop(track: RefObject<HTMLElement | null>, shift: number, onScreen: boolean) {
-  const loop = useRef<Animation | null>(null);
+function useLoop(
+  box: RefObject<HTMLElement | null>,
+  track: RefObject<HTMLElement | null>,
+  shift: number,
+  onScreen: boolean,
+) {
+  const loop = useRef<Animation[]>([]);
   useEffect(() => {
     const el = track.current;
-    if (!el || !shift || typeof el.animate !== "function") return;
+    const b = box.current;
+    if (!el || !b || !shift || typeof el.animate !== "function") return;
     const moving = (shift / SPEED) * 1000;
     const total = PAUSE_MS + moving;
+    const rest = PAUSE_MS / total;
+    const ease = Math.min(FADE_MS, moving / 4) / total;
+    const timing = { duration: total, iterations: Infinity, easing: "linear" } as const;
     const a = el.animate(
       [
         { transform: "translateX(0)", offset: 0 },
-        { transform: "translateX(0)", offset: PAUSE_MS / total },
+        { transform: "translateX(0)", offset: rest },
         { transform: `translateX(-${shift}px)`, offset: 1 },
       ],
-      { duration: total, iterations: Infinity, easing: "linear" },
+      timing,
     );
-    loop.current = a;
+    // The left fade only while moving: the first letters rest sharp and whole.
+    const fade = "--marquee-fade" as string;
+    const f = b.animate(
+      [
+        { [fade]: "0px", offset: 0 },
+        { [fade]: "0px", offset: rest },
+        { [fade]: `${FADE_PX}px`, offset: rest + ease },
+        { [fade]: `${FADE_PX}px`, offset: 1 - ease },
+        { [fade]: "0px", offset: 1 },
+      ],
+      timing,
+    );
+    loop.current = [a, f];
     return () => {
       a.cancel();
-      loop.current = null;
+      f.cancel();
+      loop.current = [];
     };
-  }, [track, shift]);
+  }, [box, track, shift]);
   useEffect(() => {
-    const a = loop.current;
-    if (!a) return;
-    if (onScreen) a.play();
-    else a.pause();
+    for (const a of loop.current) {
+      if (onScreen) a.play();
+      else a.pause();
+    }
   }, [onScreen, shift]);
 }
 
@@ -88,13 +112,13 @@ export function MarqueeText({ children, className }: { children: React.ReactNode
   const text = useRef<HTMLSpanElement>(null);
   const line = useRef<HTMLSpanElement>(null);
   const { shift, onScreen } = useOverflow(box, text, children);
-  useLoop(line, shift, onScreen);
+  useLoop(box, line, shift, onScreen);
   return (
     <span
       ref={box}
       className={cn(
         "block min-w-0 overflow-hidden whitespace-nowrap",
-        shift ? "marquee-fade" : "text-ellipsis",
+        shift ? "marquee-fade !text-left" : "text-ellipsis",
         className,
       )}
     >

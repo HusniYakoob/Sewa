@@ -922,3 +922,22 @@ select count(*) from seller_photos;
 insert into seller_photos (seller_id, path)
   select sp.id, 'x/6.jpg' from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
 reset role;
+
+\echo '--- T201 a private seller''s ads leave the marketplace (expect 0 for a new buyer, 1 for the buyer who booked, 1 for the seller)'
+insert into auth.users (id, email, raw_user_meta_data) values
+ ('00000000-0000-0000-0000-0000000000c9','c9@x','{"full_name":"Buyer C"}') on conflict do nothing;
+update seller_profiles set profile_public = false where user_id = '00000000-0000-0000-0000-00000000000b';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000c9', false);
+select count(*) from services where id = '00000000-0000-0000-0000-0000000000e1';
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select count(*) from services where id = '00000000-0000-0000-0000-0000000000e1';
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+select count(*) from services where id = '00000000-0000-0000-0000-0000000000e1';
+reset role;
+\echo '--- T202 public again: the ad is back for everyone (expect 1)'
+update seller_profiles set profile_public = true where user_id = '00000000-0000-0000-0000-00000000000b';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000c9', false);
+select count(*) from services where id = '00000000-0000-0000-0000-0000000000e1';
+reset role;

@@ -78,7 +78,7 @@ export async function createBooking(
   const admin = createAdminClient();
   const { data: svc } = await admin
     .from("services")
-    .select("id, seller_id, status, price_unit, min_hours, seller:seller_profiles(user_id, commission_rate, suspended, nic_verified)")
+    .select("id, seller_id, status, price_unit, min_hours, seller:seller_profiles(user_id, commission_rate, suspended, nic_verified, profile_public)")
     .eq("id", serviceId)
     .maybeSingle();
   const service = svc as unknown as {
@@ -86,9 +86,15 @@ export async function createBooking(
     status: string;
     price_unit: "job" | "hour";
     min_hours: number | null;
-    seller: { user_id: string; commission_rate: number; suspended: boolean; nic_verified: boolean } | null;
+    seller: { user_id: string; commission_rate: number; suspended: boolean; nic_verified: boolean; profile_public: boolean } | null;
   } | null;
-  if (!service || service.status !== "active" || !service.seller || service.seller.suspended) {
+  if (
+    !service ||
+    service.status !== "active" ||
+    !service.seller ||
+    service.seller.suspended ||
+    service.seller.profile_public === false
+  ) {
     return { error: w.notAvailable };
   }
   if (service.seller.user_id === user.id) {

@@ -51,7 +51,7 @@ async function me() {
 async function mySeller(admin: Admin, userId: string) {
   const { data } = await admin
     .from("seller_profiles")
-    .select("id, user_id, nic_verified, suspended, commission_rate, plan:plans(task_offers_per_day)")
+    .select("id, user_id, nic_verified, suspended, commission_rate, profile_public, plan:plans(task_offers_per_day)")
     .eq("user_id", userId)
     .maybeSingle();
   return data as unknown as {
@@ -60,6 +60,7 @@ async function mySeller(admin: Admin, userId: string) {
     nic_verified: boolean;
     suspended: boolean;
     commission_rate: number;
+    profile_public: boolean;
     plan: { task_offers_per_day: number } | null;
   } | null;
 }
@@ -332,6 +333,7 @@ export async function askQuestion(_prev: TaskFormState, fd: FormData): Promise<T
   if (task.status !== "open") return { error: w.errClosed };
   const seller = await mySeller(admin, user.id);
   if (!seller || !seller.nic_verified || seller.suspended) return { error: w.errNic };
+  if (seller.profile_public === false) return { error: w.errPrivate };
   if (task.buyer_id === user.id) return { error: w.errOwn };
   if (!(await allow(`task-question:${user.id}`, 20, 3600))) return { error: await tooMany() };
   const problem = await textProblem([question], { contacts: true });
@@ -399,6 +401,7 @@ export async function saveOffer(_prev: TaskFormState, fd: FormData): Promise<Tas
   if (task.buyer_id === user.id) return { error: w.errOwn };
   const seller = await mySeller(admin, user.id);
   if (!seller || !seller.nic_verified || seller.suspended) return { error: w.errNic };
+  if (seller.profile_public === false) return { error: w.errPrivate };
 
   const serviceId = str(fd, "service_id", 40);
   const unit = str(fd, "price_unit", 5) === "hour" ? "hour" : "job";
@@ -539,7 +542,7 @@ export async function acceptOffer(_prev: TaskFormState, fd: FormData): Promise<T
   const { data } = await admin
     .from("task_offers")
     .select(
-      "id, task_id, seller_id, service_id, price_unit, amount, hours, start_at, status, task:tasks!task_offers_task_id_fkey(id, buyer_id, status, expires_at), seller:seller_profiles(user_id, commission_rate, suspended), service:services(status, deleted_at)",
+      "id, task_id, seller_id, service_id, price_unit, amount, hours, start_at, status, task:tasks!task_offers_task_id_fkey(id, buyer_id, status, expires_at), seller:seller_profiles(user_id, commission_rate, suspended, profile_public), service:services(status, deleted_at)",
     )
     .eq("id", offerId)
     .maybeSingle();
@@ -554,12 +557,12 @@ export async function acceptOffer(_prev: TaskFormState, fd: FormData): Promise<T
     start_at: string;
     status: string;
     task: { id: string; buyer_id: string; status: string; expires_at: string | null } | null;
-    seller: { user_id: string; commission_rate: number; suspended: boolean } | null;
+    seller: { user_id: string; commission_rate: number; suspended: boolean; profile_public: boolean } | null;
     service: { status: string; deleted_at: string | null } | null;
   } | null;
   if (!offer || offer.task?.buyer_id !== user.id) return { error: w.errOfferGone };
   if (offer.task.status !== "open") return { error: w.errClosed };
-  if (offer.status !== "active" || !offer.seller || offer.seller.suspended || offer.service?.status !== "active" || offer.service.deleted_at) {
+  if (offer.status !== "active" || !offer.seller || offer.seller.suspended || offer.seller.profile_public === false || offer.service?.status !== "active" || offer.service.deleted_at) {
     return { error: w.errOfferGone };
   }
   if (new Date(offer.start_at).getTime() < Date.now() + 30 * 60_000) return { error: w.errOfferTime };

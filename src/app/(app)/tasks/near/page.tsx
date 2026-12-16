@@ -48,13 +48,14 @@ export default async function TasksNearPage() {
 
   const { data: sellerRow } = await admin
     .from("seller_profiles")
-    .select("id, nic_verified, suspended, plan:plans(task_offers_per_day)")
+    .select("id, nic_verified, suspended, profile_public, plan:plans(task_offers_per_day)")
     .eq("user_id", user?.id ?? "")
     .maybeSingle();
   const seller = sellerRow as unknown as {
     id: string;
     nic_verified: boolean;
     suspended: boolean;
+    profile_public: boolean;
     plan: { task_offers_per_day: number } | null;
   } | null;
 
@@ -110,6 +111,14 @@ export default async function TasksNearPage() {
             {w.nearNic}
             <Link href="/verify-nic" className="mt-2 block font-extrabold underline underline-offset-2">
               {t.seller.services.verifyNic}
+            </Link>
+          </Notice>
+        ) : null}
+        {seller && seller.profile_public === false ? (
+          <Notice tone="warning" icon="visibility_off">
+            {w.errPrivate}
+            <Link href="/seller-profile" className="mt-2 block font-extrabold underline underline-offset-2">
+              {t.sp.hub.title}
             </Link>
           </Notice>
         ) : null}

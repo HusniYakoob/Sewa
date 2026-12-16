@@ -349,10 +349,19 @@ html:not([lang="en"]) .display-lg {
 /* Long one-line text that drifts (components/marquee-auto.tsx). The copy
    after the text comes from data-marquee-copy and is hidden from screen
    readers; the edges fade so the text slides out of view. */
+@property --marquee-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 [data-marquee] {
   text-overflow: clip !important;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4px, #000 calc(100% - 18px), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 4px, #000 calc(100% - 18px), transparent 100%);
+  /* Start from the left edge: a centred line that overflows would otherwise
+     spill out on both sides and hide its first letters. */
+  text-align: left !important;
+  --marquee-fade: 0px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--marquee-fade), #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--marquee-fade), #000 calc(100% - 18px), transparent 100%);
 }
 [data-marquee]::after {
   content: attr(data-marquee-copy);
@@ -661,8 +670,9 @@ html {
   will-change: transform;
 }
 .marquee-fade {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4px, #000 calc(100% - 18px), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 4px, #000 calc(100% - 18px), transparent 100%);
+  --marquee-fade: 0px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--marquee-fade), #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--marquee-fade), #000 calc(100% - 18px), transparent 100%);
 }
 
 /* SwapText: a short line that changes slides up into place while the old

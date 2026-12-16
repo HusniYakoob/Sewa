@@ -20,7 +20,7 @@ export function PublicShell({
   simple?: boolean;
 }) {
   return (
-    <main className="min-h-dvh bg-canvas">
+    <main className={simple ? "flex min-h-dvh flex-col bg-canvas" : "min-h-dvh bg-canvas"}>
       <div className="border-b border-border bg-background">
         <div className="mx-auto flex min-h-[60px] max-w-3xl items-center justify-between gap-4 px-5 pt-[env(safe-area-inset-top)]">
           <Link
@@ -114,13 +114,13 @@ export function PublicShell({
 function SimpleFooter() {
   return (
     <footer className="border-t border-border bg-background">
-      <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-5 pb-[calc(28px+env(safe-area-inset-bottom))] pt-7 text-center">
-        <Socials className="flex flex-wrap justify-center gap-2" />
-        <ul className="flex flex-wrap justify-center gap-x-5 text-sm font-extrabold">
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-2 px-5 pb-[calc(16px+env(safe-area-inset-bottom))] pt-5 text-center">
+        <Socials className="flex flex-wrap items-center justify-center gap-2.5" />
+        <ul className="flex flex-wrap items-center justify-center gap-x-5 text-sm font-extrabold">
           <li>
             <Link
               href="/support"
-              className="inline-flex min-h-11 items-center hover:underline"
+              className="inline-flex min-h-10 items-center hover:underline"
             >
               Help Centre
             </Link>
@@ -128,7 +128,7 @@ function SimpleFooter() {
           <li>
             <Link
               href="/privacy"
-              className="inline-flex min-h-11 items-center hover:underline"
+              className="inline-flex min-h-10 items-center hover:underline"
             >
               Privacy
             </Link>
@@ -136,7 +136,7 @@ function SimpleFooter() {
           <li>
             <Link
               href="/terms"
-              className="inline-flex min-h-11 items-center hover:underline"
+              className="inline-flex min-h-10 items-center hover:underline"
             >
               Terms
             </Link>
