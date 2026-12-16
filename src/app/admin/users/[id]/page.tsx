@@ -437,14 +437,14 @@ export default async function AdminUserPage({
       <section id="details" className="scroll-mt-24">
         <Card className="p-[15px] text-[13px]">
           <div className="card-texture rounded-xl p-2.5 sm:p-3">
-          <div className="texture-plate plate-cut flex items-center gap-4 p-3 [--cut-r:44px] [--cut-x:52px]">
+          <div className="texture-plate flex items-center gap-4 p-3">
             {u.avatar_url ? (
               <a href={u.avatar_url} target="_blank" rel="noreferrer" className="flex-none rounded-full" aria-label="Open profile photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={u.avatar_url} alt="" className="h-20 w-20 rounded-full object-cover" />
+                <img src={u.avatar_url} alt="" className="photo-ring h-20 w-20 rounded-full object-cover" />
               </a>
             ) : (
-              <span className="flex h-20 w-20 flex-none items-center justify-center rounded-full bg-brand-tint text-[24px] font-extrabold text-brand-tint-foreground">
+              <span className="photo-ring flex h-20 w-20 flex-none items-center justify-center rounded-full bg-brand-tint text-[24px] font-extrabold text-brand-tint-foreground">
                 {initials(u.full_name)}
               </span>
             )}

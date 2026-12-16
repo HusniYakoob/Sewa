@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Icon } from "@/components/ui/icon";
+import { buttonVariants } from "@/components/ui/button";
 import { NotificationBell } from "@/components/notification-bell";
 import { getDictionary } from "@/i18n/server";
 import { AccountMenu } from "./account-menu";
@@ -41,6 +42,15 @@ export async function TopBar({
           </nav>
         </div>
         <div className="flex min-w-0 items-center gap-1.5 lg:gap-2">
+          {/* Phones and tablets have it in the middle of the tab bar. */}
+          {context === "buyer" ? (
+            <Link
+              href="/tasks/new"
+              className={buttonVariants({ size: "sm", className: "hidden flex-none whitespace-nowrap lg:inline-flex xl:mr-1" })}
+            >
+              <Icon name="add" /> {t.nav.postTaskLabel}
+            </Link>
+          ) : null}
           {context === "buyer" ? (
             <LocationPicker place={place ? toOption(place) : null} align="right" className="min-w-0 max-w-[220px] lg:max-w-[180px] xl:mr-1 xl:max-w-[260px]" />
           ) : null}

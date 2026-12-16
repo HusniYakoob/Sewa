@@ -12,6 +12,7 @@ import { fill, slAddMonths, slDayKey, slDayStart } from "@/i18n/format";
 
 type MenuKey =
   | "myBookings"
+  | "myTasks"
   | "saved"
   | "company"
   | "language"
@@ -27,6 +28,7 @@ type MenuKey =
 
 const BUYER_MENU: { href: string; icon: string; label: MenuKey }[] = [
   { href: "/bookings", icon: "event", label: "myBookings" },
+  { href: "/tasks", icon: "task_alt", label: "myTasks" },
   { href: "/chats", icon: "chat", label: "messages" },
   { href: "/notifications", icon: "notifications", label: "notifications" },
   { href: "/saved", icon: "favorite", label: "saved" },
@@ -91,8 +93,8 @@ export default async function AccountPage() {
       <div className="px-5 pt-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-10 lg:pt-8">
         <div className="lg:sticky lg:top-[100px]">
           <section className="card-texture rounded-xl border border-border p-2.5 lg:p-3.5">
-            <div className="texture-plate plate-cut flex items-center gap-3 p-3 [--cut-r:36px] [--cut-x:44px]">
-              <Avatar avatarUrl={profile?.avatar_url} name={profile?.full_name} size="lg" />
+            <div className="texture-plate flex items-center gap-3 p-3">
+              <Avatar avatarUrl={profile?.avatar_url} name={profile?.full_name} size="lg" className="photo-ring" />
               <div className="min-w-0 flex-1">
                 <h2 className="flex items-center gap-1.5 text-[19px]">
                   <span className="min-w-0 break-words">{profile?.full_name || t.account.home.you}</span>
@@ -120,7 +122,7 @@ export default async function AccountPage() {
                 href="/account/edit"
                 aria-label={t.account.edit.title}
                 title={t.account.edit.title}
-                className={buttonVariants({ variant: "secondary", size: "icon", className: "self-start" })}
+                className={buttonVariants({ variant: "secondary", size: "icon", className: "self-start border-2" })}
               >
                 <Icon name="edit" className="text-[18px]" />
               </Link>

@@ -21,7 +21,6 @@ import { sponsoredServiceIds } from "@/lib/server/sponsored";
 import { getSellerBalance } from "@/lib/wallet";
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
-import { HomeTasks } from "@/app/(app)/tasks/home-tasks";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill, formatDate, formatDateTime, formatTime, slAddDays, slAddMonths, slDayKey, slDayStart } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -340,9 +339,6 @@ export default async function HomePage() {
         />
       </div>
 
-      {/* Post a Task: the buyer's tasks on the go, or what it is in three steps. */}
-      {profile ? <HomeTasks userId={profile.id} t={t} /> : null}
-
       {/* Active job */}
       {active ? (
         <Link
@@ -453,11 +449,12 @@ export default async function HomePage() {
                 href={`/booking/${upcoming.id}`}
                 className="card-texture block rounded-xl border border-border p-2.5 hover:border-border-strong"
               >
-                <span className="texture-plate plate-cut flex items-center gap-3 px-3 py-2.5 [--cut-r:26px] [--cut-x:34px]">
+                <span className="texture-plate flex items-center gap-3 px-3 py-2.5">
                 <Avatar
                   avatarUrl={upcoming.seller?.profile?.avatar_url}
                   name={upcoming.seller?.profile?.full_name}
                   size="md"
+                  className="photo-ring"
                 />
                 <span className="min-w-0 flex-1">
                   <b className="block text-sm">

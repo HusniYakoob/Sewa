@@ -4,6 +4,7 @@ const en = {
     messages: "Messages",
     notifications: "Notifications",
     myBookings: "My Bookings",
+    myTasks: "My Tasks",
     saved: "Saved and Favourites",
     company: "Company Account",
     language: "Language",
@@ -17,6 +18,7 @@ const en = {
   },
   menuNote: {
     myBookings: "Your requests and past bookings",
+    myTasks: "Jobs you posted and the offers on them",
     saved: "Your shortlist of services",
     company: "Book and pay for your workplace",
     language: "Choose the app language",
@@ -316,6 +318,7 @@ const si: typeof en = {
     messages: "පණිවිඩ",
     notifications: "දැනුම්දීම්",
     myBookings: "මගේ වෙන්කිරීම්",
+    myTasks: "මගේ කාර්යයන්",
     saved: "සුරැකි සහ ප්‍රියතම",
     company: "සමාගම් ගිණුම",
     language: "භාෂාව",
@@ -329,6 +332,7 @@ const si: typeof en = {
   },
   menuNote: {
     myBookings: "ඔබේ ඉල්ලීම් සහ පසුගිය වෙන්කිරීම්",
+    myTasks: "ඔබ පළ කළ කාර්යයන් සහ ඒවාට ලැබුණු දීමනා",
     saved: "ඔබ සුරැකූ සේවා",
     company: "ඔබේ කාර්යාලය සඳහා වෙන් කර ගෙවන්න",
     language: "යෙදුමේ භාෂාව තෝරන්න",
@@ -628,6 +632,7 @@ const ta: typeof en = {
     messages: "செய்திகள்",
     notifications: "அறிவிப்புகள்",
     myBookings: "எனது முன்பதிவுகள்",
+    myTasks: "என் பணிகள்",
     saved: "சேமித்தவை மற்றும் விருப்பங்கள்",
     company: "நிறுவனக் கணக்கு",
     language: "மொழி",
@@ -641,6 +646,7 @@ const ta: typeof en = {
   },
   menuNote: {
     myBookings: "உங்கள் கோரிக்கைகளும் முந்தைய முன்பதிவுகளும்",
+    myTasks: "நீங்கள் இட்ட பணிகளும் அவற்றுக்கான சலுகைகளும்",
     saved: "நீங்கள் சேமித்த சேவைகள்",
     company: "உங்கள் அலுவலகத்திற்காக முன்பதிவு செய்து செலுத்துங்கள்",
     language: "செயலியின் மொழியைத் தேர்வுசெய்யுங்கள்",

@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
@@ -57,7 +58,13 @@ export function hidesBottomNav(pathname: string): boolean {
  * Buying and Selling switch. Phones and tablets only: on a computer the top
  * bar carries the sections.
  */
-export function BottomNav({ context, words }: { context: "buyer" | "seller"; words: NavWords }) {
+export function BottomNav({
+  context,
+  words,
+}: {
+  context: "buyer" | "seller";
+  words: NavWords;
+}) {
   const pathname = usePathname();
   if (hidesBottomNav(pathname)) return null;
   const tabs = navTabs(context, words);
@@ -65,27 +72,69 @@ export function BottomNav({ context, words }: { context: "buyer" | "seller"; wor
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
       <ul className="mx-auto grid max-w-[460px] auto-cols-fr grid-flow-col gap-1 rounded-full border border-border/70 bg-dock-glass p-1.5 shadow-float backdrop-blur-[40px] backdrop-saturate-[1.8]">
-        {tabs.map((tab) => {
+        {tabs.map((tab, i) => {
           const active = isActiveTab(pathname, tab.href);
           return (
-            <li key={tab.href} className="flex min-w-0">
-              <Link
-                href={tab.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-[50px] w-full min-w-0 flex-col items-center justify-center gap-[3px] rounded-full px-1.5 py-1.5 tap duration-150 active:scale-95",
-                  active
-                    ? "bg-control text-control-foreground"
-                    : "text-muted-foreground hover:bg-surface-muted hover:text-foreground",
-                )}
-              >
-                <Icon name={tab.icon} className="text-[21px]" />
-                <span className="max-w-full truncate text-[10px] font-extrabold leading-[12px]">{tab.label}</span>
-              </Link>
-            </li>
+            <Fragment key={tab.href}>
+              {context === "buyer" && i === 2 ? (
+                <PostTaskTab pathname={pathname} words={words} />
+              ) : null}
+              <li className="flex min-w-0">
+                <Link
+                  href={tab.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-[50px] w-full min-w-0 flex-col items-center justify-center gap-[3px] rounded-full px-1.5 py-1.5 tap duration-150 active:scale-95",
+                    active
+                      ? "bg-control text-control-foreground"
+                      : "text-muted-foreground hover:bg-surface-muted hover:text-foreground",
+                  )}
+                >
+                  <Icon name={tab.icon} className="text-[21px]" />
+                  <span className="max-w-full truncate text-[10px] font-extrabold leading-[12px]">
+                    {tab.label}
+                  </span>
+                </Link>
+              </li>
+            </Fragment>
           );
         })}
       </ul>
     </nav>
+  );
+}
+
+/**
+ * Post a Task, in the middle of the buyer's tab bar: the one action, so its
+ * icon sits in a solid brand pill while the sections around it stay plain.
+ * It stays marked on every My Tasks page.
+ */
+function PostTaskTab({
+  pathname,
+  words,
+}: {
+  pathname: string;
+  words: NavWords;
+}) {
+  const active = isActiveTab(pathname, "/tasks");
+  return (
+    <li className="flex min-w-0">
+      <Link
+        href="/tasks/new"
+        aria-label={words.postTaskLabel}
+        aria-current={pathname === "/tasks/new" ? "page" : undefined}
+        className={cn(
+          "flex min-h-[50px] w-full min-w-0 flex-col items-center justify-center gap-[3px] rounded-full px-1 py-1 tap duration-150 active:scale-95",
+          active ? "text-foreground" : "text-foreground hover:bg-surface-muted",
+        )}
+      >
+        <span className="flex h-[30px] w-[46px] items-center justify-center rounded-full bg-brand text-brand-foreground shadow-sm">
+          <Icon name="add" className="text-[22px]" />
+        </span>
+        <span className="max-w-full truncate text-[10px] font-extrabold leading-[12px]">
+          {words.postTask}
+        </span>
+      </Link>
+    </li>
   );
 }

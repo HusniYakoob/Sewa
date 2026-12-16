@@ -181,11 +181,12 @@ export default async function ServiceDetailPage({
                 aria-label={fill(t.browse.sellerPage.open, { name: s.seller.profile?.full_name ?? t.browse.common.sewaPro })}
                 className="card-texture mt-4 block rounded-xl border border-border p-2.5 tap hover:border-border-strong active:scale-[.99] lg:mt-6 lg:max-w-[560px] lg:p-3"
               >
-                <span className="texture-plate plate-cut flex items-center gap-3 px-3 py-2.5 [--cut-r:26px] [--cut-x:34px]">
+                <span className="texture-plate flex items-center gap-3 px-3 py-2.5">
                   <Avatar
                     avatarUrl={s.seller.profile?.avatar_url}
                     name={s.seller.profile?.full_name}
                     size="md"
+                    className="photo-ring"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">

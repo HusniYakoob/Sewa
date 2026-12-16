@@ -53,9 +53,9 @@ export default async function SellerProfilePage() {
       <div className="mx-auto px-5 pt-4 lg:max-w-[720px]">
         {/* Who buyers see, with the share link */}
         <section className="card-texture rounded-xl border border-border p-2.5">
-          <div className="texture-plate plate-cut p-3.5 [--cut-r:36px] [--cut-x:46px] [--cut-y:46px]">
+          <div className="texture-plate p-3.5">
             <div className="flex items-center gap-3.5">
-              <Avatar avatarUrl={card.avatarUrl} name={name} className="h-16 w-16 text-xl" />
+              <Avatar avatarUrl={card.avatarUrl} name={name} className="photo-ring h-16 w-16 text-xl" />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5">
                   <span className="font-title truncate text-[20px] leading-tight">{name}</span>

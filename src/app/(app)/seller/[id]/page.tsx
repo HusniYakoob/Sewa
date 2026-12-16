@@ -167,9 +167,9 @@ export default async function SellerPage({
       <div className="mx-auto px-5 pt-4 lg:max-w-[880px] lg:pt-8">
         {/* Who they are: one solid panel on the watercolour, photo included */}
         <section className="card-texture rounded-xl border border-border p-2.5 lg:p-3.5">
-          <div className="texture-plate plate-cut p-3.5 [--cut-r:36px] [--cut-x:46px] [--cut-y:46px] lg:p-5 lg:[--cut-x:52px] lg:[--cut-y:52px]">
+          <div className="texture-plate p-3.5 lg:p-5">
             <div className="flex items-center gap-3.5">
-              <Avatar avatarUrl={seller.profile?.avatar_url} name={name} size="lg" />
+              <Avatar avatarUrl={seller.profile?.avatar_url} name={name} size="lg" className="photo-ring" />
               <div className="min-w-0 flex-1">
                 <h1 className="flex items-center gap-1.5 text-[21px] leading-tight lg:text-[26px]">
                   <span className="min-w-0 break-words">{name}</span>

@@ -44,13 +44,22 @@ export function AuthShell({
   const t = useT();
   if (hero) {
     const desktopArt = artImg(hero.desktopSrc, "50vw");
+    // Tablets and computers: the left half is a full-height panel. A tall
+    // picture made for it fills it; the others (small, landscape) sit in the
+    // middle as a rounded card at a size that stays sharp.
+    const fills = Boolean(hero.desktopSrc);
     return (
-      <main className="flex min-h-dvh flex-col bg-background md:flex-row md:items-center">
-        <div className="relative w-full shrink-0 md:w-1/2">
-          <picture className="block">
+      <main className="flex min-h-dvh flex-col bg-background md:flex-row md:items-start">
+        <div
+          className={cn(
+            "relative w-full shrink-0 md:sticky md:top-0 md:flex md:h-dvh md:w-1/2 md:items-center md:justify-center md:p-4 lg:p-5",
+            !fills && "md:bg-surface-muted",
+          )}
+        >
+          <picture className={cn("block", fills ? "md:h-full md:w-full" : "md:w-[min(86%,480px)]")}>
             {hero.desktopSrc ? (
               <source
-                media="(min-width: 768px) and (min-aspect-ratio: 1/1) and (max-aspect-ratio: 4/3)"
+                media="(min-width: 768px)"
                 srcSet={desktopArt.srcSet}
                 sizes={desktopArt.sizes}
                 width={desktopArt.width}
@@ -58,18 +67,21 @@ export function AuthShell({
               />
             ) : null}
             <img
-              {...artImg(hero.src, "(min-width: 768px) 50vw, 100vw")}
+              {...artImg(hero.src, "(min-width: 768px) 480px, 100vw")}
               alt=""
               fetchPriority="high"
               loading="eager"
               decoding="async"
               ref={markLoaded}
               onLoad={(e) => (e.currentTarget.dataset.loaded = "1")}
-              className="auth-img block h-auto w-full"
+              className={cn(
+                "auth-img block h-auto w-full md:rounded-[24px]",
+                fills ? "md:h-full md:object-cover" : "md:shadow-md",
+              )}
             />
           </picture>
           {backAction ? (
-            <form action={backAction} className="absolute left-4 top-[calc(env(safe-area-inset-top)+12px)]">
+            <form action={backAction} className="absolute left-4 top-[calc(env(safe-area-inset-top)+12px)] md:left-8 md:top-8">
               <button type="submit" aria-label={t.common.back} className={BACK_CLASS}>
                 <BusyIcon>
                   <Icon name="arrow_back" className="text-[20px]" />
@@ -80,7 +92,7 @@ export function AuthShell({
             <BackLink
               href={backHref}
               label={t.common.back}
-              className={cn("absolute left-4 top-[calc(env(safe-area-inset-top)+12px)]", BACK_CLASS)}
+              className={cn("absolute left-4 top-[calc(env(safe-area-inset-top)+12px)] md:left-8 md:top-8", BACK_CLASS)}
             >
               <Icon name="arrow_back" className="text-[20px]" />
             </BackLink>
@@ -92,7 +104,7 @@ export function AuthShell({
             {corner}
           </div>
         ) : null}
-        <div className="relative z-10 flex w-full flex-1 flex-col bg-background pb-8 pt-3 md:w-1/2 md:justify-center md:py-10">
+        <div className="relative z-10 flex w-full flex-1 flex-col bg-background pb-8 pt-3 md:min-h-dvh md:w-1/2 md:justify-center md:py-10">
           <div className="page-in-self mx-auto w-full max-w-md">
             <Link href="/" className="mb-6 hidden min-h-11 items-center px-5 md:flex">
               <Logo size={27} />

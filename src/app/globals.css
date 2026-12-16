@@ -305,11 +305,14 @@ html:not([lang="en"]) .display {
   font-size: 34px;
 }
 .display-lg {
-  font-size: 40px;
+  font-size: 32px;
 }
 @media (min-width: 640px) {
   .display-md {
     font-size: 42px;
+  }
+  .display-lg {
+    font-size: 44px;
   }
 }
 @media (min-width: 1024px) {
@@ -324,10 +327,13 @@ html:not([lang="en"]) .display-md {
   font-size: 30px;
 }
 html:not([lang="en"]) .display-lg {
-  font-size: 32px;
+  font-size: 26px;
 }
 @media (min-width: 640px) {
   html:not([lang="en"]) .display-md {
+    font-size: 36px;
+  }
+  html:not([lang="en"]) .display-lg {
     font-size: 36px;
   }
 }
@@ -787,8 +793,8 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
 
 /* Watercolor from the supplied reference, shown as it is: no colour wash
    on top. Words never sit straight on it; they go on a solid .texture-plate
-   inside the card (full width, photo included), with a ring cut round the
-   photo (.plate-cut) so the watercolour shows round it. Everything
+   inside the card (full width, photo included), the photo in a white ring
+   (.photo-ring). Everything
    stays readable in light and dark. */
 .card-texture {
   background-color: var(--brand-deep);
@@ -802,32 +808,10 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
   color: var(--foreground);
   border-radius: 10px;
 }
-/* A plate with a round hole cut around the photo, so a ring of the
-   watercolour shows round it. --cut-x and --cut-y are the photo's centre in
-   the plate, --cut-r the photo's radius plus the ring. The solid fill is a
-   layer behind the content, so the photo itself is not cut. */
-.plate-cut {
-  position: relative;
-  z-index: 0;
-  background-color: transparent;
-}
-.plate-cut::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background-color: var(--surface);
-  -webkit-mask-image: radial-gradient(
-    circle at var(--cut-x, 44px) var(--cut-y, 50%),
-    transparent var(--cut-r, 36px),
-    #000 calc(var(--cut-r, 36px) + 0.5px)
-  );
-  mask-image: radial-gradient(
-    circle at var(--cut-x, 44px) var(--cut-y, 50%),
-    transparent var(--cut-r, 36px),
-    #000 calc(var(--cut-r, 36px) + 0.5px)
-  );
+/* The profile photo on a plate: a light white ring, with a hairline of the
+   border colour outside it so the ring still reads on a white plate. */
+.photo-ring {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--border);
 }
 .console-texture {
   background-color: var(--brand-deep);
