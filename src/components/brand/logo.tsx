@@ -30,29 +30,52 @@ function Mark() {
   );
 }
 
+/** The rounded square, as a path, for the one-colour mark. */
+const SQUARE_PATH =
+  "M25.36 0H329.64A25.36 25.36 0 0 1 355 25.36V329.64A25.36 25.36 0 0 1 329.64 355H25.36A25.36 25.36 0 0 1 0 329.64V25.36A25.36 25.36 0 0 1 25.36 0Z";
+
+/** The mark in one colour: the square with the S cut out of it. */
+function MonoMark() {
+  return (
+    <svg x="0" y="0" width="355" height="355" viewBox="0 0 355 355" overflow="hidden">
+      <path d={`${SQUARE_PATH} ${MARK_PATH}`} fill="currentColor" fillRule="evenodd" />
+    </svg>
+  );
+}
+
 export function Logo({
   size = 28,
   markOnly = false,
+  mono = false,
+  fluid = false,
   className,
 }: {
   size?: number;
   markOnly?: boolean;
+  /** The whole logo in the text colour, the S cut out of the square. */
+  mono?: boolean;
+  /** Fill the width of its box instead of a set size. */
+  fluid?: boolean;
   className?: string;
 }) {
   // The old mark was 1.07 times the type size; the new logo keeps that height.
   const height = Math.round(size * 1.07);
   const width = Math.round((markOnly ? 355 : 1560) * (height / 355));
   return (
-    <span className={cn("inline-flex flex-none items-center text-logo-ink", className)} aria-label="Sewa" role="img">
+    <span
+      className={cn(fluid ? "flex w-full" : "inline-flex flex-none items-center", mono ? "" : "text-logo-ink", className)}
+      aria-label="Sewa"
+      role="img"
+    >
       <svg
         aria-hidden
         viewBox={markOnly ? "0 0 355 355" : "0 0 1560 355"}
-        width={width}
-        height={height}
+        width={fluid ? "100%" : width}
+        height={fluid ? undefined : height}
         fill="none"
-        className="block"
+        className={fluid ? "block h-auto w-full" : "block"}
       >
-        <Mark />
+        {mono ? <MonoMark /> : <Mark />}
         {markOnly ? null : <path d={WORD_PATH} fill="currentColor" />}
       </svg>
     </span>

@@ -11,6 +11,7 @@ import { ServiceCard } from "@/components/service-card";
 import { HomeBar } from "@/components/nav/home-bar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Rail } from "./rail";
+import { Logo } from "@/components/brand/logo";
 import { CampaignCarousel } from "./campaign-carousel";
 import { SearchField } from "@/components/search/search-field";
 import { getBuyerPlace, placeAreaFilter, toOption } from "@/lib/places";
@@ -706,14 +707,12 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      {/* The end of Home, the way apps close a long feed: a quiet sign-off
-          in large faded type, no website footer. Help, legal pages and
-          social links live in Account. */}
-      <div className="mt-14 pb-4 lg:mt-20" aria-hidden>
-        <p className="font-title max-w-[12ch] text-[44px] leading-[1.02] tracking-[-0.02em] text-muted-foreground/35 sm:text-[56px] lg:text-[72px]">
-          {th.endTitle}
-        </p>
-        <p className="mt-3 text-[13px] text-muted-foreground/70">{t.sp.card.tagline}</p>
+      {/* The end of Home, the way apps close a long feed: the logo across
+          the full width in one faint colour (white in dark mode, black in
+          light), no website footer. Help, legal pages and socials live in
+          Account. */}
+      <div className="mt-14 pb-2 lg:mt-20" aria-hidden>
+        <Logo mono fluid className="text-foreground opacity-[0.07]" />
       </div>
     </div>
   );
