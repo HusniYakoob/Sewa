@@ -670,7 +670,7 @@ export default async function HomePage() {
       <section className="mt-10 flex items-center gap-4 rounded-2xl bg-foreground p-4 text-background lg:mt-14 lg:p-6">
         <div className="min-w-0 flex-1">
           <h2 className="text-[20px] text-[#9fe870] lg:text-[24px] dark:text-[#163300]">{th.sellerCta}</h2>
-          <p className="mt-1 text-[13px] leading-relaxed text-background lg:text-sm">
+          <p className="mt-1 text-[13px] leading-snug text-background lg:text-sm">
             {th.sellerCtaBody}
           </p>
           <Link
