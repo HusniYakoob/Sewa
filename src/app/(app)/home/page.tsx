@@ -665,10 +665,12 @@ export default async function HomePage() {
       ) : null}
 
       {/* Earn with Sewa */}
-      <section className="mt-10 flex items-center gap-4 rounded-2xl bg-brand-tint p-4 lg:mt-14 lg:p-6">
+      {/* Inverted panel: near black in light mode, white in dark mode, the
+          title in the green that reads on each (lime on black, forest on white). */}
+      <section className="mt-10 flex items-center gap-4 rounded-2xl bg-foreground p-4 text-background lg:mt-14 lg:p-6">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[20px] text-brand-text lg:text-[24px]">{th.sellerCta}</h2>
-          <p className="mt-1 text-[13px] leading-relaxed text-foreground lg:text-sm">
+          <h2 className="text-[20px] text-[#9fe870] lg:text-[24px] dark:text-[#163300]">{th.sellerCta}</h2>
+          <p className="mt-1 text-[13px] leading-relaxed text-background lg:text-sm">
             {th.sellerCtaBody}
           </p>
           <Link
