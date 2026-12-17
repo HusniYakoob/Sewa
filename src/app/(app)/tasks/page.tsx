@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill, formatDate, formatDateTime } from "@/i18n/format";
 import { taskStateLabel, taskWhenLabel } from "./labels";
+import { TaskActions } from "@/components/tasks/task-actions";
 
 type Row = {
   id: string;
@@ -119,16 +120,10 @@ export default async function MyTasksPage({ searchParams }: { searchParams: Prom
                 ? fill(task.budget_unit === "hour" ? w.budgetHour : w.budgetJob, { amount: formatLKR(task.budget) })
                 : w.noBudget;
               const href = `/tasks/${task.id}`;
-              const next =
-                task.status === "open"
-                  ? { href, label: w.viewOffers, icon: "chat", primary: live.length > 0 }
-                  : task.status === "review" || task.status === "changes"
-                    ? { href: `${href}/edit`, label: w.editTask, icon: "edit", primary: task.status === "changes" }
-                    : task.status === "assigned" && task.booking_id
-                      ? { href: `/booking/${task.booking_id}`, label: w.viewBooking, icon: "event", primary: true }
-                      : task.status === "expired" || task.status === "closed"
-                        ? { href: "/tasks/new", label: w.postAgain, icon: "add", primary: false }
-                        : null;
+              const main =
+                task.status === "assigned" && task.booking_id
+                  ? { href: `/booking/${task.booking_id}`, label: w.viewBooking, primary: true }
+                  : { href, label: task.status === "open" && live.length > 0 ? w.viewOffers : w.viewTask, primary: task.status === "open" && live.length > 0 };
               return (
                 <li key={task.id} className="rounded-xl border border-border bg-surface">
                   <Link href={href} className="flex gap-3 rounded-t-xl p-3.5 pb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -188,14 +183,14 @@ export default async function MyTasksPage({ searchParams }: { searchParams: Prom
                         <span className="font-semibold text-muted-foreground">{w.noteReviewShort}</span>
                       ) : null}
                     </span>
-                    {next ? (
-                      <Link
-                        href={next.href}
-                        className={buttonVariants({ size: "sm", variant: next.primary ? "primary" : "outline", className: "flex-none" })}
-                      >
-                        <Icon name={next.icon} /> {next.label}
-                      </Link>
-                    ) : null}
+                    <Link
+                      href={main.href}
+                      className={buttonVariants({ size: "sm", variant: main.primary ? "primary" : "outline", className: "flex-none" })}
+                    >
+                      {main.label}
+                      <Icon name="chevron_right" />
+                    </Link>
+                    <TaskActions taskId={task.id} title={task.title} status={task.status} showView className="h-10 w-10" />
                   </div>
                 </li>
               );

@@ -40,7 +40,7 @@ export function RatingSummary({ summary, t }: { summary: ReturnType<typeof summa
   const w = t.browse.reviews;
   const max = Math.max(1, ...summary.bars.map((b) => b.n));
   return (
-    <div className="flex items-center gap-5 rounded-xl border border-border bg-surface p-4 lg:gap-8 lg:p-5">
+    <div className="flex items-center gap-5 rounded-xl border border-border bg-surface px-4 py-4 lg:gap-8 lg:p-5">
       <div className="flex-none text-center">
         <p className="font-display text-[44px] leading-none tabular-nums">{summary.average.toFixed(1)}</p>
         <Stars value={summary.average} className="mt-1.5 text-[14px]" />
@@ -56,7 +56,7 @@ export function RatingSummary({ summary, t }: { summary: ReturnType<typeof summa
             <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-muted">
               <span className="block h-full rounded-full bg-foreground" style={{ width: `${(b.n / max) * 100}%` }} />
             </span>
-            <span className="w-6 flex-none text-right tabular-nums text-muted-foreground">
+            <span className="w-5 flex-none text-right tabular-nums text-muted-foreground">
               <span className="sr-only">{fill(w.starsN, { stars: b.stars })}: </span>
               {b.n}
             </span>
@@ -69,8 +69,8 @@ export function RatingSummary({ summary, t }: { summary: ReturnType<typeof summa
 
 export function ReviewCard({ r, locale }: { r: ReviewItem; locale: Locale }) {
   return (
-    <article className="rounded-xl border border-border bg-surface p-3.5">
-      <div className="flex items-center gap-2.5">
+    <article className="rounded-xl border border-border bg-surface p-4 lg:p-5">
+      <div className="flex items-start gap-3">
         <Avatar name={r.reviewer?.full_name} size="sm" className="h-9 w-9 text-[12px]" />
         <span className="min-w-0 flex-1">
           <b className="block truncate text-sm">{r.reviewer?.full_name}</b>
@@ -78,12 +78,12 @@ export function ReviewCard({ r, locale }: { r: ReviewItem; locale: Locale }) {
             {formatDate(r.created_at, locale)}
           </time>
         </span>
-        <span className="flex-none">
+        <span className="flex-none pt-0.5">
           <span className="sr-only">{r.rating} / 5</span>
           <Stars value={r.rating} className="text-[13px]" />
         </span>
       </div>
-      {r.comment ? <p className="mt-2.5 text-[13px] leading-relaxed [overflow-wrap:anywhere]">{r.comment}</p> : null}
+      {r.comment ? <p className="mt-3 text-[13px] leading-relaxed [overflow-wrap:anywhere]">{r.comment}</p> : null}
     </article>
   );
 }

@@ -51,7 +51,7 @@ export function PhotoGrid({
             <img
               src={photo.src}
               alt={fill(p.photoN, { n: i + 1 })}
-              className={cn("h-full w-full object-contain", photo.busy && "opacity-50")}
+              className={cn("h-full w-full", cover ? "object-contain" : "object-cover", photo.busy && "opacity-50")}
             />
             {cover && i === 0 ? (
               <Badge variant="solid" className="absolute bottom-1.5 left-1.5">

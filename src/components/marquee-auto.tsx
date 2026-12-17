@@ -3,9 +3,11 @@
 import { useEffect } from "react";
 
 const SPEED = 30; // pixels per second: slow enough to read
-const GAP = 40; // between the end of the text and its next copy
-const PAUSE_MS = 1500; // still and whole at the start of every pass
-const FADE_PX = 14; // the soft left edge while moving
+const PAUSE_MS = 1500; // still at the start of every pass
+const HOLD_MS = 1200; // still at the end, so the last words can be read
+const SWAP_MS = 220; // fading out at the end, and in again at the start
+const END_PX = 18; // the soft right edge: the last letter stops clear of it
+const FADE_PX = 14; // the soft left edge while moved
 const FADE_MS = 350; // how quickly that edge fades in and out
 const SELECTOR = ".truncate, [data-marquee-auto]";
 const BLOCKISH = new Set(["block", "inline-block", "list-item", "flow-root", "table-cell"]);
@@ -24,7 +26,7 @@ function hydrated(el: HTMLElement) {
 
 type State = {
   anim: Animation | null;
-  /** How far one pass moves: the text's width and the gap. 0 when it fits. */
+  /** How far the text moves to show its end. 0 when it fits. */
   shift: number;
   /** The pass length the running animation was made for. */
   total: number;
@@ -35,22 +37,20 @@ type State = {
 };
 
 /**
- * Long one-line text drifts left in a slow loop, the way Crossed shows long
- * names, so it can be read whole instead of ending in "...". It works on
- * every `.truncate` line in the app and the console (or any element with
- * `data-marquee-auto`); `data-no-marquee` on an element or a parent keeps it
- * still. Text that fits is left exactly as it was.
+ * Long one-line text drifts left so it can be read whole instead of ending in
+ * "...". It works on every `.truncate` line in the app and the console (or
+ * any element with `data-marquee-auto`); `data-no-marquee` on an element or a
+ * parent keeps it still. Text that fits is left exactly as it was.
  *
- * Each pass starts with the text still and whole at its start (left-aligned
- * while it drifts, even in a centred line), with no fade on that edge. A
- * copy follows a gap behind (drawn by CSS from `data-marquee-copy`, hidden
- * from screen readers), exactly one pass along, so the loop has no jump;
- * while the text moves the left edge fades in, and the right edge always
- * fades.
+ * Each pass: the text rests at its start, drifts left until its last letter
+ * shows, rests there, then fades out and back in at its start. Nothing is
+ * copied or added to the line, so its start is always exactly where it was
+ * laid out, icons and bold parts included. While moved, the left edge fades;
+ * the right edge always does.
  *
- * Lines in the same card, row or button move as one: they share the length
- * of the longest pass, start together, and a shorter line waits at rest for
- * the others, so a name and the line under it never drift out of step. It
+ * Lines in the same card, row or button move as one: they share one clock,
+ * start together, wait at their ends for the longest, and fade back
+ * together, so a name and the line under it never drift out of step. It
  * moves only while on screen, and never with reduced motion. Mounted once in
  * the root layout.
  */
@@ -82,8 +82,6 @@ export function MarqueeAuto() {
       s.shift = 0;
       s.total = 0;
       el.removeAttribute("data-marquee");
-      el.removeAttribute("data-marquee-copy");
-      el.style.removeProperty("--marquee-gap");
     };
 
     /** Measure one line and mark it to move (or not); the animation comes later. */
@@ -121,26 +119,25 @@ export function MarqueeAuto() {
         stop(el);
         return;
       }
-      // The copy sits exactly one whole pass after the start of the text, so
-      // the end of a pass looks the same as its start.
-      const shift = Math.ceil(need) + GAP;
-      el.style.setProperty("--marquee-gap", `${(shift - need).toFixed(2)}px`);
-      el.setAttribute("data-marquee-copy", text);
+      // Move just far enough for the last letter to clear the right fade.
       el.setAttribute("data-marquee", "");
-      s.shift = shift;
+      s.shift = Math.ceil(need - room + END_PX);
     };
 
     const moveMs = (s: State) => (s.shift / SPEED) * 1000;
 
     /**
-     * Start the lines of one group on a shared clock: still for the pause,
-     * each drifts its own length, then waits whole until the longest has
-     * finished, and all start again together.
+     * Start the lines of one group on a shared clock: still at the start for
+     * the pause, each drifts until its end shows, all wait at their ends
+     * until the longest has arrived and been read, then fade out together and
+     * come back in at their exact starting place. No copy of the text is
+     * drawn, so a line with an icon or a bold part rests exactly as laid out.
      */
     const arrange = (members: HTMLElement[]) => {
       const live = members.filter((el) => el.isConnected && state(el).shift > 0);
       if (!live.length) return;
-      const total = PAUSE_MS + Math.max(...live.map((el) => moveMs(state(el))));
+      const longest = Math.max(...live.map((el) => moveMs(state(el))));
+      const total = PAUSE_MS + longest + HOLD_MS + SWAP_MS * 2;
       const anims: Animation[] = [];
       for (const el of live) {
         const s = state(el);
@@ -149,20 +146,21 @@ export function MarqueeAuto() {
         s.total = total;
         if (typeof el.animate !== "function") continue;
         const moving = moveMs(s);
-        const rest = PAUSE_MS / total;
-        const done = (PAUSE_MS + moving) / total;
-        const ease = Math.min(FADE_MS, moving / 4) / total;
+        const at = (ms: number) => ms / total;
+        const ease = Math.min(FADE_MS, moving / 4);
+        const out = PAUSE_MS + longest + HOLD_MS;
         const fade = "--marquee-fade";
+        const end = `-${s.shift}px`;
         const frames: Keyframe[] = [
-          { textIndent: "0px", [fade]: "0px", offset: 0 },
-          { textIndent: "0px", [fade]: "0px", offset: rest },
-          { [fade]: `${FADE_PX}px`, offset: rest + ease },
-          { [fade]: `${FADE_PX}px`, offset: done - ease },
-          { textIndent: `-${s.shift}px`, [fade]: "0px", offset: done },
+          { textIndent: "0px", [fade]: "0px", "--marquee-alpha": "1", offset: 0 },
+          { textIndent: "0px", [fade]: "0px", "--marquee-alpha": "1", offset: at(PAUSE_MS) },
+          { [fade]: `${FADE_PX}px`, offset: at(PAUSE_MS + ease) },
+          { textIndent: end, "--marquee-alpha": "1", offset: at(PAUSE_MS + moving) },
+          { textIndent: end, [fade]: `${FADE_PX}px`, "--marquee-alpha": "1", offset: at(out) },
+          { textIndent: end, [fade]: `${FADE_PX}px`, "--marquee-alpha": "0", offset: at(out + SWAP_MS) },
+          { textIndent: "0px", [fade]: "0px", "--marquee-alpha": "0", offset: at(out + SWAP_MS) + 1e-6 },
+          { textIndent: "0px", [fade]: "0px", "--marquee-alpha": "1", offset: 1 },
         ];
-        // A shorter line waits here, its copy resting exactly where the text
-        // began, until the group's longest line has finished.
-        if (done < 1) frames.push({ textIndent: `-${s.shift}px`, [fade]: "0px", offset: 1 });
         s.anim = el.animate(frames, { duration: total, iterations: Infinity, easing: "linear" });
         anims.push(s.anim);
       }

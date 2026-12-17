@@ -209,18 +209,27 @@ export async function saveTask(_prev: TaskFormState, fd: FormData): Promise<Task
   if (error || !row) return { error: error?.code === "P0004" ? w.errLimit : w.errSave };
   const newId = (row as { id: string }).id;
   let order = 0;
+  let missed = 0;
   for (const data of images) {
     const path = `tasks/${newId}/${crypto.randomUUID()}.jpg`;
     const { error: upErr } = await admin.storage
       .from("task-photos")
       .upload(path, data, { contentType: "image/jpeg", cacheControl: "31536000" });
-    if (upErr) continue;
+    if (upErr) {
+      console.error("task photo upload failed", upErr.message);
+      missed += 1;
+      continue;
+    }
     order += 1;
     const { error: photoErr } = await admin.from("task_photos").insert({ task_id: newId, path, sort_order: order });
-    if (photoErr) await admin.storage.from("task-photos").remove([path]);
+    if (photoErr) {
+      console.error("task photo row failed", photoErr.message);
+      missed += 1;
+      await admin.storage.from("task-photos").remove([path]);
+    }
   }
   refresh();
-  redirect(`/tasks/${newId}?done=posted`);
+  redirect(`/tasks/${newId}?done=posted${missed ? "&photos=missed" : ""}`);
 }
 
 /** Close a task: no more offers. Offers still waiting are closed and their providers told. */

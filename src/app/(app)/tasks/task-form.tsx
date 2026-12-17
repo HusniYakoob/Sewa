@@ -56,31 +56,41 @@ export function TaskForm({
   const [state, action, pending] = useActionState<TaskFormState, FormData>(saveTask, {});
   const [categoryId, setCategoryId] = useState(initial.category_id);
   const types = subcategories.filter((s) => s.category_id === categoryId);
-  // Photos chosen while posting stay in the browser until the task is sent.
-  const [photos, setPhotos] = useState<(GridPhoto & { file: File })[]>([]);
-  const [preparing, setPreparing] = useState(false);
+  // Photos chosen while posting are made smaller straight away and carried
+  // by a real file field in the form, so they travel with the task however
+  // the form is sent.
+  const [photos, setPhotos] = useState<(GridPhoto & { file: File | null })[]>([]);
+  const fallback = useRef(false);
+  const field = useRef<HTMLInputElement>(null);
   const previews = useRef<string[]>([]);
+  const preparing = photos.some((p) => p.busy);
   useEffect(() => {
     const urls = previews.current;
     return () => urls.forEach((u) => URL.revokeObjectURL(u));
   }, []);
+  useEffect(() => {
+    const input = field.current;
+    if (!input) return;
+    try {
+      const list = new DataTransfer();
+      photos.forEach((p) => p.file && list.items.add(p.file));
+      input.files = list.files;
+    } catch {
+      // Very old browsers: the photos are added when the form is sent.
+      fallback.current = true;
+    }
+  }, [photos]);
   const submitLabel = initial.id ? w.saveChanges : w.sendForReview;
 
   return (
     <form
       action={action}
       onSubmit={(e) => {
-        if (initial.id || photos.length === 0) return;
-        // New task with photos: send them with the task, made smaller first.
+        if (initial.id || !fallback.current || photos.length === 0) return;
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
-        setPreparing(true);
-        Promise.all(photos.map((p) => shrinkPhoto(p.file, 1280)))
-          .then((files) => {
-            files.forEach((f) => fd.append("photo", f));
-            startTransition(() => action(fd));
-          })
-          .finally(() => setPreparing(false));
+        photos.forEach((p) => p.file && fd.append("photo", p.file));
+        startTransition(() => action(fd));
       }}
       className="flex flex-col gap-5"
     >
@@ -136,8 +146,50 @@ export function TaskForm({
       </Field>
 
       <Field label={w.detailsLabel} htmlFor="task-details" hint={w.detailsHint}>
-        <Textarea id="task-details" name="details" rows={5} defaultValue={initial.details} minLength={10} maxLength={2000} required />
+        <Textarea
+          id="task-details"
+          name="details"
+          rows={5}
+          defaultValue={initial.details}
+          placeholder={w.detailsPlaceholder}
+          minLength={10}
+          maxLength={2000}
+          required
+        />
       </Field>
+
+      <div>
+        <p className="text-[13px] font-extrabold">{w.photosOptional}</p>
+        <p className="mb-2.5 mt-0.5 text-xs leading-relaxed text-muted-foreground">{w.photosHint}</p>
+        {initial.id ? (
+          photosSlot
+        ) : (
+          <>
+            <PhotoGrid
+              max={MAX_TASK_PHOTOS}
+              photos={photos}
+              cover={false}
+              disabled={pending}
+              onAdd={(files) => {
+                const added = files.slice(0, MAX_TASK_PHOTOS - photos.length).map((file) => {
+                  const src = URL.createObjectURL(file);
+                  previews.current.push(src);
+                  return { key: `${Date.now()}-${Math.random().toString(36).slice(2)}`, src, file, busy: true };
+                });
+                setPhotos((list) => [...list, ...added].slice(0, MAX_TASK_PHOTOS));
+                for (const item of added) {
+                  shrinkPhoto(item.file, 1280).then((small) =>
+                    setPhotos((list) => list.map((p) => (p.key === item.key ? { ...p, file: small, busy: false } : p))),
+                  );
+                }
+              }}
+              onRemove={(key) => setPhotos((list) => list.filter((p) => p.key !== key))}
+            />
+            <input ref={field} type="file" name="photo" multiple hidden tabIndex={-1} aria-hidden />
+            {preparing ? <p className="mt-2 text-xs font-semibold text-muted-foreground">{w.photosPreparing}</p> : null}
+          </>
+        )}
+      </div>
 
       <Field label={w.area} htmlFor="task-area" hint={w.areaHint}>
         <PlaceChooser
@@ -237,35 +289,6 @@ export function TaskForm({
         />
       </div>
 
-      {initial.id ? (
-        photosSlot ? (
-          <div>
-            <p className="text-[13px] font-extrabold">{w.photosOptional}</p>
-            <p className="mb-2.5 mt-0.5 text-xs leading-relaxed text-muted-foreground">{w.photosHint}</p>
-            {photosSlot}
-          </div>
-        ) : null
-      ) : (
-        <div>
-          <p className="text-[13px] font-extrabold">{w.photosOptional}</p>
-          <p className="mb-2.5 mt-0.5 text-xs leading-relaxed text-muted-foreground">{w.photosHint}</p>
-          <PhotoGrid
-            max={MAX_TASK_PHOTOS}
-            photos={photos}
-            disabled={pending || preparing}
-            onAdd={(files) => {
-              const added = files.slice(0, MAX_TASK_PHOTOS - photos.length).map((file) => {
-                const src = URL.createObjectURL(file);
-                previews.current.push(src);
-                return { key: `${Date.now()}-${Math.random().toString(36).slice(2)}`, src, file };
-              });
-              setPhotos((list) => [...list, ...added].slice(0, MAX_TASK_PHOTOS));
-            }}
-            onRemove={(key) => setPhotos((list) => list.filter((p) => p.key !== key))}
-          />
-        </div>
-      )}
-
       <p className="flex items-start gap-2 rounded-xl bg-surface-muted p-3 text-xs leading-relaxed text-muted-foreground">
         <Icon name="shield" className="mt-px flex-none text-sm" />
         {w.reviewNote}
@@ -277,7 +300,7 @@ export function TaskForm({
         type="submit"
         block
         loading={pending || preparing}
-        disabled={!place}
+        disabled={!place || preparing}
         confirm={{
           title: submitLabel,
           body: w.reviewNote,

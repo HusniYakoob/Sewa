@@ -178,6 +178,7 @@ export function TaskPhotos({ taskId, initial }: { taskId: string; initial: { id:
     <PhotoGrid
       max={MAX_TASK_PHOTOS}
       photos={photos}
+      cover={false}
       onAdd={handleAdd}
       onRemove={handleRemove}
       disabled={busy}

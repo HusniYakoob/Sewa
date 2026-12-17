@@ -105,11 +105,6 @@ export function ConfirmDialog({
         <div aria-hidden className="mx-auto mb-4 h-1 w-10 rounded-full bg-border-strong sm:hidden" />
         <div>
           <div className="min-w-0">
-            {total > 1 ? (
-              <p className="mb-1 text-[12px] font-extrabold text-muted-foreground">
-                {fill(w.step, { n: step, total })}
-              </p>
-            ) : null}
             <h2 id={titleId} className="text-[20px] leading-tight">
               {title}
             </h2>

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Notice, Panel } from "@/app/(app)/booking/[id]/booking-ui";
+import { TaskActions } from "@/components/tasks/task-actions";
 import { getAuthUser } from "@/lib/auth";
 import { isUuid } from "@/lib/server/guards";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -21,7 +22,6 @@ import {
   AcceptOffer,
   AnswerForm,
   AskForm,
-  CloseTaskButton,
   OfferForm,
   TaskPhotos,
   WithdrawOfferButton,
@@ -107,10 +107,10 @@ export default async function TaskPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ done?: string; sort?: string }>;
+  searchParams: Promise<{ done?: string; sort?: string; photos?: string }>;
 }) {
   const { id } = await params;
-  const { done, sort } = await searchParams;
+  const { done, sort, photos: photoNote } = await searchParams;
   if (!isUuid(id)) notFound();
   const user = await getAuthUser();
   if (!user) notFound();
@@ -177,15 +177,23 @@ export default async function TaskPage({
             {doneText}
           </Notice>
         ) : null}
+        {photoNote === "missed" && isBuyer ? (
+          <Notice tone="warning" icon="warning">
+            {w.photosMissed}
+          </Notice>
+        ) : null}
 
         {isBuyer ? <BuyerStatus task={task} w={w} locale={locale} /> : <ProviderStatus task={task} mine={mine[0] ?? null} w={w} locale={locale} />}
 
         <Panel>
           <div className="flex items-center justify-between gap-2">
-            <Badge variant={TASK_BADGE[task.status]}>{taskStateLabel(task.status, w)}</Badge>
-            <span className="text-[11px] font-semibold text-muted-foreground">
-              {fill(w.postedAgo, { date: formatDate(task.created_at, locale) })}
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <Badge variant={TASK_BADGE[task.status]}>{taskStateLabel(task.status, w)}</Badge>
+              <span className="text-[11px] font-semibold text-muted-foreground">
+                {fill(w.postedAgo, { date: formatDate(task.created_at, locale) })}
+              </span>
             </span>
+            {isBuyer ? <TaskActions taskId={task.id} title={task.title} status={task.status} className="-my-1 h-10 w-10" /> : null}
           </div>
           <h2 className="mt-3 text-lg font-extrabold leading-snug tracking-tight [overflow-wrap:anywhere]">{task.title}</h2>
           <ul className="mt-3 flex flex-col gap-2 text-[13px]">
@@ -233,17 +241,6 @@ export default async function TaskPage({
               ))}
             </ul>
           </Panel>
-        ) : null}
-
-        {isBuyer && (editable || task.status === "open") ? (
-          <div className="flex flex-col gap-2">
-            {editable ? (
-              <Link href={`/tasks/${task.id}/edit`} className={buttonVariants({ variant: "secondary", block: true })}>
-                <Icon name="edit" /> {w.editTask}
-              </Link>
-            ) : null}
-            <CloseTaskButton taskId={task.id} />
-          </div>
         ) : null}
 
         {task.status !== "review" && task.status !== "changes" ? (
