@@ -7,7 +7,8 @@ import { AppHeader } from "@/components/nav/app-header";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input, FieldLabel } from "@/components/ui/input";
+import { Input, FieldHint, FieldLabel, Textarea } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { computeFees, formatLKR, hourChoices } from "@/lib/pricing";
 import {
   DetailRow,
@@ -23,6 +24,8 @@ import { ServiceTimePicker, useServiceTime } from "@/app/(app)/booking/[id]/serv
 import type { Holiday, WorkingHours } from "@/lib/service-hours";
 import { useT, useLocale } from "@/i18n/client";
 import { dateTag, fill, hoursLabel, timeTag } from "@/i18n/format";
+
+export type SavedAddress = { id: string; label: string; address: string; notes: string };
 
 export function BookingForm({
   serviceId,
@@ -40,6 +43,7 @@ export function BookingForm({
   companyName = null,
   workingHours = null,
   holidays = [],
+  saved = [],
 }: {
   serviceId: string;
   title: string;
@@ -57,6 +61,8 @@ export function BookingForm({
   companyName?: string | null;
   workingHours?: WorkingHours | null;
   holidays?: Holiday[];
+  /** The buyer's saved addresses, most recently used first. */
+  saved?: SavedAddress[];
 }) {
   const t = useT();
   const w = t.booking.form;
@@ -66,7 +72,13 @@ export function BookingForm({
   const included = [w.included1, w.included2, w.included3];
   const firstName = sellerName.split(" ")[0];
   const [step, setStep] = useState<"schedule" | "review">("schedule");
-  const [location, setLocation] = useState(area ?? "");
+  const [location, setLocation] = useState(saved[0]?.address ?? area ?? "");
+  const [notes, setNotes] = useState(saved[0]?.notes ?? "");
+  const [savedId, setSavedId] = useState<string | null>(saved[0]?.id ?? null);
+  const [saveIt, setSaveIt] = useState(false);
+  const [saveLabel, setSaveLabel] = useState("");
+  const d = t.booking.jobDay;
+  const chosen = saved.find((a) => a.id === savedId && a.address === location.trim()) ?? null;
   const [forCompany, setForCompany] = useState(Boolean(companyName));
   const hourly = unit === "hour";
   const hourSlots = useMemo(() => hourChoices(minHours).map(String), [minHours]);
@@ -113,6 +125,14 @@ export function BookingForm({
         <input type="hidden" name="date" value={isoDate} />
         <input type="hidden" name="time" value={time24} />
         <input type="hidden" name="location" value={location} />
+        <input type="hidden" name="notes" value={notes} />
+        {chosen ? <input type="hidden" name="saved_id" value={chosen.id} /> : null}
+        {!chosen && saveIt ? (
+          <>
+            <input type="hidden" name="save_address" value="on" />
+            <input type="hidden" name="address_label" value={saveLabel} />
+          </>
+        ) : null}
         {hourly ? <input type="hidden" name="hours" value={hours ?? ""} /> : null}
         {companyName ? <input type="hidden" name="for_company" value={forCompany ? "on" : ""} /> : null}
 
@@ -157,6 +177,7 @@ export function BookingForm({
                 })} · ${scheduledAt.toLocaleTimeString(clock, { hour: "numeric", minute: "2-digit" })}`}
               />
               <DetailRow icon="location_on" label={sched.serviceAddress} sub={location} />
+              {notes.trim() ? <DetailRow icon="edit_note" label={d.notesLabel} sub={notes.trim()} /> : null}
             </RowList>
           </Panel>
 
@@ -270,6 +291,36 @@ export function BookingForm({
           />
         ) : null}
 
+        {saved.length ? (
+          <div>
+            <p className="text-[13px] font-extrabold">{d.savedTitle}</p>
+            <div className="mt-1.5 flex flex-wrap gap-[7px]">
+              {saved.map((a) => {
+                const on = chosen?.id === a.id;
+                return (
+                  <button
+                    key={a.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      setSavedId(a.id);
+                      setLocation(a.address);
+                      setNotes(a.notes);
+                    }}
+                    className={cn(
+                      "inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full px-[13px] py-[7px] text-xs font-extrabold transition-colors",
+                      on ? "bg-control text-control-foreground" : "bg-surface-muted text-foreground hover:bg-hover",
+                    )}
+                  >
+                    <Icon name="home" className="text-sm" />
+                    <span className="truncate">{a.label || a.address}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+
         <div className="flex flex-col gap-1">
           <FieldLabel htmlFor="location">
             {w.address}
@@ -277,10 +328,51 @@ export function BookingForm({
           <Input
             id="location"
             value={location}
+            maxLength={300}
             onChange={(e) => setLocation(e.target.value)}
             placeholder={w.addressPlaceholder}
           />
         </div>
+
+        <div className="flex flex-col gap-1">
+          <FieldLabel htmlFor="notes">{d.notesLabel}</FieldLabel>
+          <Textarea
+            id="notes"
+            rows={3}
+            value={notes}
+            maxLength={1000}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder={d.notesPlaceholder}
+            aria-describedby="notes-hint"
+          />
+          <FieldHint id="notes-hint">{d.notesHint}</FieldHint>
+        </div>
+
+        {!chosen && location.trim().length >= 3 && saved.length < 10 ? (
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3.5">
+            <label className="flex cursor-pointer items-center gap-3">
+              <input
+                type="checkbox"
+                checked={saveIt}
+                onChange={(e) => setSaveIt(e.target.checked)}
+                className="h-5 w-5 flex-none accent-[var(--control)]"
+              />
+              <span className="flex-1 text-[13px] font-extrabold">{d.saveAddress}</span>
+            </label>
+            {saveIt ? (
+              <div className="flex flex-col gap-1">
+                <FieldLabel htmlFor="address-label">{d.saveLabel}</FieldLabel>
+                <Input
+                  id="address-label"
+                  value={saveLabel}
+                  maxLength={40}
+                  onChange={(e) => setSaveLabel(e.target.value)}
+                  placeholder={d.saveLabelPlaceholder}
+                />
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         <Button
           type="button"

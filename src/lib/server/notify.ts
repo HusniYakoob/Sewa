@@ -19,6 +19,7 @@ const TO_BUYER = new Set<NoticeKind>([
   "booking_expired",
   "cancelled_by_seller",
   "seller_arrived",
+  "seller_on_way",
   "job_completed",
   "refund_sent",
   "dispute_refunded",

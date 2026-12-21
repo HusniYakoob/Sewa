@@ -26,12 +26,15 @@ import {
   RowList,
 } from "./booking-ui";
 import { formatLKR } from "@/lib/pricing";
+import { NotesFrom } from "./job-day";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { useT, useLocale } from "@/i18n/client";
 import { fill, formatDateTime, formatTime } from "@/i18n/format";
 
 export function SellerJob({
   top,
+  beforeArrive,
+  photos,
   actions,
   during,
   completedExtras,
@@ -55,6 +58,10 @@ export function SellerJob({
 }: {
   /** Shown first, under the header: a new time waiting for an answer. */
   top?: React.ReactNode;
+  /** Before the Arrived button: I Am On My Way. */
+  beforeArrive?: React.ReactNode;
+  /** Arrived or on the job: before and after photos. */
+  photos?: React.ReactNode;
   /** Shown after the step's main button: Running Late, Customer Not Available. */
   actions?: React.ReactNode;
   /** During the job, before the End PIN: hours, more time and extras. */
@@ -155,9 +162,15 @@ export function SellerJob({
           </Panel>
         )}
 
+        {showBuyerCard ? <NotesFrom name={buyerFirstName} notes={notes} /> : null}
+
         {status === "pending" && sellerApprovedAt ? <Notice icon="schedule">{j.waitingPay}</Notice> : null}
 
+        {status === "accepted" ? beforeArrive : null}
+
         {status === "accepted" ? <ArrivedForm bookingId={bookingId} /> : null}
+
+        {status === "arrived" ? photos : null}
 
         {status === "arrived" ? (
           <PinForm
@@ -172,6 +185,7 @@ export function SellerJob({
           <>
             <LiveTimer startedAt={startedAt} />
             {during}
+            {photos}
             <Panel>
               <div className="flex items-center gap-[11px]">
                 <RowIcon icon="lock" />

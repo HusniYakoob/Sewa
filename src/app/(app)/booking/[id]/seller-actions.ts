@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createAutoRefund } from "@/lib/server/refunds";
 import { allow, tooMany } from "@/lib/server/rate-limit";
+import { cleanImage } from "@/lib/server/images";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill } from "@/i18n/format";
 import { notify, sendSoon } from "@/lib/server/notify";
@@ -325,4 +326,109 @@ export async function customerNotAvailable(
   revalidatePath("/bookings");
   revalidatePath("/earnings");
   return { ok: true };
+}
+
+/**
+ * Seller, before arriving: tell the customer you have set off and when you
+ * expect to get there. Once per booking; the customer gets a text.
+ */
+export async function markOnWay(_prev: JobState, formData: FormData): Promise<JobState> {
+  const bookingId = String(formData.get("booking_id") ?? "");
+  const minutes = Number(formData.get("minutes"));
+  const res = await requireSellerBooking(bookingId);
+  if ("error" in res) return { error: res.error };
+  const { admin, booking } = res;
+  const w = (await getDictionary()).booking.jobDay;
+  if (![15, 30, 45, 60].includes(minutes)) return { error: w.onWayNotNow };
+  if (booking.status !== "accepted" || booking.on_way_at) return { error: w.onWayNotNow };
+  const eta = new Date(Date.now() + minutes * 60_000).toISOString();
+  const { data: rows } = await admin
+    .from("bookings")
+    .update({ on_way_at: new Date().toISOString(), on_way_eta: eta })
+    .eq("id", bookingId)
+    .eq("status", "accepted")
+    .is("on_way_at", null)
+    .select("id");
+  if (!rows?.length) return { error: w.onWayNotNow };
+  await admin
+    .from("booking_events")
+    .insert({ booking_id: bookingId, actor: "seller", actor_id: res.userId, kind: "on_way", data: { eta } });
+  await notify(booking.buyer_id as string, "seller_on_way", { bookingId, data: { eta } });
+  revalidatePath(`/booking/${bookingId}`);
+  return { ok: true };
+}
+
+export interface JobPhotoState {
+  error?: string;
+  photo?: { id: string; url: string };
+}
+
+const JOB_PHOTO_BUCKET = "job-photos";
+
+/**
+ * Seller on the job: add a before photo (once arrived) or an after photo
+ * (once started). The photo is cleaned like every upload and kept in a
+ * private bucket; it is shown only through short-lived links.
+ */
+export async function addJobPhoto(formData: FormData): Promise<JobPhotoState> {
+  const bookingId = String(formData.get("booking_id") ?? "");
+  const stage = String(formData.get("stage") ?? "");
+  const res = await requireSellerBooking(bookingId);
+  if ("error" in res) return { error: res.error };
+  const { admin, booking, userId } = res;
+  const w = (await getDictionary()).booking.jobDay;
+  if (stage !== "before" && stage !== "after") return { error: w.errPhoto };
+  const allowed = stage === "before" ? ["arrived", "in_progress"] : ["in_progress"];
+  if (!allowed.includes(booking.status as string)) return { error: w.errPhotoStep };
+  if (!(await allow(`job-photo:${userId}`, 40, 3600))) return { error: await tooMany() };
+
+  const { count } = await admin
+    .from("booking_photos")
+    .select("id", { count: "exact", head: true })
+    .eq("booking_id", bookingId)
+    .eq("stage", stage);
+  if ((count ?? 0) >= 6) return { error: w.errPhotoFull };
+
+  const img = await cleanImage(formData.get("file"), 1600);
+  if (!img.ok) return { error: img.error };
+  const path = `jobs/${bookingId}/${crypto.randomUUID()}.jpg`;
+  const { error: upErr } = await admin.storage
+    .from(JOB_PHOTO_BUCKET)
+    .upload(path, img.data, { contentType: "image/jpeg" });
+  if (upErr) return { error: w.errPhoto };
+
+  const { data: row, error } = await admin
+    .from("booking_photos")
+    .insert({ booking_id: bookingId, stage, path, uploaded_by: userId })
+    .select("id")
+    .single();
+  if (error || !row) {
+    await admin.storage.from(JOB_PHOTO_BUCKET).remove([path]);
+    return { error: error?.code === "P0004" ? w.errPhotoFull : w.errPhoto };
+  }
+  const { data: signed } = await admin.storage.from(JOB_PHOTO_BUCKET).createSignedUrl(path, 3600);
+  revalidatePath(`/booking/${bookingId}`);
+  return { photo: { id: row.id as string, url: signed?.signedUrl ?? "" } };
+}
+
+/** Seller: take back a photo you added, while the job is still open. */
+export async function removeJobPhoto(bookingId: string, photoId: string): Promise<JobPhotoState> {
+  const res = await requireSellerBooking(String(bookingId));
+  if ("error" in res) return { error: res.error };
+  const { admin, booking, userId } = res;
+  const w = (await getDictionary()).booking.jobDay;
+  if (!["arrived", "in_progress"].includes(booking.status as string)) return { error: w.errPhotoStep };
+  const { data } = await admin
+    .from("booking_photos")
+    .select("id, path")
+    .eq("id", String(photoId))
+    .eq("booking_id", bookingId)
+    .eq("uploaded_by", userId)
+    .maybeSingle();
+  if (!data) return { error: w.errPhotoRemove };
+  const { error } = await admin.from("booking_photos").delete().eq("id", data.id);
+  if (error) return { error: w.errPhotoRemove };
+  await admin.storage.from(JOB_PHOTO_BUCKET).remove([data.path as string]);
+  revalidatePath(`/booking/${bookingId}`);
+  return {};
 }

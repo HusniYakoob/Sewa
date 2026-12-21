@@ -182,5 +182,20 @@ export async function createBooking(
     const late = timeProblemFromError(error?.message);
     return { error: late ? timeProblemText(late, w) : w.createFailed };
   }
+  // Saved addresses (0034): keep a new one when asked, or mark the one used.
+  // A full list or a failed write never stops the booking.
+  const savedId = String(formData.get("saved_id") ?? "");
+  if (isUuid(savedId)) {
+    await supabase.from("saved_addresses").update({ last_used_at: new Date().toISOString() }).eq("id", savedId);
+  } else if (formData.get("save_address") === "on" && location.length >= 3) {
+    const label = String(formData.get("address_label") ?? "").trim().slice(0, 40);
+    const labelOk = !label || !(await textProblem([label]));
+    await supabase.from("saved_addresses").insert({
+      user_id: user.id,
+      label: labelOk ? label : "",
+      address: location,
+      notes: notes.slice(0, 500),
+    });
+  }
   redirect(`/pay/${(booking as { id: string }).id}`);
 }

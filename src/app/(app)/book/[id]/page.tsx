@@ -2,7 +2,7 @@ import { sellingModeBlock } from "@/components/buying-only";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMyCompany } from "@/lib/server/company";
-import { BookingForm } from "./booking-form";
+import { BookingForm, type SavedAddress } from "./booking-form";
 import { sellerHours } from "@/lib/server/seller-hours";
 import { getDictionary } from "@/i18n/server";
 
@@ -46,7 +46,16 @@ export default async function BookPage({
     pkg = p;
   }
 
-  const [company, hours] = await Promise.all([getMyCompany(), sellerHours(seller?.id)]);
+  const [company, hours, { data: saved }] = await Promise.all([
+    getMyCompany(),
+    sellerHours(seller?.id),
+    // Only the buyer's own rows come back (RLS).
+    supabase
+      .from("saved_addresses")
+      .select("id, label, address, notes")
+      .order("last_used_at", { ascending: false })
+      .limit(10),
+  ]);
   const t = await getDictionary();
   return (
     <BookingForm
@@ -65,6 +74,7 @@ export default async function BookPage({
       sellerReviews={seller?.total_reviews ?? 0}
       workingHours={hours.workingHours}
       holidays={hours.holidays}
+      saved={(saved ?? []) as SavedAddress[]}
     />
   );
 }

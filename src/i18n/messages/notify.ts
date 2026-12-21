@@ -86,6 +86,11 @@ const en = {
       title: "Upcoming Job",
       body: "A reminder that {service} is booked for {date}.",
     },
+    seller_on_way: {
+      title: "Your Provider is On the Way",
+      body: "{name} is on the way for {service} and expects to arrive about {eta}.",
+      sms: "Sewa: {name} is on the way and expects to arrive about {eta}.",
+    },
     seller_arrived: {
       title: "Your Provider Has Arrived",
       body: "{name} has arrived for {service}. Read out your Start PIN when you are ready.",
@@ -315,6 +320,7 @@ const en = {
     cancelled_by_buyer: "View the Booking",
     cancelled_by_seller: "View the Booking",
     job_reminder: "View the Booking",
+    seller_on_way: "View the Booking",
     seller_arrived: "Show the Start PIN",
     job_completed: "Rate Your Provider",
     job_completed_seller: "View the Job",
@@ -457,6 +463,11 @@ const si: typeof en = {
     job_reminder: {
       title: "ඉදිරි කාර්යය",
       body: "{service} {date} සඳහා වෙන් කර ඇති බව සිහිපත් කිරීමක්.",
+    },
+    seller_on_way: {
+      title: "ඔබේ සේවා සපයන්නා එන ගමන්",
+      body: "{name} {service} සඳහා එන ගමන් සිටින අතර {eta} පමණ වන විට පැමිණීමට බලාපොරොත්තු වේ.",
+      sms: "Sewa: {name} එන ගමන්, {eta} පමණ වන විට පැමිණේ.",
     },
     seller_arrived: {
       title: "සේවා සපයන්නා පැමිණියා",
@@ -686,6 +697,7 @@ const si: typeof en = {
     cancelled_by_buyer: "වෙන්කිරීම බලන්න",
     cancelled_by_seller: "වෙන්කිරීම බලන්න",
     job_reminder: "වෙන්කිරීම බලන්න",
+    seller_on_way: "වෙන්කිරීම බලන්න",
     seller_arrived: "ආරම්භක PIN පෙන්වන්න",
     job_completed: "සේවා සපයන්නා අගයන්න",
     job_completed_seller: "කාර්යය බලන්න",
@@ -828,6 +840,11 @@ const ta: typeof en = {
     job_reminder: {
       title: "வரவிருக்கும் வேலை",
       body: "{service} {date} அன்று முன்பதிவு செய்யப்பட்டுள்ளது என்பதற்கான நினைவூட்டல்.",
+    },
+    seller_on_way: {
+      title: "உங்கள் சேவை வழங்குநர் வந்துகொண்டிருக்கிறார்",
+      body: "{service} க்காக {name} வந்துகொண்டிருக்கிறார், சுமார் {eta} மணிக்கு வருவார்.",
+      sms: "Sewa: {name} வந்துகொண்டிருக்கிறார், சுமார் {eta} மணிக்கு வருவார்.",
     },
     seller_arrived: {
       title: "சேவை வழங்குநர் வந்துவிட்டார்",
@@ -1057,6 +1074,7 @@ const ta: typeof en = {
     cancelled_by_buyer: "முன்பதிவைப் பார்க்கவும்",
     cancelled_by_seller: "முன்பதிவைப் பார்க்கவும்",
     job_reminder: "முன்பதிவைப் பார்க்கவும்",
+    seller_on_way: "முன்பதிவைப் பார்க்கவும்",
     seller_arrived: "தொடக்க PIN-ஐக் காட்டவும்",
     job_completed: "சேவை வழங்குநரை மதிப்பிடவும்",
     job_completed_seller: "வேலையைப் பார்க்கவும்",

@@ -984,3 +984,34 @@ select count(*) > 0 as admin_told from notifications where user_id = '00000000-0
 set role authenticated;
 select run_money_check();
 reset role;
+\echo '--- T216 job photos: the buyer on the booking sees them, someone else does not (expect 1, then 0)'
+insert into auth.users (id, email, raw_user_meta_data) values
+ ('00000000-0000-0000-0000-00000000000e','e@x','{"full_name":"Stranger E"}') on conflict do nothing;
+insert into booking_photos (booking_id, stage, path, uploaded_by)
+ values ('00000000-0000-0000-0000-0000000000f1', 'before', 'jobs/f1/a.jpg', '00000000-0000-0000-0000-00000000000b');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+set role authenticated;
+select count(*) as buyer_sees from booking_photos where booking_id = '00000000-0000-0000-0000-0000000000f1';
+reset role;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e', false);
+set role authenticated;
+select count(*) as stranger_sees from booking_photos where booking_id = '00000000-0000-0000-0000-0000000000f1';
+\echo '--- T217 job photos cannot be added from the browser (expect permission or policy error)'
+insert into booking_photos (booking_id, stage, path, uploaded_by)
+ values ('00000000-0000-0000-0000-0000000000f1', 'after', 'jobs/f1/x.jpg', '00000000-0000-0000-0000-00000000000e');
+reset role;
+\echo '--- T218 saved addresses: own only, 10 at most (expect 1 then 0 for the other person, then the limit error)'
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+set role authenticated;
+insert into saved_addresses (user_id, label, address, notes) values (auth.uid(), 'Home', 'No. 24, Flower Road, Colombo 07', 'Gate code 2580');
+select count(*) as mine from saved_addresses;
+reset role;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e', false);
+set role authenticated;
+select count(*) as theirs from saved_addresses;
+insert into saved_addresses (user_id, address) values ('00000000-0000-0000-0000-00000000000a', 'Someone else');
+reset role;
+insert into saved_addresses (user_id, address) select '00000000-0000-0000-0000-00000000000a', 'Place ' || g from generate_series(1, 9) g;
+insert into saved_addresses (user_id, address) values ('00000000-0000-0000-0000-00000000000a', 'One too many');
+\echo '--- T219 On My Way goes by text (expect {sms})'
+select notification_channels('seller_on_way');

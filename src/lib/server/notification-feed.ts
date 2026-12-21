@@ -33,6 +33,7 @@ const ICON: Record<string, string> = {
   cancelled_by_seller: "event_busy",
   job_reminder: "schedule",
   seller_arrived: "location_on",
+  seller_on_way: "directions_car",
   job_completed: "task_alt",
   job_completed_seller: "task_alt",
   refund_sent: "currency_exchange",

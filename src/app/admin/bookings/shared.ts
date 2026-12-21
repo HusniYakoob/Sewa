@@ -42,6 +42,8 @@ export const EVENT: Record<string, string> = {
   cancelled: "Cancelled",
   disputed: "Problem reported",
   running_late: "Provider running late",
+  on_way: "Provider on the way",
+  notes_changed: "Customer changed the notes",
   time_change_proposed: "New time asked for",
   time_change_accepted: "New time accepted",
   time_change_declined: "New time declined",

@@ -39,6 +39,7 @@ type Booking = WatchedBooking & {
   seller_id: string;
   location: string | null;
   notes: string | null;
+  on_way_eta: string | null;
   total_charged: number | string;
   service_amount: number | string;
   buyer_fee: number | string;
@@ -117,12 +118,27 @@ export default async function AdminBookingPage({
   const { data } = await ctx.admin
     .from("bookings")
     .select(
-      "id, status, scheduled_at, duration_hours, paid_at, arrived_at, started_at, late_eta_at, late_reported_at, request_expires_at, reschedule_proposed_at, buyer_id, seller_id, location, notes, total_charged, service_amount, buyer_fee, seller_commission, seller_net, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, final_service_amount, final_seller_net, unused_refund, cancellation_fee, cancel_reason, outcome, created_at, service:services(title)",
+      "id, status, scheduled_at, duration_hours, paid_at, arrived_at, started_at, late_eta_at, late_reported_at, on_way_eta, request_expires_at, reschedule_proposed_at, buyer_id, seller_id, location, notes, total_charged, service_amount, buyer_fee, seller_commission, seller_net, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, final_service_amount, final_seller_net, unused_refund, cancellation_fee, cancel_reason, outcome, created_at, service:services(title)",
     )
     .eq("id", id)
     .maybeSingle();
   const b = data as unknown as Booking | null;
   if (!b) notFound();
+
+  // Before and after photos from the job, through links that expire in an hour.
+  const { data: photoRows } = await ctx.admin
+    .from("booking_photos")
+    .select("id, stage, path")
+    .eq("booking_id", id)
+    .order("created_at");
+  const photoList = (photoRows ?? []) as { id: string; stage: "before" | "after"; path: string }[];
+  const { data: photoLinks } = photoList.length
+    ? await ctx.admin.storage.from("job-photos").createSignedUrls(
+        photoList.map((p) => p.path),
+        3600,
+      )
+    : { data: [] };
+  const photos = photoList.map((p, i) => ({ ...p, url: photoLinks?.[i]?.signedUrl ?? "" })).filter((p) => p.url);
 
   const [{ data: sp }, { data: events }, { data: refunds }, { data: wallet }, { data: payment }, { data: chargeRows }] = await Promise.all([
     ctx.admin.from("seller_profiles").select("user_id").eq("id", b.seller_id).maybeSingle(),
@@ -264,6 +280,7 @@ export default async function AdminBookingPage({
                 <Fact label="Customer's Note">{b.notes}</Fact>
               </div>
             ) : null}
+            {b.on_way_eta ? <Fact label="On the Way, Expected">{formatTime(b.on_way_eta, "en")}</Fact> : null}
           </dl>
         </Card>
         <Card className="p-[15px]">
@@ -295,6 +312,33 @@ export default async function AdminBookingPage({
           </dl>
         </Card>
       </div>
+
+      {photos.length > 0 ? (
+        <Card className="mt-4 p-[15px]">
+          <CardHeading sub="Taken by the provider on the job. Only the customer, the provider and the console can see them.">
+            Before and After Photos
+          </CardHeading>
+          {(["before", "after"] as const).map((stage) =>
+            photos.some((p) => p.stage === stage) ? (
+              <div key={stage} className="mt-3">
+                <p className="text-[13px] font-extrabold">{stage === "before" ? "Before" : "After"}</p>
+                <ul className="mt-1.5 grid grid-cols-4 gap-2 sm:grid-cols-6">
+                  {photos
+                    .filter((p) => p.stage === stage)
+                    .map((p, i) => (
+                      <li key={p.id} className="aspect-square overflow-hidden rounded-lg bg-surface-muted">
+                        <a href={p.url} target="_blank" rel="noreferrer" className="block h-full w-full">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={p.url} alt={`${stage === "before" ? "Before" : "After"} photo ${i + 1}`} className="h-full w-full object-cover" />
+                        </a>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ) : null,
+          )}
+        </Card>
+      ) : null}
 
       {charges.length > 0 ? (
         <>

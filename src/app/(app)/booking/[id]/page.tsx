@@ -32,6 +32,7 @@ import { CancelForm } from "./cancel-form";
 import { RefundForm } from "./refund-form";
 import { formatLKR, cancellationFee, sellerIsLate, withinHold } from "@/lib/pricing";
 import { ConfirmDone, CustomerAbsent, ProviderLate, RunningLate, TimeChange } from "./booking-endings";
+import { BuyerNotes, JobPhotos, OnMyWay, type JobPhoto } from "./job-day";
 import { ChargeList, ChargeRequest, HourlyBill, HourlyStatus, SellerCharges, type ChargeRow } from "./job-charges";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { getDictionary, getLocale } from "@/i18n/server";
@@ -56,7 +57,7 @@ export default async function BookingPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, total_charged, service_amount, seller_net, seller_commission, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, commission_rate, final_service_amount, final_seller_net, unused_refund, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, cancelled_at, completed_at, cancellation_fee, outcome, late_reported_at, late_eta_at, reschedule_proposed_at, reschedule_requested_by, reschedule_note, package:service_packages(name), service:services(title, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
+      "id, status, total_charged, service_amount, seller_net, seller_commission, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, commission_rate, final_service_amount, final_seller_net, unused_refund, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, cancelled_at, completed_at, cancellation_fee, outcome, late_reported_at, late_eta_at, on_way_at, on_way_eta, reschedule_proposed_at, reschedule_requested_by, reschedule_note, package:service_packages(name), service:services(title, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -95,6 +96,8 @@ export default async function BookingPage({
     outcome: string | null;
     late_reported_at: string | null;
     late_eta_at: string | null;
+    on_way_at: string | null;
+    on_way_eta: string | null;
     reschedule_proposed_at: string | null;
     reschedule_requested_by: "buyer" | "seller" | null;
     reschedule_note: string | null;
@@ -105,6 +108,30 @@ export default async function BookingPage({
   } | null;
 
   if (!booking) notFound();
+
+  // Before and after photos (0034): rows only reach the two people on the
+  // booking (RLS), then the private files get links that expire in an hour.
+  const jobPhotos = { before: [] as JobPhoto[], after: [] as JobPhoto[] };
+  if (["arrived", "in_progress", "completed", "disputed"].includes(booking.status)) {
+    const { data: photoRows } = await supabase
+      .from("booking_photos")
+      .select("id, stage, path")
+      .eq("booking_id", id)
+      .order("created_at");
+    const rows = (photoRows ?? []) as { id: string; stage: "before" | "after"; path: string }[];
+    if (rows.length) {
+      const { data: signed } = await createAdminClient()
+        .storage.from("job-photos")
+        .createSignedUrls(
+          rows.map((r) => r.path),
+          3600,
+        );
+      rows.forEach((r, i) => {
+        const url = signed?.[i]?.signedUrl;
+        if (url) jobPhotos[r.stage].push({ id: r.id, url });
+      });
+    }
+  }
 
   // More time and extras on the job (0022): the open request and the rest.
   const { data: chargeRows } = await supabase
@@ -263,6 +290,7 @@ export default async function BookingPage({
             />
           ) : null}
           <ChargeList charges={charges} seller />
+          <JobPhotos bookingId={booking.id} before={jobPhotos.before} after={jobPhotos.after} otherName={buyerName.split(" ")[0]} seller />
         </>
       ) : null;
     // What the job came to for the seller: the hours charged and paid extras
@@ -278,6 +306,27 @@ export default async function BookingPage({
     return (
       <SellerJob
         top={timeChange}
+        beforeArrive={
+          booking.status === "accepted" && !booking.late_eta_at ? (
+            <OnMyWay
+              bookingId={booking.id}
+              buyerName={buyerName.split(" ")[0]}
+              scheduledAt={booking.scheduled_at}
+              onWayEta={booking.on_way_eta}
+            />
+          ) : null
+        }
+        photos={
+          <JobPhotos
+            bookingId={booking.id}
+            before={jobPhotos.before}
+            after={jobPhotos.after}
+            otherName={buyerName.split(" ")[0]}
+            seller
+            canBefore
+            canAfter={booking.status === "in_progress"}
+          />
+        }
         actions={actions}
         during={during}
         completedExtras={completedExtras}
@@ -535,6 +584,24 @@ export default async function BookingPage({
           />
         ) : null}
 
+        {booking.status === "accepted" && booking.on_way_eta && !booking.arrived_at ? (
+          <Notice tone="success" icon="directions_car">
+            {fill(t.booking.jobDay.onWayBuyer, {
+              name: sellerName?.split(" ")[0] || t.booking.requested.yourPro,
+              time: formatTime(booking.on_way_eta, locale),
+            })}
+          </Notice>
+        ) : null}
+
+        {booking.status === "accepted" || (["arrived", "in_progress"].includes(booking.status) && booking.notes) ? (
+          <BuyerNotes
+            bookingId={booking.id}
+            notes={booking.notes}
+            sellerName={sellerName?.split(" ")[0] || t.booking.requested.yourPro}
+            editable={booking.status === "accepted"}
+          />
+        ) : null}
+
         {booking.status === "accepted" && !booking.arrived_at ? (
           <ProviderLate
             bookingId={booking.id}
@@ -573,6 +640,14 @@ export default async function BookingPage({
         {booking.status === "in_progress" || booking.status === "completed" ? (
           <ChargeList charges={charges} />
         ) : null}
+
+        <JobPhotos
+          bookingId={booking.id}
+          before={jobPhotos.before}
+          after={jobPhotos.after}
+          otherName={sellerName?.split(" ")[0] || t.booking.requested.yourPro}
+          seller={false}
+        />
 
         {currentStep !== undefined ? (
           <Panel title={u.progress}>

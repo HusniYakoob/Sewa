@@ -205,3 +205,41 @@ export async function requestRefund(
   revalidatePath(`/booking/${bookingId}`);
   return { ok: true };
 }
+
+/**
+ * Buyer: change the notes for the provider (gate code, parking, pets) until
+ * they arrive. Phone numbers stay out, like when booking.
+ */
+export async function updateBookingNotes(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const bookingId = String(formData.get("booking_id") ?? "");
+  const notes = String(formData.get("notes") ?? "").trim();
+  const t = await getDictionary();
+  if (!isUuid(bookingId)) return { error: t.common.genericError };
+  if (notes.length > 1000) return { error: t.booking.create.shorten };
+  const problem = await textProblem([notes], { contacts: true });
+  if (problem) return { error: problem };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: t.common.signedOut };
+  if (!(await allow(`notes:${user.id}`, 20, 3600))) return { error: await tooMany() };
+
+  // The service role writes the row, so this filter is the ownership check:
+  // only the buyer's own booking, and only before the provider arrives.
+  const admin = createAdminClient();
+  const { data: rows } = await admin
+    .from("bookings")
+    .update({ notes: notes || null })
+    .eq("id", bookingId)
+    .eq("buyer_id", user.id)
+    .in("status", ["pending", "accepted"])
+    .select("id");
+  if (!rows?.length) return { error: t.common.genericError };
+  await admin
+    .from("booking_events")
+    .insert({ booking_id: bookingId, actor: "buyer", actor_id: user.id, kind: "notes_changed", data: {} });
+  revalidatePath(`/booking/${bookingId}`);
+  return { ok: true };
+}
