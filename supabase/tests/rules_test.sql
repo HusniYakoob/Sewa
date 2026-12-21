@@ -941,3 +941,19 @@ set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000c9', false);
 select count(*) from services where id = '00000000-0000-0000-0000-0000000000e1';
 reset role;
+
+\echo '--- T210 console two-step: admin with password only (expect f), after the code (expect t), buyer with the code (expect f)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000ad', false);
+select set_config('request.jwt.claims','{"aal":"aal1"}', false);
+select public.is_admin();
+select set_config('request.jwt.claims','{"aal":"aal2"}', false);
+select public.is_admin();
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select public.is_admin();
+reset role;
+select set_config('request.jwt.claims','', false);
+\echo '--- T211 signed out: read a public ad (expect Deep move, no permission error)'
+set role anon;
+select title from services where id = '00000000-0000-0000-0000-0000000000e1';
+reset role;

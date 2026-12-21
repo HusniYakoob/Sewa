@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
-import { requireAdmin } from "@/lib/server/guards";
+import { adminTwoStep, requireAdmin } from "@/lib/server/guards";
 import { adminQueues } from "@/lib/server/admin-queues";
 import { I18nProvider } from "@/i18n/client";
 import { DICTIONARIES } from "@/i18n/dictionaries";
@@ -10,6 +10,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role !== "admin") redirect("/home");
+  // Two-step sign-in: an authenticator app code, every time the console is opened.
+  if ((await adminTwoStep()) !== "done") redirect("/admin-two-step");
   const ctx = await requireAdmin();
   if (!ctx) redirect("/home");
 

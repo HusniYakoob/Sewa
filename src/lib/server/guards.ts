@@ -13,10 +13,28 @@ export async function currentUserId(): Promise<string | null> {
   return user?.id ?? null;
 }
 
-/** Confirm the caller is an admin, then hand back a service-role client. */
+/**
+ * Where the console team stands on two-step sign-in in this session: done
+ * (an authenticator code was entered), "verify" (an app is set up, the code
+ * is still needed) or "enrol" (no authenticator app yet).
+ */
+export async function adminTwoStep(): Promise<"done" | "verify" | "enrol"> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (data?.currentLevel === "aal2") return "done";
+  const { data: factors } = await supabase.auth.mfa.listFactors();
+  return factors?.totp?.length ? "verify" : "enrol";
+}
+
+/**
+ * Confirm the caller is an admin who has passed two-step sign-in in this
+ * session, then hand back a service-role client. Every console page and
+ * action goes through here, so a stolen password alone opens nothing.
+ */
 export async function requireAdmin(): Promise<{ admin: AdminClient; adminId: string } | null> {
   const userId = await currentUserId();
   if (!userId) return null;
+  if ((await adminTwoStep()) !== "done") return null;
   const admin = createAdminClient();
   const { data } = await admin.from("profiles").select("role").eq("id", userId).maybeSingle();
   if ((data as { role?: string } | null)?.role !== "admin") return null;
