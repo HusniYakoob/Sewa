@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // The design handover (reference prototype and its checks), not app code.
     "Design V2/**",
+    // The local screens gallery (a Node test harness, not app code).
+    "tools/screens/**",
   ]),
 ]);
 

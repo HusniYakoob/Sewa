@@ -1,0 +1,237 @@
+// Sample data for the local stand-in. Names, places and prices are made up.
+const H = 3600000, D = 86400000;
+const now = Date.now();
+const at = (ms) => new Date(now + ms).toISOString();
+// Steady, real-looking ids: the same number always gives the same id.
+const id = (n) => {
+  const h = require("crypto").createHash("md5").update("sewa-" + n).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
+};
+
+const U = { newbuyer: id(1), newseller: id(2), buyer: id(3), seller: id(4), admin: id(5), seller2: id(6), seller3: id(7), buyer2: id(8) };
+const SP = { newseller: id(102), seller: id(104), seller2: id(106), seller3: id(107) };
+const PLAN = { starter: id(201), pro: id(202), business: id(203) };
+
+const users = {
+  newbuyer: { id: U.newbuyer, email: "amaya@example.com", full_name: "Amaya Jayasinghe", created_at: at(-H) },
+  newseller: { id: U.newseller, email: "ruwan@example.com", full_name: "Ruwan Bandara", created_at: at(-H) },
+  buyer: { id: U.buyer, email: "nimal@example.com", phone: "+94712345678", full_name: "Nimal Perera" },
+  seller: { id: U.seller, email: "fathima@example.com", phone: "+94771234567", full_name: "Fathima Rizwan" },
+  admin: { id: U.admin, email: "owner@example.com", full_name: "Sewa Owner" },
+};
+
+const profiles = [
+  { id: U.newbuyer, role: "buyer", full_name: "Amaya Jayasinghe", email: "amaya@example.com", active_context: "buyer", onboarding_completed: false, created_at: at(-H) },
+  { id: U.newseller, role: "seller", full_name: "Ruwan Bandara", email: "ruwan@example.com", active_context: "seller", onboarding_completed: true, created_at: at(-H) },
+  { id: U.buyer, role: "buyer", full_name: "Nimal Perera", email: "nimal@example.com", phone: "+94712345678", phone_verified: true, active_context: "buyer", onboarding_completed: true },
+  { id: U.seller, role: "seller", full_name: "Fathima Rizwan", email: "fathima@example.com", phone: "+94771234567", phone_verified: true, active_context: "seller", onboarding_completed: true },
+  { id: U.admin, role: "admin", full_name: "Sewa Owner", email: "owner@example.com", active_context: "buyer", onboarding_completed: true },
+  { id: U.seller2, role: "seller", full_name: "Kasun Silva", active_context: "seller", onboarding_completed: true },
+  { id: U.seller3, role: "seller", full_name: "Tharushi Fernando", active_context: "seller", onboarding_completed: true },
+  { id: U.buyer2, role: "buyer", full_name: "Dilan Wickramasinghe", active_context: "buyer", onboarding_completed: true },
+];
+
+const plans = [
+  { task_offers_per_day: 5, id: PLAN.starter, key: "starter", name: "Starter", price_lkr: "0.00", commission_rate: "0.100", ad_limit: 6, sort_order: 1, portfolio_limit: 4 },
+  { id: PLAN.pro, key: "pro", name: "Pro", price_lkr: "1490.00", commission_rate: "0.080", ad_limit: 10, sort_order: 2, portfolio_limit: 20 },
+  { id: PLAN.business, key: "business", name: "Business", price_lkr: "3990.00", commission_rate: "0.060", ad_limit: 30, sort_order: 3, portfolio_limit: 40 },
+];
+
+const seller_profiles = [
+  { id: SP.newseller, user_id: U.newseller, plan_id: PLAN.starter, commission_rate: "0.100", rating: "0.00", service_areas: [] },
+  { id: SP.seller, user_id: U.seller, plan_id: PLAN.starter, commission_rate: "0.100", rating: "4.80", total_reviews: 23, total_bookings: 41, nic_verified: true, nic_verified_at: at(-60 * D), description: "Home deep cleaning with my own equipment. Careful, on time, and happy to work around children and pets.", service_areas: ["Colombo 05", "Nugegoda", "Rajagiriya"], created_at: at(-200 * D), handle: "fathima-rizwan-3f2a1", headline: "Home deep cleaning across Colombo, 6 years", profile_public: true },
+  { id: SP.seller2, user_id: U.seller2, plan_id: PLAN.starter, commission_rate: "0.100", rating: "4.60", total_reviews: 12, total_bookings: 19, nic_verified: true, service_areas: ["Dehiwala"] },
+  { id: SP.seller3, user_id: U.seller3, plan_id: PLAN.pro, is_pro: true, commission_rate: "0.100", rating: "4.90", total_reviews: 31, total_bookings: 52, nic_verified: true, service_areas: ["Kotte"] },
+];
+
+const catList = [["Cleaning", "cleaning", "cleaning_services"], ["Plumbing", "plumbing", "plumbing"], ["Electrical", "electrical", "electrical_services"], ["AC Repair", "ac-repair", "mode_fan"], ["Painting", "painting", "format_paint"], ["Gardening", "gardening", "yard"], ["Pest Control", "pest-control", "pest_control"], ["Handyman", "handyman", "handyman"], ["Other Services", "other", "more_horiz"]];
+const categories = catList.map(([name, slug, icon], i) => ({ id: id(300 + i), name, slug, icon, is_active: true, sort_order: i + 1, description: name }));
+const subcategories = [{ id: id(350), category_id: id(300), name: "Deep Cleaning", slug: "deep-cleaning", is_active: true, sort_order: 1 }];
+
+const svc = (n, seller, cat, title, price, area, extra = {}) => ({ id: id(400 + n), seller_id: seller, category_id: id(300 + cat), title, description: "Careful, on time work with my own tools. Message me before booking if you are unsure what you need.", price: String(price), price_unit: "job", location_area: area, status: "active", rating: "4.8", total_bookings: 12, created_at: at(-30 * D), ...extra });
+const services = [
+  svc(1, SP.seller, 0, "Full House Deep Cleaning", 8500, "Colombo 05"),
+  svc(2, SP.seller, 0, "Kitchen and Bathroom Clean", 4500, "Nugegoda"),
+  svc(3, SP.seller2, 3, "AC Service and Gas Top Up", 6500, "Dehiwala"),
+  svc(4, SP.seller3, 1, "Leak and Tap Repairs", 3500, "Kotte"),
+  svc(5, SP.seller2, 2, "Wiring, Sockets and Lights", 4000, "Dehiwala"),
+  svc(6, SP.seller3, 5, "Garden Clean Up", 5000, "Kotte"),
+  svc(7, SP.seller, 0, "Home Help by the Hour", 2000, "Colombo 05", { price_unit: "hour", min_hours: "2" }),
+  svc(8, SP.seller, 4, "Interior Wall Painting", 12000, "Nugegoda", { status: "draft", review_status: "pending", submitted_at: at(-3 * H), description: "Two coats on interior walls with filling of small cracks. I bring my own ladders, rollers and drop sheets, and I clean up when done." }),
+  svc(9, SP.newseller, 8, "Water Tank Cleaning", 6000, "Maharagama", { status: "draft", review_status: "pending", submitted_at: at(-50 * 60000), custom_category: "Water Tank Cleaning", custom_subcategory: null, description: "Cleaning of concrete and plastic water tanks up to 2,000 litres, with a safe rinse after." }),
+  svc(10, SP.seller2, 3, "AC Gas Refill", 7000, "Dehiwala", { review_status: "approved", edited_at: at(-2 * H) }),
+  svc(11, SP.newseller, 1, "Bathroom Tap Fixing", 3000, "Maharagama", { status: "draft", review_status: "draft", description: "" }),
+  svc(12, SP.newseller, 6, "Termite Treatment", 9000, "Maharagama", { status: "draft", review_status: "changes_needed", review_note: "Please add a photo of your own work and say which chemicals you use.", reviewed_at: at(-D) }),
+  svc(13, SP.seller, 0, "Sofa and Carpet Shampoo", 7000, "Colombo 05", { status: "paused", hidden_at: at(-5 * H), hidden_reason: "We are looking into a report about this ad.", hidden_by: U.admin }),
+  svc(14, SP.seller2, 2, "Cheap Rewiring Today", 1500, "Dehiwala", { status: "draft", review_status: "removed", review_note: "The ad asks people to contact or pay you outside Sewa.", reviewed_at: at(-2 * D) }),
+];
+const service_areas = [
+  { id: id(480), service_id: id(408), place_id: null, district: "Colombo", name: "Colombo District", sort_order: 0 },
+  { id: id(481), service_id: id(409), place_id: null, district: null, name: "Maharagama", lat: 6.848, lng: 79.926, sort_order: 0 },
+  { id: id(482), service_id: id(409), place_id: null, district: null, name: "Kottawa", lat: 6.841, lng: 79.965, sort_order: 1 },
+];
+const blocked_words = [{ word: "scam deal", created_at: at(-5 * D) }];
+const service_packages = services.flatMap((s, i) => [
+  { id: id(500 + i * 3), service_id: s.id, tier: "basic", name: "Basic", description: "The essentials", price: s.price, price_unit: s.price_unit, sort_order: 1 },
+  { id: id(501 + i * 3), service_id: s.id, tier: "standard", name: "Standard", description: "Most chosen", price: String(Number(s.price) * 1.5), price_unit: s.price_unit, sort_order: 2 },
+]);
+
+// Bookings in every state the screens need.
+const bk = (n, status, schedOffset, extra = {}) => ({
+  id: id(600 + n), buyer_id: U.buyer, seller_id: SP.seller, service_id: services[0].id, package_id: service_packages[0].id,
+  status, scheduled_at: at(schedOffset), duration_hours: "3", location: "No. 24, Flower Road, Colombo 07", notes: "Two bedrooms, one bathroom. Gate code 2580.",
+  service_amount: "8500.00", buyer_fee: "425.00", total_charged: "8925.00", seller_commission: "850.00", seller_net: "7650.00", platform_net: "1275.00",
+  paid_at: at(-2 * D), created_at: at(-2 * D), request_expires_at: at(20 * H), ...extra,
+});
+const hourly = {
+  service_id: id(407), package_id: id(518), price_unit: "hour", hourly_rate: "2000.00", min_hours: "2", paid_hours: "3", duration_hours: "3",
+  service_amount: "6000.00", buyer_fee: "300.00", total_charged: "6300.00", seller_commission: "600.00", seller_net: "5400.00", platform_net: "900.00",
+};
+const bookings = [
+  bk(1, "pending", 2 * D, { paid_at: at(-1 * H), created_at: at(-1 * H), request_expires_at: at(23 * H) }),
+  bk(2, "accepted", 26 * H, { accepted_at: at(-20 * H), seller_approved_at: at(-20 * H) }),
+  bk(3, "accepted", -40 * 60000, { accepted_at: at(-D), seller_approved_at: at(-D) }), // seller now 40 minutes late
+  bk(4, "arrived", -50 * 60000, { accepted_at: at(-D), arrived_at: at(-35 * 60000) }), // seller waiting 35 minutes for the buyer
+  bk(5, "in_progress", -2 * H, { accepted_at: at(-D), arrived_at: at(-2 * H), started_at: at(-115 * 60000) }),
+  bk(6, "completed", -3 * D, { accepted_at: at(-4 * D), arrived_at: at(-3 * D), started_at: at(-3 * D), completed_at: at(-3 * D + 3 * H) }),
+  bk(7, "accepted", 3 * D, { accepted_at: at(-D), reschedule_proposed_at: at(4 * D), reschedule_requested_by: "buyer", reschedule_note: "Could we move to Saturday morning? Visitors on Friday." }),
+  bk(8, "cancelled", -6 * D, { cancelled_at: at(-7 * D), cancelled_by: "buyer", cancel_reason: "Plans changed.", cancellation_fee: "0", outcome: "buyer_cancelled" }),
+  bk(9, "accepted", 70 * 60000, { accepted_at: at(-D), seller_approved_at: at(-D), notes: "Blue gate, please park on the road. The dog is friendly." }), // within 3 hours: Running Late shows
+  bk(10, "cancelled", -3 * H, { accepted_at: at(-D), arrived_at: at(-3 * H), cancelled_at: at(-2 * H), cancelled_by: "seller", cancel_reason: "The customer was not there.", cancellation_fee: "4462.50", outcome: "customer_absent" }),
+  bk(11, "accepted", -5 * 60000, { accepted_at: at(-D), late_reported_at: at(-40 * 60000), late_eta_at: at(25 * 60000) }), // seller said 30 minutes late
+  // Hourly (0022): 3 hours at LKR 2,000, shortest booking 2 hours.
+  bk(12, "in_progress", -2 * H, { ...hourly, accepted_at: at(-D), arrived_at: at(-2 * H), started_at: at(-100 * 60000) }), // buyer has a More Time request
+  bk(13, "in_progress", -H, { ...hourly, accepted_at: at(-D), arrived_at: at(-H), started_at: at(-40 * 60000) }), // nothing asked yet
+  bk(14, "completed", -2 * D, { ...hourly, paid_hours: "4", billed_hours: "3", worked_minutes: 165, final_service_amount: "7000.00", final_seller_net: "6300.00", unused_refund: "2100.00", accepted_at: at(-3 * D), arrived_at: at(-2 * D), started_at: at(-2 * D), completed_at: at(-2 * D + 165 * 60000) }),
+  bk(15, "accepted", 20 * 60000, { accepted_at: at(-D), seller_approved_at: at(-D), on_way_at: at(-10 * 60000), on_way_eta: at(20 * 60000), notes: "Second floor, flat 4B. Ring twice." }), // seller on the way
+  bk(16, "pending", 3 * D, { paid_at: null, request_expires_at: null, notes: "Please bring a ladder for the ceiling fans." }), // not paid yet
+];
+const booking_pins = bookings.map((b, i) => ({ id: id(700 + i), booking_id: b.id, start_pin: "482913", end_pin: "730551", start_pin_verified_at: b.started_at || null, end_pin_verified_at: b.completed_at || null }));
+const ch = (n, b, kind, status, service, extra = {}) => ({
+  id: id(1300 + n), booking_id: b.id, kind, title: null, hours: null, service_amount: String(service), buyer_fee: String(service * 0.05),
+  total: String(service * 1.05), seller_commission: String(service * 0.1), seller_net: String(service * 0.9), status,
+  requested_at: at(-30 * 60000), answered_at: status === "requested" ? null : at(-20 * 60000), paid_at: status === "paid" ? at(-20 * 60000) : null, created_at: at(-30 * 60000), ...extra,
+});
+const booking_charges = [
+  ch(1, bookings[4], "extra", "requested", 1200, { title: "Replace the broken tap washer" }),
+  ch(2, bookings[11], "extra", "paid", 1500, { title: "Cleaning supplies for the oven", requested_at: at(-80 * 60000) }),
+  ch(3, bookings[11], "time", "requested", 2000, { hours: "1" }),
+  ch(4, bookings[13], "time", "paid", 2000, { hours: "1", requested_at: at(-2 * D + 2 * H) }),
+  ch(5, bookings[13], "extra", "paid", 1000, { title: "Curtain wash" }),
+  ch(6, bookings[13], "extra", "declined", 3000, { title: "Window grill painting" }),
+];
+const payments = bookings.filter((b) => b.paid_at).map((b, i) => ({ id: id(800 + i), booking_id: b.id, buyer_id: b.buyer_id, seller_id: b.seller_id, amount: b.total_charged, currency: "LKR", status: "succeeded", escrow_status: b.status === "completed" ? "released" : "held", payhere_order_id: b.id, payhere_payment_id: "320025" + i, payment_method: "VISA" })).concat(
+  booking_charges.filter((c) => c.status === "paid").map((c, i) => {
+    const b = bookings.find((x) => x.id === c.booking_id);
+    return { id: id(850 + i), booking_id: b.id, charge_id: c.id, buyer_id: b.buyer_id, seller_id: b.seller_id, amount: c.total, currency: "LKR", status: "succeeded", escrow_status: "held", payhere_order_id: "charge_" + c.id, payhere_payment_id: "320090" + i, payment_method: "VISA" };
+  }),
+);
+
+const conversations = [{ id: id(900), buyer_id: U.buyer, seller_id: SP.seller, booking_id: bookings[1].id, created_at: at(-D), updated_at: at(-H), buyer_last_read_at: at(-H), seller_last_read_at: at(-2 * H) }];
+const messages = [
+  { id: id(950), conversation_id: id(900), sender_id: U.buyer, type: "text", body: "Hi, is it fine if I leave the key with the security guard?", created_at: at(-3 * H) },
+  { id: id(951), conversation_id: id(900), sender_id: U.seller, type: "text", body: "Yes, that is fine. I will message when I reach.", created_at: at(-2 * H) },
+];
+const reviews = [{ id: id(980), booking_id: bookings[5].id, reviewer_id: U.buyer, seller_id: SP.seller, service_id: services[0].id, rating: 5, comment: "Very thorough and on time.", created_at: at(-2 * D) }];
+
+const ev = (n, b, actor, kind, offset, data = {}) => ({ id: 5000 + n, booking_id: b.id, actor, actor_id: null, kind, data, created_at: at(offset) });
+const booking_events = [
+  ev(1, bookings[2], "buyer", "requested", -2 * D, { total: 8925 }),
+  ev(2, bookings[2], "buyer", "paid", -2 * D + 60000, { total: 8925 }),
+  ev(3, bookings[2], "seller", "accepted", -D, { from: "pending" }),
+  ev(4, bookings[9], "buyer", "requested", -2 * D),
+  ev(5, bookings[9], "buyer", "paid", -2 * D + 60000, { total: 8925 }),
+  ev(6, bookings[9], "seller", "accepted", -D, { from: "pending" }),
+  ev(7, bookings[9], "seller", "arrived", -3 * H, { from: "accepted" }),
+  ev(8, bookings[9], "seller", "cancelled", -2 * H, { from: "arrived", outcome: "customer_absent", reason: "The customer was not there.", fee: 4462.5 }),
+  ev(9, bookings[9], "admin", "note", -H, { text: "Called the customer, no answer." }),
+  ev(10, bookings[13], "seller", "in_progress", -2 * D, { from: "arrived" }),
+  ev(11, bookings[13], "seller", "charge_requested", -2 * D + 60 * 60000, { kind: "time", hours: 1, total: 2100 }),
+  ev(12, bookings[13], "buyer", "charge_paid", -2 * D + 65 * 60000, { kind: "time", hours: 1, total: 2100 }),
+  ev(13, bookings[13], "seller", "charge_requested", -2 * D + 90 * 60000, { kind: "extra", title: "Window grill painting", total: 3150 }),
+  ev(14, bookings[13], "buyer", "charge_declined", -2 * D + 95 * 60000, { kind: "extra", total: 3150 }),
+  ev(15, bookings[13], "seller", "completed", -2 * D + 165 * 60000, { from: "in_progress" }),
+  ev(16, bookings[13], "system", "billed", -2 * D + 165 * 60000, { minutes: 165, hours: 3, paid_hours: 4, refund: 2100 }),
+];
+const refunds = [
+  { id: id(1200), payment_id: id(809), booking_id: bookings[9].id, requester_id: U.buyer, amount: "4462.50", reason: "other", explanation: "Refund less the 50% late fee: the customer was not there after 30 minutes.", status: "completed", refund_method: "original", kind: "customer_absent", sent_reference: "PH-RF-58213", sent_at: at(-H), processed_at: at(-H), created_at: at(-2 * H) },
+  { id: id(1201), payment_id: id(852), booking_id: bookings[13].id, requester_id: U.buyer, amount: "1050.00", reason: "other", explanation: "Unused hours on an hourly job.", status: "approved", refund_method: "original", kind: "unused_time", created_at: at(-2 * D + 165 * 60000) },
+  { id: id(1202), payment_id: id(851), booking_id: bookings[13].id, requester_id: U.buyer, amount: "1050.00", reason: "other", explanation: "Unused hours on an hourly job.", status: "approved", refund_method: "original", kind: "unused_time", created_at: at(-2 * D + 165 * 60000) },
+];
+const app_settings = ["signups", "bookings", "payments", "corporate"].map((k) => ({ key: k, enabled: true, updated_at: at(-D) })).concat(["boosts", "pro_plans", "maintenance", "sms_alerts"].map((k) => ({ key: k, enabled: false, updated_at: at(-D) })));
+const notifications = [
+  { id: id(990), user_id: U.buyer, kind: "booking_accepted", data: { service: "Full House Deep Cleaning", seller_name: "Fathima Rizwan", scheduled_at: bookings[1].scheduled_at }, link: "/booking/" + bookings[1].id, created_at: at(-2 * H) },
+  { id: id(991), user_id: U.buyer, kind: "task_offer", data: { task: "Fix a leaking kitchen tap", name: "Kasun Perera", amount: 4500 }, link: "/tasks", created_at: at(-5 * H), read_at: at(-4 * H) },
+  { id: id(992), user_id: U.buyer, kind: "refund_sent", data: { amount: 2500, service: "AC Service" }, link: "/bookings", created_at: at(-26 * H) },
+  { id: id(993), user_id: U.buyer, kind: "new_sign_in", data: { device: "Chrome on Windows" }, link: null, created_at: at(-4 * 24 * H), read_at: at(-4 * 24 * H) },
+  { id: id(994), user_id: U.buyer, kind: "job_completed", data: { service: "Garden Clean Up", seller_name: "Nimal Silva" }, link: "/bookings", created_at: at(-12 * 24 * H), read_at: at(-12 * 24 * H) },
+];
+notifications.push(
+  { id: id(1860), user_id: U.seller, kind: "booking_request", data: { service: "Full House Deep Cleaning", buyer_name: "Nimal Perera", scheduled_at: at(2 * D) }, link: "/booking/" + id(601), created_at: at(-H) },
+  { id: id(1861), user_id: U.seller, kind: "job_completed_seller", data: { service: "Full House Deep Cleaning", amount: 7650 }, link: "/booking/" + id(606), created_at: at(-3 * D + 3 * H) },
+  { id: id(1862), user_id: U.seller, kind: "payout_paid", data: { amount: 18000, reference: "CB-TRF-77120" }, link: "/earnings/payouts/" + id(1300), created_at: at(-2 * D), read_at: at(-2 * D) },
+  { id: id(1863), user_id: U.seller, kind: "bank_changed", data: { bank: "Commercial Bank", last4: "5678", until: at(40 * H) }, link: "/earnings/bank", created_at: at(-8 * H), read_at: at(-7 * H) },
+);
+const wallet_entries = [{ id: id(995), seller_id: SP.seller, booking_id: bookings[5].id, type: "earning", amount: "7650.00", status: "pending", available_at: at(-3 * D + 75 * H) }];
+
+const wh = { "0": null, "1": { open: "08:00", close: "18:00" }, "2": { open: "08:00", close: "18:00" }, "3": { open: "08:00", close: "18:00" }, "4": { open: "08:00", close: "18:00" }, "5": { open: "08:00", close: "18:00" }, "6": { open: "09:00", close: "13:00" } };
+seller_profiles.forEach((s) => { s.working_hours = wh; });
+const seller_holidays = [{ seller_id: SP.seller, starts_on: "2026-12-24", ends_on: "2026-12-26", note: "Christmas with family" }];
+
+const nic_verifications = [{ id: id(1401), user_id: U.newseller, nic_masked: "*********456V", full_name: "Ruwan Bandara", date_of_birth: "1995-09-02", document_url: "nic/ruwan/handyman.jpg", selfie_url: "nic/ruwan/guest.jpg", status: "pending", nic_last4: "456V", created_at: at(-2 * H), updated_at: at(-2 * H) }, { id: id(1400), user_id: U.seller, nic_masked: "*********123V", full_name: "Fathima Rizwan", date_of_birth: "1992-04-18", status: "approved", nic_last4: "123V", created_at: at(-40 * D), reviewed_at: at(-39 * D), documents_deleted_at: at(-39 * D) }];
+const seller_payout_accounts = [{ seller_id: SP.seller, account_name: "F Rizwan", account_number: "0012345678", bank_name: "Commercial Bank", branch: "Wellawatte", verified_at: null, updated_at: at(-5 * D), hold_until: at(40 * H) }];
+const payouts = [{ id: id(1300), seller_id: SP.seller, amount: "18000.00", status: "completed", bank_account_name: "F Rizwan", bank_account_number: "0012345678", bank_name: "Commercial Bank", bank_branch: "Wellawatte", bank_reference: "CB-TRF-77120", requested_at: at(-3 * D), processed_at: at(-2 * D), created_at: at(-3 * D) }];
+const booking_photos = [
+  { id: id(1501), booking_id: id(605), stage: "before", path: "jobs/a/laundry.jpg", uploaded_by: U.seller, created_at: at(-110 * 60000) },
+  { id: id(1502), booking_id: id(605), stage: "before", path: "jobs/a/home-organization.jpg", uploaded_by: U.seller, created_at: at(-109 * 60000) },
+  { id: id(1503), booking_id: id(605), stage: "after", path: "jobs/a/cleaning.jpg", uploaded_by: U.seller, created_at: at(-10 * 60000) },
+  { id: id(1504), booking_id: id(606), stage: "before", path: "jobs/b/home-organization.jpg", uploaded_by: U.seller, created_at: at(-3 * D) },
+  { id: id(1505), booking_id: id(606), stage: "after", path: "jobs/b/cleaning.jpg", uploaded_by: U.seller, created_at: at(-3 * D + 2 * H) },
+];
+const saved_addresses = [
+  { id: id(1601), user_id: U.buyer, label: "Home", address: "No. 24, Flower Road, Colombo 07", notes: "Blue gate, please park on the road.", created_at: at(-20 * D), last_used_at: at(-2 * D) },
+  { id: id(1602), user_id: U.buyer, label: "Amma's House", address: "15 Temple Lane, Nugegoda", notes: "", created_at: at(-40 * D), last_used_at: at(-15 * D) },
+];
+const money_checks = [{ id: id(901), ran_at: at(-6 * H), problems: [{ check: "stuck_refunds", count: 1 }, { check: "failed_messages", count: 2 }] }];
+const known_devices = [
+  { user_id: U.seller, device_hash: "a".repeat(64), label: "Chrome on Android", browser: "Chrome", os: "Android", city: "Colombo", country: "LK", first_seen_at: at(-40 * D), last_seen_at: at(-2 * H) },
+  { user_id: U.seller, device_hash: "b".repeat(64), label: "Safari on iPhone", browser: "Safari", os: "iOS", city: "Dehiwala", country: "LK", first_seen_at: at(-10 * D), last_seen_at: at(-3 * D) },
+];
+const reports = [{ id: id(1500), reporter_id: U.buyer, reported_user_id: U.seller, booking_id: null, category: "Late", subject: "Came 40 minutes late", details: "Arrived late without a message.", status: "open", created_at: at(-4 * D) }];
+const audit_logs = [
+  { id: id(1600), admin_id: U.admin, action: "approved_nic", entity_type: "profile", entity_id: U.seller, note: null, created_at: at(-39 * D) },
+  { id: id(1601), admin_id: U.admin, action: "set_plan", entity_type: "seller_profile", entity_id: SP.seller, note: null, created_at: at(-12 * D) },
+];
+const notification_settings = [{ user_id: U.seller, bookings: true, messages: true, promo: false }];
+
+// Post a Task
+const T = { review: id(1600), open: id(1601), near: id(1602), changes: id(1603) };
+const task = (tid, buyer, status, title, extra = {}) => ({ id: tid, buyer_id: buyer, category_id: id(300), subcategory_id: null, title, details: "Two bedroom flat, about 900 square feet. Kitchen needs a deep clean and the bathroom tiles need scrubbing. Parking is on the road.", place_id: "gn-1232807", area_name: "Nugegoda", district: "Colombo", lat: 6.8649, lng: 79.8997, when_type: "before", when_date: new Date(now + 6 * D).toISOString().slice(0, 10), time_of_day: "morning", budget: "9000", budget_unit: "job", status, review_note: null, reviewed_at: null, reviewed_by: null, submitted_at: at(-3 * H), opened_at: null, expires_at: null, closed_at: null, accepted_offer_id: null, booking_id: null, created_at: at(-3 * H), updated_at: at(-3 * H), ...extra });
+const tasks = [
+  task(T.review, U.buyer, "review", "Deep Clean a Two Bedroom Flat"),
+  task(T.open, U.buyer, "open", "Clean Before Moving Out", { opened_at: at(-20 * H), expires_at: at(52 * H), reviewed_at: at(-20 * H), created_at: at(-D), submitted_at: at(-D) }),
+  task(T.near, U.buyer2, "open", "Sofa and Carpet Shampoo in Nugegoda", { budget: null, when_type: "flexible", when_date: null, time_of_day: "any", opened_at: at(-5 * H), expires_at: at(67 * H), created_at: at(-6 * H) }),
+  task(T.changes, U.buyer, "changes", "Garden Clean Up", { category_id: id(305), review_note: "Please describe the job in more detail: size, materials and access.", reviewed_at: at(-2 * H), created_at: at(-2 * D) }),
+];
+const task_photos = [];
+const seller_photos = ["cleaning", "home-organization", "laundry", "cooking", "elderly-care", "baby-care"].slice(0, 4).map((n, i) => ({ id: id(1800 + i), seller_id: SP.seller, path: `${SP.seller}/${n}.jpg`, caption: null, sort_order: i + 1, created_at: at(-(10 + i) * D) }));
+const service_photos = [
+  ...["cleaning", "home-organization", "laundry"].map((n, i) => ({ id: id(1820 + i), service_id: id(401), path: `${id(401)}/${n}.jpg`, sort_order: i + 1, created_at: at(-30 * D) })),
+  { id: id(1830), service_id: id(408), path: `${id(408)}/painting.jpg`, sort_order: 1, created_at: at(-3 * H) },
+];
+const companies = [{ id: id(1850), name: "Lanka Office Solutions (Pvt) Ltd", br_number: "PV 00123456", contact_name: "Shehan Gunawardena", contact_phone: "+94112345678", contact_email: "office@example.com", billing_address: "45 Galle Road, Colombo 03", status: "pending", rejection_reason: null, created_by: U.buyer2, created_at: at(-5 * H), updated_at: at(-5 * H) }];
+const task_questions = [
+  { id: id(1650), task_id: T.open, seller_id: SP.seller2, question: "Is there water and power in the flat on the day?", answer: "Yes, both are on until the end of the month.", answered_at: at(-10 * H), hidden_at: null, hidden_by: null, created_at: at(-15 * H) },
+  { id: id(1651), task_id: T.open, seller_id: SP.seller3, question: "Do you need the windows done on the outside too?", answer: null, answered_at: null, hidden_at: null, hidden_by: null, created_at: at(-4 * H) },
+];
+const task_offers = [
+  { id: id(1700), task_id: T.open, seller_id: SP.seller2, service_id: id(403), price_unit: "job", amount: "8500", hours: null, message: "I can bring two people and finish in one morning. Products and equipment included.", start_at: at(3 * D), status: "active", low_price: false, removed_reason: null, created_at: at(-12 * H), updated_at: at(-12 * H) },
+  { id: id(1701), task_id: T.open, seller_id: SP.seller3, service_id: id(404), price_unit: "hour", amount: "1500", hours: 4, message: "Hourly, so you only pay for the time it takes. I have done many move out cleans.", start_at: at(2 * D), status: "active", low_price: false, removed_reason: null, created_at: at(-6 * H), updated_at: at(-6 * H) },
+  { id: id(1702), task_id: T.open, seller_id: SP.seller, service_id: id(401), price_unit: "job", amount: "3000", hours: null, message: "Quick clean at a low price, available this week.", start_at: at(4 * D), status: "active", low_price: true, removed_reason: null, created_at: at(-2 * H), updated_at: at(-2 * H) },
+];
+
+module.exports = {
+  id,
+  users,
+  tables: { seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies },
+};

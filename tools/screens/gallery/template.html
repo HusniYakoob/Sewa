@@ -1,0 +1,184 @@
+<title>Sewa screens</title>
+<meta name="claude:search" content="A gallery of every built screen in the Sewa home services app and its console, captured with sample data in light and dark mode. Switch between the app and the console, pick light, dark or both side by side, filter by section or search, and open any screen full length. Looks like a design review board of phone and desktop screenshots.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6ef,#0e110d);--card:light-dark(#fff,#181c17);--ink:light-dark(#14200c,#eef3e8);--mute:light-dark(#5b6655,#a2ad9b);--line:light-dark(#dfe4d6,#2a3127);--forest:#163300;--lime:#9fe870;--chip:light-dark(#e8ecdf,#232922)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--forest);color:#f2f9ea;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 34px);padding-bottom:26px}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-weight:800;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--lime)}
+header p{margin:8px 0 0;color:#cfe3bd;max-width:56ch}
+.stats{display:flex;gap:26px}
+.stats b{display:block;font-size:30px;line-height:1;color:var(--lime)}
+.stats small{color:#cfe3bd;font-size:13px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.bar .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:12px}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;color:var(--ink);font:600 14px Figtree,sans-serif;min-height:40px;padding:0 16px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--forest);color:#f2f9ea}
+:root[data-theme=dark] .seg button[aria-pressed=true]{background:var(--lime);color:var(--forest)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button[aria-pressed=true]{background:var(--lime);color:var(--forest)}}
+.seg button:focus-visible,.card button:focus-visible,.chips a:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+#q{flex:1 1 200px;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 18px;font:16px Figtree,sans-serif}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;max-width:1240px;margin:auto;scrollbar-width:none}
+.chips a{flex:none;text-decoration:none;color:var(--ink);background:var(--chip);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}
+main{max-width:1240px;margin:auto;padding-block:8px 64px}
+h2{font-size:24px;margin:34px 0 14px;font-weight:800;scroll-margin-top:150px}
+h2 small{font-size:14px;color:var(--mute);font-weight:600;margin-left:8px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.grid.both{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.grid.desk{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.grid.desk.both{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))}
+@media(max-width:600px){.grid.desk.both{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card button{all:unset;cursor:pointer;display:flex;gap:6px;padding:10px 10px 0;background:var(--chip)}
+.card img{width:100%;display:block;aspect-ratio:390/700;object-fit:cover;object-position:top;border-radius:10px 10px 0 0;background:var(--line)}
+.desk .card img{aspect-ratio:1280/800}
+.card .both-img{flex:1}
+.meta{padding:10px 12px 12px}
+.meta b{display:block;font-size:15px;line-height:1.3}
+.meta span{display:block;color:var(--mute);font-size:13px}
+.new{display:inline-block;background:var(--lime);color:var(--forest);font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.empty{color:var(--mute);padding:40px 0}
+dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;background:rgba(6,10,5,.92);color:#eef3e8}
+dialog::backdrop{background:rgba(6,10,5,.6)}
+.lb{display:flex;flex-direction:column;height:100%}
+.lb-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:calc(env(safe-area-inset-top,0px) + 10px) max(4vw,16px) 10px}
+.lb-top b{flex:1;font-size:17px}
+.lb-top .seg{background:#232922}.lb-top .seg button{color:#eef3e8}
+.lb-top .seg button[aria-pressed=true]{background:var(--lime);color:var(--forest)}
+.icon{border:0;background:#232922;color:#eef3e8;width:44px;height:44px;border-radius:999px;font:700 20px Figtree,sans-serif;cursor:pointer}
+.lb-body{flex:1;overflow:auto;display:flex;justify-content:center;gap:16px;padding:8px 16px 40px}
+.lb-body img{width:min(390px,92vw);height:auto;align-self:flex-start;border-radius:14px}
+.lb-body.desk img{width:min(1280px,94vw)}
+.lb-body.two img{width:min(390px,45vw)}
+.lb-body.desk.two{flex-direction:column;align-items:center}
+.lb-body.desk.two img{width:min(1280px,94vw)}
+footer{color:var(--mute);font-size:13px;max-width:1240px;margin:auto;padding-bottom:40px}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+</style>
+
+<header class="pad"><div class="in">
+  <div>
+    <h1>Sewa <span>screens</span></h1>
+    <p>Every built screen with sample data, in light and dark. Names, places and amounts are made up. Updated __UPDATED__.</p>
+  </div>
+  <div class="stats"><div><b id="nApp">0</b><small>App screens</small></div><div><b id="nCon">0</b><small>Console screens</small></div></div>
+</div></header>
+
+<div class="bar pad">
+  <div class="in">
+    <div class="seg" role="group" aria-label="Part">
+      <button id="gApp" aria-pressed="true">App</button><button id="gCon" aria-pressed="false">Console</button>
+    </div>
+    <div class="seg" role="group" aria-label="Mode">
+      <button data-m="light" aria-pressed="true">Light</button><button data-m="dark" aria-pressed="false">Dark</button><button data-m="both" aria-pressed="false">Both</button>
+    </div>
+    <input id="q" type="search" placeholder="Search screens" aria-label="Search screens">
+  </div>
+  <nav class="chips" id="chips" aria-label="Sections"></nav>
+</div>
+
+<main class="pad" id="list"></main>
+<footer class="pad">Phone screens are 390 points wide; console screens are 1280 wide. Tap a screen to see it full length. Use the arrow keys to move between screens.</footer>
+
+<dialog id="lb" aria-label="Screen">
+  <div class="lb">
+    <div class="lb-top">
+      <button class="icon" id="prev" aria-label="Previous screen">‹</button>
+      <b id="lbT"></b>
+      <div class="seg" role="group" aria-label="Mode">
+        <button data-lm="light">Light</button><button data-lm="dark">Dark</button><button data-lm="both">Both</button>
+      </div>
+      <button class="icon" id="next" aria-label="Next screen">›</button>
+      <button class="icon" id="close" aria-label="Close">×</button>
+    </div>
+    <div class="lb-body" id="lbB"></div>
+  </div>
+</dialog>
+
+<script>
+{
+const DATA = __DATA__;
+const LATEST = "__LATEST__";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+let st = { g: "app", m: "light", q: "" };
+try { Object.assign(st, JSON.parse(localStorage.getItem("sewa-gallery") || "{}")); st.q = ""; } catch {}
+if (location.hash === "#console") st.g = "console";
+if (location.hash === "#app") st.g = "app";
+let shown = [], cur = 0, lm = "light";
+
+$("#nApp").textContent = DATA.filter((d) => d.g === "app").length;
+$("#nCon").textContent = DATA.filter((d) => d.g === "console").length;
+
+const img = (d, m) => `<img loading="lazy" src="shots/${d.k}-${m}.webp" alt="${esc(d.t)}, ${m} mode">`;
+
+function render() {
+  try { localStorage.setItem("sewa-gallery", JSON.stringify({ g: st.g, m: st.m })); } catch {}
+  $("#gApp").setAttribute("aria-pressed", st.g === "app");
+  $("#gCon").setAttribute("aria-pressed", st.g === "console");
+  document.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === st.m));
+  const q = st.q.trim().toLowerCase();
+  shown = DATA.filter((d) => d.g === st.g && (!q || (d.t + " " + d.s + " " + d.w + " " + d.p).toLowerCase().includes(q)));
+  const sections = [...new Set(shown.map((d) => d.s))];
+  const newOnes = shown.filter((d) => d.n);
+  $("#chips").innerHTML = (newOnes.length ? `<a href="#sec-new">New${LATEST ? ": " + esc(LATEST) : ""}</a>` : "") + sections.map((s) => `<a href="#sec-${slug(s)}">${esc(s)}</a>`).join("");
+  const cls = "grid" + (st.g === "console" ? " desk" : "") + (st.m === "both" ? " both" : "");
+  const card = (d) => {
+    const i = shown.indexOf(d);
+    const pics = st.m === "both" ? `<span class="both-img">${img(d, "light")}</span><span class="both-img">${img(d, "dark")}</span>` : img(d, st.m);
+    return `<article class="card"><button data-i="${i}" aria-label="Open ${esc(d.t)}">${pics}</button><div class="meta"><b>${esc(d.t)}${d.n ? '<span class="new">New</span>' : ""}</b><span>${esc(d.w)} · ${esc(d.p)}</span></div></article>`;
+  };
+  let html = "";
+  if (newOnes.length && !q) html += `<h2 id="sec-new">New${LATEST ? ": " + esc(LATEST) : ""}<small>${newOnes.length}</small></h2><div class="${cls}">${newOnes.map(card).join("")}</div>`;
+  html += sections.map((s) => {
+    const items = shown.filter((d) => d.s === s);
+    return `<h2 id="sec-${slug(s)}">${esc(s)}<small>${items.length}</small></h2><div class="${cls}">${items.map(card).join("")}</div>`;
+  }).join("");
+  $("#list").innerHTML = html || `<p class="empty">No screens match that search.</p>`;
+}
+
+function openAt(i) {
+  cur = (i + shown.length) % shown.length;
+  const d = shown[cur];
+  $("#lbT").textContent = `${d.t} · ${d.w}`;
+  document.querySelectorAll("[data-lm]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lm === lm));
+  const body = $("#lbB");
+  body.className = "lb-body" + (d.g === "console" ? " desk" : "") + (lm === "both" ? " two" : "");
+  body.innerHTML = lm === "both" ? img(d, "light") + img(d, "dark") : img(d, lm);
+  body.scrollTop = 0;
+  if (!$("#lb").open) $("#lb").showModal();
+}
+
+$("#list").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-i]");
+  if (!b) return;
+  lm = st.m;
+  openAt(+b.dataset.i);
+});
+$("#gApp").onclick = () => { st.g = "app"; history.replaceState(null, "", "#app"); render(); };
+$("#gCon").onclick = () => { st.g = "console"; history.replaceState(null, "", "#console"); render(); };
+document.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { st.m = b.dataset.m; render(); }));
+document.querySelectorAll("[data-lm]").forEach((b) => (b.onclick = () => { lm = b.dataset.lm; openAt(cur); }));
+$("#q").addEventListener("input", (e) => { st.q = e.target.value; render(); });
+$("#prev").onclick = () => openAt(cur - 1);
+$("#next").onclick = () => openAt(cur + 1);
+$("#close").onclick = () => $("#lb").close();
+document.addEventListener("keydown", (e) => {
+  if (!$("#lb").open) return;
+  if (e.key === "ArrowLeft") openAt(cur - 1);
+  if (e.key === "ArrowRight") openAt(cur + 1);
+});
+window.addEventListener("hashchange", () => { if (location.hash === "#console" || location.hash === "#app") { st.g = location.hash.slice(1); render(); } });
+render();
+}
+</script>

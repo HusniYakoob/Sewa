@@ -1,0 +1,574 @@
+app_settings|key|text|NO|
+app_settings|enabled|boolean|NO|
+app_settings|updated_at|timestamp with time zone|NO|now()
+app_settings|updated_by|uuid|YES|
+audit_logs|id|uuid|NO|gen_random_uuid()
+audit_logs|admin_id|uuid|YES|
+audit_logs|action|text|NO|
+audit_logs|entity_type|text|YES|
+audit_logs|entity_id|uuid|YES|
+audit_logs|changes|jsonb|YES|
+audit_logs|created_at|timestamp with time zone|NO|now()
+audit_logs|note|text|YES|
+banned_nics|nic_hash|text|NO|
+banned_nics|reason|text|NO|
+banned_nics|banned_by|uuid|YES|
+banned_nics|created_at|timestamp with time zone|NO|now()
+blocks|blocker_id|uuid|NO|
+blocks|blocked_id|uuid|NO|
+blocks|created_at|timestamp with time zone|NO|now()
+booking_charges|id|uuid|NO|gen_random_uuid()
+booking_charges|booking_id|uuid|NO|
+booking_charges|kind|text|NO|
+booking_charges|title|text|YES|
+booking_charges|hours|numeric|YES|
+booking_charges|service_amount|numeric|NO|
+booking_charges|buyer_fee|numeric|NO|0
+booking_charges|total|numeric|NO|
+booking_charges|seller_commission|numeric|NO|0
+booking_charges|seller_net|numeric|NO|
+booking_charges|status|text|NO|'requested'::text
+booking_charges|requested_at|timestamp with time zone|NO|now()
+booking_charges|answered_at|timestamp with time zone|YES|
+booking_charges|paid_at|timestamp with time zone|YES|
+booking_charges|created_at|timestamp with time zone|NO|now()
+booking_events|id|bigint|NO|
+booking_events|booking_id|uuid|NO|
+booking_events|actor|USER-DEFINED|NO|
+booking_events|actor_id|uuid|YES|
+booking_events|kind|text|NO|
+booking_events|data|jsonb|NO|'{}'::jsonb
+booking_events|created_at|timestamp with time zone|NO|now()
+booking_pins|id|uuid|NO|gen_random_uuid()
+booking_pins|booking_id|uuid|NO|
+booking_pins|start_pin_verified_at|timestamp with time zone|YES|
+booking_pins|end_pin_verified_at|timestamp with time zone|YES|
+booking_pins|start_pin_attempts|integer|NO|0
+booking_pins|end_pin_attempts|integer|NO|0
+booking_pins|start_pin_locked_until|timestamp with time zone|YES|
+booking_pins|end_pin_locked_until|timestamp with time zone|YES|
+booking_pins|created_at|timestamp with time zone|NO|now()
+booking_pins|start_pin|text|NO|''::text
+booking_pins|end_pin|text|NO|''::text
+bookings|id|uuid|NO|gen_random_uuid()
+bookings|buyer_id|uuid|NO|
+bookings|seller_id|uuid|NO|
+bookings|service_id|uuid|NO|
+bookings|status|USER-DEFINED|NO|'pending'::booking_status
+bookings|scheduled_at|timestamp with time zone|NO|
+bookings|duration_hours|numeric|NO|1
+bookings|location|text|YES|
+bookings|notes|text|YES|
+bookings|service_amount|numeric|NO|
+bookings|buyer_fee|numeric|NO|0
+bookings|total_charged|numeric|NO|
+bookings|seller_commission|numeric|NO|0
+bookings|guarantee_reserve|numeric|NO|0
+bookings|seller_net|numeric|NO|0
+bookings|platform_net|numeric|NO|0
+bookings|accepted_at|timestamp with time zone|YES|
+bookings|arrived_at|timestamp with time zone|YES|
+bookings|started_at|timestamp with time zone|YES|
+bookings|completed_at|timestamp with time zone|YES|
+bookings|cancelled_at|timestamp with time zone|YES|
+bookings|cancelled_by|USER-DEFINED|YES|
+bookings|cancel_reason|text|YES|
+bookings|cancellation_fee|numeric|NO|0
+bookings|created_at|timestamp with time zone|NO|now()
+bookings|updated_at|timestamp with time zone|NO|now()
+bookings|package_id|uuid|YES|
+bookings|reschedule_proposed_at|timestamp with time zone|YES|
+bookings|reschedule_requested_by|USER-DEFINED|YES|
+bookings|reschedule_note|text|YES|
+bookings|seller_approved_at|timestamp with time zone|YES|
+bookings|paid_at|timestamp with time zone|YES|
+bookings|request_expires_at|timestamp with time zone|YES|
+bookings|company_id|uuid|YES|
+bookings|expiry_reminded_at|timestamp with time zone|YES|
+bookings|job_reminded_at|timestamp with time zone|YES|
+bookings|late_reported_at|timestamp with time zone|YES|
+bookings|late_eta_at|timestamp with time zone|YES|
+bookings|no_show_alerted_at|timestamp with time zone|YES|
+bookings|stuck_alerted_at|timestamp with time zone|YES|
+bookings|end_asked_at|timestamp with time zone|YES|
+bookings|completed_by|USER-DEFINED|YES|
+bookings|status_before_dispute|USER-DEFINED|YES|
+bookings|outcome|text|YES|
+bookings|price_unit|text|NO|'job'::text
+bookings|hourly_rate|numeric|YES|
+bookings|min_hours|numeric|YES|
+bookings|paid_hours|numeric|YES|
+bookings|billed_hours|numeric|YES|
+bookings|worked_minutes|integer|YES|
+bookings|commission_rate|numeric|NO|0.1
+bookings|final_service_amount|numeric|YES|
+bookings|final_seller_net|numeric|YES|
+bookings|unused_refund|numeric|NO|0
+boost_options|id|uuid|NO|gen_random_uuid()
+boost_options|days|integer|NO|
+boost_options|price_lkr|numeric|NO|
+boost_options|active|boolean|NO|true
+boost_options|sort_order|integer|NO|0
+boosts|id|uuid|NO|gen_random_uuid()
+boosts|service_id|uuid|NO|
+boosts|seller_id|uuid|NO|
+boosts|option_id|uuid|YES|
+boosts|days|integer|NO|
+boosts|amount|numeric|NO|
+boosts|status|text|NO|'pending'::text
+boosts|starts_at|timestamp with time zone|YES|
+boosts|ends_at|timestamp with time zone|YES|
+boosts|payhere_payment_id|text|YES|
+boosts|paid_at|timestamp with time zone|YES|
+boosts|created_at|timestamp with time zone|NO|now()
+categories|id|uuid|NO|gen_random_uuid()
+categories|name|text|NO|
+categories|slug|text|NO|
+categories|description|text|YES|
+categories|icon|text|YES|
+categories|is_active|boolean|NO|true
+categories|sort_order|integer|NO|0
+categories|created_at|timestamp with time zone|NO|now()
+companies|id|uuid|NO|gen_random_uuid()
+companies|name|text|NO|
+companies|br_number|text|NO|
+companies|contact_name|text|NO|
+companies|contact_phone|text|NO|
+companies|contact_email|text|NO|
+companies|billing_address|text|NO|
+companies|status|text|NO|'pending'::text
+companies|rejection_reason|text|YES|
+companies|created_by|uuid|YES|
+companies|reviewed_by|uuid|YES|
+companies|reviewed_at|timestamp with time zone|YES|
+companies|created_at|timestamp with time zone|NO|now()
+companies|updated_at|timestamp with time zone|NO|now()
+company_members|company_id|uuid|NO|
+company_members|user_id|uuid|NO|
+company_members|role|text|NO|
+company_members|added_by|uuid|YES|
+company_members|created_at|timestamp with time zone|NO|now()
+conversations|id|uuid|NO|gen_random_uuid()
+conversations|buyer_id|uuid|NO|
+conversations|seller_id|uuid|NO|
+conversations|booking_id|uuid|YES|
+conversations|buyer_last_read_at|timestamp with time zone|YES|
+conversations|seller_last_read_at|timestamp with time zone|YES|
+conversations|created_at|timestamp with time zone|NO|now()
+conversations|updated_at|timestamp with time zone|NO|now()
+email_change_codes|user_id|uuid|NO|
+email_change_codes|email|text|NO|
+email_change_codes|code_hash|text|NO|
+email_change_codes|expires_at|timestamp with time zone|NO|
+email_change_codes|attempts|integer|NO|0
+email_change_codes|created_at|timestamp with time zone|NO|now()
+known_devices|user_id|uuid|NO|
+known_devices|device_hash|text|NO|
+known_devices|label|text|NO|
+known_devices|browser|text|YES|
+known_devices|os|text|YES|
+known_devices|city|text|YES|
+known_devices|country|text|YES|
+known_devices|last_session_id|uuid|YES|
+known_devices|first_seen_at|timestamp with time zone|NO|now()
+known_devices|last_seen_at|timestamp with time zone|NO|now()
+messages|id|uuid|NO|gen_random_uuid()
+messages|conversation_id|uuid|NO|
+messages|sender_id|uuid|NO|
+messages|type|text|NO|'text'::text
+messages|body|text|YES|
+messages|photo_url|text|YES|
+messages|location_lat|numeric|YES|
+messages|location_lng|numeric|YES|
+messages|location_label|text|YES|
+messages|created_at|timestamp with time zone|NO|now()
+nic_verifications|id|uuid|NO|gen_random_uuid()
+nic_verifications|user_id|uuid|NO|
+nic_verifications|nic_masked|text|YES|
+nic_verifications|full_name|text|YES|
+nic_verifications|date_of_birth|date|YES|
+nic_verifications|document_url|text|YES|
+nic_verifications|status|USER-DEFINED|NO|'pending'::nic_status
+nic_verifications|reviewed_by|uuid|YES|
+nic_verifications|reviewed_at|timestamp with time zone|YES|
+nic_verifications|rejection_reason|text|YES|
+nic_verifications|created_at|timestamp with time zone|NO|now()
+nic_verifications|updated_at|timestamp with time zone|NO|now()
+nic_verifications|selfie_url|text|YES|
+nic_verifications|nic_hash|text|YES|
+nic_verifications|nic_last4|text|YES|
+nic_verifications|documents_deleted_at|timestamp with time zone|YES|
+notification_outbox|id|uuid|NO|gen_random_uuid()
+notification_outbox|user_id|uuid|NO|
+notification_outbox|channel|text|NO|
+notification_outbox|kind|text|NO|
+notification_outbox|data|jsonb|NO|'{}'::jsonb
+notification_outbox|link|text|YES|
+notification_outbox|send_after|timestamp with time zone|NO|now()
+notification_outbox|claimed_at|timestamp with time zone|YES|
+notification_outbox|sent_at|timestamp with time zone|YES|
+notification_outbox|skipped|text|YES|
+notification_outbox|attempts|integer|NO|0
+notification_outbox|last_error|text|YES|
+notification_outbox|created_at|timestamp with time zone|NO|now()
+notification_settings|user_id|uuid|NO|
+notification_settings|bookings|boolean|NO|true
+notification_settings|messages|boolean|NO|true
+notification_settings|promo|boolean|NO|false
+notification_settings|updated_at|timestamp with time zone|NO|now()
+notifications|id|uuid|NO|gen_random_uuid()
+notifications|user_id|uuid|NO|
+notifications|kind|text|NO|
+notifications|data|jsonb|NO|'{}'::jsonb
+notifications|link|text|YES|
+notifications|read_at|timestamp with time zone|YES|
+notifications|created_at|timestamp with time zone|NO|now()
+payment_logs|id|uuid|NO|gen_random_uuid()
+payment_logs|payment_id|uuid|YES|
+payment_logs|event_type|text|NO|
+payment_logs|previous_status|text|YES|
+payment_logs|new_status|text|YES|
+payment_logs|metadata|jsonb|YES|
+payment_logs|created_at|timestamp with time zone|NO|now()
+payments|id|uuid|NO|gen_random_uuid()
+payments|booking_id|uuid|NO|
+payments|buyer_id|uuid|NO|
+payments|seller_id|uuid|NO|
+payments|amount|numeric|NO|
+payments|currency|text|NO|'LKR'::text
+payments|status|USER-DEFINED|NO|'pending'::payment_status
+payments|escrow_status|USER-DEFINED|NO|'held'::escrow_status
+payments|payhere_order_id|text|YES|
+payments|payhere_payment_id|text|YES|
+payments|payment_method|text|YES|
+payments|hold_until|timestamp with time zone|YES|
+payments|released_at|timestamp with time zone|YES|
+payments|created_at|timestamp with time zone|NO|now()
+payments|updated_at|timestamp with time zone|NO|now()
+payments|charge_id|uuid|YES|
+payout_runs|id|uuid|NO|gen_random_uuid()
+payout_runs|run_date|date|NO|CURRENT_DATE
+payout_runs|status|text|NO|'open'::text
+payout_runs|payout_count|integer|NO|0
+payout_runs|total_amount|numeric|NO|0
+payout_runs|bank_reference|text|YES|
+payout_runs|created_by|uuid|YES|
+payout_runs|created_at|timestamp with time zone|NO|now()
+payout_runs|paid_at|timestamp with time zone|YES|
+payout_runs|paid_by|uuid|YES|
+payouts|id|uuid|NO|gen_random_uuid()
+payouts|seller_id|uuid|NO|
+payouts|amount|numeric|NO|
+payouts|status|USER-DEFINED|NO|'pending'::payout_status
+payouts|bank_account_name|text|YES|
+payouts|bank_account_number|text|YES|
+payouts|bank_name|text|YES|
+payouts|payhere_payout_id|text|YES|
+payouts|requested_at|timestamp with time zone|NO|now()
+payouts|approved_by|uuid|YES|
+payouts|approved_at|timestamp with time zone|YES|
+payouts|processed_at|timestamp with time zone|YES|
+payouts|failure_reason|text|YES|
+payouts|created_at|timestamp with time zone|NO|now()
+payouts|updated_at|timestamp with time zone|NO|now()
+payouts|run_id|uuid|YES|
+payouts|bank_branch|text|YES|
+payouts|bank_reference|text|YES|
+plan_purchases|id|uuid|NO|gen_random_uuid()
+plan_purchases|seller_id|uuid|NO|
+plan_purchases|plan_id|uuid|NO|
+plan_purchases|amount|numeric|NO|
+plan_purchases|status|text|NO|'pending'::text
+plan_purchases|payhere_payment_id|text|YES|
+plan_purchases|created_at|timestamp with time zone|NO|now()
+plan_purchases|processed_at|timestamp with time zone|YES|
+plans|id|uuid|NO|gen_random_uuid()
+plans|key|text|NO|
+plans|name|text|NO|
+plans|price_lkr|numeric|NO|0
+plans|commission_rate|numeric|NO|
+plans|ad_limit|integer|NO|
+plans|sort_order|integer|NO|0
+price_guides|id|uuid|NO|gen_random_uuid()
+price_guides|category_id|uuid|NO|
+price_guides|subcategory_id|uuid|YES|
+price_guides|low|numeric|NO|
+price_guides|high|numeric|NO|
+price_guides|updated_at|timestamp with time zone|NO|now()
+price_guides|updated_by|uuid|YES|
+profiles|id|uuid|NO|
+profiles|role|USER-DEFINED|NO|'buyer'::user_role
+profiles|full_name|text|NO|''::text
+profiles|phone|text|YES|
+profiles|phone_verified|boolean|NO|false
+profiles|email|text|YES|
+profiles|avatar_url|text|YES|
+profiles|bio|text|YES|
+profiles|created_at|timestamp with time zone|NO|now()
+profiles|updated_at|timestamp with time zone|NO|now()
+profiles|active_context|text|NO|'buyer'::text
+profiles|onboarding_completed|boolean|NO|false
+profiles|locale|text|NO|'en'::text
+profiles|banned_at|timestamp with time zone|YES|
+profiles|banned_reason|text|YES|
+profiles|banned_reason_public|boolean|NO|false
+profit_transfers|id|uuid|NO|gen_random_uuid()
+profit_transfers|amount|numeric|NO|
+profit_transfers|bank_reference|text|YES|
+profit_transfers|note|text|YES|
+profit_transfers|created_by|uuid|YES|
+profit_transfers|created_at|timestamp with time zone|NO|now()
+rate_limits|key|text|NO|
+rate_limits|window_start|timestamp with time zone|NO|
+rate_limits|hits|integer|NO|0
+refunds|id|uuid|NO|gen_random_uuid()
+refunds|payment_id|uuid|NO|
+refunds|booking_id|uuid|NO|
+refunds|requester_id|uuid|NO|
+refunds|amount|numeric|NO|
+refunds|reason|USER-DEFINED|NO|
+refunds|explanation|text|YES|
+refunds|status|USER-DEFINED|NO|'pending'::refund_status
+refunds|refund_method|text|NO|'credit'::text
+refunds|approved_by|uuid|YES|
+refunds|approved_at|timestamp with time zone|YES|
+refunds|approval_notes|text|YES|
+refunds|payhere_refund_id|text|YES|
+refunds|processed_at|timestamp with time zone|YES|
+refunds|created_at|timestamp with time zone|NO|now()
+refunds|updated_at|timestamp with time zone|NO|now()
+refunds|kind|text|NO|'dispute'::text
+refunds|sent_reference|text|YES|
+refunds|sent_at|timestamp with time zone|YES|
+refunds|sent_by|uuid|YES|
+refunds|alerted_at|timestamp with time zone|YES|
+reports|id|uuid|NO|gen_random_uuid()
+reports|reporter_id|uuid|NO|
+reports|reported_user_id|uuid|YES|
+reports|booking_id|uuid|YES|
+reports|category|text|NO|
+reports|subject|text|NO|
+reports|details|text|YES|
+reports|photo_url|text|YES|
+reports|status|text|NO|'open'::text
+reports|created_at|timestamp with time zone|NO|now()
+reviews|id|uuid|NO|gen_random_uuid()
+reviews|booking_id|uuid|NO|
+reviews|reviewer_id|uuid|NO|
+reviews|seller_id|uuid|NO|
+reviews|service_id|uuid|NO|
+reviews|rating|integer|NO|
+reviews|comment|text|YES|
+reviews|created_at|timestamp with time zone|NO|now()
+saved_services|buyer_id|uuid|NO|
+saved_services|service_id|uuid|NO|
+saved_services|created_at|timestamp with time zone|NO|now()
+seller_late_marks|id|uuid|NO|gen_random_uuid()
+seller_late_marks|seller_id|uuid|NO|
+seller_late_marks|booking_id|uuid|NO|
+seller_late_marks|reason|text|NO|
+seller_late_marks|strike_id|uuid|YES|
+seller_late_marks|created_at|timestamp with time zone|NO|now()
+seller_late_marks|removed_at|timestamp with time zone|YES|
+seller_late_marks|removed_by|uuid|YES|
+seller_payout_accounts|seller_id|uuid|NO|
+seller_payout_accounts|account_name|text|NO|
+seller_payout_accounts|account_number|text|NO|
+seller_payout_accounts|bank_name|text|NO|
+seller_payout_accounts|branch|text|YES|
+seller_payout_accounts|verified_at|timestamp with time zone|YES|
+seller_payout_accounts|verified_by|uuid|YES|
+seller_payout_accounts|updated_at|timestamp with time zone|NO|now()
+seller_payout_accounts|hold_until|timestamp with time zone|YES|
+money_checks|id|uuid|NO|gen_random_uuid()
+money_checks|ran_at|timestamp with time zone|NO|now()
+money_checks|problems|jsonb|NO|
+seller_profiles|id|uuid|NO|gen_random_uuid()
+seller_profiles|user_id|uuid|NO|
+seller_profiles|rating|numeric|NO|0
+seller_profiles|total_reviews|integer|NO|0
+seller_profiles|total_bookings|integer|NO|0
+seller_profiles|nic_verified|boolean|NO|false
+seller_profiles|nic_verified_at|timestamp with time zone|YES|
+seller_profiles|commission_rate|numeric|NO|0.100
+seller_profiles|is_pro|boolean|NO|false
+seller_profiles|availability|jsonb|NO|'{}'::jsonb
+seller_profiles|strikes|integer|NO|0
+seller_profiles|suspended|boolean|NO|false
+seller_profiles|created_at|timestamp with time zone|NO|now()
+seller_profiles|updated_at|timestamp with time zone|NO|now()
+seller_profiles|description|text|YES|
+seller_profiles|service_areas|ARRAY|NO|'{}'::text[]
+seller_profiles|plan_id|uuid|YES|
+seller_profiles|plan_renews_at|timestamp with time zone|YES|
+seller_profiles|suspended_reason|text|YES|
+seller_profiles|plan_reminded_at|timestamp with time zone|YES|
+seller_strikes|id|uuid|NO|gen_random_uuid()
+seller_strikes|seller_id|uuid|NO|
+seller_strikes|booking_id|uuid|YES|
+seller_strikes|reason|text|NO|
+seller_strikes|created_at|timestamp with time zone|NO|now()
+seller_strikes|removed_at|timestamp with time zone|YES|
+seller_strikes|removed_by|uuid|YES|
+seller_strikes|removed_note|text|YES|
+service_packages|id|uuid|NO|gen_random_uuid()
+service_packages|service_id|uuid|NO|
+service_packages|tier|text|NO|
+service_packages|name|text|NO|
+service_packages|description|text|NO|''::text
+service_packages|price|numeric|NO|
+service_packages|price_unit|text|NO|'job'::text
+service_packages|delivery_days|integer|YES|
+service_packages|sort_order|integer|NO|0
+service_packages|created_at|timestamp with time zone|NO|now()
+service_packages|updated_at|timestamp with time zone|NO|now()
+service_photos|id|uuid|NO|gen_random_uuid()
+service_photos|service_id|uuid|NO|
+service_photos|path|text|NO|
+service_photos|sort_order|integer|NO|0
+service_photos|created_at|timestamp with time zone|NO|now()
+services|id|uuid|NO|gen_random_uuid()
+services|seller_id|uuid|NO|
+services|category_id|uuid|NO|
+services|title|text|NO|
+services|description|text|NO|''::text
+services|price|numeric|NO|
+services|price_unit|text|NO|'job'::text
+services|location_area|text|YES|
+services|status|USER-DEFINED|NO|'draft'::service_status
+services|rating|numeric|NO|0
+services|total_bookings|integer|NO|0
+services|created_at|timestamp with time zone|NO|now()
+services|updated_at|timestamp with time zone|NO|now()
+services|subcategory_id|uuid|YES|
+services|rank_score|numeric|NO|0
+services|place_id|text|YES|
+services|lat|double precision|YES|
+services|lng|double precision|YES|
+services|min_hours|numeric|YES|
+subcategories|id|uuid|NO|gen_random_uuid()
+subcategories|category_id|uuid|NO|
+subcategories|name|text|NO|
+subcategories|slug|text|NO|
+subcategories|icon|text|YES|
+subcategories|is_active|boolean|NO|true
+subcategories|sort_order|integer|NO|0
+subcategories|created_at|timestamp with time zone|NO|now()
+wallet_entries|id|uuid|NO|gen_random_uuid()
+wallet_entries|seller_id|uuid|NO|
+wallet_entries|booking_id|uuid|YES|
+wallet_entries|type|USER-DEFINED|NO|
+wallet_entries|amount|numeric|NO|
+wallet_entries|status|USER-DEFINED|NO|'pending'::wallet_entry_status
+wallet_entries|available_at|timestamp with time zone|YES|
+wallet_entries|note|text|YES|
+wallet_entries|created_at|timestamp with time zone|NO|now()
+services|review_status|text|NO|'approved'::text
+services|review_note|text|YES|
+services|reviewed_at|timestamp with time zone|YES|
+services|reviewed_by|uuid|YES|
+services|submitted_at|timestamp with time zone|YES|
+services|edited_at|timestamp with time zone|YES|
+services|custom_category|text|YES|
+services|custom_subcategory|text|YES|
+services|deleted_at|timestamp with time zone|YES|
+service_areas|id|uuid|NO|gen_random_uuid()
+service_areas|service_id|uuid|NO|
+service_areas|place_id|text|YES|
+service_areas|district|text|YES|
+service_areas|name|text|NO|
+service_areas|lat|double precision|YES|
+service_areas|lng|double precision|YES|
+service_areas|sort_order|integer|NO|0
+blocked_words|word|text|NO|
+blocked_words|added_by|uuid|YES|
+blocked_words|created_at|timestamp with time zone|NO|now()
+seller_profiles|working_hours|jsonb|NO|
+seller_holidays|id|uuid|NO|gen_random_uuid()
+seller_holidays|seller_id|uuid|NO|
+seller_holidays|starts_on|date|NO|
+seller_holidays|ends_on|date|NO|
+seller_holidays|note|text|YES|
+seller_holidays|created_at|timestamp with time zone|NO|now()
+categories|image_url|text|YES|
+subcategories|image_url|text|YES|
+bookings|task_id|uuid|YES|
+bookings|offer_id|uuid|YES|
+plans|task_offers_per_day|integer|NO|5
+task_offers|id|uuid|NO|gen_random_uuid()
+task_offers|task_id|uuid|NO|
+task_offers|seller_id|uuid|NO|
+task_offers|service_id|uuid|NO|
+task_offers|price_unit|text|NO|
+task_offers|amount|numeric|NO|
+task_offers|hours|numeric|YES|
+task_offers|message|text|NO|
+task_offers|start_at|timestamp with time zone|NO|
+task_offers|status|text|NO|'active'::text
+task_offers|low_price|boolean|NO|false
+task_offers|removed_reason|text|YES|
+task_offers|created_at|timestamp with time zone|NO|now()
+task_offers|updated_at|timestamp with time zone|NO|now()
+task_photos|id|uuid|NO|gen_random_uuid()
+task_photos|task_id|uuid|NO|
+task_photos|path|text|NO|
+task_photos|sort_order|integer|NO|0
+task_photos|created_at|timestamp with time zone|NO|now()
+task_questions|id|uuid|NO|gen_random_uuid()
+task_questions|task_id|uuid|NO|
+task_questions|seller_id|uuid|NO|
+task_questions|question|text|NO|
+task_questions|answer|text|YES|
+task_questions|answered_at|timestamp with time zone|YES|
+task_questions|hidden_at|timestamp with time zone|YES|
+task_questions|hidden_by|uuid|YES|
+task_questions|created_at|timestamp with time zone|NO|now()
+tasks|id|uuid|NO|gen_random_uuid()
+tasks|buyer_id|uuid|NO|
+tasks|category_id|uuid|NO|
+tasks|subcategory_id|uuid|YES|
+tasks|title|text|NO|
+tasks|details|text|NO|
+tasks|place_id|text|YES|
+tasks|area_name|text|NO|
+tasks|district|text|YES|
+tasks|lat|numeric|YES|
+tasks|lng|numeric|YES|
+tasks|when_type|text|NO|'flexible'::text
+tasks|when_date|date|YES|
+tasks|time_of_day|text|NO|'any'::text
+tasks|budget|numeric|YES|
+tasks|budget_unit|text|NO|'job'::text
+tasks|status|text|NO|'review'::text
+tasks|review_note|text|YES|
+tasks|reviewed_at|timestamp with time zone|YES|
+tasks|reviewed_by|uuid|YES|
+tasks|submitted_at|timestamp with time zone|NO|now()
+tasks|opened_at|timestamp with time zone|YES|
+tasks|expires_at|timestamp with time zone|YES|
+tasks|closed_at|timestamp with time zone|YES|
+tasks|accepted_offer_id|uuid|YES|
+tasks|booking_id|uuid|YES|
+tasks|created_at|timestamp with time zone|NO|now()
+tasks|updated_at|timestamp with time zone|NO|now()
+bookings|on_way_at|timestamp with time zone|YES|
+bookings|on_way_eta|timestamp with time zone|YES|
+booking_photos|id|uuid|NO|gen_random_uuid()
+booking_photos|booking_id|uuid|NO|
+booking_photos|stage|text|NO|
+booking_photos|path|text|NO|
+booking_photos|uploaded_by|uuid|NO|
+booking_photos|created_at|timestamp with time zone|NO|now()
+saved_addresses|id|uuid|NO|gen_random_uuid()
+saved_addresses|user_id|uuid|NO|
+saved_addresses|label|text|NO|''::text
+saved_addresses|address|text|NO|
+saved_addresses|notes|text|NO|''::text
+saved_addresses|created_at|timestamp with time zone|NO|now()
+saved_addresses|last_used_at|timestamp with time zone|NO|now()
+seller_photos|id|uuid|NO|gen_random_uuid()
+seller_photos|seller_id|uuid|NO|
+seller_photos|path|text|NO|
+seller_photos|caption|text|YES|
+seller_photos|sort_order|integer|NO|0
+seller_photos|created_at|timestamp with time zone|NO|now()

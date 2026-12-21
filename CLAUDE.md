@@ -38,3 +38,7 @@ Supabase sends the sign-up, sign-in and password reset emails itself, from copie
 ## Company Name
 
 Sewa is run by Half Motion (Pvt) Ltd. Name the company only where it is legally needed: the Privacy Policy and the Terms of Service. Everywhere else (email footers, page footers, auth screens) use "© {year} Sewa. All rights reserved." and its Sinhala and Tamil versions in `src/lib/email/layout.ts`.
+
+## Screens Gallery
+
+The owner reviews every built screen in the "Sewa screens" gallery (light and dark, app and console, sample data). After each build item, add its new screens to `tools/screens/gallery/screens.js`, capture them, rebuild the gallery with those screens marked New, and republish it to the same link. How to run it is in `tools/screens/README.md`.
