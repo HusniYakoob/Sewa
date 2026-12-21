@@ -119,7 +119,7 @@ export default async function PayPage({
               <p className="text-xs text-muted-foreground">
                 {(booking.seller?.total_reviews ?? 0) > 0 ? (
                   <>
-                    <Icon name="star" filled className="inline align-[-2px] text-xs" />{" "}
+                    <Icon name="star" filled className="star-on inline align-[-2px] text-xs" />{" "}
                     {Number(booking.seller?.rating ?? 0).toFixed(1)}{" "}
                   </>
                 ) : (

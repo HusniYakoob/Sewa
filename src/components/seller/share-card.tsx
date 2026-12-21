@@ -199,7 +199,7 @@ function CardFront({ data }: { data: ShareCardData }) {
             <dd className="mt-0.5 flex items-center justify-center gap-0.5 text-[15px] font-extrabold">
               {data.reviews > 0 ? (
                 <>
-                  <Icon name="star" filled className="text-[13px]" />
+                  <Icon name="star" filled className="star-on text-[13px]" />
                   {data.rating.toFixed(1)}
                 </>
               ) : (

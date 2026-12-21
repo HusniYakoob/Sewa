@@ -184,8 +184,8 @@ export default async function ServiceDetailPage({
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground lg:mt-3 lg:text-[15px]">
               {summary.count > 0 ? (
                 <a href="#reviews" className="inline-flex items-center gap-1 hover:underline">
-                  <Icon name="star" filled className="text-[15px] text-foreground" />
-                  <b className="text-foreground">{summary.average.toFixed(1)}</b>
+                  <Icon name="star" filled className="star-on text-[15px]" />
+                  <b className="rating-num">{summary.average.toFixed(1)}</b>
                   {summary.count === 1 ? ts.reviewsOne : fill(ts.reviewsMany, { count: summary.count })}
                 </a>
               ) : null}

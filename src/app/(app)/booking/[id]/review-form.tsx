@@ -69,7 +69,7 @@ export function ReviewForm({
               filled={n <= rating}
               className={cn(
                 "text-[28px]",
-                n <= rating ? "text-foreground" : "text-border-strong",
+                n <= rating ? "star-on" : "text-border-strong",
               )}
             />
           </button>

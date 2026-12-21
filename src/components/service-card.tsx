@@ -109,7 +109,7 @@ export function ServiceCard({
             </span>
             {hasRating ? (
               <span className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-xs lg:text-[13px]">
-                <Icon name="star" filled className="text-[14px]" />
+                <Icon name="star" filled className="star-on text-[14px]" />
                 {Number(rating).toFixed(1)} <span className="text-muted-foreground">({reviews})</span>
               </span>
             ) : null}

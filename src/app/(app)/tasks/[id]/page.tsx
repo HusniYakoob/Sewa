@@ -449,7 +449,7 @@ async function BuyerOffers({
                     <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                       {s?.total_reviews ? (
                         <span className="flex items-center gap-0.5">
-                          <Icon name="star" filled className="text-[0.9rem] text-warning" />
+                          <Icon name="star" filled className="star-on text-[0.9rem]" />
                           {Number(s.rating).toFixed(1)} ({s.total_reviews})
                         </span>
                       ) : null}

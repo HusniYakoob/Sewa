@@ -31,7 +31,7 @@ const PRINT_CSS = `@media print {
   @page { margin: 12mm; }
   body * { visibility: hidden !important; }
   #sewa-receipt, #sewa-receipt * { visibility: visible !important; }
-  #sewa-receipt { position: absolute; left: 0; top: 0; width: 100%; max-width: 520px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #sewa-receipt { position: absolute; left: 0; top: 0; width: 100%; max-width: 540px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }`;
 
 export default async function ReceiptPage({
@@ -153,8 +153,9 @@ export default async function ReceiptPage({
       </div>
 
       <div className="mt-4 flex flex-col gap-[11px] px-5">
-        <TicketCard id="sewa-receipt">
+        <TicketCard id="sewa-receipt" textured>
           <TicketHead
+            plain
             kicker={w.kicker}
             reference={ref}
             badge={badge}
@@ -173,7 +174,7 @@ export default async function ReceiptPage({
                         aria-label={fill(w.ratingLabel, { rating })}
                       >
                         {rating}
-                        <Icon name="star" filled className="text-xs" />
+                        <Icon name="star" filled className="star-on text-xs" />
                       </span>
                     </>
                   ) : null}
@@ -212,7 +213,7 @@ export default async function ReceiptPage({
             ) : null}
           </div>
 
-          <TicketCut />
+          <TicketCut plain />
 
           <div className="p-4">
             <Kicker>{w.summary}</Kicker>

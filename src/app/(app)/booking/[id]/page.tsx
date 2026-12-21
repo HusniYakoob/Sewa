@@ -652,7 +652,7 @@ export default async function BookingPage({
                     key={n}
                     name="star"
                     filled={n <= review.rating}
-                    className={n <= review.rating ? "text-foreground" : "text-border-strong"}
+                    className={n <= review.rating ? "star-on" : "text-border-strong"}
                   />
                 ))}
               </div>

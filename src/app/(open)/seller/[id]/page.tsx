@@ -211,8 +211,8 @@ export default async function SellerPage({
                 <div key={s.label} className="rounded-[10px] bg-surface-muted px-2.5 py-2.5 text-center">
                   <dt className="text-[11px] font-extrabold text-muted-foreground">{s.label}</dt>
                   <dd className="mt-0.5 inline-flex items-center gap-1 text-[17px] font-extrabold">
-                    {s.star ? <Icon name="star" filled className="text-[14px]" /> : null}
-                    {s.value}
+                    {s.star ? <Icon name="star" filled className="star-on text-[14px]" /> : null}
+                    {s.star ? <span className="rating-num">{s.value}</span> : s.value}
                   </dd>
                 </div>
               ))}
@@ -357,7 +357,7 @@ export default async function SellerPage({
                     <span className="min-w-0 flex-1">
                       <b className="block truncate text-sm">{r.reviewer?.full_name}</b>
                       <span className="inline-flex items-center gap-1 text-xs font-extrabold">
-                        <Icon name="star" filled className="text-[13px]" />
+                        <Icon name="star" filled className="star-on text-[13px]" />
                         {r.rating}
                       </span>
                     </span>

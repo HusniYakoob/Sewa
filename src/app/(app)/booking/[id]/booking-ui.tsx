@@ -422,12 +422,22 @@ export const fieldClass = cn(FIELD_CLASS, "block py-3 leading-relaxed");
 export function TicketCard({
   id,
   className,
+  textured,
   children,
 }: {
   id?: string;
   className?: string;
+  /** Receipts and other money papers: the watercolour frame with the ticket on a solid plate. */
+  textured?: boolean;
   children: React.ReactNode;
 }) {
+  if (textured) {
+    return (
+      <section id={id} className={cn("card-texture rounded-[22px] border border-border p-2.5", className)}>
+        <div className="texture-plate relative overflow-hidden rounded-[16px]">{children}</div>
+      </section>
+    );
+  }
   return (
     <section id={id} className={cn("relative rounded-xl border border-border bg-surface", className)}>
       {children}
@@ -444,6 +454,7 @@ export function TicketHead({
   title,
   sub,
   icon,
+  plain,
 }: {
   kicker: React.ReactNode;
   reference: string;
@@ -453,7 +464,29 @@ export function TicketHead({
   sub?: React.ReactNode;
   /** The tile icon when there is no service picture. */
   icon?: string;
+  /** On a textured card: no ink fill, the words sit on the plate. */
+  plain?: boolean;
 }) {
+  if (plain) {
+    return (
+      <div className="p-4 pb-1">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] font-extrabold uppercase tracking-[.06em] text-muted-foreground">{kicker}</p>
+            <p className="mt-0.5 text-[17px] font-extrabold tabular-nums">#{reference}</p>
+          </div>
+          <div className="flex-none">{badge}</div>
+        </div>
+        <div className="mt-4 flex items-center gap-3">
+          <ServiceTile art={art} icon={icon} />
+          <div className="min-w-0 [overflow-wrap:anywhere]">
+            <h2 className="text-[21px] leading-snug tracking-tight">{title}</h2>
+            {sub ? <div className="mt-0.5 text-xs text-muted-foreground">{sub}</div> : null}
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="relative -mx-px -mt-px overflow-hidden rounded-t-xl bg-brand p-4 text-brand-foreground">
       <span
@@ -510,7 +543,14 @@ export function TicketField({ label, value }: { label: string; value: string }) 
 }
 
 /** Dashed tear line with a round notch cut out of each side of the card. */
-export function TicketCut() {
+export function TicketCut({ plain }: { plain?: boolean } = {}) {
+  if (plain) {
+    return (
+      <div aria-hidden="true" className="relative h-5">
+        <span className="absolute inset-x-4 top-1/2 border-t border-dashed border-border-strong" />
+      </div>
+    );
+  }
   return (
     <div aria-hidden="true" className="relative h-5">
       <span className="absolute left-[-1px] top-0 h-5 w-2.5 rounded-r-full border border-l-0 border-border bg-background" />

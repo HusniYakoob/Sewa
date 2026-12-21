@@ -956,3 +956,22 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
 @media (prefers-reduced-motion: reduce) {
   .confirm-sheet[open], .confirm-sheet[open]::backdrop { animation: none; }
 }
+
+/* Ratings in the brand's primary green. A filled star is lime; in light mode
+   it keeps a forest outline so it still stands out on white. Big rating
+   numbers use the brand text green: forest in light mode, lime in dark. */
+:root {
+  --star-edge: #163300;
+}
+.dark {
+  --star-edge: #9fe870;
+}
+.star-on {
+  color: var(--brand);
+}
+.star-on svg {
+  stroke: var(--star-edge);
+}
+.rating-num {
+  color: var(--brand-text);
+}

@@ -539,7 +539,7 @@ export default async function HomePage() {
                         {g.category?.name ?? g.title}
                       </small>
                       <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-extrabold">
-                        <Icon name="star" filled className="text-[12px]" />
+                        <Icon name="star" filled className="star-on text-[12px]" />
                         {(g.seller?.total_reviews ?? 0) > 0
                           ? `${Number(g.seller?.rating ?? 0).toFixed(1)} (${g.seller?.total_reviews})`
                           : t.browse.card.newSeller}

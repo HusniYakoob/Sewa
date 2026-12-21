@@ -84,7 +84,7 @@ export default async function ServiceReviewsPage({
                   className={chip(stars === b.stars)}
                   aria-current={stars === b.stars ? "true" : undefined}
                 >
-                  {b.stars} <Icon name="star" filled className="text-[12px]" />
+                  {b.stars} <Icon name="star" filled className="star-on text-[12px]" />
                   <span className="font-semibold opacity-70">{b.n}</span>
                 </Link>
               ))}

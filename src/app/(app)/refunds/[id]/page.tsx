@@ -16,7 +16,7 @@ const PRINT_CSS = `@media print {
   @page { margin: 12mm; }
   body * { visibility: hidden !important; }
   #sewa-refund, #sewa-refund * { visibility: visible !important; }
-  #sewa-refund { position: absolute; left: 0; top: 0; width: 100%; max-width: 520px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #sewa-refund { position: absolute; left: 0; top: 0; width: 100%; max-width: 540px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }`;
 
 const BADGE: Record<string, "success" | "warning" | "danger" | "info"> = {
@@ -80,8 +80,9 @@ export default async function RefundNotePage({ params }: { params: Promise<{ id:
         <AppHeader title={r.title} backHref={`/booking/${f.booking_id}`} />
       </div>
       <div className="mt-4 flex flex-col gap-[11px] px-5">
-        <TicketCard id="sewa-refund">
+        <TicketCard id="sewa-refund" textured>
           <TicketHead
+            plain
             kicker={r.kicker}
             reference={ref}
             badge={<Badge variant={BADGE[f.status] ?? "info"}>{statusLabel}</Badge>}
@@ -95,7 +96,7 @@ export default async function RefundNotePage({ params }: { params: Promise<{ id:
               <TicketField label={r.sentOn} value={sentAt ? day(sentAt) : r.notYet} />
             </dl>
           </div>
-          <TicketCut />
+          <TicketCut plain />
           <div className="p-4">
             <Kicker>{r.details}</Kicker>
             <div className="mt-1.5 text-sm">

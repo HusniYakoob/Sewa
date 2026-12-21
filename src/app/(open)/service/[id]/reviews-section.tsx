@@ -29,7 +29,7 @@ export function Stars({ value, className }: { value: number; className?: string 
   return (
     <span className={cn("inline-flex items-center gap-px", className)} aria-hidden>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Icon key={i} name="star" filled={i <= full} className={i <= full ? "text-foreground" : "text-border-strong"} />
+        <Icon key={i} name="star" filled={i <= full} className={i <= full ? "star-on" : "text-border-strong"} />
       ))}
     </span>
   );
@@ -42,7 +42,7 @@ export function RatingSummary({ summary, t }: { summary: ReturnType<typeof summa
   return (
     <div className="flex items-center gap-5 rounded-xl border border-border bg-surface px-4 py-4 lg:gap-8 lg:p-5">
       <div className="flex-none text-center">
-        <p className="font-display text-[44px] leading-none tabular-nums">{summary.average.toFixed(1)}</p>
+        <p className="rating-num font-display text-[44px] leading-none tabular-nums">{summary.average.toFixed(1)}</p>
         <Stars value={summary.average} className="mt-1.5 text-[14px]" />
         <p className="mt-1 text-[11px] font-semibold text-muted-foreground">
           {summary.count === 1 ? w.basedOne : fill(w.basedMany, { count: summary.count })}
@@ -52,9 +52,9 @@ export function RatingSummary({ summary, t }: { summary: ReturnType<typeof summa
         {summary.bars.map((b) => (
           <li key={b.stars} className="flex items-center gap-2 text-[12px]">
             <span className="w-3 flex-none text-right font-extrabold tabular-nums">{b.stars}</span>
-            <Icon name="star" filled className="flex-none text-[11px] text-muted-foreground" />
+            <Icon name="star" filled className="star-on flex-none text-[11px]" />
             <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-muted">
-              <span className="block h-full rounded-full bg-foreground" style={{ width: `${(b.n / max) * 100}%` }} />
+              <span className="block h-full rounded-full bg-brand" style={{ width: `${(b.n / max) * 100}%` }} />
             </span>
             <span className="w-5 flex-none text-right tabular-nums text-muted-foreground">
               <span className="sr-only">{fill(w.starsN, { stars: b.stars })}: </span>

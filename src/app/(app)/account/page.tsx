@@ -222,7 +222,7 @@ export default async function AccountPage() {
                   </span>
                   {selling && seller ? (
                     <span className="inline-flex items-center gap-0.5 text-foreground">
-                      <Icon name="star" filled className="text-[13px]" />
+                      <Icon name="star" filled className="star-on text-[13px]" />
                       {seller.total_reviews > 0
                         ? Number(seller.rating).toFixed(1)
                         : t.browse.card.newSeller}

@@ -136,7 +136,7 @@ export function BookingForm({
                   {packageName ? `${packageName} · ` : ""}
                   {sellerReviews > 0 ? (
                     <>
-                      <Icon name="star" filled className="inline align-[-2px] text-xs" />{" "}
+                      <Icon name="star" filled className="star-on inline align-[-2px] text-xs" />{" "}
                       {Number(sellerRating).toFixed(1)} ({sellerReviews})
                     </>
                   ) : (

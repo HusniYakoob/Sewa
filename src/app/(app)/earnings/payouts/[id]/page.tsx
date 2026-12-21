@@ -16,7 +16,7 @@ const PRINT_CSS = `@media print {
   @page { margin: 12mm; }
   body * { visibility: hidden !important; }
   #sewa-slip, #sewa-slip * { visibility: visible !important; }
-  #sewa-slip { position: absolute; left: 0; top: 0; width: 100%; max-width: 520px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #sewa-slip { position: absolute; left: 0; top: 0; width: 100%; max-width: 540px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }`;
 
 const BADGE: Record<string, "success" | "warning" | "danger" | "info"> = {
@@ -78,8 +78,9 @@ export default async function PayoutSlipPage({ params }: { params: Promise<{ id:
         <AppHeader title={s.title} backHref="/earnings" backLabel={e.title} />
       </div>
       <div className="mt-4 flex flex-col gap-[11px] px-5">
-        <TicketCard id="sewa-slip">
+        <TicketCard id="sewa-slip" textured>
           <TicketHead
+            plain
             kicker={s.kicker}
             reference={ref}
             badge={<Badge variant={BADGE[p.status] ?? "info"}>{statusLabel[p.status] ?? p.status}</Badge>}
@@ -94,7 +95,7 @@ export default async function PayoutSlipPage({ params }: { params: Promise<{ id:
               <TicketField label={s.paidOn} value={paid ? day(p.processed_at as string) : s.notYet} />
             </dl>
           </div>
-          <TicketCut />
+          <TicketCut plain />
           <div className="p-4">
             <Kicker>{s.details}</Kicker>
             <div className="mt-1.5 text-sm">

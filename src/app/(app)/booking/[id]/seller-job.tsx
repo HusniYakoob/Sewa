@@ -407,7 +407,7 @@ function CompletedJob({
                   key={n}
                   name="star"
                   filled={n <= review.rating}
-                  className={n <= review.rating ? "text-lg text-foreground" : "text-lg text-border-strong"}
+                  className={n <= review.rating ? "star-on text-lg" : "text-lg text-border-strong"}
                 />
               ))}
             </span>
