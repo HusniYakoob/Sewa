@@ -190,7 +190,7 @@ async function finish(admin: Admin, id: string, result: { sent?: boolean; skippe
 }
 
 /** The picture at the top of an email, for the kinds that have one. */
-const EMAIL_BANNER: Record<string, "booking" | "done" | "payout" | "verification" | undefined> = {
+const EMAIL_BANNER: Record<string, "booking" | "done" | "payout" | "verification" | "task" | "taskWon" | undefined> = {
   booking_request: "booking",
   booking_accepted: "booking",
   booking_time_accepted: "booking",
@@ -201,6 +201,12 @@ const EMAIL_BANNER: Record<string, "booking" | "done" | "payout" | "verification
   ad_approved: "verification",
   ad_approved_nic: "verification",
   company_approved: "verification",
+  task_approved: "task",
+  task_offer: "task",
+  task_question: "task",
+  task_answer: "task",
+  task_match: "task",
+  task_won: "taskWon",
 };
 
 async function deliver(admin: Admin, row: OutboxRow): Promise<boolean> {
