@@ -331,6 +331,16 @@ export default async function BookingPage({
     .limit(1)
     .maybeSingle();
   const refund = refundRow as { status: string; amount: number } | null;
+  // Every refund on this booking has a note the buyer can keep or save as a PDF.
+  const { data: noteRows } = await supabase
+    .from("refunds")
+    .select("id, amount, status, kind, created_at")
+    .eq("booking_id", id)
+    .eq("requester_id", user?.id ?? "")
+    .neq("status", "rejected")
+    .order("created_at");
+  const refundNotes = (noteRows ?? []) as { id: string; amount: number; status: string; kind: string | null }[];
+  const rn = t.booking.refundNote;
 
   const isPaid = Boolean(booking.paid_at) && !["pending", "cancelled", "declined"].includes(booking.status);
   const cancellable = ["pending", "accepted", "arrived"].includes(booking.status);
@@ -591,6 +601,23 @@ export default async function BookingPage({
                 />
               </Link>
             )}
+          </RowList>
+        ) : null}
+
+        {refundNotes.length ? (
+          <RowList className="mt-1">
+            {refundNotes.map((n) => (
+              <Link key={n.id} href={`/refunds/${n.id}`} className="block hover:bg-formula">
+                <DetailRow
+                  icon="currency_exchange"
+                  label={`${rn.view} · ${formatLKR(Number(n.amount))}`}
+                  sub={[n.kind ? (rn.kinds as Record<string, string>)[n.kind] : null, (rn.statuses as Record<string, string>)[n.status]]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  end={<Icon name="chevron_right" className="text-[15px]" />}
+                />
+              </Link>
+            ))}
           </RowList>
         ) : null}
 

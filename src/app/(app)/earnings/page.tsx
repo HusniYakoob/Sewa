@@ -21,7 +21,7 @@ type Activity = {
   amount: string;
   positive: boolean;
   at: number;
-  bookingId: string | null;
+  href: string | null;
   badge?: { label: string; variant: "warning" | "info" | "success" | "danger" };
 };
 
@@ -124,7 +124,7 @@ export default async function EarningsPage() {
       amount: `${m.pos ? "+" : "−"} ${formatLKR(Math.abs(Number(row.amount)))}`,
       positive: m.pos,
       at: new Date(row.created_at).getTime(),
-      bookingId: row.type === "earning" ? row.booking_id : null,
+      href: row.type === "earning" && row.booking_id ? `/booking/${row.booking_id}` : null,
     });
   }
   for (const p of (payoutRows ?? []) as {
@@ -142,7 +142,7 @@ export default async function EarningsPage() {
       amount: `− ${formatLKR(Number(p.amount))}`,
       positive: false,
       at: new Date(p.requested_at).getTime(),
-      bookingId: null,
+      href: `/earnings/payouts/${p.id}`,
     });
   }
   activity.sort((a, b) => b.at - a.at);
@@ -255,14 +255,14 @@ export default async function EarningsPage() {
                       >
                         {a.amount}
                       </span>
-                      {a.bookingId ? <Icon name="chevron_right" className="text-[15px]" /> : null}
+                      {a.href ? <Icon name="chevron_right" className="text-[15px]" /> : null}
                     </>
                   );
                   return (
                     <li key={a.key} className="border-b border-border last:border-b-0">
-                      {a.bookingId ? (
+                      {a.href ? (
                         <Link
-                          href={`/booking/${a.bookingId}`}
+                          href={a.href}
                           className="flex min-h-[55px] items-center gap-[11px] py-[11px] hover:bg-formula"
                         >
                           {content}

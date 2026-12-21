@@ -80,11 +80,11 @@ export async function markRunPaid(formData: FormData) {
     .update({ status: "completed", processed_at: now, bank_reference: reference })
     .eq("run_id", runId)
     .in("status", ["approved", "processing"])
-    .select("seller_id, amount");
-  for (const p of (paidRows ?? []) as { seller_id: string; amount: number }[]) {
+    .select("id, seller_id, amount");
+  for (const p of (paidRows ?? []) as { id: string; seller_id: string; amount: number }[]) {
     await notify(await sellerUserId(p.seller_id), "payout_paid", {
       data: { amount: Number(p.amount), reference },
-      link: "/earnings",
+      link: `/earnings/payouts/${p.id}`,
     });
   }
   await audit(ctx.admin, ctx.adminId, "paid_payout_run", "payout_run", runId, { note: reference });
@@ -158,15 +158,15 @@ export async function markRefundSent(formData: FormData) {
     })
     .eq("id", id)
     .in("status", ["approved", "processing"])
-    .select("payment_id, amount, booking_id, requester_id");
+    .select("id, payment_id, amount, booking_id, requester_id");
   const refund = rows?.[0] as
-    | { payment_id: string; amount: number; booking_id: string; requester_id: string }
+    | { id: string; payment_id: string; amount: number; booking_id: string; requester_id: string }
     | undefined;
   if (refund) {
     await notify(refund.requester_id, "refund_sent", {
       bookingId: refund.booking_id,
       data: { amount: Number(refund.amount) },
-      link: "/bookings",
+      link: `/refunds/${refund.id}`,
     });
     const { data: pay } = await ctx.admin
       .from("payments")

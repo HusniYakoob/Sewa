@@ -443,6 +443,7 @@ export function TicketHead({
   art,
   title,
   sub,
+  icon,
 }: {
   kicker: React.ReactNode;
   reference: string;
@@ -450,6 +451,8 @@ export function TicketHead({
   art: string | null;
   title: React.ReactNode;
   sub?: React.ReactNode;
+  /** The tile icon when there is no service picture. */
+  icon?: string;
 }) {
   return (
     <div className="relative -mx-px -mt-px overflow-hidden rounded-t-xl bg-brand p-4 text-brand-foreground">
@@ -465,7 +468,7 @@ export function TicketHead({
         <div className="flex-none">{badge}</div>
       </div>
       <div className="relative mt-4 flex items-center gap-3">
-        <ServiceTile art={art} />
+        <ServiceTile art={art} icon={icon} />
         <div className="min-w-0 [overflow-wrap:anywhere]">
           <h2 className="text-[17px] leading-snug tracking-tight">{title}</h2>
           {sub ? <div className="mt-0.5 text-xs text-brand-foreground/75">{sub}</div> : null}
@@ -476,7 +479,7 @@ export function TicketHead({
 }
 
 /** Service illustration (or a plain tile with an icon when there is none). */
-export function ServiceTile({ art, className }: { art: string | null; className?: string }) {
+export function ServiceTile({ art, className, icon = "home_repair_service" }: { art: string | null; className?: string; icon?: string }) {
   return art ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -491,7 +494,7 @@ export function ServiceTile({ art, className }: { art: string | null; className?
         className,
       )}
     >
-      <Icon name="home_repair_service" className="text-[22px]" />
+      <Icon name={icon} className="text-[22px]" />
     </span>
   );
 }
