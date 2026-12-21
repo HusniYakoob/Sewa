@@ -10,7 +10,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatLKR, MIN_PAYOUT } from "@/lib/pricing";
 import { nextPayoutDay } from "@/lib/server/money";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { fill, formatDate } from "@/i18n/format";
+import { fill, formatDate, formatDateTime } from "@/i18n/format";
+import { isFuture } from "@/lib/utils";
 
 type Activity = {
   key: string;
@@ -44,7 +45,7 @@ export default async function EarningsPage() {
   const { held, available } = await getSellerBalance(supabase, sellerId);
   const { data: account } = await supabase
     .from("seller_payout_accounts")
-    .select("bank_name, account_number, verified_at")
+    .select("bank_name, account_number, verified_at, hold_until")
     .eq("seller_id", sellerId)
     .maybeSingle();
   const hasBank = Boolean(account);
@@ -52,6 +53,8 @@ export default async function EarningsPage() {
     ? e.noteVerifyNic
     : !hasBank
       ? e.noteAddBank
+      : isFuture(account?.hold_until as string | null)
+        ? fill(e.noteHold, { date: formatDateTime(account?.hold_until as string, locale) })
       : !account?.verified_at
         ? e.noteChecking
         : available >= MIN_PAYOUT

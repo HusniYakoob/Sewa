@@ -1,3 +1,4 @@
+import { isFuture } from "@/lib/utils";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ReasonPicker } from "@/app/admin/reason-picker";
@@ -306,7 +307,7 @@ export default async function AdminUserPage({
     seller
       ? db
           .from("seller_payout_accounts")
-          .select("account_name, account_number, bank_name, branch, verified_at, updated_at")
+          .select("account_name, account_number, bank_name, branch, verified_at, updated_at, hold_until")
           .eq("seller_id", seller.id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
@@ -366,6 +367,7 @@ export default async function AdminUserPage({
     branch: string | null;
     verified_at: string | null;
     updated_at: string;
+    hold_until: string | null;
   } | null;
   const reviews = (reviewData ?? []) as unknown as {
     id: string;
@@ -784,11 +786,16 @@ export default async function AdminUserPage({
                   <Fact label="Branch">{bank.branch || "Not given"}</Fact>
                 </dl>
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  {bank.verified_at ? (
-                    <Badge variant="success">Checked {formatDay(bank.verified_at)}</Badge>
-                  ) : (
-                    <Badge variant="warning">Not Checked</Badge>
-                  )}
+                  <span className="flex flex-wrap gap-1.5">
+                    {bank.verified_at ? (
+                      <Badge variant="success">Checked {formatDay(bank.verified_at)}</Badge>
+                    ) : (
+                      <Badge variant="warning">Not Checked</Badge>
+                    )}
+                    {bank.hold_until && isFuture(bank.hold_until) ? (
+                      <Badge variant="warning">Changed, No Payouts Until {formatDay(bank.hold_until)}</Badge>
+                    ) : null}
+                  </span>
                   {!bank.verified_at ? (
                     <form action={verifyPayoutAccount}>
                       <input type="hidden" name="seller_id" value={seller.id} />

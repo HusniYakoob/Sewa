@@ -37,6 +37,9 @@ const ICON: Record<string, string> = {
   job_completed_seller: "task_alt",
   refund_sent: "currency_exchange",
   payout_paid: "account_balance",
+  payout_failed: "error",
+  bank_changed: "account_balance",
+  admin_money_check: "verified_user",
   dispute_opened: "report",
   dispute_refunded: "currency_exchange",
   dispute_refunded_seller: "report",
@@ -64,7 +67,7 @@ const ICON: Record<string, string> = {
   task_offer_removed: "report",
 };
 
-const PAYMENT_KINDS = ["refund_sent", "payout_paid", "dispute_refunded", "dispute_refunded_seller"];
+const PAYMENT_KINDS = ["refund_sent", "payout_paid", "payout_failed", "bank_changed", "dispute_refunded", "dispute_refunded_seller"];
 const ACCOUNT_KINDS = [
   "new_sign_in",
   "nic_approved",

@@ -112,6 +112,9 @@ export function renderNotice(locale: Locale, kind: string, data: NoticeData) {
     task: String(data.task ?? ""),
     area: String(data.area ?? ""),
     question: String(data.question ?? ""),
+    bank: String(data.bank ?? ""),
+    last4: String(data.last4 ?? ""),
+    until: typeof data.until === "string" ? formatDateTime(data.until, locale) : "",
   };
   // A finished hourly job tells the buyer about the refund for time not used.
   const extra = kind === "job_completed" && Number(data.refund ?? 0) > 0 ? ` ${fill(t.ui.unusedRefund, vars)}` : "";
@@ -197,6 +200,7 @@ const EMAIL_BANNER: Record<string, "booking" | "done" | "payout" | "verification
   job_completed: "done",
   job_completed_seller: "done",
   payout_paid: "payout",
+  payout_failed: "payout",
   nic_approved: "verification",
   ad_approved: "verification",
   ad_approved_nic: "verification",

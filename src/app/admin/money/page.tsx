@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/guards";
 import { moneyView, nextPayoutDay, formatDay } from "@/lib/server/money";
@@ -5,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
-import { recordProfitTransfer } from "../actions";
+import { recordProfitTransfer, runMoneyCheckNow } from "../actions";
 import {
   CardHeading,
   Labelled,
@@ -19,6 +20,16 @@ import {
   td,
   th,
 } from "../ui";
+
+/** What each nightly check means, and where to fix it. */
+const MONEY_CHECKS: Record<string, { label: string; href?: string }> = {
+  overpaid_sellers: { label: "Sellers paid more than they earned", href: "/admin/payouts" },
+  payments_not_applied: { label: "Payments taken but the booking is not marked paid", href: "/admin/bookings" },
+  stuck_payouts: { label: "Payouts approved over 7 days ago and not sent", href: "/admin/payouts" },
+  stuck_refunds: { label: "Refunds approved over 3 days ago and not sent", href: "/admin/refunds" },
+  failed_payouts: { label: "Payouts that bounced in the last day", href: "/admin/payouts" },
+  failed_messages: { label: "Emails or texts that failed three times" },
+};
 
 export default async function AdminMoney({
   searchParams,
@@ -38,6 +49,16 @@ export default async function AdminMoney({
     .limit(5);
 
   const month = new Date().toISOString().slice(0, 7);
+
+  // The nightly check (20:30 UTC, 2 AM in Sri Lanka) and bank details still in their 48-hour wait.
+  const [{ data: lastCheck }, { count: onHold }] = await Promise.all([
+    admin.from("money_checks").select("ran_at, problems").order("ran_at", { ascending: false }).limit(1).maybeSingle(),
+    admin
+      .from("seller_payout_accounts")
+      .select("seller_id", { count: "exact", head: true })
+      .gt("hold_until", new Date().toISOString()),
+  ]);
+  const problems = ((lastCheck?.problems ?? []) as { check: string; count: number }[]).filter((p) => p.count > 0);
 
   return (
     <div>
@@ -85,6 +106,61 @@ export default async function AdminMoney({
 
 
       <Card className="mt-9 p-[15px]">
+        <CardHeading
+          sub={
+            lastCheck
+              ? `Every night at 2 AM Sri Lanka time. Last run ${formatDay(lastCheck.ran_at as string)}, ${new Date(lastCheck.ran_at as string).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Colombo" })}.`
+              : "Every night at 2 AM Sri Lanka time. It has not run yet."
+          }
+        >
+          Nightly Money Check
+        </CardHeading>
+        {lastCheck ? (
+          problems.length ? (
+            <ul className="mt-4 flex flex-col gap-[7px]">
+              {problems.map((p) => {
+                const c = MONEY_CHECKS[p.check] ?? { label: p.check };
+                const row = "flex min-h-11 items-center gap-2.5 rounded-xl bg-warning-bg px-3.5 py-2.5 text-sm text-warning";
+                const inner = (
+                  <>
+                    <Icon name="warning" className="flex-none text-[17px]" />
+                    <span className="min-w-0 flex-1 font-bold">{c.label}</span>
+                    <b className="tabular-nums">{p.count}</b>
+                    {c.href ? <Icon name="chevron_right" className="flex-none text-[15px]" /> : null}
+                  </>
+                );
+                return (
+                  <li key={p.check}>
+                    {c.href ? (
+                      <Link href={c.href} className={`${row} hover:opacity-90`}>{inner}</Link>
+                    ) : (
+                      <div className={row}>{inner}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-4 flex items-center gap-2 rounded-xl bg-success-bg px-3.5 py-2.5 text-sm font-bold text-success">
+              <Icon name="verified" className="text-[17px]" /> Nothing wrong found.
+            </p>
+          )
+        ) : null}
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5">
+          <form action={runMoneyCheckNow}>
+            <Button size="sm" variant="secondary" type="submit" className={rowButton}>
+              <Icon name="autorenew" /> Run Check Now
+            </Button>
+          </form>
+          <p className="text-xs text-muted-foreground">
+            {onHold
+              ? `${onHold} ${onHold === 1 ? "seller has" : "sellers have"} new bank details in the 48-hour wait. No payout goes to them until it ends.`
+              : "No bank details are in the 48-hour wait."}
+          </p>
+        </div>
+      </Card>
+
+      <Card className="mt-3 p-[15px]">
         <CardHeading
           sub={
             <>

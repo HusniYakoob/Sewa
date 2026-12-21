@@ -99,11 +99,20 @@ export async function markPayoutFailed(formData: FormData) {
   const runId = str(formData, "run_id", 40);
   const reason = str(formData, "reason", 200) || "Bank transfer failed";
   if (!isUuid(id)) back("/admin/payouts");
-  await ctx.admin
+  const { data: failed } = await ctx.admin
     .from("payouts")
     .update({ status: "failed", failure_reason: reason })
     .eq("id", id)
-    .in("status", ["approved", "processing", "completed"]);
+    .in("status", ["approved", "processing", "completed"])
+    .select("seller_id, amount")
+    .maybeSingle();
+  // Tell the seller by email and text, so they can fix their bank details.
+  if (failed) {
+    await notify(await sellerUserId(failed.seller_id as string), "payout_failed", {
+      data: { amount: Number(failed.amount), reason },
+      link: "/earnings/bank",
+    });
+  }
   await audit(ctx.admin, ctx.adminId, "failed_payout", "payout", id, { note: reason });
   revalidatePath("/admin/payouts");
   back(isUuid(runId) ? `/admin/payouts/${runId}` : "/admin/payouts", "Payout marked failed.");
@@ -316,6 +325,17 @@ export async function decideDispute(formData: FormData) {
 // ---------------------------------------------------------------------------
 
 /** Record profit moved from the Half Motion account to the owner. */
+/** Run the nightly money check now, for example after fixing something it found. */
+export async function runMoneyCheckNow() {
+  const ctx = await ctxOrBack();
+  const { data, error } = await ctx.admin.rpc("run_money_check");
+  if (error) back("/admin/money", "The money check could not run. Please try again.");
+  const found = Array.isArray(data) ? data.length : 0;
+  await audit(ctx.admin, ctx.adminId, "ran_money_check", "money_check", null, { note: `${found} problem types` });
+  revalidatePath("/admin/money");
+  back("/admin/money", found ? "Money check found problems. See the list below." : "Money check found nothing wrong.");
+}
+
 export async function recordProfitTransfer(formData: FormData) {
   const ctx = await ctxOrBack();
   const amount = round2(Number(str(formData, "amount", 20)));

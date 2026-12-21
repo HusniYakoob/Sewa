@@ -107,6 +107,20 @@ const en = {
       title: "Payout Sent",
       body: "{amount} has been sent to your bank account. Bank reference: {reference}.",
     },
+    bank_changed: {
+      title: "Bank Details Changed",
+      body: "Your payout bank details were changed to {bank}, account ending {last4}. For your safety, payouts go to the new account from {until}. If you did not make this change, contact Sewa Support now.",
+      sms: "Sewa: Your payout bank details were changed. Payouts resume from {until}. If this was not you, contact Sewa Support now.",
+    },
+    payout_failed: {
+      title: "Payout Did Not Go Through",
+      body: "Your payout of {amount} could not be sent: {reason}. The money is back in your Sewa balance. Please check your bank details so the next payout can go out.",
+      sms: "Sewa: Your payout of {amount} could not be sent. Please check your bank details in the app.",
+    },
+    admin_money_check: {
+      title: "Money Check Found Problems",
+      body: "The nightly money check found {count} problems. Please look at them in the console.",
+    },
     dispute_opened: {
       title: "Problem Reported",
       body: "The customer reported a problem with {service} on {date}. Sewa will review it, and your payment is held until then.",
@@ -306,6 +320,9 @@ const en = {
     job_completed_seller: "View the Job",
     refund_sent: "View Your Bookings",
     payout_paid: "View Your Earnings",
+    bank_changed: "Check Your Bank Details",
+    payout_failed: "Check Your Bank Details",
+    admin_money_check: "Open Money",
     dispute_opened: "View the Report",
     dispute_refunded: "View the Booking",
     dispute_refunded_seller: "View the Booking",
@@ -461,6 +478,20 @@ const si: typeof en = {
     payout_paid: {
       title: "ගෙවීම යවා ඇත",
       body: "{amount} ඔබේ බැංකු ගිණුමට යවා ඇත. බැංකු යොමුව: {reference}.",
+    },
+    bank_changed: {
+      title: "බැංකු විස්තර වෙනස් කළා",
+      body: "ඔබේ ගෙවීම් බැංකු විස්තර {bank}, අවසන් අංක {last4} ලෙස වෙනස් කළා. ඔබේ ආරක්ෂාව සඳහා, {until} සිට ගෙවීම් නව ගිණුමට යවනු ලැබේ. ඔබ මෙම වෙනස කළේ නැත්නම්, දැන්ම Sewa සහාය අමතන්න.",
+      sms: "Sewa: ඔබේ ගෙවීම් බැංකු විස්තර වෙනස් කළා. {until} සිට ගෙවීම් නැවත ආරම්භ වේ. මෙය ඔබ නොවේ නම්, දැන්ම Sewa සහාය අමතන්න.",
+    },
+    payout_failed: {
+      title: "ගෙවීම යැවීමට නොහැකි විය",
+      body: "ඔබේ {amount} ගෙවීම යැවීමට නොහැකි විය: {reason}. මුදල නැවත ඔබේ Sewa ශේෂයට එක් කළා. ඊළඟ ගෙවීම යැවීමට ඔබේ බැංකු විස්තර පරීක්ෂා කරන්න.",
+      sms: "Sewa: ඔබේ {amount} ගෙවීම යැවීමට නොහැකි විය. කරුණාකර යෙදුමේ ඔබේ බැංකු විස්තර පරීක්ෂා කරන්න.",
+    },
+    admin_money_check: {
+      title: "මුදල් පරීක්ෂාවේ ගැටලු",
+      body: "රාත්‍රී මුදල් පරීක්ෂාවෙන් ගැටලු {count}ක් හමු විය. කරුණාකර කොන්සෝලයේ ඒවා බලන්න.",
     },
     dispute_opened: {
       title: "ගැටලුවක් දන්වා ඇත",
@@ -660,6 +691,9 @@ const si: typeof en = {
     job_completed_seller: "කාර්යය බලන්න",
     refund_sent: "ඔබේ වෙන්කිරීම් බලන්න",
     payout_paid: "ඔබේ ඉපැයීම් බලන්න",
+    bank_changed: "ඔබේ බැංකු විස්තර පරීක්ෂා කරන්න",
+    payout_failed: "ඔබේ බැංකු විස්තර පරීක්ෂා කරන්න",
+    admin_money_check: "මුදල් විවෘත කරන්න",
     dispute_opened: "වාර්තාව බලන්න",
     dispute_refunded: "වෙන්කිරීම බලන්න",
     dispute_refunded_seller: "වෙන්කිරීම බලන්න",
@@ -815,6 +849,20 @@ const ta: typeof en = {
     payout_paid: {
       title: "கொடுப்பனவு அனுப்பப்பட்டது",
       body: "{amount} உங்கள் வங்கிக் கணக்கிற்கு அனுப்பப்பட்டது. வங்கிக் குறிப்பு: {reference}.",
+    },
+    bank_changed: {
+      title: "வங்கி விவரங்கள் மாற்றப்பட்டன",
+      body: "உங்கள் கொடுப்பனவு வங்கி விவரங்கள் {bank}, கடைசி இலக்கங்கள் {last4} என மாற்றப்பட்டன. உங்கள் பாதுகாப்புக்காக, {until} முதல் கொடுப்பனவுகள் புதிய கணக்கிற்கு அனுப்பப்படும். இந்த மாற்றத்தை நீங்கள் செய்யவில்லை என்றால், உடனே Sewa உதவியைத் தொடர்புகொள்ளுங்கள்.",
+      sms: "Sewa: உங்கள் கொடுப்பனவு வங்கி விவரங்கள் மாற்றப்பட்டன. {until} முதல் கொடுப்பனவுகள் மீண்டும் தொடங்கும். இது நீங்கள் இல்லை என்றால், உடனே Sewa உதவியைத் தொடர்புகொள்ளுங்கள்.",
+    },
+    payout_failed: {
+      title: "கொடுப்பனவு அனுப்பப்படவில்லை",
+      body: "உங்கள் {amount} கொடுப்பனவை அனுப்ப முடியவில்லை: {reason}. பணம் மீண்டும் உங்கள் Sewa இருப்பில் உள்ளது. அடுத்த கொடுப்பனவு செல்ல உங்கள் வங்கி விவரங்களைச் சரிபாருங்கள்.",
+      sms: "Sewa: உங்கள் {amount} கொடுப்பனவை அனுப்ப முடியவில்லை. செயலியில் உங்கள் வங்கி விவரங்களைச் சரிபாருங்கள்.",
+    },
+    admin_money_check: {
+      title: "பணச் சோதனையில் சிக்கல்கள்",
+      body: "இரவுநேரப் பணச் சோதனையில் {count} சிக்கல்கள் கண்டறியப்பட்டன. கன்சோலில் அவற்றைப் பாருங்கள்.",
     },
     dispute_opened: {
       title: "பிரச்சினை தெரிவிக்கப்பட்டது",
@@ -1014,6 +1062,9 @@ const ta: typeof en = {
     job_completed_seller: "வேலையைப் பார்க்கவும்",
     refund_sent: "உங்கள் முன்பதிவுகளைப் பார்க்கவும்",
     payout_paid: "உங்கள் வருமானத்தைப் பார்க்கவும்",
+    bank_changed: "உங்கள் வங்கி விவரங்களைச் சரிபாருங்கள்",
+    payout_failed: "உங்கள் வங்கி விவரங்களைச் சரிபாருங்கள்",
+    admin_money_check: "பணத்தைத் திறக்கவும்",
     dispute_opened: "புகாரைப் பார்க்கவும்",
     dispute_refunded: "முன்பதிவைப் பார்க்கவும்",
     dispute_refunded_seller: "முன்பதிவைப் பார்க்கவும்",

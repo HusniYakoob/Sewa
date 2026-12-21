@@ -957,3 +957,30 @@ select set_config('request.jwt.claims','', false);
 set role anon;
 select title from services where id = '00000000-0000-0000-0000-0000000000e1';
 reset role;
+
+\echo '--- T212 bank change: 48-hour hold set, check cleared, seller told (expect t, t, 1)'
+update seller_payout_accounts set account_number = '5550001112', verified_at = now()
+ where seller_id = (select id from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b');
+select hold_until between now() + interval '47 hours' and now() + interval '49 hours' as held_48h, verified_at is null as check_cleared
+ from seller_payout_accounts where seller_id = (select id from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b');
+select count(*) as bank_alerts from notifications where user_id = '00000000-0000-0000-0000-00000000000b' and kind = 'bank_changed' and data ->> 'last4' = '1112';
+\echo '--- T213 payout run skips the new account until the 48 hours pass (expect 0, then 1)'
+update seller_payout_accounts set verified_at = now()
+ where seller_id = (select id from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b');
+insert into wallet_entries (seller_id, booking_id, type, amount, status, available_at)
+ select id, null, 'earning', 50000, 'pending', now() - interval '1 hour' from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';
+select create_payout_run('00000000-0000-0000-0000-0000000000ad') is not null as run_made_without_b;
+select count(*) from payouts where bank_account_number = '5550001112';
+update seller_payout_accounts set hold_until = now() - interval '1 minute'
+ where seller_id = (select id from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b');
+select create_payout_run('00000000-0000-0000-0000-0000000000ad') is not null as run_made;
+select count(*) from payouts where bank_account_number = '5550001112';
+\echo '--- T214 nightly money check: an overpaid seller is found and the console told (expect overpaid_sellers listed, then admin notices > 0)'
+insert into payouts (seller_id, amount, status, bank_account_name, bank_account_number, bank_name)
+ select id, 9999999, 'completed', 'B Seller', '5550001112', 'Commercial Bank' from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';
+select jsonb_path_exists(run_money_check(), '$[*] ? (@.check == "overpaid_sellers")') as overpaid_found;
+select count(*) > 0 as admin_told from notifications where user_id = '00000000-0000-0000-0000-0000000000ad' and kind = 'admin_money_check';
+\echo '--- T215 the browser cannot run the money check (expect permission denied)'
+set role authenticated;
+select run_money_check();
+reset role;
