@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { signInHref, useGuest } from "@/components/nav/guest";
 import { toggleSaved } from "@/app/(app)/saved/actions";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
@@ -18,6 +20,9 @@ export function SaveButton({
   const t = useT();
   const [saved, setSaved] = useState(initialSaved);
   const [pending, startTransition] = useTransition();
+  const guest = useGuest();
+  const router = useRouter();
+  const path = usePathname() || "/";
 
   return (
     <button
@@ -28,6 +33,8 @@ export function SaveButton({
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
+        // A visitor signs in first and comes back to this page.
+        if (guest) return router.push(signInHref(path));
         const next = !saved;
         setSaved(next);
         startTransition(async () => {

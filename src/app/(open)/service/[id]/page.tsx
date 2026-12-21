@@ -16,6 +16,30 @@ import { PhotoCarousel, type Slide } from "./photo-carousel";
 import { ReviewsSection, summarise, type ReviewItem } from "./reviews-section";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill } from "@/i18n/format";
+import type { Metadata } from "next";
+import { siteUrl } from "@/lib/seller-page";
+
+/** Title, description and picture for links shared to chats and social apps. */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { title: "Sewa" };
+  const supabase = await createClient();
+  const [{ data }, { data: photo }] = await Promise.all([
+    supabase.from("services").select("title, description, location_area").eq("id", id).maybeSingle(),
+    supabase.from("service_photos").select("path").eq("service_id", id).order("sort_order").limit(1).maybeSingle(),
+  ]);
+  if (!data) return { title: "Sewa", robots: { index: false } };
+  const row = data as { title: string; description: string | null; location_area: string | null };
+  const title = `${row.title} on Sewa`;
+  const text = (row.description ?? "").replace(/\s+/g, " ").trim();
+  const description = text.length > 155 ? `${text.slice(0, 152)}...` : text || "Book trusted local services in Sri Lanka.";
+  const image = photo ? servicePhotoUrl((photo as { path: string }).path) : undefined;
+  return {
+    title,
+    description,
+    openGraph: { title, description, url: `${siteUrl()}/service/${id}`, images: image ? [image] : undefined },
+  };
+}
 
 type ServiceDetail = {
   id: string;

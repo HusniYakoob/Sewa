@@ -9,6 +9,7 @@ import { formatLKR } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { fill, hoursLabel } from "@/i18n/format";
+import { signInHref, useGuest } from "@/components/nav/guest";
 
 export interface PackageOption {
   id: string;
@@ -36,6 +37,14 @@ function useChoice(): Choice {
   const choice = useContext(ChoiceContext);
   if (!choice) throw new Error("PackagePicker and BookingCard need a PackageChoice around them.");
   return choice;
+}
+
+/** Where Continue goes: booking, or for a visitor Sign In first and then booking. */
+function useBookHref(): { guest: boolean; bookHref: string } {
+  const { serviceId, active } = useChoice();
+  const guest = useGuest();
+  const book = `/book/${serviceId}?package=${active?.id}`;
+  return { guest, bookHref: guest ? signInHref(book) : book };
 }
 
 /**
@@ -171,7 +180,8 @@ function PackageOptions({ name, labelledBy }: { name: string; labelledBy: string
 export function PackagePicker({ children }: { children?: React.ReactNode }) {
   const t = useT();
   const w = t.browse.packages;
-  const { serviceId, active } = useChoice();
+  const { active } = useChoice();
+  const { guest, bookHref } = useBookHref();
 
   return (
     <>
@@ -187,7 +197,7 @@ export function PackagePicker({ children }: { children?: React.ReactNode }) {
 
       {/* Stays in view above the floating tab bar; at the end of the page it
           settles in place, so it never hides the last of the content. */}
-      <div className="sticky bottom-[calc(80px+max(12px,env(safe-area-inset-bottom)))] z-30 mt-6 lg:hidden">
+      <div className={cn("sticky z-30 mt-6 lg:hidden", guest ? "bottom-[max(12px,env(safe-area-inset-bottom))]" : "bottom-[calc(80px+max(12px,env(safe-area-inset-bottom)))]")}>
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-3 pl-4 shadow-float">
           <span className="min-w-0">
             <small className="block truncate text-xs text-muted-foreground">
@@ -198,10 +208,10 @@ export function PackagePicker({ children }: { children?: React.ReactNode }) {
             </strong>
           </span>
           <Link
-            href={`/book/${serviceId}?package=${active?.id}`}
+            href={bookHref}
             className={cn(buttonVariants({ variant: "primary" }), "flex-none")}
           >
-            {w.continue}
+            {guest ? w.signInToBook : w.continue}
             <Icon name="chevron_right" className="text-lg" />
           </Link>
         </div>
@@ -218,7 +228,8 @@ export function PackagePicker({ children }: { children?: React.ReactNode }) {
 export function BookingCard({ noPackages }: { noPackages: string }) {
   const t = useT();
   const w = t.browse.packages;
-  const { serviceId, packages, active } = useChoice();
+  const { packages, active } = useChoice();
+  const { guest, bookHref } = useBookHref();
 
   return (
     <section aria-labelledby="choose-package-desk" className="rounded-xl border border-border bg-surface p-5 shadow-card">
@@ -242,10 +253,10 @@ export function BookingCard({ noPackages }: { noPackages: string }) {
             </strong>
           </div>
           <Link
-            href={`/book/${serviceId}?package=${active?.id}`}
+            href={bookHref}
             className={cn(buttonVariants({ variant: "primary", size: "lg", block: true }), "mt-4")}
           >
-            {w.continue}
+            {guest ? w.signInToBook : w.continue}
             <Icon name="chevron_right" className="text-lg" />
           </Link>
         </>

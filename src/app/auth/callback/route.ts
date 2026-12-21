@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/auth";
 import { recordSignIn } from "@/lib/server/devices";
+import { takeReturnTo } from "@/lib/server/return-to";
 
 /**
  * Auth code exchange callback (Google sign-in, password reset and any email
@@ -26,7 +27,9 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       await recordSignIn();
-      return NextResponse.redirect(`${origin}${next}`);
+      // Signing in from a public page goes back to it.
+      const to = next === "/home" ? await takeReturnTo() : next;
+      return NextResponse.redirect(`${origin}${to}`);
     }
     if (error.code === "user_banned" || /banned/i.test(error.message)) {
       return NextResponse.redirect(`${origin}/banned`);

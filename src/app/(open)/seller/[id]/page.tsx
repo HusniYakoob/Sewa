@@ -15,7 +15,26 @@ import { coverPhotos } from "@/lib/server/service-covers";
 import { listingArt } from "@/lib/subcategory-art";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill, formatDate } from "@/i18n/format";
-import { portfolioLimit, sellerPhotoUrl } from "@/lib/seller-page";
+import { portfolioLimit, sellerPhotoUrl, siteUrl } from "@/lib/seller-page";
+import type { Metadata } from "next";
+
+/** Title, description and photo for links shared to chats and social apps. */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { title: "Sewa" };
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("seller_profiles")
+    .select("headline, suspended, profile_public, profile:profiles(full_name, avatar_url)")
+    .eq("id", id)
+    .maybeSingle();
+  const row = data as { headline: string | null; suspended: boolean | null; profile_public: boolean | null; profile: { full_name: string; avatar_url: string | null } | null } | null;
+  if (!row || row.suspended || row.profile_public === false) return { title: "Sewa", robots: { index: false } };
+  const title = `${row.profile?.full_name || "A Sewa provider"} on Sewa`;
+  const description = row.headline || "Book trusted local services in Sri Lanka.";
+  const image = row.profile?.avatar_url ?? undefined;
+  return { title, description, openGraph: { title, description, url: `${siteUrl()}/seller/${id}`, images: image ? [image] : undefined } };
+}
 
 type SellerRow = {
   id: string;

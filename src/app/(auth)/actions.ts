@@ -9,6 +9,7 @@ import { allow, clientKey, tooMany } from "@/lib/server/rate-limit";
 import { blockedBy, getSettings } from "@/lib/server/settings";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { recordSignIn } from "@/lib/server/devices";
+import { takeReturnTo } from "@/lib/server/return-to";
 import { meetsPasswordRules, passwordProblem } from "@/lib/server/passwords";
 import { grantResendPass, hasResendPass, verifyTurnstile } from "@/lib/server/turnstile";
 import type { UserRole } from "@/lib/supabase/types";
@@ -206,7 +207,7 @@ export async function signIn(
   }
 
   await recordSignIn();
-  redirect("/home");
+  redirect(await takeReturnTo());
 }
 
 /**
@@ -386,7 +387,7 @@ export async function verifyEmailCode(
 
   await recordSignIn();
   // Reset: the code signed them in for this one purpose; now a new password.
-  redirect(mode === "reset" ? "/reset-password" : mode === "signup" ? "/choose-role" : "/home");
+  redirect(mode === "reset" ? "/reset-password" : mode === "signup" ? "/choose-role" : await takeReturnTo());
 }
 
 /** Sign out and return to the landing page. */
@@ -424,7 +425,7 @@ export async function signInWithGoogleIdToken(credential: string, nonce: string)
     return { error: authMessage(error, t, t.auth.login.googleFailed) };
   }
   await recordSignIn();
-  redirect("/home");
+  redirect(await takeReturnTo());
 }
 
 export async function signInWithGoogle(): Promise<void> {
@@ -554,7 +555,7 @@ export async function verifyPhoneCode(
     .eq("id", user.id)
     .maybeSingle();
 
-  redirect(profile?.onboarding_completed ? "/home" : "/choose-role");
+  redirect(profile?.onboarding_completed ? await takeReturnTo() : "/choose-role");
 }
 
 export type OnboardingState = { error?: string };
@@ -637,5 +638,5 @@ export async function completeOnboarding(
     });
   }
 
-  redirect(profile.phone_verified ? "/home" : "/add-phone");
+  redirect(profile.phone_verified ? await takeReturnTo() : "/add-phone");
 }
