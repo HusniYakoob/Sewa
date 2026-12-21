@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="15 December 2026"
+      updated="21 December 2026"
       intro={
         <p>
           This policy explains what personal data Sewa collects, why, who it is shared with, how long it is kept and
@@ -152,6 +152,7 @@ export default function PrivacyPage() {
         <ul>
           <li>See and correct your details in Account and Settings.</li>
           <li>See the devices signed in to your account, and sign any of them out, in Settings, Signed-In Devices.</li>
+          <li>Download a copy of your data in Settings, Privacy Choices.</li>
           <li>Delete your account in Settings.</li>
           <li>Turn optional notifications on or off in Settings.</li>
           <li>

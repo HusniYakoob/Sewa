@@ -55,6 +55,12 @@ export default async function SettingsPage() {
             note={profile.email ? t.auth.emailSettings.rowNoteLocked : t.auth.emailSettings.rowNoteAdd}
           />
           <SettingsRow
+            href="/settings/privacy"
+            icon="shield"
+            title={t.account.privacy.title}
+            note={t.account.privacy.rowNote}
+          />
+          <SettingsRow
             href="/account/delete"
             icon="delete_forever"
             title={t.account.settings.deleteTitle}

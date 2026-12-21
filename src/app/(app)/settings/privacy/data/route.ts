@@ -1,0 +1,112 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { allow } from "@/lib/server/rate-limit";
+
+/**
+ * Download My Data: everything Sewa holds about the signed-in person, as one
+ * JSON file. It reads with the person's own sign-in, so the row rules only
+ * ever return their rows, and each query also filters to them. Internal
+ * fields (device fingerprints, ID document files, who in the team reviewed
+ * something) are left out.
+ */
+export async function GET() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return new NextResponse("Please sign in.", { status: 401 });
+  if (!(await allow(`mydata:${user.id}`, 3, 86400))) {
+    return new NextResponse("You can download your data 3 times a day. Please try again tomorrow.", { status: 429 });
+  }
+  const uid = user.id;
+
+  const { data: seller } = await supabase.from("seller_profiles").select("*").eq("user_id", uid).maybeSingle();
+  const sid = (seller as { id?: string } | null)?.id ?? null;
+
+  const rows = async (q: PromiseLike<{ data: unknown[] | null }>) => (await q).data ?? [];
+  const one = async (q: PromiseLike<{ data: unknown | null }>) => (await q).data ?? null;
+
+  const [
+    profile,
+    notificationSettings,
+    devices,
+    bookingsAsBuyer,
+    payments,
+    refunds,
+    reviewsWritten,
+    savedServices,
+    tasks,
+    conversationsAsBuyer,
+    reports,
+    notifications,
+    identityChecks,
+  ] = await Promise.all([
+    one(supabase.from("profiles").select("id, role, full_name, phone, phone_verified, email, avatar_url, bio, locale, active_context, created_at, updated_at").eq("id", uid).maybeSingle()),
+    one(supabase.from("notification_settings").select("bookings, messages, promo, updated_at").eq("user_id", uid).maybeSingle()),
+    rows(supabase.from("known_devices").select("label, browser, os, city, country, first_seen_at, last_seen_at").eq("user_id", uid)),
+    rows(supabase.from("bookings").select("*").eq("buyer_id", uid).order("created_at")),
+    rows(supabase.from("payments").select("id, booking_id, amount, currency, status, payment_method, created_at").eq("buyer_id", uid).order("created_at")),
+    rows(supabase.from("refunds").select("id, booking_id, amount, kind, status, refund_method, explanation, sent_reference, sent_at, created_at").eq("requester_id", uid).order("created_at")),
+    rows(supabase.from("reviews").select("*").eq("reviewer_id", uid).order("created_at")),
+    rows(supabase.from("saved_services").select("*").eq("buyer_id", uid)),
+    rows(supabase.from("tasks").select("*").eq("buyer_id", uid).order("created_at")),
+    rows(supabase.from("conversations").select("*").eq("buyer_id", uid)),
+    rows(supabase.from("reports").select("id, reported_user_id, booking_id, category, subject, details, status, created_at").eq("reporter_id", uid).order("created_at")),
+    rows(supabase.from("notifications").select("kind, data, link, read_at, created_at").eq("user_id", uid).order("created_at")),
+    rows(supabase.from("nic_verifications").select("nic_masked, full_name, status, rejection_reason, created_at, reviewed_at").eq("user_id", uid).order("created_at")),
+  ]);
+
+  const sellerPart = sid
+    ? await (async () => {
+        const [services, bookings, payoutAccount, payouts, wallet, reviewsReceived, offers, conversations, holidays, strikes, plans] =
+          await Promise.all([
+            rows(supabase.from("services").select("*").eq("seller_id", sid).order("created_at")),
+            rows(supabase.from("bookings").select("*").eq("seller_id", sid).order("created_at")),
+            one(supabase.from("seller_payout_accounts").select("account_name, account_number, bank_name, branch, verified_at, hold_until, updated_at").eq("seller_id", sid).maybeSingle()),
+            rows(supabase.from("payouts").select("id, amount, status, bank_name, bank_reference, requested_at, processed_at, failure_reason").eq("seller_id", sid).order("requested_at")),
+            rows(supabase.from("wallet_entries").select("*").eq("seller_id", sid).order("created_at")),
+            rows(supabase.from("reviews").select("*").eq("seller_id", sid).order("created_at")),
+            rows(supabase.from("task_offers").select("*").eq("seller_id", sid).order("created_at")),
+            rows(supabase.from("conversations").select("*").eq("seller_id", sid)),
+            rows(supabase.from("seller_holidays").select("*").eq("seller_id", sid)),
+            rows(supabase.from("seller_strikes").select("*").eq("seller_id", sid)),
+            rows(supabase.from("plan_purchases").select("*").eq("seller_id", sid).order("created_at")),
+          ]);
+        return { profile: seller, services, bookings, payoutAccount, payouts, wallet, reviewsReceived, offers, conversations, holidays, strikes, plans };
+      })()
+    : null;
+
+  // Messages in the person's own chats, sent and received.
+  const convoIds = [
+    ...(conversationsAsBuyer as { id: string }[]),
+    ...((sellerPart?.conversations ?? []) as { id: string }[]),
+  ].map((c) => c.id);
+  const messages = convoIds.length
+    ? await rows(
+        supabase
+          .from("messages")
+          .select("id, conversation_id, sender_id, type, body, photo_url, location_label, created_at")
+          .in("conversation_id", convoIds)
+          .order("created_at"),
+      )
+    : [];
+
+  const body = {
+    about:
+      "Your data from Sewa. Times are in UTC. Money is in Sri Lankan rupees (LKR). For questions, write to support@sewa.lk.",
+    exportedAt: new Date().toISOString(),
+    account: { profile, notificationSettings, signedInDevices: devices, identityChecks },
+    asBuyer: { bookings: bookingsAsBuyer, payments, refunds, reviewsWritten, savedServices, tasks, reports },
+    asSeller: sellerPart,
+    chats: { conversations: [...conversationsAsBuyer, ...((sellerPart?.conversations ?? []) as unknown[])], messages },
+    notifications,
+  };
+  const day = new Date().toISOString().slice(0, 10);
+  return new NextResponse(JSON.stringify(body, null, 2), {
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Disposition": `attachment; filename="sewa-my-data-${day}.json"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+}
