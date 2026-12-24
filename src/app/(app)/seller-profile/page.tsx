@@ -13,6 +13,7 @@ import { getDictionary } from "@/i18n/server";
 import { fill } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import { VisibilitySwitch } from "./share/share-forms";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 /**
  * Seller Profile: one place for everything buyers see about the seller,
@@ -59,12 +60,12 @@ export default async function SellerProfilePage() {
               <Avatar avatarUrl={card.avatarUrl} name={name} className="photo-ring h-16 w-16 text-xl" />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5">
-                  <span className="font-title truncate text-[20px] leading-tight">{name}</span>
+                  <MarqueeText className="font-title text-[20px] leading-tight">{name}</MarqueeText>
                   {card.verified ? (
                     <Icon name="verified" label={t.sp.card.verified} className="flex-none text-[17px] text-success" />
                   ) : null}
                 </p>
-                <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{card.headline || h.rowAboutEmpty}</p>
+                <MarqueeText className="mt-0.5 text-[13px] text-muted-foreground">{card.headline || h.rowAboutEmpty}</MarqueeText>
                 <span
                   className={cn(
                     "mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold",
@@ -144,7 +145,7 @@ function Row({ href, icon, title, note }: { href: string; icon: string; title: s
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-extrabold leading-snug">{title}</span>
-        <span className="mt-0.5 block truncate text-xs leading-snug text-muted-foreground">{note}</span>
+        <MarqueeText className="mt-0.5 text-xs leading-snug text-muted-foreground">{note}</MarqueeText>
       </span>
       <Icon name="chevron_right" className="text-[15px]" />
     </Link>

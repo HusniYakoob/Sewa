@@ -149,7 +149,6 @@ function CardFront({ data }: { data: ShareCardData }) {
         <p className="mt-3 flex max-w-full items-center justify-center gap-1.5">
           <span
             className="font-title truncate text-[22px] leading-tight"
-            data-no-marquee
           >
             {data.name}
           </span>
@@ -178,7 +177,7 @@ function CardFront({ data }: { data: ShareCardData }) {
                 className="inline-flex max-w-[140px] items-center gap-1 rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-extrabold"
               >
                 <Icon name="location_on" className="flex-none text-[12px]" />
-                <span className="truncate" data-no-marquee>
+                <span className="truncate">
                   {a}
                 </span>
               </li>

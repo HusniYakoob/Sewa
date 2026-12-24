@@ -17,6 +17,7 @@ import { getDictionary, getLocale } from "@/i18n/server";
 import { fill, formatDate } from "@/i18n/format";
 import { portfolioLimit, sellerPhotoUrl, siteUrl } from "@/lib/seller-page";
 import type { Metadata } from "next";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 /** Title, description and photo for links shared to chats and social apps. */
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -319,9 +320,9 @@ export default async function SellerPage({
                       </span>
                       <span className="min-w-0 flex-1">
                         <b className="line-clamp-2 text-sm leading-snug">{s.title}</b>
-                        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                        <MarqueeText className="mt-0.5 text-xs text-muted-foreground">
                           {[s.category?.name, s.location_area].filter(Boolean).join(" · ")}
-                        </span>
+                        </MarqueeText>
                         <span className="mt-1 block text-[13px] font-extrabold">
                           <span className="text-[11px] text-muted-foreground">{t.browse.card.from} </span>
                           {formatLKR(s.price).replace(/\.00$/, "")}
@@ -355,7 +356,7 @@ export default async function SellerPage({
                   <div className="flex items-center gap-2.5">
                     <Avatar name={r.reviewer?.full_name} size="sm" className="h-8 w-8 text-[11px]" />
                     <span className="min-w-0 flex-1">
-                      <b className="block truncate text-sm">{r.reviewer?.full_name}</b>
+                      <MarqueeText className="text-sm font-bold">{r.reviewer?.full_name}</MarqueeText>
                       <span className="inline-flex items-center gap-1 text-xs font-extrabold">
                         <Icon name="star" filled className="star-on text-[13px]" />
                         {r.rating}
@@ -366,7 +367,7 @@ export default async function SellerPage({
                     </time>
                   </div>
                   {r.service?.title ? (
-                    <p className="mt-2 truncate text-[11px] font-extrabold text-muted-foreground">{r.service.title}</p>
+                    <MarqueeText className="mt-2 text-[11px] font-extrabold text-muted-foreground">{r.service.title}</MarqueeText>
                   ) : null}
                   {r.comment ? (
                     <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{r.comment}</p>

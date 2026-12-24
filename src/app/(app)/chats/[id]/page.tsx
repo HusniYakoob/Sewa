@@ -37,11 +37,19 @@ export default async function ChatThreadPage({
   // When the other person last opened the chat, for the read ticks.
   const otherLastReadAt = (isBuyer ? convo.seller_last_read_at : convo.buyer_last_read_at) as string | null;
 
-  const { data: msgData } = await supabase
-    .from("messages")
-    .select("id, sender_id, type, body, photo_url, location_label, created_at")
-    .eq("conversation_id", id)
-    .order("created_at", { ascending: true });
+  const [{ data: msgData }, { data: hideRows }, { data: reportRows }] = await Promise.all([
+    supabase
+      .from("messages")
+      .select("id, sender_id, type, body, photo_url, location_label, created_at, unsent_at, warning")
+      .eq("conversation_id", id)
+      .order("created_at", { ascending: true }),
+    // Delete for me: messages this person removed from their own view.
+    supabase.from("message_hides").select("message_id").eq("user_id", profile.id),
+    // Messages this person has reported, marked so they are not reported twice.
+    supabase.from("reports").select("message_id").eq("reporter_id", profile.id).not("message_id", "is", null),
+  ]);
+  const hidden = new Set(((hideRows ?? []) as { message_id: string }[]).map((r) => r.message_id));
+  const reportedIds = ((reportRows ?? []) as { message_id: string }[]).map((r) => r.message_id);
 
   let bookingContext: BookingContext | null = null;
   let phone: string | null = null;
@@ -84,7 +92,8 @@ export default async function ChatThreadPage({
       phone={open ? phone : null}
       closed={!open}
       bookingContext={bookingContext}
-      initialMessages={(msgData ?? []) as unknown as Msg[]}
+      initialMessages={((msgData ?? []) as unknown as Msg[]).filter((m) => !hidden.has(m.id))}
+      reportedIds={reportedIds}
     />
   );
 }

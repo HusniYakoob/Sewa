@@ -41,6 +41,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import { ART_SIZES, artImg } from "@/lib/art-image";
 import { servicesNear } from "../browse/search";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 /** The Sewa difference: three reasons, each opening where it is explained. */
 const DIFFERENCE = [
@@ -526,7 +527,7 @@ export default async function HomePage() {
                         className="photo-ring"
                       />
                       <span className="mt-2.5 flex max-w-full items-center gap-1">
-                        <b className="truncate text-[15px]">{sellerName}</b>
+                        <MarqueeText className="text-[15px] font-bold">{sellerName}</MarqueeText>
                         {g.seller?.nic_verified ? (
                           <Icon
                             name="verified"
@@ -535,9 +536,9 @@ export default async function HomePage() {
                           />
                         ) : null}
                       </span>
-                      <small className="mt-0.5 block max-w-full truncate text-xs text-muted-foreground">
+                      <MarqueeText className="mt-0.5 max-w-full text-xs text-muted-foreground">
                         {g.category?.name ?? g.title}
-                      </small>
+                      </MarqueeText>
                       <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-extrabold">
                         <Icon name="star" filled className="star-on text-[12px]" />
                         {(g.seller?.total_reviews ?? 0) > 0
@@ -1198,9 +1199,9 @@ async function SellerHome({
                     />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <b className="block truncate text-sm">
+                    <MarqueeText className="text-sm font-bold">
                       {b.service?.title ?? t.browse.common.job}
-                    </b>
+                    </MarqueeText>
                     <small className="block text-xs text-muted-foreground">
                       {formatDateTime(b.scheduled_at, locale, {
                         day: "numeric",
@@ -1237,9 +1238,9 @@ async function SellerHome({
                     <Icon name="add_card" className="text-lg" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <b className="block truncate text-sm">
+                    <MarqueeText className="text-sm font-bold">
                       {r.service?.title ?? t.browse.common.job}
-                    </b>
+                    </MarqueeText>
                     <small className="block text-xs text-muted-foreground">
                       {r.completed_at
                         ? formatDate(r.completed_at, locale, {

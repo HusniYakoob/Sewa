@@ -11,6 +11,7 @@ import { ModeSwitch } from "./mode-switch";
 import { getDictionary } from "@/i18n/server";
 import { fill, slAddMonths, slDayKey, slDayStart } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 type MenuKey =
   | "myBookings"
@@ -358,9 +359,9 @@ function MenuRow({
           {title}
         </span>
         {note ? (
-          <span className="mt-0.5 block truncate text-xs leading-snug text-muted-foreground">
+          <MarqueeText className="mt-0.5 text-xs leading-snug text-muted-foreground">
             {note}
-          </span>
+          </MarqueeText>
         ) : null}
       </span>
       <Icon

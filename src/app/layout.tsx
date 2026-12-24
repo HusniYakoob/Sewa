@@ -8,7 +8,6 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { NavProgress } from "@/components/nav/nav-progress";
 import { Toaster } from "@/components/ui/toast";
 import { LaunchSplash } from "@/components/launch-splash";
-import { MarqueeAuto } from "@/components/marquee-auto";
 import { NavHistory } from "@/components/nav/nav-history";
 
 // Interface text is Inter. Titles, subtitles, hero headlines and big
@@ -75,7 +74,6 @@ export default async function RootLayout({
           </I18nProvider>
           <LaunchSplash />
           <NavProgress />
-          <MarqueeAuto />
           <NavHistory />
           <Toaster />
         </ThemeProvider>

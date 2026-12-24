@@ -6,6 +6,7 @@ import { SaveButton } from "@/components/save-button";
 import { formatLKR } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { ART_SIZES, artImg } from "@/lib/art-image";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 /**
  * Service card (Design V2 "market card"), used on Home, Browse, categories
@@ -88,13 +89,13 @@ export function ServiceCard({
         </div>
         <div className="p-3.5 lg:p-3">
           <h3 className="line-clamp-2 text-[18px] leading-snug sm:text-[16px] lg:text-[17px]">{title}</h3>
-          {subtitle ? <span className="mt-0.5 block truncate text-xs text-muted-foreground">{subtitle}</span> : null}
+          {subtitle ? <MarqueeText className="mt-0.5 text-xs text-muted-foreground">{subtitle}</MarqueeText> : null}
           <div className="mt-3 flex min-w-0 items-center gap-2">
             <Avatar avatarUrl={sellerAvatar} name={sellerName} size="sm" className="h-7 w-7 text-[10px]" />
-            <span className="min-w-0 flex-1 truncate text-[13px] leading-tight sm:text-xs lg:text-[13px]">
+            <MarqueeText className="min-w-0 flex-1 text-[13px] leading-tight sm:text-xs lg:text-[13px]">
               <b>{sellerName}</b>
               {sellerArea ? <span className="font-semibold text-muted-foreground"> · {sellerArea}</span> : null}
-            </span>
+            </MarqueeText>
             {verified ? <Icon name="verified" label={labels.verified} className="flex-none text-[15px] text-success" /> : null}
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-border pt-3">

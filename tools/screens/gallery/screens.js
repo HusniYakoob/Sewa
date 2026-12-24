@@ -2,7 +2,7 @@
 const { id } = require("../mock/fixtures.js");
 const b = (n) => id(600 + n);
 const T = { review: id(1600), open: id(1601), near: id(1602), changes: id(1603) };
-const svc = id(401), sp = id(104), conv = id(900);
+const svc = id(401), sp = id(104), conv = id(900), conv2 = id(902);
 const app = [
   // Start and sign in
   ["welcome", "Start and Sign In", "Welcome", "guest", "/welcome"],
@@ -52,6 +52,9 @@ const app = [
   ["b-task-changes", "Customer: Post a Task", "Task Needs Changes", "buyer", `/tasks/${T.changes}`],
   ["b-chats", "Customer: Chat and Alerts", "Chats", "buyer", "/chats"],
   ["b-chat", "Customer: Chat and Alerts", "Chat", "buyer", `/chats/${conv}`],
+  ["b-chat-menu", "Customer: Chat and Alerts", "Message Options", "buyer", `/chats/${conv}`, ["button:has-text('Sure, no problem')"]],
+  ["b-chat-report", "Customer: Chat and Alerts", "Report a Message", "buyer", `/chats/${conv}`, ["button:has-text('Yes, that is fine')", "button:has-text('Report Message')"]],
+  ["b-chat-photo", "Customer: Chat and Alerts", "Photo Viewer", "buyer", `/chats/${conv}`, ["[aria-label='View Photo']"]],
   ["b-chat-options", "Customer: Chat and Alerts", "Chat Options", "buyer", `/chats/${conv}/options`],
   ["b-notifications", "Customer: Chat and Alerts", "Notifications", "buyer", "/notifications"],
   ["b-account", "Customer: Account", "Account", "buyer", "/account"],
@@ -97,6 +100,7 @@ const app = [
   ["s-share", "Seller: Profile", "Share Card", "seller", "/seller-profile/share"],
   ["s-nic", "Seller: Profile", "Verify Your NIC", "newseller", "/verify-nic"],
   ["s-chats", "Seller: Profile", "Chats", "seller", "/chats"],
+  ["s-chat", "Seller: Profile", "Chat", "seller", `/chats/${conv}`],
   ["s-notifications", "Seller: Profile", "Notifications", "seller", "/notifications"],
   ["s-account", "Seller: Profile", "Account", "seller", "/account"],
   ["s-devices", "Seller: Profile", "Devices", "seller", "/settings/devices"],
@@ -106,6 +110,10 @@ const consoleScreens = [
   ["a-home", "Overview", "Dashboard", "admin", "/admin"],
   ["a-bookings", "Bookings", "Bookings", "admin", "/admin/bookings"],
   ["a-booking", "Bookings", "Booking With Photos", "admin", `/admin/bookings/${b(5)}`],
+  ["a-chats", "Chats", "Chats", "admin", "/admin/chats"],
+  ["a-chat", "Chats", "Chat as the Customer Sees It", "admin", `/admin/chats/${conv}?as=buyer`],
+  ["a-chat-seller", "Chats", "Chat as the Provider Sees It", "admin", `/admin/chats/${conv}?as=seller`],
+  ["a-chat-gate", "Chats", "Reason Before Opening", "admin", `/admin/chats/${conv2}`],
   ["a-booking-absent", "Bookings", "Booking Timeline", "admin", `/admin/bookings/${b(10)}`],
   ["a-booking-hourly", "Bookings", "Hourly Booking", "admin", `/admin/bookings/${b(14)}`],
   ["a-refunds", "Money", "Refunds", "admin", "/admin/refunds"],

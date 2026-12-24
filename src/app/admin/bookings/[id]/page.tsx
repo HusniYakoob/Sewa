@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Icon } from "@/components/ui/icon";
 import { notFound, redirect } from "next/navigation";
 import { ReasonPicker } from "@/app/admin/reason-picker";
 import { BOOKING_CANCEL, BOOKING_DONE, BOOKING_NOTE } from "@/app/admin/reasons";
@@ -124,6 +126,14 @@ export default async function AdminBookingPage({
     .maybeSingle();
   const b = data as unknown as Booking | null;
   if (!b) notFound();
+  // The pair's chat (one per customer and provider).
+  const { data: chatRows } = await ctx.admin
+    .from("conversations")
+    .select("id")
+    .eq("buyer_id", b.buyer_id)
+    .eq("seller_id", b.seller_id)
+    .limit(1);
+  const chatId = ((chatRows ?? []) as { id: string }[])[0]?.id ?? null;
 
   // Before and after photos from the job, through links that expire in an hour.
   const { data: photoRows } = await ctx.admin
@@ -364,6 +374,22 @@ export default async function AdminBookingPage({
             ))}
           </ul>
         </>
+      ) : null}
+
+      {chatId ? (
+        <Link
+          href={`/admin/chats/${chatId}`}
+          className="mt-6 flex min-h-[55px] items-center gap-[11px] rounded-xl border border-border bg-surface px-3.5 py-2.5 hover:bg-formula"
+        >
+          <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+            <Icon name="chat" className="text-[17px]" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-extrabold">Open the Chat</span>
+            <span className="block text-xs text-muted-foreground">Asks for a reason, which goes in the log</span>
+          </span>
+          <Icon name="chevron_right" className="text-[17px]" />
+        </Link>
       ) : null}
 
       <SectionTitle>Timeline</SectionTitle>

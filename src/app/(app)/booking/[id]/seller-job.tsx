@@ -30,6 +30,7 @@ import { NotesFrom } from "./job-day";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { useT, useLocale } from "@/i18n/client";
 import { fill, formatDateTime, formatTime } from "@/i18n/format";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 export function SellerJob({
   top,
@@ -128,11 +129,11 @@ export function SellerJob({
             <div className="flex items-center gap-[11px]">
               <Avatar name={buyerName} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-extrabold tracking-tight">{buyerName}</p>
-                <p className="truncate text-xs text-muted-foreground">
+                <MarqueeText className="text-[15px] font-extrabold tracking-tight">{buyerName}</MarqueeText>
+                <MarqueeText className="text-xs text-muted-foreground">
                   {title}
                   {location ? ` · ${location}` : ""}
-                </p>
+                </MarqueeText>
               </div>
               {buyerPhone ? (
                 <a

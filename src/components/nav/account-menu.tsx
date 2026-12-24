@@ -8,6 +8,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/client";
 import { ButtonBase } from "@/components/ui/button-base";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 /**
  * The account avatar in the computer top bar: opens a small menu with the
@@ -76,7 +77,7 @@ export function AccountMenu({ name, avatarUrl }: { name?: string | null; avatarU
         >
           <div className="flex items-center gap-2.5 border-b border-border px-2.5 pb-3 pt-2">
             <Avatar avatarUrl={avatarUrl} name={name} size="md" />
-            <b className="min-w-0 flex-1 truncate text-[15px]">{name || t.account.home.you}</b>
+            <MarqueeText className="min-w-0 flex-1 text-[15px] font-bold">{name || t.account.home.you}</MarqueeText>
           </div>
           <div className="py-1">
             {links.map((l) => (

@@ -235,7 +235,7 @@ const server = http.createServer(async (req, res) => {
       const f = path.join(media, fs.existsSync(path.join(media, base)) ? base : "auth-sign-in.webp");
       res.writeHead(200, { "Content-Type": "image/webp" }); return fs.createReadStream(f).pipe(res);
     }
-    if (/\/object\/sign\//.test(p)) { const sb = await readBody(req); let sj = sb; try { sj = typeof sb === "string" ? JSON.parse(sb) : sb; } catch {} if (sj && Array.isArray(sj.paths)) return send(res, 200, sj.paths.map((q) => ({ path: q, error: null, signedURL: "/object/public/x/" + q, signedUrl: "http://localhost:" + PORT + "/storage/v1/object/public/x/" + q }))); return send(res, 200, { signedURL: "/object/public/x.webp", signedUrl: "http://localhost:" + PORT + "/storage/v1/object/public/x.webp" }); }
+    if (/\/object\/sign\//.test(p)) { const sb = await readBody(req); let sj = sb; try { sj = typeof sb === "string" ? JSON.parse(sb) : sb; } catch {} if (sj && Array.isArray(sj.paths)) return send(res, 200, sj.paths.map((q) => ({ path: q, error: null, signedURL: "/object/public/x/" + q, signedUrl: "http://localhost:" + PORT + "/storage/v1/object/public/x/" + q }))); const one = p.replace(/^.*\/object\/sign\/[^/]+\//, ""); return send(res, 200, { signedURL: "/object/public/x/" + one, signedUrl: "http://localhost:" + PORT + "/storage/v1/object/public/x/" + one }); }
     await readBody(req); return send(res, 200, { Key: "x", path: "x" });
   }
 
@@ -256,7 +256,7 @@ const server = http.createServer(async (req, res) => {
   const filtersOf = (rows) => {
     // Row security for a few personal tables: a signed-in user sees only their own.
     const service = /dummy/.test(req.headers.authorization || "");
-    let out = !service && ["notifications", "saved_addresses"].includes(table) ? rows.filter((r) => r.user_id === userId()) : rows;
+    let out = !service && ["notifications", "saved_addresses", "message_hides"].includes(table) ? rows.filter((r) => r.user_id === userId()) : rows;
     for (const [k, v] of url.searchParams) {
       if (["select", "order", "limit", "offset", "on_conflict", "columns"].includes(k)) continue;
       if (k === "or") { out = out.filter((r) => orTest(r, v)); continue; }

@@ -6,6 +6,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/dictionaries";
 import { fill, formatDate } from "@/i18n/format";
 import { cn } from "@/lib/utils";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 export type ReviewItem = {
   id: string;
@@ -73,7 +74,7 @@ export function ReviewCard({ r, locale }: { r: ReviewItem; locale: Locale }) {
       <div className="flex items-start gap-3">
         <Avatar name={r.reviewer?.full_name} size="sm" className="h-9 w-9 text-[12px]" />
         <span className="min-w-0 flex-1">
-          <b className="block truncate text-sm">{r.reviewer?.full_name}</b>
+          <MarqueeText className="text-sm font-bold">{r.reviewer?.full_name}</MarqueeText>
           <time dateTime={r.created_at} className="block text-[11px] text-muted-foreground">
             {formatDate(r.created_at, locale)}
           </time>

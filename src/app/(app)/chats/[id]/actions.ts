@@ -10,6 +10,7 @@ import { allow, tooMany } from "@/lib/server/rate-limit";
 import { getDictionary } from "@/i18n/server";
 import { textProblem } from "@/lib/server/content-check";
 import { chatOpen } from "@/lib/server/chat-access";
+import { chatWarning } from "@/lib/chat-warning";
 
 export interface MessageState {
   error?: string;
@@ -99,6 +100,8 @@ export async function sendMessage(formData: FormData): Promise<MessageState> {
     sender_id: ctx.userId,
     type: "text",
     body: text,
+    // A safety note under it for both people: paying outside Sewa, bank details, links.
+    warning: chatWarning(body),
   });
   if (error) return { error: t.common.genericError };
 
@@ -198,5 +201,74 @@ export async function sendPhotoMessage(formData: FormData): Promise<MessageState
     recipientSide: ctx.isBuyer ? "seller" : "buyer",
     senderName: await senderName(ctx.userId),
   });
+  return {};
+}
+
+/** Where a message is and whether the signed-in person may act on it. */
+async function messageCtx(messageId: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(messageId)) return null;
+  const supabase = await createClient();
+  const { data: msg } = await supabase
+    .from("messages")
+    .select("id, conversation_id, sender_id, created_at, unsent_at")
+    .eq("id", messageId)
+    .maybeSingle();
+  if (!msg) return null;
+  const ctx = await requireParticipant(supabase, msg.conversation_id as string);
+  if (!ctx) return null;
+  return { supabase, ctx, msg };
+}
+
+/** Take a message back within 10 minutes. It stays in the thread as "Message Unsent". */
+export async function unsendMessage(messageId: string): Promise<MessageState> {
+  const t = await getDictionary();
+  const found = await messageCtx(messageId);
+  if (!found || found.msg.sender_id !== found.ctx.userId) return { error: t.account.chat.notAllowed };
+  if (!(await allow(`unsend:${found.ctx.userId}`, 20, 3600))) return { error: await tooMany() };
+  // The database checks the sender and the 10 minutes again, and keeps a copy for disputes.
+  const { error } = await found.supabase.rpc("unsend_message", { p_message: messageId });
+  if (error) {
+    return { error: error.message.includes("too_late") ? t.account.chat.unsendLate : t.common.genericError };
+  }
+  revalidatePath(`/chats/${found.msg.conversation_id}`);
+  revalidatePath("/chats");
+  return {};
+}
+
+/** Hide a message from my own chat only. */
+export async function hideMessage(messageId: string): Promise<MessageState> {
+  const t = await getDictionary();
+  const found = await messageCtx(messageId);
+  if (!found) return { error: t.account.chat.notAllowed };
+  const { error } = await found.supabase
+    .from("message_hides")
+    .upsert({ user_id: found.ctx.userId, message_id: messageId }, { onConflict: "user_id,message_id", ignoreDuplicates: true });
+  if (error) return { error: t.common.genericError };
+  revalidatePath(`/chats/${found.msg.conversation_id}`);
+  return {};
+}
+
+const REPORT_REASONS = ["pay_outside", "scam", "rude", "threat", "other"] as const;
+
+/** Report the other person's message. A copy of what it said is kept with the report. */
+export async function reportMessage(messageId: string, reason: string, note: string): Promise<MessageState> {
+  const t = await getDictionary();
+  if (!REPORT_REASONS.includes(reason as (typeof REPORT_REASONS)[number])) return { error: t.account.chat.chooseReason };
+  const clean = note.trim().slice(0, 500);
+  if (clean) {
+    const problem = await textProblem([clean]);
+    if (problem) return { error: problem };
+  }
+  const found = await messageCtx(messageId);
+  if (!found || found.msg.sender_id === found.ctx.userId) return { error: t.account.chat.notAllowed };
+  if (!(await allow(`report:${found.ctx.userId}`, 10, 86400))) return { error: await tooMany() };
+  const { error } = await found.supabase.rpc("report_message", {
+    p_message: messageId,
+    p_reason: reason,
+    p_note: clean || null,
+  });
+  if (error) {
+    return { error: error.message.includes("already_reported") ? t.account.chat.alreadyReported : t.common.genericError };
+  }
   return {};
 }

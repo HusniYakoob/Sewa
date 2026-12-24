@@ -9,13 +9,17 @@ import { BackLink } from "@/components/nav/nav-history";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { createClient } from "@/lib/supabase/client";
-import { sendMessage, sendPhotoMessage } from "./actions";
+import { markConversationRead, sendMessage, sendPhotoMessage } from "./actions";
+import { chatWarning, type ChatWarning } from "@/lib/chat-warning";
+import { MessageMenu, PhotoViewer, ReportMessageSheet } from "./message-menu";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { shrinkPhoto } from "@/lib/client-images";
 import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/i18n/client";
 import { fill, formatDateTime } from "@/i18n/format";
 import { chatDay, chatDayLabel, chatTime } from "../when";
 import { Spinner } from "@/components/ui/spinner";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 export interface Msg {
   id: string;
@@ -25,7 +29,18 @@ export interface Msg {
   photo_url: string | null;
   location_label: string | null;
   created_at: string;
+  /** Set when the sender took it back: the words are gone, a note stays. */
+  unsent_at?: string | null;
+  /** A safety note under the message (paying outside Sewa, bank details, a link). */
+  warning?: ChatWarning | null;
 }
+
+/** The note shown under a message with a warning. */
+const WARNING_TEXT = { pay_outside: "warnPay", bank_details: "warnBank", link: "warnLink" } as const;
+
+/** Typing: how often this side says so, and how long the other side shows it. */
+const TYPING_SEND_MS = 2500;
+const TYPING_SHOW_MS = 4000;
 
 export interface BookingContext {
   id: string;
@@ -59,6 +74,7 @@ export function ChatThread({
   closed = false,
   bookingContext,
   initialMessages,
+  reportedIds = [],
 }: {
   conversationId: string;
   currentUserId: string;
@@ -72,6 +88,8 @@ export function ChatThread({
   closed?: boolean;
   bookingContext: BookingContext | null;
   initialMessages: Msg[];
+  /** Messages this person has already reported. */
+  reportedIds?: string[];
 }) {
   const t = useT();
   const w = t.account.chat;
@@ -85,6 +103,16 @@ export function ChatThread({
   const bottomRef = useRef<HTMLDivElement>(null);
   const localCount = useRef(0);
   const firstName = otherName.split(" ")[0];
+  const [otherReadAt, setOtherReadAt] = useState(otherLastReadAt);
+  const [typing, setTyping] = useState(false);
+  const [menuFor, setMenuFor] = useState<Msg | null>(null);
+  const [reportFor, setReportFor] = useState<Msg | null>(null);
+  const [viewer, setViewer] = useState<number | null>(null);
+  const [reported, setReported] = useState(() => new Set(reportedIds));
+  const channelRef = useRef<RealtimeChannel | null>(null);
+  const lastTypingSent = useRef(0);
+  const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const readTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
@@ -92,6 +120,12 @@ export function ChatThread({
 
   useEffect(() => {
     const supabase = createClient();
+    // Opening the chat counts as reading what arrives while it is on screen.
+    const markRead = () => {
+      if (document.visibilityState !== "visible") return;
+      if (readTimer.current) clearTimeout(readTimer.current);
+      readTimer.current = setTimeout(() => void markConversationRead(conversationId), 800);
+    };
     const channel = supabase
       .channel(`conversation:${conversationId}`)
       .on(
@@ -109,13 +143,55 @@ export function ChatThread({
             }
             return [...prev, row];
           });
+          if (row.sender_id !== currentUserId) {
+            setTyping(false);
+            markRead();
+          }
         },
       )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` },
+        (payload) => {
+          // An unsent message: the words go, the note stays.
+          const row = payload.new as Msg;
+          setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, ...row } : m)));
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "conversations", filter: `id=eq.${conversationId}` },
+        (payload) => {
+          // Live read ticks: when the other person opens the chat.
+          const row = payload.new as { buyer_id: string; buyer_last_read_at: string | null; seller_last_read_at: string | null };
+          setOtherReadAt(row.buyer_id === currentUserId ? row.seller_last_read_at : row.buyer_last_read_at);
+        },
+      )
+      .on("broadcast", { event: "typing" }, ({ payload }) => {
+        if ((payload as { from?: string })?.from === currentUserId) return;
+        setTyping(true);
+        if (typingTimer.current) clearTimeout(typingTimer.current);
+        typingTimer.current = setTimeout(() => setTyping(false), TYPING_SHOW_MS);
+      })
       .subscribe();
+    channelRef.current = channel;
+    document.addEventListener("visibilitychange", markRead);
     return () => {
+      document.removeEventListener("visibilitychange", markRead);
+      if (typingTimer.current) clearTimeout(typingTimer.current);
+      if (readTimer.current) clearTimeout(readTimer.current);
+      channelRef.current = null;
       supabase.removeChannel(channel);
     };
   }, [conversationId, currentUserId]);
+
+  /** Tell the other side this person is typing, at most every few seconds. */
+  function sayTyping() {
+    const now = Date.now();
+    if (now - lastTypingSent.current < TYPING_SEND_MS) return;
+    lastTypingSent.current = now;
+    void channelRef.current?.send({ type: "broadcast", event: "typing", payload: { from: currentUserId } });
+  }
 
   function submitText(text: string) {
     if (!text.trim()) return;
@@ -164,7 +240,9 @@ export function ChatThread({
     draftRef.current?.focus();
   }
 
-  const readAt = otherLastReadAt ? new Date(otherLastReadAt).getTime() : 0;
+  const readAt = otherReadAt ? new Date(otherReadAt).getTime() : 0;
+  const photos = messages.filter((m) => m.type === "photo" && m.photo_url && !m.unsent_at && !m.id.startsWith("local-"));
+  const draftWarning = chatWarning(draft);
 
   return (
     <div className="flex min-h-[calc(100dvh_-_env(safe-area-inset-top))] flex-col sm:min-h-[calc(100dvh_-_61px)] lg:min-h-full">
@@ -179,7 +257,7 @@ export function ChatThread({
         </BackLink>
         <Avatar avatarUrl={otherAvatarUrl} name={otherName} />
         <h1 className="flex min-w-0 flex-1 items-center gap-1 text-[17px] leading-snug">
-          <span className="truncate">{otherName}</span>
+          <MarqueeText>{otherName}</MarqueeText>
           {otherVerified ? (
             <Icon name="verified" label={w.verified} className="flex-none text-[15px] text-success" />
           ) : null}
@@ -219,7 +297,7 @@ export function ChatThread({
             </span>
           )}
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-extrabold leading-snug">{bookingContext.title}</span>
+            <MarqueeText className="text-sm font-extrabold leading-snug">{bookingContext.title}</MarqueeText>
             <span className="mt-0.5 block text-xs text-muted-foreground">
               {formatDateTime(bookingContext.scheduled_at, locale)}
             </span>
@@ -270,27 +348,62 @@ export function ChatThread({
                   startsGroup ? "mt-3" : "mt-1",
                 )}
               >
-                {m.type === "photo" && m.photo_url ? (
-                  <img
-                    src={`/chats/photo/${m.id}`}
-                    alt={w.sharedPhoto}
-                    className="max-h-[280px] max-w-[70%] rounded-xl border border-border bg-surface-muted object-contain"
-                  />
+                {m.unsent_at ? (
+                  <button
+                    type="button"
+                    onClick={() => setMenuFor(m)}
+                    aria-haspopup="dialog"
+                    className="inline-flex max-w-[86%] items-center gap-1.5 rounded-2xl border border-dashed border-border-strong px-3.5 py-2.5 text-[13px] italic text-muted-foreground"
+                  >
+                    <Icon name="block" className="text-[15px]" />
+                    {mine ? w.unsentMine : w.unsentTheirs}
+                  </button>
+                ) : m.type === "photo" && m.photo_url ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const at = photos.findIndex((p) => p.id === m.id);
+                      if (at >= 0) setViewer(at);
+                    }}
+                    aria-label={w.viewPhoto}
+                    className="max-w-[70%] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <img
+                      src={`/chats/photo/${m.id}`}
+                      alt={w.sharedPhoto}
+                      className="max-h-[280px] rounded-xl border border-border bg-surface-muted object-contain"
+                    />
+                  </button>
                 ) : m.type === "location" ? (
                   <span className="inline-flex max-w-[86%] items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-2 text-[13px] font-semibold text-foreground">
                     <Icon name="location_on" className="text-base" />
-                    <span className="truncate">{m.location_label ?? w.location}</span>
+                    <MarqueeText>{m.location_label ?? w.location}</MarqueeText>
                   </span>
                 ) : (
-                  <div
+                  <button
+                    type="button"
+                    onClick={() => setMenuFor(m)}
+                    aria-haspopup="dialog"
                     className={cn(
-                      "max-w-[86%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-sm leading-snug lg:max-w-[70%]",
+                      "max-w-[86%] select-text whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-left text-sm leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:max-w-[70%]",
                       mine ? "bg-control text-control-foreground" : "border border-border bg-surface text-foreground",
                     )}
                   >
                     {m.body}
-                  </div>
+                  </button>
                 )}
+                {m.warning && !m.unsent_at ? (
+                  <p className="mt-1.5 flex max-w-[86%] items-start gap-1.5 rounded-xl bg-warning-bg px-3 py-2 text-[12px] font-semibold leading-snug text-warning lg:max-w-[70%]">
+                    <Icon name="shield" className="mt-px flex-none text-[14px]" />
+                    <span>{w[WARNING_TEXT[m.warning]]}</span>
+                  </p>
+                ) : null}
+                {!mine && reported.has(m.id) ? (
+                  <span className="mt-1 inline-flex items-center gap-1 px-1 text-[11px] font-extrabold text-danger">
+                    <Icon name="flag" className="text-[12px]" />
+                    {w.reported}
+                  </span>
+                ) : null}
                 {endsGroup ? (
                   <span className="mt-1 flex items-center gap-1.5 px-1 text-[11px] text-muted-foreground">
                     {chatTime(m.created_at, locale)}
@@ -318,6 +431,16 @@ export function ChatThread({
             </div>
           );
         })}
+        {typing && !closed ? (
+          <p aria-live="polite" className="mt-3 inline-flex items-center gap-2 rounded-2xl border border-border bg-surface px-3.5 py-2.5 text-[13px] text-muted-foreground">
+            <span aria-hidden className="typing-dots inline-flex gap-1">
+              <i />
+              <i />
+              <i />
+            </span>
+            {fill(w.typing, { name: firstName })}
+          </p>
+        ) : null}
       </div>
 
       {/* Phones: no tab bar on an open chat, so the message box sits at the very bottom, above the home indicator. */}
@@ -343,6 +466,12 @@ export function ChatThread({
           ))}
         </div>
 
+        {draftWarning === "pay_outside" || draftWarning === "bank_details" ? (
+          <p className="mb-2 flex items-start gap-1.5 text-xs font-semibold leading-snug text-warning">
+            <Icon name="shield" className="mt-px flex-none text-[14px]" />
+            {w.draftWarn}
+          </p>
+        ) : null}
         {error ? (
           <p role="alert" className="mb-2 text-xs font-semibold text-danger">
             {error}
@@ -370,7 +499,10 @@ export function ChatThread({
             ref={draftRef}
             id="chat-draft"
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              if (e.target.value) sayTyping();
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                 e.preventDefault();
@@ -396,6 +528,45 @@ export function ChatThread({
       </div>
       )}
       <div ref={bottomRef} className="scroll-mb-32 lg:scroll-mb-0" />
+
+      {menuFor ? (
+        <MessageMenu
+          msg={menuFor}
+          mine={menuFor.sender_id === currentUserId}
+          reported={reported.has(menuFor.id)}
+          otherFirstName={firstName}
+          onClose={() => setMenuFor(null)}
+          onUnsent={(id) =>
+            setMessages((prev) =>
+              prev.map((m) => (m.id === id ? { ...m, body: null, photo_url: null, warning: null, unsent_at: new Date().toISOString() } : m)),
+            )
+          }
+          onHidden={(id) => setMessages((prev) => prev.filter((m) => m.id !== id))}
+          onReport={() => {
+            setReportFor(menuFor);
+            setMenuFor(null);
+          }}
+        />
+      ) : null}
+      {reportFor ? (
+        <ReportMessageSheet
+          msg={reportFor}
+          otherFirstName={firstName}
+          onClose={() => setReportFor(null)}
+          onReported={(id) => setReported((prev) => new Set(prev).add(id))}
+        />
+      ) : null}
+      {viewer !== null && photos.length ? (
+        <PhotoViewer
+          photos={photos}
+          start={Math.min(viewer, photos.length - 1)}
+          onClose={() => setViewer(null)}
+          onOptions={(m) => {
+            setViewer(null);
+            setMenuFor(m);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

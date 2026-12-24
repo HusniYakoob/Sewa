@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { STATUS, bookingRef, nowMs, stuckReason, type WatchedBooking } from "./bookings/shared";
 import { DailyBars } from "./home-chart";
 import { Notice } from "./ui";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 const TZ = "Asia/Colombo";
 const DAY_MS = 86_400_000;
@@ -295,7 +296,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                   >
                     <span className="w-[62px] flex-none text-[13px] font-extrabold tabular-nums">{time(j.scheduled_at)}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14px] font-bold">{j.service?.title ?? "Service"}</span>
+                      <MarqueeText className="text-[14px] font-bold">{j.service?.title ?? "Service"}</MarqueeText>
                       <span className="block text-xs text-muted-foreground">{bookingRef(j.id)}</span>
                     </span>
                     <Badge variant={STATUS[j.status]?.variant ?? "neutral"}>{STATUS[j.status]?.label ?? j.status}</Badge>
@@ -325,9 +326,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                   <span aria-hidden className="mt-[7px] h-2 w-2 flex-none rounded-full bg-brand-text" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-bold">{actionLabel(a.action)}</span>
-                    <span className="block truncate text-xs text-muted-foreground">
+                    <MarqueeText className="text-xs text-muted-foreground">
                       {[a.admin?.full_name, ago(a.created_at, now), a.note].filter(Boolean).join(" · ")}
-                    </span>
+                    </MarqueeText>
                   </span>
                 </li>
               ))}

@@ -9,6 +9,7 @@ import { PlaceChooser } from "@/components/places/place-chooser";
 import { useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
 import { cn } from "@/lib/utils";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 const MAX_AREAS = 20;
 
@@ -34,7 +35,7 @@ export function AreasForm({ serviceAreas }: { serviceAreas: string[] }) {
               className="inline-flex min-h-9 max-w-full items-center gap-1 rounded-full bg-surface-muted pl-3 pr-1 text-xs font-extrabold text-foreground"
             >
               <Icon name="location_on" className="flex-none text-[14px]" />
-              <span className="min-w-0 truncate">{a.label}</span>
+              <MarqueeText className="min-w-0">{a.label}</MarqueeText>
               {a.id ? (
                 <input type="hidden" name="area_id" value={a.id} />
               ) : (

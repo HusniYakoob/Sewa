@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/icon";
 import { formatLKR } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { backButtonClass, headerSubClass, headerTextClass, headerTitleClass } from "@/components/nav/header-classes";
+import { MarqueeText } from "@/components/ui/marquee-text";
 export { Table } from "./table";
 
 /** The result line an action leaves in the address (?msg=...). */
@@ -198,7 +199,7 @@ export function RowItem({
       )}
       <div className="min-w-0 flex-1">
         <p className="flex min-w-0 items-center gap-1 font-extrabold">
-          <span className="min-w-0 truncate">{title}</span>
+          <MarqueeText className="min-w-0">{title}</MarqueeText>
           {verified ? <Icon name="verified" label="NIC verified" className="flex-none text-[15px] text-success" /> : null}
         </p>
         {meta ? <p className="mt-0.5 text-xs text-muted-foreground">{meta}</p> : null}

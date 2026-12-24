@@ -182,6 +182,19 @@ messages|location_lat|numeric|YES|
 messages|location_lng|numeric|YES|
 messages|location_label|text|YES|
 messages|created_at|timestamp with time zone|NO|now()
+messages|unsent_at|timestamp with time zone|YES|
+messages|warning|text|YES|
+message_hides|user_id|uuid|NO|
+message_hides|message_id|uuid|NO|
+message_hides|created_at|timestamp with time zone|NO|now()
+message_unsent|message_id|uuid|NO|
+message_unsent|conversation_id|uuid|NO|
+message_unsent|sender_id|uuid|NO|
+message_unsent|type|text|NO|
+message_unsent|body|text|YES|
+message_unsent|photo_url|text|YES|
+message_unsent|sent_at|timestamp with time zone|NO|
+message_unsent|unsent_at|timestamp with time zone|NO|now()
 nic_verifications|id|uuid|NO|gen_random_uuid()
 nic_verifications|user_id|uuid|NO|
 nic_verifications|nic_masked|text|YES|
@@ -352,6 +365,8 @@ reports|details|text|YES|
 reports|photo_url|text|YES|
 reports|status|text|NO|'open'::text
 reports|created_at|timestamp with time zone|NO|now()
+reports|message_id|uuid|YES|
+reports|message_body|text|YES|
 reviews|id|uuid|NO|gen_random_uuid()
 reviews|booking_id|uuid|NO|
 reviews|reviewer_id|uuid|NO|

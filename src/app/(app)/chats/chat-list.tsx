@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 export interface ChatRow {
   id: string;
@@ -91,7 +92,7 @@ export function ChatList({
                   />
                   <span className="min-w-0 flex-1">
                     <span className="flex min-w-0 items-center gap-1">
-                      <span className="truncate text-base font-extrabold leading-snug">{c.name}</span>
+                      <MarqueeText className="text-base font-extrabold leading-snug">{c.name}</MarqueeText>
                       {c.verified ? (
                         <Icon name="verified" label={w.verified} className="flex-none text-[15px] text-success" />
                       ) : null}
@@ -103,7 +104,7 @@ export function ChatList({
                       )}
                     >
                       {c.previewIcon ? <Icon name={c.previewIcon} className="text-[14px]" /> : null}
-                      <span className="truncate">{c.preview}</span>
+                      <MarqueeText>{c.preview}</MarqueeText>
                     </span>
                   </span>
                   <span className="flex flex-none flex-col items-end gap-1.5 self-start pt-1">

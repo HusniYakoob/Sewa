@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { fill, hoursLabel } from "@/i18n/format";
 import { signInHref, useGuest } from "@/components/nav/guest";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 export interface PackageOption {
   id: string;
@@ -200,9 +201,9 @@ export function PackagePicker({ children }: { children?: React.ReactNode }) {
       <div className={cn("sticky z-30 mt-6 lg:hidden", guest ? "bottom-[max(12px,env(safe-area-inset-bottom))]" : "bottom-[calc(80px+max(12px,env(safe-area-inset-bottom)))]")}>
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-3 pl-4 shadow-float">
           <span className="min-w-0">
-            <small className="block truncate text-xs text-muted-foreground">
+            <MarqueeText className="text-xs text-muted-foreground">
               {w.selected} · <span className="capitalize">{active?.name}</span>
-            </small>
+            </MarqueeText>
             <strong className="block text-[19px] leading-tight">
               <Price pkg={active} />
             </strong>
@@ -245,9 +246,9 @@ export function BookingCard({ noPackages }: { noPackages: string }) {
             <PackageOptions name="package-desk" labelledBy="choose-package-desk" />
           </div>
           <div className="mt-5 border-t border-border pt-4">
-            <small className="block truncate text-xs text-muted-foreground">
+            <MarqueeText className="text-xs text-muted-foreground">
               {w.selected} · <span className="capitalize">{active?.name}</span>
-            </small>
+            </MarqueeText>
             <strong className="block text-[26px] leading-tight">
               <Price pkg={active} />
             </strong>

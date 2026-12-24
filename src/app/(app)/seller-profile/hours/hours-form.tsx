@@ -22,6 +22,7 @@ import {
   type WorkingHours,
 } from "@/lib/service-hours";
 import { cn } from "@/lib/utils";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 const TIMES = halfHours(SERVICE_OPEN, SERVICE_CLOSE);
 
@@ -160,7 +161,7 @@ export function HoursForm({ workingHours, holidays }: { workingHours: WorkingHou
                 <Icon name="event_busy" className="flex-none text-lg text-muted-foreground" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] font-extrabold">{rangeLabel(h)}</span>
-                  {h.note ? <span className="block truncate text-xs text-muted-foreground">{h.note}</span> : null}
+                  {h.note ? <MarqueeText className="text-xs text-muted-foreground">{h.note}</MarqueeText> : null}
                 </span>
                 <form action={removeHoliday}>
                   <input type="hidden" name="id" value={h.id} />

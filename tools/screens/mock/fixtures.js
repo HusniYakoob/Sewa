@@ -127,11 +127,25 @@ const payments = bookings.filter((b) => b.paid_at).map((b, i) => ({ id: id(800 +
   }),
 );
 
-const conversations = [{ id: id(900), buyer_id: U.buyer, seller_id: SP.seller, booking_id: bookings[1].id, created_at: at(-D), updated_at: at(-H), buyer_last_read_at: at(-H), seller_last_read_at: at(-2 * H) }];
-const messages = [
-  { id: id(950), conversation_id: id(900), sender_id: U.buyer, type: "text", body: "Hi, is it fine if I leave the key with the security guard?", created_at: at(-3 * H) },
-  { id: id(951), conversation_id: id(900), sender_id: U.seller, type: "text", body: "Yes, that is fine. I will message when I reach.", created_at: at(-2 * H) },
+const conversations = [
+  { id: id(900), buyer_id: U.buyer, seller_id: SP.seller, booking_id: bookings[1].id, created_at: at(-D), updated_at: at(-4 * 60000), buyer_last_read_at: at(-6 * 60000), seller_last_read_at: at(-3 * 60000) },
+  { id: id(902), buyer_id: U.buyer2, seller_id: SP.seller2, booking_id: null, created_at: at(-3 * D), updated_at: at(-2 * D), buyer_last_read_at: at(-2 * D), seller_last_read_at: at(-2 * D) },
 ];
+const mins = (n) => at(-n * 60000);
+const messages = [
+  { id: id(950), conversation_id: id(900), sender_id: U.buyer, type: "text", body: "Hi Fathima, is it fine if I leave the key with the security guard?", created_at: at(-3 * H) },
+  { id: id(951), conversation_id: id(900), sender_id: U.seller, type: "text", body: "Yes, that is fine. I will message when I reach.", created_at: at(-3 * H + 4 * 60000) },
+  { id: id(952), conversation_id: id(900), sender_id: U.buyer, type: "photo", photo_url: id(900) + "/home-organization.jpg", created_at: at(-3 * H + 6 * 60000) },
+  { id: id(953), conversation_id: id(900), sender_id: U.buyer, type: "text", body: "This is the cupboard I mentioned, please start with it.", created_at: at(-3 * H + 7 * 60000) },
+  { id: id(954), conversation_id: id(900), sender_id: U.seller, type: "text", body: "Noted. Next time you can pay me directly by bank transfer, it is cheaper without the app.", warning: "pay_outside", created_at: mins(40) },
+  { id: id(955), conversation_id: id(900), sender_id: U.buyer, type: "text", body: null, unsent_at: mins(33), created_at: mins(35) },
+  { id: id(956), conversation_id: id(900), sender_id: U.buyer, type: "text", body: "I prefer to pay in the app, thank you.", created_at: mins(30) },
+  { id: id(957), conversation_id: id(900), sender_id: U.seller, type: "text", body: "Sure, no problem. See you tomorrow at 9.", created_at: mins(4) },
+  { id: id(960), conversation_id: id(902), sender_id: U.buyer2, type: "text", body: "Can you come a little earlier on Saturday?", created_at: at(-2 * D - H) },
+  { id: id(961), conversation_id: id(902), sender_id: U.seller2, type: "text", body: "Yes, I can be there by 8 in the morning.", created_at: at(-2 * D) },
+];
+const message_unsent = [{ message_id: id(955), conversation_id: id(900), sender_id: U.buyer, type: "text", body: "Ok how much if I pay cash?", sent_at: mins(35), unsent_at: mins(33) }];
+const message_hides = [];
 const reviews = [{ id: id(980), booking_id: bookings[5].id, reviewer_id: U.buyer, seller_id: SP.seller, service_id: services[0].id, rating: 5, comment: "Very thorough and on time.", created_at: at(-2 * D) }];
 
 const ev = (n, b, actor, kind, offset, data = {}) => ({ id: 5000 + n, booking_id: b.id, actor, actor_id: null, kind, data, created_at: at(offset) });
@@ -197,10 +211,11 @@ const known_devices = [
   { user_id: U.seller, device_hash: "a".repeat(64), label: "Chrome on Android", browser: "Chrome", os: "Android", city: "Colombo", country: "LK", first_seen_at: at(-40 * D), last_seen_at: at(-2 * H) },
   { user_id: U.seller, device_hash: "b".repeat(64), label: "Safari on iPhone", browser: "Safari", os: "iOS", city: "Dehiwala", country: "LK", first_seen_at: at(-10 * D), last_seen_at: at(-3 * D) },
 ];
-const reports = [{ id: id(1500), reporter_id: U.buyer, reported_user_id: U.seller, booking_id: null, category: "Late", subject: "Came 40 minutes late", details: "Arrived late without a message.", status: "open", created_at: at(-4 * D) }];
+const reports = [{ id: id(1500), reporter_id: U.buyer, reported_user_id: U.seller, booking_id: null, category: "Late", subject: "Came 40 minutes late", details: "Arrived late without a message.", status: "open", created_at: at(-4 * D) }, { id: id(1502), reporter_id: U.buyer, reported_user_id: U.seller, booking_id: bookings[1].id, category: "chat_message", subject: "pay_outside", details: "Asked me to pay outside the app.", message_id: id(954), message_body: "Noted. Next time you can pay me directly by bank transfer, it is cheaper without the app.", status: "open", created_at: mins(25) }];
 const audit_logs = [
   { id: id(1600), admin_id: U.admin, action: "approved_nic", entity_type: "profile", entity_id: U.seller, note: null, created_at: at(-39 * D) },
   { id: id(1601), admin_id: U.admin, action: "set_plan", entity_type: "seller_profile", entity_id: SP.seller, note: null, created_at: at(-12 * D) },
+  { id: id(1602), admin_id: U.admin, action: "opened_chat", entity_type: "conversation", entity_id: id(900), note: "Looking into a report about this chat.", created_at: mins(20) },
 ];
 const notification_settings = [{ user_id: U.seller, bookings: true, messages: true, promo: false }];
 
@@ -233,5 +248,5 @@ const task_offers = [
 module.exports = {
   id,
   users,
-  tables: { seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies },
+  tables: { seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies },
 };

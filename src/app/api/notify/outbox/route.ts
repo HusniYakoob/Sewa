@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { outboxSecretOk, processOutbox } from "@/lib/server/notify";
+import { emptyStorageTrash } from "@/lib/server/storage-trash";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -15,5 +16,7 @@ export async function POST(req: Request) {
     return new NextResponse("Not found", { status: 404 });
   }
   const sent = await processOutbox();
-  return NextResponse.json({ ok: true, sent });
+  // The same ping also clears files waiting to be removed (migration 0035).
+  const removed = await emptyStorageTrash();
+  return NextResponse.json({ ok: true, sent, removed });
 }

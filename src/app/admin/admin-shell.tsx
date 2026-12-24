@@ -8,6 +8,7 @@ import { Logo } from "@/components/brand/logo";
 import { Icon } from "@/components/ui/icon";
 import { ButtonBase } from "@/components/ui/button-base";
 import { cn } from "@/lib/utils";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 type Item = { href: string; label: string; icon: string; badge?: keyof Counts };
 export type Counts = {
@@ -32,6 +33,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     title: "Jobs and Money",
     items: [
       { href: "/admin/bookings", label: "Bookings", icon: "event" },
+      { href: "/admin/chats", label: "Chats", icon: "chat" },
       { href: "/admin/refunds", label: "Refunds", icon: "currency_exchange", badge: "refunds" },
       { href: "/admin/payouts", label: "Payouts", icon: "payments" },
     ],
@@ -124,8 +126,8 @@ function Account({ name, email }: { name: string; email: string | null }) {
           {name.trim()[0] ?? "A"}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[14px] font-extrabold">{name}</p>
-          <p className="truncate text-xs text-muted-foreground">{email ?? "Admin"}</p>
+          <MarqueeText className="text-[14px] font-extrabold">{name}</MarqueeText>
+          <MarqueeText className="text-xs text-muted-foreground">{email ?? "Admin"}</MarqueeText>
         </div>
       </div>
       <form action={signOut} className="mt-2">

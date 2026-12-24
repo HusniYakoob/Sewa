@@ -346,30 +346,6 @@ html:not([lang="en"]) .display-lg {
   }
 }
 
-/* Long one-line text that drifts (components/marquee-auto.tsx). The edges
-   fade so the text slides out of view; --marquee-alpha fades the whole line
-   out and in again when it goes back to its start. */
-@property --marquee-fade {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --marquee-alpha {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-[data-marquee] {
-  text-overflow: clip !important;
-  /* Start from the left edge: a centred line that overflows would otherwise
-     spill out on both sides and hide its first letters. */
-  text-align: left !important;
-  --marquee-fade: 0px;
-  --marquee-alpha: 1;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, rgb(0 0 0 / var(--marquee-alpha)) var(--marquee-fade), rgb(0 0 0 / var(--marquee-alpha)) calc(100% - 18px), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, rgb(0 0 0 / var(--marquee-alpha)) var(--marquee-fade), rgb(0 0 0 / var(--marquee-alpha)) calc(100% - 18px), transparent 100%);
-}
-
 /* Bright and dark colour pairs: a bright fill takes its dark partner for
    text and icons, and a dark fill takes its bright partner. */
 .pair-green {
@@ -663,17 +639,22 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Long one-line text that drifts in a slow loop (MarqueeText): the moving
-   line, and the soft fade at both edges so the words slide out of view
-   rather than being cut off. */
+/* One line that is longer than its space drifts left in a slow loop, still
+   for one second at the start of each pass. The loop itself runs from
+   components/ui/marquee-text.tsx, which knows the text's width; the edges fade
+   so it slides out of view. Same as Crossed. */
 .marquee-track {
   display: inline-block;
   will-change: transform;
 }
 .marquee-fade {
-  --marquee-fade: 0px;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--marquee-fade), #000 calc(100% - 18px), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 var(--marquee-fade), #000 calc(100% - 18px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 4px, #000 calc(100% - 18px), transparent 100%);
+}
+/* A field's own text, hidden while its drifting copy shows. */
+.marquee-input-hidden {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
 }
 
 /* SwapText: a short line that changes slides up into place while the old
@@ -974,4 +955,36 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
 }
 .rating-num {
   color: var(--brand-text);
+}
+
+/* Chat: three dots while the other person is typing. */
+.typing-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: sewa-typing 1.2s infinite ease-in-out;
+}
+.typing-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes sewa-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: none;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing-dots i {
+    animation: none;
+  }
 }

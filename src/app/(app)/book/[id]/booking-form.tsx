@@ -24,6 +24,7 @@ import { ServiceTimePicker, useServiceTime } from "@/app/(app)/booking/[id]/serv
 import type { Holiday, WorkingHours } from "@/lib/service-hours";
 import { useT, useLocale } from "@/i18n/client";
 import { dateTag, fill, hoursLabel, timeTag } from "@/i18n/format";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 export type SavedAddress = { id: string; label: string; address: string; notes: string };
 
@@ -313,7 +314,7 @@ export function BookingForm({
                     )}
                   >
                     <Icon name="home" className="text-sm" />
-                    <span className="truncate">{a.label || a.address}</span>
+                    <MarqueeText>{a.label || a.address}</MarqueeText>
                   </button>
                 );
               })}

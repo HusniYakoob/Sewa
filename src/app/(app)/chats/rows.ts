@@ -54,7 +54,7 @@ export const loadChatRows = cache(async (): Promise<ChatRow[]> => {
       const [{ data: last }, { count }] = await Promise.all([
         supabase
           .from("messages")
-          .select("body, type, created_at, sender_id")
+          .select("body, type, created_at, sender_id, unsent_at")
           .eq("conversation_id", c.id)
           .order("created_at", { ascending: false })
           .limit(1)
@@ -63,8 +63,9 @@ export const loadChatRows = cache(async (): Promise<ChatRow[]> => {
       ]);
 
       const other = buyerSide ? c.seller?.profile : c.buyer;
-      const preview =
-        last?.type === "photo"
+      const preview = last?.unsent_at
+        ? t.account.chats.unsent
+        : last?.type === "photo"
           ? t.account.chats.photo
           : last?.type === "location"
             ? t.account.chats.location
@@ -76,7 +77,7 @@ export const loadChatRows = cache(async (): Promise<ChatRow[]> => {
         avatarUrl: other?.avatar_url ?? null,
         verified: buyerSide && Boolean(c.seller?.nic_verified),
         preview,
-        previewIcon: last?.type === "photo" ? "photo_camera" : last?.type === "location" ? "location_on" : null,
+        previewIcon: last?.unsent_at ? "block" : last?.type === "photo" ? "photo_camera" : last?.type === "location" ? "location_on" : null,
         unread: count ?? 0,
         when: chatListWhen(last?.created_at ?? c.updated_at, locale, t.account.chats.yesterday),
       };

@@ -18,6 +18,7 @@ import { getDictionary, getLocale } from "@/i18n/server";
 import { fill } from "@/i18n/format";
 import type { Metadata } from "next";
 import { siteUrl } from "@/lib/seller-page";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 /** Title, description and picture for links shared to chats and social apps. */
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -214,7 +215,7 @@ export default async function ServiceDetailPage({
                   />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
-                      <b className="truncate text-base">{s.seller.profile?.full_name}</b>
+                      <MarqueeText className="text-base font-bold">{s.seller.profile?.full_name}</MarqueeText>
                       {s.seller.nic_verified ? (
                         <Icon name="verified" label={t.browse.card.verified} className="flex-none text-[15px] text-success" />
                       ) : null}

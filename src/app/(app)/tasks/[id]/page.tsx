@@ -27,6 +27,7 @@ import {
   WithdrawOfferButton,
   type OfferAd,
 } from "./parts";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 type Task = {
   id: string;
@@ -441,7 +442,7 @@ async function BuyerOffers({
                   <Avatar avatarUrl={s?.profile?.avatar_url} name={name} />
                   <div className="min-w-0 flex-1">
                     <p className="flex min-w-0 items-center gap-1 text-[15px] font-extrabold">
-                      <span className="min-w-0 truncate">{name}</span>
+                      <MarqueeText className="min-w-0">{name}</MarqueeText>
                       {s?.nic_verified ? (
                         <Icon name="verified" label={t.browse.card.verified} className="flex-none text-[15px] text-success" />
                       ) : null}

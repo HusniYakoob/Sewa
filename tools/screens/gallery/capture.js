@@ -10,7 +10,7 @@ const W = which === "console" ? 1280 : 390, DPR = which === "console" ? 1 : 2;
 const manifestPath = `manifest-${which}.json`;
 const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, "utf8")) : {};
 
-async function shot(browser, who, path, scheme, out) {
+async function shot(browser, who, path, scheme, out, clicks = []) {
   const realWho = who.startsWith("admin") ? "admin" : who;
   const ctx = await browser.newContext({ viewport: { width: W, height: 844 }, deviceScaleFactor: DPR, colorScheme: scheme, bypassCSP: true });
   if (who !== "guest") {
@@ -30,8 +30,14 @@ async function shot(browser, who, path, scheme, out) {
     status = r ? r.status() : 0;
   } catch (e) { errs.push("goto: " + e.message.slice(0, 120)); }
   await p.waitForTimeout(1800);
-  const h = await p.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));
-  await p.setViewportSize({ width: W, height: Math.min(Math.max(h, 844), 6000) });
+  // Some screens are a sheet or viewer opened from the page: tap through to it.
+  for (const c of clicks) {
+    try { await p.locator(c).first().click({ timeout: 8000, force: true }); } catch (e) { errs.push("click " + c + ": " + e.message.slice(0, 80)); }
+    await p.waitForTimeout(700);
+  }
+  const sheet = clicks.length > 0;
+  const h = sheet ? 844 : await p.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));
+  if (!sheet) await p.setViewportSize({ width: W, height: Math.min(Math.max(h, 844), 6000) });
   await p.waitForTimeout(700);
   const png = await p.screenshot();
   await sharp(png).webp({ quality: 72 }).toFile(out);
@@ -43,7 +49,7 @@ async function shot(browser, who, path, scheme, out) {
 (async () => {
   const browser = await chromium.launch();
   let lastWho = null;
-  for (const [key, section, title, who, path] of list) {
+  for (const [key, section, title, who, path, clicks] of list) {
     if (who !== lastWho && who !== "guest") {
       await fetch(`${M}/__ctx?who=${who.startsWith("admin") ? "admin" : who}`);
       if (who === "admin") await fetch(`${M}/__mfa?done=1`);
@@ -52,8 +58,8 @@ async function shot(browser, who, path, scheme, out) {
     }
     if (who === "guest") { await fetch(`${M}/__ctx?who=guest`); lastWho = "guest"; }
     const [l, d] = await Promise.all([
-      shot(browser, who, path, "light", `shots/${key}-light.webp`),
-      shot(browser, who, path, "dark", `shots/${key}-dark.webp`),
+      shot(browser, who, path, "light", `shots/${key}-light.webp`, clicks),
+      shot(browser, who, path, "dark", `shots/${key}-dark.webp`, clicks),
     ]);
     manifest[key] = { section, title, who, path, status: l.status, finalUrl: l.finalUrl, errs: [...l.errs, ...d.errs] };
     console.log(key, l.status, l.finalUrl === path ? "" : "-> " + l.finalUrl, l.errs.concat(d.errs).join(" | "));

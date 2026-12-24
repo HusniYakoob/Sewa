@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { getDictionary } from "@/i18n/server";
 import { formatLKR } from "@/lib/pricing";
 import { ServiceSwitch } from "./service-switch";
+import { MarqueeText } from "@/components/ui/marquee-text";
 
 type Row = {
   id: string;
@@ -72,7 +73,7 @@ export default async function SellerServicesPage() {
               return (
                 <li key={r.id} className="flex min-h-[68px] items-center gap-3 border-b border-border px-4 py-3 last:border-b-0">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-extrabold">{r.title}</p>
+                    <MarqueeText className="font-extrabold">{r.title}</MarqueeText>
                     <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                       <Badge variant={tone}>{label}</Badge>
                       <span>{formatLKR(r.price)}</span>

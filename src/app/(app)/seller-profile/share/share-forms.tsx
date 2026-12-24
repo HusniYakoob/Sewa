@@ -30,7 +30,6 @@ export function HandleForm({ handle, base }: { handle: string; base: string }) {
         <div className="flex min-h-12 items-center overflow-hidden rounded-xl border border-border bg-surface-muted focus-within:border-foreground">
           <span
             className="flex-none pl-3.5 text-sm text-muted-foreground"
-            data-no-marquee
           >
             {base}/s/
           </span>

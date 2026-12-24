@@ -202,3 +202,12 @@ export const QUESTION_HIDE = [
   "The question is not suitable.",
   "The question is not about the task.",
 ] as const;
+
+/** Why a private chat is opened in the console (kept in the log, not shown to the people). */
+export const CHAT_OPEN = [
+  "Looking into a report about this chat.",
+  "Settling a payment or refund dispute on this booking.",
+  "Safety check after a warning in this chat.",
+  "The customer or provider asked us to look at this chat.",
+  "Quality check on this provider's conversations.",
+] as const;

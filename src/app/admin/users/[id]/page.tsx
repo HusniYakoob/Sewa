@@ -392,6 +392,39 @@ export default async function AdminUserPage({
   const isSelf = u.id === ctx.adminId;
   const editable = u.role !== "admin" || isSelf;
   const canBan = u.role !== "admin" && !isSelf;
+  // Their chats, newest first: who with and when. The words open in Chats, with a reason.
+  const sellerProfileId = (seller as { id?: string } | null)?.id ?? null;
+  const { data: chatData } = await ctx.admin
+    .from("conversations")
+    .select("id, buyer_id, seller_id, updated_at")
+    .or([`buyer_id.eq.${u.id}`, sellerProfileId ? `seller_id.eq.${sellerProfileId}` : null].filter(Boolean).join(","))
+    .order("updated_at", { ascending: false })
+    .limit(30);
+  const chatRows = (chatData ?? []) as { id: string; buyer_id: string; seller_id: string; updated_at: string }[];
+  const chatSellerIds = [...new Set(chatRows.map((c) => c.seller_id))];
+  const { data: chatSellers } = chatSellerIds.length
+    ? await ctx.admin.from("seller_profiles").select("id, user_id").in("id", chatSellerIds)
+    : { data: [] };
+  const chatSellerUser = new Map(((chatSellers ?? []) as { id: string; user_id: string }[]).map((x) => [x.id, x.user_id]));
+  const chatOtherIds = [
+    ...new Set(chatRows.map((c) => (c.buyer_id === u.id ? chatSellerUser.get(c.seller_id) : c.buyer_id)).filter(Boolean)),
+  ] as string[];
+  const { data: chatNames } = chatOtherIds.length
+    ? await ctx.admin.from("profiles").select("id, full_name").in("id", chatOtherIds)
+    : { data: [] };
+  const chatName = new Map(((chatNames ?? []) as { id: string; full_name: string | null }[]).map((x) => [x.id, x.full_name]));
+  const chats = chatRows.map((c) => {
+    const asBuyer = c.buyer_id === u.id;
+    const otherId = asBuyer ? chatSellerUser.get(c.seller_id) : c.buyer_id;
+    return {
+      id: c.id,
+      as: asBuyer ? "buyer" : "seller",
+      with: (otherId && chatName.get(otherId)) || (asBuyer ? "Provider" : "Customer"),
+      role: asBuyer ? "Provider" : "Customer",
+      at: c.updated_at,
+    };
+  });
+
   const here = `/admin/users/${u.id}`;
   const name = u.full_name || "No name";
   const hours = seller?.working_hours ?? null;
@@ -404,6 +437,7 @@ export default async function AdminUserPage({
     ["bookings", "Bookings"],
     tasks.length ? ["tasks", `Tasks ${tasks.length}`] : null,
     seller ? ["money", "Payouts"] : null,
+    ["chats", `Chats ${chats.length}`],
     ["reports", `Reports ${reportsAgainst.length + reportsBy.length}`],
     ["devices", "Devices"],
     ["log", "Log"],
@@ -1148,6 +1182,27 @@ export default async function AdminUserPage({
           </Card>
         </Part>
       ) : null}
+
+      <Part id="chats" title="Chats">
+        <Card className="px-[15px] py-1">
+          {chats.length ? (
+            <ul className="[&>li:last-child>*]:border-b-0">
+              {chats.map((c) => (
+                <li key={c.id}>
+                  <RowItem
+                    icon="chat"
+                    href={`/admin/chats/${c.id}?as=${c.as}`}
+                    title={`With ${c.with}`}
+                    meta={`${c.role} · Last on ${formatDay(c.at)}`}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Empty>No chats yet.</Empty>
+          )}
+        </Card>
+      </Part>
 
       <Part id="reports" title="Reports">
         <Card className="px-[15px] py-1">

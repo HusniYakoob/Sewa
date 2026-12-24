@@ -1015,3 +1015,56 @@ insert into saved_addresses (user_id, address) select '00000000-0000-0000-0000-0
 insert into saved_addresses (user_id, address) values ('00000000-0000-0000-0000-00000000000a', 'One too many');
 \echo '--- T219 On My Way goes by text (expect {sms})'
 select notification_channels('seller_on_way');
+\echo '--- T220 unsend: the sender takes a fresh message back; its words move to the console copy (expect body null + unsent, then 1 copy with the words)'
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select unsend_message((select m.id from messages m join conversations c on c.id = m.conversation_id
+  where c.buyer_id = '00000000-0000-0000-0000-00000000000a' and m.sender_id = '00000000-0000-0000-0000-00000000000a' limit 1));
+select body is null as body_gone, unsent_at is not null as unsent from messages
+  where sender_id = '00000000-0000-0000-0000-00000000000a' and type = 'text' order by created_at limit 1;
+select count(*) as copies, max(body) as words from message_unsent where sender_id = '00000000-0000-0000-0000-00000000000a';
+\echo '--- T221 unsend: not someone else''s message, and not after 10 minutes (expect not_allowed, then too_late)'
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select unsend_message((select id from messages where sender_id = '00000000-0000-0000-0000-00000000000b' limit 1));
+update messages set created_at = now() - interval '11 minutes' where sender_id = '00000000-0000-0000-0000-00000000000b';
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+select unsend_message((select id from messages where sender_id = '00000000-0000-0000-0000-00000000000b' limit 1));
+\echo '--- T222 the browser cannot read unsent copies (expect 0 for the buyer, then 1 for the admin)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select count(*) as buyer_sees from message_unsent;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000ad', false);
+select set_config('request.jwt.claims','{"aal":"aal2"}', false);
+select count(*) as admin_sees from message_unsent;
+reset role;
+\echo '--- T223 delete for me: only in your own chat, only for you (expect 1 hide, then row-level security error for a stranger)'
+select id as their_msg from messages where sender_id = '00000000-0000-0000-0000-00000000000b' limit 1 \gset
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+insert into message_hides (user_id, message_id)
+  select auth.uid(), id from messages where sender_id = '00000000-0000-0000-0000-00000000000b' limit 1;
+select count(*) as hidden from message_hides;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e', false);
+insert into message_hides (user_id, message_id) values (auth.uid(), :'their_msg');
+reset role;
+\echo '--- T224 report a message: keeps a copy of the words, once per person (expect chat_message hi, then already_reported)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select report_message((select id from messages where sender_id = '00000000-0000-0000-0000-00000000000b' limit 1), 'pay_outside', 'Asked for cash');
+reset role;
+select category, message_body, subject from reports where message_id is not null;
+set role authenticated;
+select report_message((select id from messages where sender_id = '00000000-0000-0000-0000-00000000000b' limit 1), 'rude', null);
+\echo '--- T225 you cannot report your own message or one outside your chats (expect not_allowed twice)'
+select report_message((select id from messages where sender_id = '00000000-0000-0000-0000-00000000000a' limit 1), 'rude', null);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e', false);
+select report_message((select id from messages where sender_id = '00000000-0000-0000-0000-00000000000b' limit 1), 'rude', null);
+reset role;
+\echo '--- T226 after 90 days the unsent copy is erased and an unsent photo goes to the trash (expect 2 erased, then 1 file)'
+insert into message_unsent (message_id, conversation_id, sender_id, type, photo_url, sent_at, unsent_at)
+  select id, conversation_id, sender_id, 'photo', 'c/old.jpg', created_at, now() - interval '91 days'
+  from messages where sender_id = '00000000-0000-0000-0000-00000000000b' limit 1;
+update message_unsent set unsent_at = now() - interval '91 days';
+select erase_old_unsent() as erased;
+select count(*) as trash from storage_trash where path = 'c/old.jpg';
+\echo '--- T227 a bad warning value is refused (expect check violation)'
+update messages set warning = 'other' where sender_id = '00000000-0000-0000-0000-00000000000b';
