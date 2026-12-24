@@ -231,3 +231,53 @@ export async function signOutUserEverywhere(formData: FormData) {
   await audit(ctx.admin, ctx.adminId, "signed_out_user", "profile", u.id, { note: reason });
   done(page, "Signed out on every device.");
 }
+
+/** One of this provider's reviews, or back with a note. */
+async function ownReview(ctx: Ctx, u: Target, page: string, formData: FormData) {
+  const reviewId = str(formData, "review_id", 40);
+  if (!isUuid(reviewId)) back(page, "Review not found.");
+  const { data } = await ctx.admin
+    .from("reviews")
+    .select("id, hidden_at, reply, seller:seller_profiles!inner(user_id)")
+    .eq("id", reviewId)
+    .maybeSingle();
+  const row = data as unknown as { id: string; hidden_at: string | null; reply: string | null; seller: { user_id: string } } | null;
+  if (!row || row.seller.user_id !== u.id) back(page, "Review not found.");
+  return row;
+}
+
+/**
+ * Hide a review from every public page, or show it again. The provider's
+ * rating and search place are worked out again straight away.
+ */
+export async function setReviewHidden(formData: FormData) {
+  const { ctx, u, page, reason } = await load(formData);
+  const row = await ownReview(ctx, u, page, formData);
+  const hide = formData.get("hide") === "1";
+  const { error } = await ctx.admin
+    .from("reviews")
+    .update(
+      hide
+        ? { hidden_at: new Date().toISOString(), hidden_by: ctx.adminId, hidden_reason: reason }
+        : { hidden_at: null, hidden_by: null, hidden_reason: null },
+    )
+    .eq("id", row.id);
+  if (error) back(page, "The review was not changed. Please try again.");
+  await audit(ctx.admin, ctx.adminId, hide ? "hid_review" : "showed_review", "profile", u.id, {
+    note: `${reason} (review ${row.id.slice(0, 8)})`,
+  });
+  done(page, hide ? "Review hidden. The rating is worked out again." : "Review shown again.");
+}
+
+/** Take down the provider's public reply. They may write a new one. */
+export async function removeReviewReply(formData: FormData) {
+  const { ctx, u, page, reason } = await load(formData);
+  const row = await ownReview(ctx, u, page, formData);
+  if (!row.reply) back(page, "That review has no reply.");
+  const { error } = await ctx.admin.from("reviews").update({ reply: null, replied_at: null }).eq("id", row.id);
+  if (error) back(page, "The reply was not removed. Please try again.");
+  await audit(ctx.admin, ctx.adminId, "removed_review_reply", "profile", u.id, {
+    note: `${reason} (review ${row.id.slice(0, 8)})`,
+  });
+  done(page, "Reply removed.");
+}

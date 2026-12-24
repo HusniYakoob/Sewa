@@ -26,6 +26,8 @@ import { sponsoredServiceIds } from "@/lib/server/sponsored";
 import { getSellerBalance } from "@/lib/wallet";
 import { formatLKR } from "@/lib/pricing";
 import type { BookingStatus } from "@/lib/supabase/types";
+import { nowMs } from "@/lib/clock";
+import { nextStep, readRankParts, shownScore } from "@/lib/ratings";
 import { getDictionary, getLocale } from "@/i18n/server";
 import {
   fill,
@@ -758,6 +760,16 @@ async function SellerHome({
   const profilePercent = Math.round(
     (profileSteps.filter(Boolean).length / profileSteps.length) * 100,
   );
+  // The profile score the ranking keeps, with the one most useful next step.
+  const rankParts = readRankParts((seller as unknown as { rank_parts?: unknown } | null)?.rank_parts);
+  const { count: unansweredReviews } = await supabase
+    .from("reviews")
+    .select("id", { count: "exact", head: true })
+    .eq("seller_id", sellerId)
+    .is("reply", null)
+    .is("hidden_at", null)
+    .lte("visible_at", new Date(nowMs()).toISOString());
+  const scoreStep = nextStep(rankParts, unansweredReviews ?? 0);
 
   // Days and months are Sri Lanka days, whatever clock the server keeps.
   const todayKey = slDayKey();
@@ -972,7 +984,23 @@ async function SellerHome({
   return (
     <div className="px-5 pb-6 pt-4 sm:pt-6 lg:pb-10 lg:pt-10">
       <HomeBar name={name} avatarUrl={avatarUrl} context="seller" />
-      {profilePercent < 100 ? (
+      {rankParts ? (
+        <Link
+          href="/seller-profile/score"
+          className="mb-[17px] flex items-center gap-3 rounded-xl bg-brand-tint p-3 text-brand-tint-foreground hover:bg-brand-tint-hover lg:mb-6 lg:max-w-[560px] lg:p-4"
+        >
+          <ProgressDonut percent={shownScore(rankParts)} plain />
+          <span className="min-w-0 flex-1">
+            <b className="block text-sm leading-snug">
+              {t.ratings.profileTitle} · {fill(t.ratings.scoreOf, { score: shownScore(rankParts) })}
+            </b>
+            <small className="block text-xs opacity-80">
+              {scoreStep === "done" ? t.ratings.steps.done : `${t.ratings.next}: ${t.ratings.steps[scoreStep]}`}
+            </small>
+          </span>
+          <Icon name="chevron_right" className="text-lg" />
+        </Link>
+      ) : profilePercent < 100 ? (
         <Link
           href="/seller-profile"
           className="mb-[17px] flex items-center gap-3 rounded-xl bg-brand-tint p-3 text-brand-tint-foreground hover:bg-brand-tint-hover lg:mb-6 lg:max-w-[560px] lg:p-4"
@@ -1293,7 +1321,7 @@ async function SellerHome({
 }
 
 /** A small ring that fills as the share goes up, the number in the middle. */
-function ProgressDonut({ percent }: { percent: number }) {
+function ProgressDonut({ percent, plain = false }: { percent: number; plain?: boolean }) {
   const r = 18;
   const c = 2 * Math.PI * r;
   return (
@@ -1325,7 +1353,10 @@ function ProgressDonut({ percent }: { percent: number }) {
           strokeDasharray={`${(percent / 100) * c} ${c}`}
         />
       </svg>
-      <span className="text-[11px] font-extrabold">{percent}%</span>
+      <span className="text-[11px] font-extrabold">
+        {percent}
+        {plain ? "" : "%"}
+      </span>
     </span>
   );
 }

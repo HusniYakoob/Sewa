@@ -160,6 +160,8 @@ const rpc = {
   phone_in_use: () => false, queue_notification: () => null, booking_notice_data: () => ({}),
   claim_outbox: () => [], refresh_seller_rank: () => null, recount_seller_strikes: () => null, add_seller_strike: () => null,
   create_payout_run: () => crypto.randomUUID(), monthly_statement: () => [],
+  leave_review: () => crypto.randomUUID(), rate_buyer: () => null, reply_to_review: () => null, refresh_all_ranks: () => null,
+  buyer_rating_summary: () => [{ rating: 4.7, ratings: 6 }],
 };
 const userId = () => db.__users[who()]?.id;
 
@@ -259,6 +261,10 @@ const server = http.createServer(async (req, res) => {
     let out = !service && ["notifications", "saved_addresses", "message_hides", "support_tickets", "sos_alerts"].includes(table) ? rows.filter((r) => r.user_id === userId()) : rows;
     // Staff notes in help chats are never sent to the person.
     if (!service && table === "support_messages") out = out.filter((r) => !r.internal);
+    // buyer_ratings: only the provider who gave it (and staff) can read it.
+    if (!service && table === "buyer_ratings" && who() !== "admin") out = out.filter((r) => r.seller_id === rpc.current_seller_id());
+    // reviews: shown and not hidden, unless the reader wrote it or is staff.
+    if (!service && table === "reviews" && who() !== "admin") out = out.filter((r) => (r.visible_at <= new Date().toISOString() && !r.hidden_at) || r.reviewer_id === userId());
     for (const [k, v] of url.searchParams) {
       if (["select", "order", "limit", "offset", "on_conflict", "columns"].includes(k)) continue;
       if (k === "or") { out = out.filter((r) => orTest(r, v)); continue; }

@@ -2,7 +2,10 @@ import { isFuture } from "@/lib/utils";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ReasonPicker } from "@/app/admin/reason-picker";
-import { BAN, CONTACT_CHANGE, PHOTO_REMOVE, SELLER_PAUSE, SIGN_OUT, USER_EDIT } from "@/app/admin/reasons";
+import { BAN, CONTACT_CHANGE, PHOTO_REMOVE, REPLY_REMOVE, REVIEW_HIDE, SELLER_PAUSE, SIGN_OUT, USER_EDIT } from "@/app/admin/reasons";
+import { DICTIONARIES } from "@/i18n/dictionaries";
+import { BUYER_TAGS, badgesOf, readRankParts, shownScore, type BuyerTag, type ReviewTag } from "@/lib/ratings";
+import { nowMs } from "@/lib/clock";
 import { servicePhotoUrl } from "@/app/(app)/services/photo-url";
 import { sellerPhotoUrl } from "@/lib/seller-page";
 import { AD_STATES, adStateOf } from "@/app/admin/ads/state";
@@ -23,7 +26,9 @@ import {
   changeUserEmail,
   changeUserPhone,
   removeUserPhoto,
+  removeReviewReply,
   removeWorkPhoto,
+  setReviewHidden,
   signOutUserEverywhere,
   updateSellerAbout,
   updateUserDetails,
@@ -66,6 +71,9 @@ const ACTION: Record<string, string> = {
   suspended_seller: "Paused the seller",
   restored_seller: "Restored the seller",
   verified_payout_account: "Checked the bank account",
+  hid_review: "Hid a review",
+  showed_review: "Showed a review again",
+  removed_review_reply: "Removed a review reply",
 };
 
 type Profile = {
@@ -96,6 +104,9 @@ type Seller = {
   strikes: number;
   total_bookings: number;
   total_reviews: number;
+  badges: string[] | null;
+  rank_parts: unknown;
+  ranked_at: string | null;
   rating: number;
   commission_rate: number | null;
   description: string | null;
@@ -195,7 +206,7 @@ export default async function AdminUserPage({
     db
       .from("seller_profiles")
       .select(
-        "id, nic_verified, nic_verified_at, suspended, suspended_reason, strikes, total_bookings, total_reviews, rating, commission_rate, description, service_areas, working_hours, plan_renews_at, plan:plans(key)",
+        "id, nic_verified, nic_verified_at, suspended, suspended_reason, strikes, total_bookings, total_reviews, rating, commission_rate, description, service_areas, working_hours, plan_renews_at, badges, rank_parts, ranked_at, plan:plans(key)",
       )
       .eq("user_id", id)
       .maybeSingle(),
@@ -314,10 +325,12 @@ export default async function AdminUserPage({
     seller
       ? db
           .from("reviews")
-          .select("id, rating, comment, created_at, reviewer:profiles!reviews_reviewer_id_fkey(full_name)")
+          .select(
+            "id, rating, comment, tags, created_at, visible_at, reply, replied_at, hidden_at, hidden_reason, reviewer:profiles!reviews_reviewer_id_fkey(full_name)",
+          )
           .eq("seller_id", seller.id)
           .order("created_at", { ascending: false })
-          .limit(5)
+          .limit(12)
       : Promise.resolve({ data: [] }),
     db
       .from("audit_logs")
@@ -373,9 +386,33 @@ export default async function AdminUserPage({
     id: string;
     rating: number;
     comment: string | null;
+    tags: string[] | null;
     created_at: string;
+    visible_at: string;
+    reply: string | null;
+    replied_at: string | null;
+    hidden_at: string | null;
+    hidden_reason: string | null;
     reviewer: { full_name: string | null } | null;
   }[];
+  // Private ratings providers gave this person as a customer.
+  const { data: buyerRatingData } = await db
+    .from("buyer_ratings")
+    .select("id, rating, tags, note, created_at, seller:seller_profiles(profile:profiles(full_name))")
+    .eq("buyer_id", u.id)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  const buyerRatings = (buyerRatingData ?? []) as unknown as {
+    id: string;
+    rating: number;
+    tags: string[] | null;
+    note: string | null;
+    created_at: string;
+    seller: { profile: { full_name: string | null } | null } | null;
+  }[];
+  const buyerAverage = buyerRatings.length ? buyerRatings.reduce((n, r) => n + Number(r.rating), 0) / buyerRatings.length : null;
+  const rank = seller ? readRankParts(seller.rank_parts) : null;
+  const nowIso = new Date(nowMs()).toISOString();
   const log = (logData ?? []) as { id: string; admin_id: string | null; action: string; note: string | null; created_at: string }[];
   const adminIds = [...new Set(log.map((l) => l.admin_id).filter((x): x is string => Boolean(x)))];
   const { data: adminNames } = adminIds.length
@@ -436,7 +473,8 @@ export default async function AdminUserPage({
     seller ? ["ads", `Ads ${ads.length}`] : null,
     ["bookings", "Bookings"],
     tasks.length ? ["tasks", `Tasks ${tasks.length}`] : null,
-    seller ? ["money", "Payouts"] : null,
+    seller ? ["money", "Payouts and Reviews"] : null,
+    ["customer-ratings", `Customer Ratings ${buyerRatings.length}`],
     ["chats", `Chats ${chats.length}`],
     ["reports", `Reports ${reportsAgainst.length + reportsBy.length}`],
     ["devices", "Devices"],
@@ -714,6 +752,39 @@ export default async function AdminUserPage({
               </Fact>
               <Fact label="NIC Verified">{seller.nic_verified_at ? formatDay(seller.nic_verified_at) : "No"}</Fact>
             </dl>
+            <div className="mt-4 rounded-lg border border-border px-3 py-2.5">
+              <p className="text-xs font-bold text-muted-foreground">
+                Search Score{seller.ranked_at ? ` · worked out ${formatDay(seller.ranked_at)}` : ""}
+              </p>
+              {rank ? (
+                <>
+                  <p className="mt-1 font-extrabold">
+                    {shownScore(rank)} of 100
+                    {rank.lift > 1 ? <span className="ml-2 text-xs font-bold text-muted-foreground">New provider lift ×{rank.lift}</span> : null}
+                    {rank.penalty < 1 ? (
+                      <span className="ml-2 text-xs font-bold text-danger">
+                        {rank.penalty === 0 ? "Not shown in search" : `Lowered ×${rank.penalty} after a refund`}
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Reviews {Math.round(rank.quality * 100)} · Finished jobs {Math.round(rank.reliability * 100)} · Quick answers{" "}
+                    {Math.round(rank.response * 100)} ({rank.quick30} of {rank.asked30} in 30 days) · Profile {Math.round(rank.profile * 100)}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-1 text-xs text-muted-foreground">Not worked out yet.</p>
+              )}
+              {badgesOf(seller.badges).length ? (
+                <p className="mt-1.5 flex flex-wrap gap-1.5">
+                  {badgesOf(seller.badges).map((b) => (
+                    <Badge key={b} variant="success">
+                      {DICTIONARIES.en.ratings.badges[b]}
+                    </Badge>
+                  ))}
+                </p>
+              ) : null}
+            </div>
             {seller.suspended && seller.suspended_reason ? (
               <p className="mt-4 rounded-lg bg-danger-bg px-3 py-2 text-danger">Paused: {seller.suspended_reason}</p>
             ) : null}
@@ -1165,14 +1236,88 @@ export default async function AdminUserPage({
               <ul>
                 {reviews.map((r) => (
                   <li key={r.id} className="border-b border-border py-3 text-[13px] last:border-b-0">
-                    <p className="flex items-center gap-1.5 font-extrabold">
+                    <p className="flex flex-wrap items-center gap-1.5 font-extrabold">
                       <Icon name="star" className="text-[15px]" />
                       {r.rating} of 5
                       <span className="font-bold text-muted-foreground">
                         · {r.reviewer?.full_name ?? "Customer"} · {formatDay(r.created_at)}
                       </span>
+                      {r.hidden_at ? (
+                        <Badge variant="danger">Hidden</Badge>
+                      ) : r.visible_at > nowIso ? (
+                        <Badge variant="neutral">Shows {formatDay(r.visible_at)}</Badge>
+                      ) : null}
                     </p>
+                    {r.tags?.length ? (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {r.tags.map((tag) => DICTIONARIES.en.ratings.reviewTags[tag as ReviewTag] ?? tag).join(" · ")}
+                      </p>
+                    ) : null}
                     {r.comment ? <p className="mt-1 break-words">{r.comment}</p> : null}
+                    {r.hidden_at && r.hidden_reason ? (
+                      <p className="mt-1.5 rounded-lg bg-danger-bg px-2.5 py-1.5 text-xs text-danger">Hidden: {r.hidden_reason}</p>
+                    ) : null}
+                    {r.reply ? (
+                      <div className="mt-2 border-l-2 border-border-strong pl-2.5">
+                        <p className="text-xs font-bold text-muted-foreground">
+                          Reply{r.replied_at ? ` · ${formatDay(r.replied_at)}` : ""}
+                        </p>
+                        <p className="break-words">{r.reply}</p>
+                      </div>
+                    ) : null}
+                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                      <ActionPanel label={r.hidden_at ? "Show Again" : "Hide Review"} icon={r.hidden_at ? "visibility" : "visibility_off"}>
+                        <form action={setReviewHidden} className="flex flex-col gap-[9px]">
+                          {hidden}
+                          <input type="hidden" name="review_id" value={r.id} />
+                          <input type="hidden" name="hide" value={r.hidden_at ? "0" : "1"} />
+                          <ReasonPicker reasons={r.hidden_at ? [] : REVIEW_HIDE} required maxLength={300} label="Reason (kept in the log)" />
+                          <Button
+                            size="sm"
+                            variant={r.hidden_at ? "secondary" : "destructive"}
+                            type="submit"
+                            className={rowButton}
+                            confirm={
+                              r.hidden_at
+                                ? { title: "Show This Review Again?", body: "It goes back on the public pages and counts in the rating.", confirmLabel: "Show Again" }
+                                : {
+                                    level: 2,
+                                    tone: "danger",
+                                    title: "Hide This Review?",
+                                    body: "It comes off every public page and stops counting in the rating and search place. The customer is not told.",
+                                    confirmLabel: "Hide Review",
+                                  }
+                            }
+                          >
+                            {r.hidden_at ? "Show Again" : "Hide Review"}
+                          </Button>
+                        </form>
+                      </ActionPanel>
+                      {r.reply ? (
+                        <ActionPanel label="Remove Reply" icon="delete">
+                          <form action={removeReviewReply} className="flex flex-col gap-[9px]">
+                            {hidden}
+                            <input type="hidden" name="review_id" value={r.id} />
+                            <ReasonPicker reasons={REPLY_REMOVE} required maxLength={300} label="Reason (kept in the log)" />
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              type="submit"
+                              className={rowButton}
+                              confirm={{
+                                level: 2,
+                                tone: "danger",
+                                title: "Remove This Reply?",
+                                body: "The provider's reply comes off the public pages. They can write a new one.",
+                                confirmLabel: "Remove Reply",
+                              }}
+                            >
+                              Remove Reply
+                            </Button>
+                          </form>
+                        </ActionPanel>
+                      ) : null}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -1182,6 +1327,40 @@ export default async function AdminUserPage({
           </Card>
         </Part>
       ) : null}
+
+      <Part id="customer-ratings" title="Ratings as a Customer">
+        <Card className="px-[15px] py-1">
+          <p className="pt-3 text-xs font-bold text-muted-foreground">
+            Private. Providers rate customers after a job; the customer never sees this.
+            {buyerAverage !== null ? ` Average ${buyerAverage.toFixed(1)} from ${buyerRatings.length}.` : ""}
+          </p>
+          {buyerRatings.length ? (
+            <ul>
+              {buyerRatings.map((r) => (
+                <li key={r.id} className="border-b border-border py-3 text-[13px] last:border-b-0">
+                  <p className="flex flex-wrap items-center gap-1.5 font-extrabold">
+                    <Icon name="star" className="text-[15px]" />
+                    {r.rating} of 5
+                    <span className="font-bold text-muted-foreground">
+                      · {r.seller?.profile?.full_name ?? "Provider"} · {formatDay(r.created_at)}
+                    </span>
+                  </p>
+                  {r.tags?.length ? (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {BUYER_TAGS.filter((tag) => r.tags?.includes(tag))
+                        .map((tag: BuyerTag) => DICTIONARIES.en.ratings.buyerTags[tag])
+                        .join(" · ")}
+                    </p>
+                  ) : null}
+                  {r.note ? <p className="mt-1 break-words">{r.note}</p> : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Empty>No ratings yet.</Empty>
+          )}
+        </Card>
+      </Part>
 
       <Part id="chats" title="Chats">
         <Card className="px-[15px] py-1">

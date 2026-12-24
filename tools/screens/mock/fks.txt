@@ -98,3 +98,6 @@ task_offers_service_id_fkey|task_offers|service_id|services|id
 tasks_accepted_offer_fk|tasks|accepted_offer_id|task_offers|id
 bookings_task_id_fkey|bookings|task_id|tasks|id
 bookings_offer_id_fkey|bookings|offer_id|task_offers|id
+buyer_ratings_booking_id_fkey|buyer_ratings|booking_id|bookings|id
+buyer_ratings_seller_id_fkey|buyer_ratings|seller_id|seller_profiles|id
+buyer_ratings_buyer_id_fkey|buyer_ratings|buyer_id|profiles|id

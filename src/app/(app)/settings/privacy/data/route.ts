@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { allow } from "@/lib/server/rate-limit";
 
 /**
@@ -58,7 +59,7 @@ export async function GET() {
 
   const sellerPart = sid
     ? await (async () => {
-        const [services, bookings, payoutAccount, payouts, wallet, reviewsReceived, offers, conversations, holidays, strikes, plans] =
+        const [services, bookings, payoutAccount, payouts, wallet, reviewsReceived, offers, conversations, holidays, strikes, plans, customerRatingsGiven] =
           await Promise.all([
             rows(supabase.from("services").select("*").eq("seller_id", sid).order("created_at")),
             rows(supabase.from("bookings").select("*").eq("seller_id", sid).order("created_at")),
@@ -71,8 +72,9 @@ export async function GET() {
             rows(supabase.from("seller_holidays").select("*").eq("seller_id", sid)),
             rows(supabase.from("seller_strikes").select("*").eq("seller_id", sid)),
             rows(supabase.from("plan_purchases").select("*").eq("seller_id", sid).order("created_at")),
+            rows(supabase.from("buyer_ratings").select("booking_id, rating, tags, note, created_at").eq("seller_id", sid).order("created_at")),
           ]);
-        return { profile: seller, services, bookings, payoutAccount, payouts, wallet, reviewsReceived, offers, conversations, holidays, strikes, plans };
+        return { profile: seller, services, bookings, payoutAccount, payouts, wallet, reviewsReceived, offers, conversations, holidays, strikes, plans, customerRatingsGiven };
       })()
     : null;
 
@@ -112,12 +114,22 @@ export async function GET() {
     : [];
   const sosAlerts = await rows(supabase.from("sos_alerts").select("booking_id, lat, lng, created_at, handled_at").eq("user_id", uid).order("created_at"));
 
+  // Providers' private ratings of this person as a customer: the average and
+  // how many, which is what providers they request see. Read with the service
+  // key because customers cannot read the ratings rows themselves.
+  const { data: ratedRows } = await createAdminClient().from("buyer_ratings").select("rating").eq("buyer_id", uid);
+  const rated = (ratedRows ?? []) as { rating: number }[];
+  const customerRating = {
+    ratings: rated.length,
+    average: rated.length ? Math.round((rated.reduce((n, r) => n + Number(r.rating), 0) / rated.length) * 10) / 10 : null,
+  };
+
   const body = {
     about:
       "Your data from Sewa. Times are in UTC. Money is in Sri Lankan rupees (LKR). For questions, write to support@sewa.lk.",
     exportedAt: new Date().toISOString(),
     account: { profile, notificationSettings, signedInDevices: devices, identityChecks },
-    asBuyer: { bookings: bookingsAsBuyer, payments, refunds, reviewsWritten, savedServices, tasks, reports },
+    asBuyer: { bookings: bookingsAsBuyer, payments, refunds, reviewsWritten, customerRating, savedServices, tasks, reports },
     asSeller: sellerPart,
     chats: { conversations: [...conversationsAsBuyer, ...((sellerPart?.conversations ?? []) as unknown[])], messages },
     helpChats: { chats: helpChats, messages: helpMessages, sosAlerts },

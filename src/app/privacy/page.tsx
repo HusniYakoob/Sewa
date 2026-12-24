@@ -46,7 +46,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Messages and reviews:</strong> chat messages and photos you send to the other person in a booking,
-            and reviews you write.
+            reviews you write, a provider&apos;s replies to reviews, and the private rating a provider gives a customer
+            after a job.
           </li>
           <li>
             <strong>Sign-in and security records:</strong> the kind of device and browser you sign in from, the
@@ -66,6 +67,11 @@ export default function PrivacyPage() {
           <li>To create and secure your account, and to let you sign in.</li>
           <li>To show services, take bookings, hold payments until a job is done, pay sellers and handle refunds.</li>
           <li>To let buyers and sellers talk about a booking and to show reviews.</li>
+          <li>
+            To decide the order sellers appear in search: from their shown reviews, finished and cancelled jobs, how
+            quickly they answer requests, how complete their profile is, and any refunds or strikes. New sellers get a
+            short lift. Sellers can see their own score and what lowers it.
+          </li>
           <li>To check sellers&apos; identity and keep the marketplace safe, including handling reports and bans.</li>
           <li>To send you messages about your bookings, account and security by email, SMS or in the app. You can
             turn off optional messages in Settings.</li>
@@ -86,7 +92,14 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Everyone using Sewa:</strong> a seller&apos;s public profile, ads, photos of work, service areas,
-            ratings and reviews. Reviews show the reviewer&apos;s name.
+            ratings, badges, reviews and the seller&apos;s replies. Reviews show the reviewer&apos;s name. A review
+            shows once the seller has rated the customer too, or 14 days after the job. Sewa may hide a review that
+            breaks the Community Guidelines.
+          </li>
+          <li>
+            <strong>Sellers you send a request to:</strong> your average customer rating from other sellers and how
+            many rated you. A seller&apos;s individual rating of you and any note they write are seen only by that
+            seller and Sewa staff. Download My Data shows your average.
           </li>
           <li>
             <strong>Our service providers</strong>, only to run Sewa for us: Supabase (database and sign-in, hosted in

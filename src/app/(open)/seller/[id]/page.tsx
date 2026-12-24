@@ -18,6 +18,8 @@ import { fill, formatDate } from "@/i18n/format";
 import { portfolioLimit, sellerPhotoUrl, siteUrl } from "@/lib/seller-page";
 import type { Metadata } from "next";
 import { MarqueeText } from "@/components/ui/marquee-text";
+import { BadgeChips } from "@/components/seller/badge-chips";
+import { nowMs } from "@/lib/clock";
 
 /** Title, description and photo for links shared to chats and social apps. */
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -42,6 +44,7 @@ type SellerRow = {
   description: string | null;
   service_areas: string[] | null;
   rating: number;
+  badges: string[] | null;
   total_reviews: number;
   total_bookings: number;
   nic_verified: boolean;
@@ -98,7 +101,7 @@ export default async function SellerPage({
   const { data } = await supabase
     .from("seller_profiles")
     .select(
-      "id, description, service_areas, rating, total_reviews, total_bookings, nic_verified, suspended, handle, headline, profile_public, created_at, plan:plans(key, portfolio_limit), profile:profiles(full_name, avatar_url)",
+      "id, description, service_areas, rating, total_reviews, total_bookings, nic_verified, suspended, handle, headline, profile_public, badges, created_at, plan:plans(key, portfolio_limit), profile:profiles(full_name, avatar_url)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -136,8 +139,10 @@ export default async function SellerPage({
       .limit(12),
     supabase
       .from("reviews")
-      .select("id, rating, comment, created_at, reviewer:profiles(full_name), service:services(title)")
+      .select("id, rating, comment, created_at, reply, reviewer:profiles(full_name), service:services(title)")
       .eq("seller_id", seller.id)
+      .is("hidden_at", null)
+      .lte("visible_at", new Date(nowMs()).toISOString())
       .order("created_at", { ascending: false })
       .limit(5),
     supabase
@@ -158,6 +163,7 @@ export default async function SellerPage({
     rating: number;
     comment: string | null;
     created_at: string;
+    reply: string | null;
     reviewer: { full_name: string } | null;
     service: { title: string } | null;
   }[];
@@ -206,6 +212,8 @@ export default async function SellerPage({
                 </p>
               </div>
             </div>
+
+            <BadgeChips badges={seller.badges} t={t} className="mt-3" />
 
             <dl className="mt-3.5 grid grid-cols-3 gap-2">
               {stats.map((s) => (
@@ -371,6 +379,14 @@ export default async function SellerPage({
                   ) : null}
                   {r.comment ? (
                     <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{r.comment}</p>
+                  ) : null}
+                  {r.reply ? (
+                    <div className="mt-2.5 rounded-lg bg-surface-muted px-3 py-2">
+                      <p className="text-[11px] font-extrabold">{fill(t.ratings.replyFrom, { name: name.split(" ")[0] })}</p>
+                      <p className="mt-0.5 whitespace-pre-wrap text-[13px] leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+                        {r.reply}
+                      </p>
+                    </div>
                   ) : null}
                 </article>
               ))}

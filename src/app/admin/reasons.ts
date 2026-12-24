@@ -211,3 +211,21 @@ export const CHAT_OPEN = [
   "The customer or provider asked us to look at this chat.",
   "Quality check on this provider's conversations.",
 ] as const;
+
+/** Review hidden from public pages (kept in the log). */
+export const REVIEW_HIDE = [
+  "Has a phone number, link or contact details",
+  "Abusive, hateful or threatening words",
+  "Not about this job or this provider",
+  "Written by someone tied to the provider",
+  "Personal details about someone",
+  "The job is in a dispute that Sewa found in the provider's favour",
+] as const;
+
+/** Provider's reply removed (kept in the log). */
+export const REPLY_REMOVE = [
+  "Has a phone number, link or contact details",
+  "Abusive or threatening words",
+  "Shares the customer's personal details",
+  "Asked by the provider",
+] as const;

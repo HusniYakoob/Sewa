@@ -20,6 +20,7 @@ import { ask } from "./messages/ask";
 import { tasks } from "./messages/tasks";
 import { profile } from "./messages/profile";
 import { support } from "./messages/support";
+import { ratings } from "./messages/ratings";
 
 export const LOCALES = ["en", "si", "ta"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -45,6 +46,7 @@ function build(l: Locale) {
     tasks: tasks[l],
     sp: profile[l],
     support: support[l],
+    ratings: ratings[l],
   };
 }
 

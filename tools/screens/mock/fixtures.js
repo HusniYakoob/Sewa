@@ -40,7 +40,7 @@ const plans = [
 
 const seller_profiles = [
   { id: SP.newseller, user_id: U.newseller, plan_id: PLAN.starter, commission_rate: "0.100", rating: "0.00", service_areas: [] },
-  { id: SP.seller, user_id: U.seller, plan_id: PLAN.starter, commission_rate: "0.100", rating: "4.80", total_reviews: 23, total_bookings: 41, nic_verified: true, nic_verified_at: at(-60 * D), description: "Home deep cleaning with my own equipment. Careful, on time, and happy to work around children and pets.", service_areas: ["Colombo 05", "Nugegoda", "Rajagiriya"], created_at: at(-200 * D), handle: "fathima-rizwan-3f2a1", headline: "Home deep cleaning across Colombo, 6 years", profile_public: true },
+  { id: SP.seller, user_id: U.seller, plan_id: PLAN.starter, commission_rate: "0.100", rating: "4.80", total_reviews: 23, total_bookings: 41, nic_verified: true, nic_verified_at: at(-60 * D), description: "Home deep cleaning with my own equipment. Careful, on time, and happy to work around children and pets.", service_areas: ["Colombo 05", "Nugegoda", "Rajagiriya"], created_at: at(-200 * D), handle: "fathima-rizwan-3f2a1", headline: "Home deep cleaning across Colombo, 6 years", profile_public: true, badges: ["top_rated", "quick_reply"], ranked_at: at(-6 * 60000), rank_parts: { quality: 0.912, reliability: 0.947, response: 0.84, profile: 0.8, lift: 1, penalty: 1, score: 0.8901, asked30: 14, quick30: 13, done90: 17, failed90: 0, photo: true, about: true, work_photos: false, areas: true, bank: true } },
   { id: SP.seller2, user_id: U.seller2, plan_id: PLAN.starter, commission_rate: "0.100", rating: "4.60", total_reviews: 12, total_bookings: 19, nic_verified: true, service_areas: ["Dehiwala"] },
   { id: SP.seller3, user_id: U.seller3, plan_id: PLAN.pro, is_pro: true, commission_rate: "0.100", rating: "4.90", total_reviews: 31, total_bookings: 52, nic_verified: true, service_areas: ["Kotte"] },
 ];
@@ -147,7 +147,21 @@ const messages = [
 ];
 const message_unsent = [{ message_id: id(955), conversation_id: id(900), sender_id: U.buyer, type: "text", body: "Ok how much if I pay cash?", sent_at: mins(35), unsent_at: mins(33) }];
 const message_hides = [];
-const reviews = [{ id: id(980), booking_id: bookings[5].id, reviewer_id: U.buyer, seller_id: SP.seller, service_id: services[0].id, rating: 5, comment: "Very thorough and on time.", created_at: at(-2 * D) }];
+// Reviews (0037): shown, one with a reply, one waiting to show, one hidden.
+const rv = (n, extra) => ({ id: id(980 + n), booking_id: id(1980 + n), reviewer_id: U.buyer2, seller_id: SP.seller, service_id: services[0].id, tags: [], reply: null, replied_at: null, hidden_at: null, hidden_by: null, hidden_reason: null, ...extra });
+const reviews = [
+  rv(0, { booking_id: bookings[5].id, reviewer_id: U.buyer, rating: 5, comment: "Very thorough and on time. The kitchen looks new.", tags: ["on_time", "tidy", "great_work"], created_at: at(-2 * D), visible_at: at(-2 * D) }),
+  rv(1, { rating: 5, comment: "Fathima came early, brought everything and left the house spotless. Booking again next month.", tags: ["on_time", "friendly", "tidy"], created_at: at(-9 * D), visible_at: at(-8 * D), reply: "Thank you Dilan, it was a pleasure. See you next month.", replied_at: at(-8 * D + 3 * H) }),
+  rv(2, { reviewer_id: U.newbuyer, rating: 4, comment: "Good clean, a little late because of traffic but she messaged ahead.", tags: ["kept_me_updated", "good_value"], created_at: at(-16 * D), visible_at: at(-15 * D) }),
+  rv(3, { reviewer_id: U.newbuyer, rating: 3, comment: "The bathroom tiles needed more work.", created_at: at(-24 * D), visible_at: at(-23 * D) }),
+  rv(4, { rating: 5, comment: "Careful with the furniture and very polite.", tags: ["friendly"], created_at: at(-12 * H), visible_at: at(13 * D) }),
+  rv(5, { reviewer_id: U.newbuyer, rating: 1, comment: "Call me on 077 123 4567 for the real story.", created_at: at(-30 * D), visible_at: at(-29 * D), hidden_at: at(-28 * D), hidden_by: U.admin, hidden_reason: "Has a phone number, link or contact details" }),
+];
+// Private ratings providers gave customers (0037). Customers never read these.
+const buyer_ratings = [
+  { id: id(1990), booking_id: bookings[5].id, seller_id: SP.seller, buyer_id: U.buyer, rating: 5, tags: ["ready_on_time", "clear_instructions"], note: null, created_at: at(-2 * D) },
+  { id: id(1991), booking_id: id(1995), seller_id: SP.seller2, buyer_id: U.buyer, rating: 4, tags: ["respectful"], note: "Gate code changed on the day, otherwise easy.", created_at: at(-20 * D) },
+];
 
 const ev = (n, b, actor, kind, offset, data = {}) => ({ id: 5000 + n, booking_id: b.id, actor, actor_id: null, kind, data, created_at: at(offset) });
 const booking_events = [
@@ -268,5 +282,5 @@ const task_offers = [
 module.exports = {
   id,
   users,
-  tables: { seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, support_tickets, support_messages, sos_alerts, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies },
+  tables: { buyer_ratings, seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, support_tickets, support_messages, sos_alerts, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies },
 };

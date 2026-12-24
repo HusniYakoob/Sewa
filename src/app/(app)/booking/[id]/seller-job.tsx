@@ -55,6 +55,7 @@ export function SellerJob({
   buyerPhone,
   chatOpen = false,
   review,
+  rateCustomer,
   walletStatus,
 }: {
   /** Shown first, under the header: a new time waiting for an answer. */
@@ -87,6 +88,8 @@ export function SellerJob({
   /** A confirmed booking: the seller can message the customer. */
   chatOpen?: boolean;
   review?: { rating: number; comment: string | null } | null;
+  /** After the job: the provider's private rating of the customer. */
+  rateCustomer?: React.ReactNode;
   walletStatus?: string | null;
 }) {
   const t = useT();
@@ -107,6 +110,7 @@ export function SellerJob({
         sellerCommission={sellerCommission ?? 0}
         sellerNet={sellerNet}
         review={review ?? null}
+        rateCustomer={rateCustomer}
         walletStatus={walletStatus ?? null}
         extras={completedExtras}
       />
@@ -216,6 +220,7 @@ export function SellerJob({
             {closedNote ?? j.closed}
           </Notice>
         ) : null}
+        {status === "cancelled" ? rateCustomer : null}
 
         {status === "accepted" || status === "arrived" ? (
           <div className="mt-2">
@@ -349,6 +354,7 @@ function CompletedJob({
   sellerCommission,
   sellerNet,
   review,
+  rateCustomer,
   walletStatus,
   extras,
 }: {
@@ -361,6 +367,7 @@ function CompletedJob({
   sellerCommission: number;
   sellerNet: number;
   review: { rating: number; comment: string | null } | null;
+  rateCustomer?: React.ReactNode;
   walletStatus: string | null;
   extras?: React.ReactNode;
 }) {
@@ -432,6 +439,8 @@ function CompletedJob({
             <span className="mt-0.5 block font-extrabold">{buyerName.split(" ")[0]}</span>
           </Notice>
         ) : null}
+
+        {rateCustomer}
 
         <Panel title={j.payoutBreakdown}>
           <div className="mt-1.5">

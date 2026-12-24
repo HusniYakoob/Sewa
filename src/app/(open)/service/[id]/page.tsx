@@ -13,12 +13,14 @@ import { listingArt } from "@/lib/subcategory-art";
 import { servicePhotoUrl } from "@/app/(app)/services/photo-url";
 import { BookingCard, PackageChoice, PackagePicker, type PackageOption } from "./package-picker";
 import { PhotoCarousel, type Slide } from "./photo-carousel";
-import { ReviewsSection, summarise, type ReviewItem } from "./reviews-section";
+import { REVIEW_COLUMNS, ReviewsSection, summarise, type ReviewItem } from "./reviews-section";
+import { nowMs } from "@/lib/clock";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill } from "@/i18n/format";
 import type { Metadata } from "next";
 import { siteUrl } from "@/lib/seller-page";
 import { MarqueeText } from "@/components/ui/marquee-text";
+import { BadgeChips } from "@/components/seller/badge-chips";
 
 /** Title, description and picture for links shared to chats and social apps. */
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -58,6 +60,7 @@ type ServiceDetail = {
     total_reviews: number;
     total_bookings: number;
     nic_verified: boolean;
+    badges: string[] | null;
     created_at: string;
     plan: { key: string } | null;
     profile: { full_name: string; avatar_url: string | null } | null;
@@ -85,7 +88,7 @@ export default async function ServiceDetailPage({
   const { data } = await supabase
     .from("services")
     .select(
-      "id, title, description, location_area, price_unit, min_hours, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*), seller:seller_profiles(id, rating, total_reviews, total_bookings, nic_verified, created_at, plan:plans(key), profile:profiles(full_name, avatar_url))",
+      "id, title, description, location_area, price_unit, min_hours, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*), seller:seller_profiles(id, rating, total_reviews, total_bookings, nic_verified, badges, created_at, plan:plans(key), profile:profiles(full_name, avatar_url))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -96,6 +99,7 @@ export default async function ServiceDetailPage({
   if (blocked) return blocked;
 
   const profile = await getCurrentProfile();
+  const shownBefore = new Date(nowMs()).toISOString();
   const [{ data: savedRow }, { data: pkgData }, { data: reviewData }, { data: photoData }, { data: ratingData }] =
     await Promise.all([
       profile
@@ -113,8 +117,10 @@ export default async function ServiceDetailPage({
         .order("sort_order"),
       supabase
         .from("reviews")
-        .select("id, rating, comment, created_at, reviewer:profiles(full_name)")
+        .select(REVIEW_COLUMNS)
         .eq("service_id", id)
+        .is("hidden_at", null)
+        .lte("visible_at", shownBefore)
         .order("created_at", { ascending: false })
         .limit(5),
       supabase
@@ -123,7 +129,13 @@ export default async function ServiceDetailPage({
         .eq("service_id", id)
         .order("sort_order")
         .order("created_at"),
-      supabase.from("reviews").select("rating").eq("service_id", id).limit(5000),
+      supabase
+        .from("reviews")
+        .select("rating")
+        .eq("service_id", id)
+        .is("hidden_at", null)
+        .lte("visible_at", shownBefore)
+        .limit(5000),
     ]);
   const isSaved = Boolean(savedRow);
   const packages = (pkgData ?? []) as PackageOption[];
@@ -158,7 +170,14 @@ export default async function ServiceDetailPage({
   );
 
   const reviewList = (
-    <ReviewsSection serviceId={s.id} ratings={ratings} latest={reviews.slice(0, 4)} t={t} locale={locale} />
+    <ReviewsSection
+      serviceId={s.id}
+      ratings={ratings}
+      latest={reviews.slice(0, 4)}
+      t={t}
+      locale={locale}
+      replyLabel={fill(t.ratings.replyFrom, { name: s.seller?.profile?.full_name?.split(" ")[0] ?? t.browse.common.sewaPro })}
+    />
   );
 
   return (
@@ -230,6 +249,7 @@ export default async function ServiceDetailPage({
                 </span>
               </Link>
             ) : null}
+            {s.seller ? <BadgeChips badges={s.seller.badges} t={t} className="mt-2.5 lg:max-w-[560px]" /> : null}
 
             {/* About */}
             {s.description ? (

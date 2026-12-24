@@ -4,6 +4,8 @@
  * Together the two sets replace the 5 MB Material Symbols font.
  */
 export const EXTRA_ICONS: Record<string, string> = {
+  // Two arrows in a loop: customers who booked again.
+  repeat: '<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>',
   // A clock with a plus: more time asked for on an hourly job.
   more_time: '<path d="M20.5 12A8.5 8.5 0 1 1 12 3.5"/><path d="M12 7.5V12l3 2M18 2.5v6M15 5.5h6"/>',
   // A box with a plus: an extra (parts or added work) during a job.

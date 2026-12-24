@@ -621,3 +621,21 @@ sos_alerts|created_at|timestamp with time zone|NO|now()
 reports|resolved_at|timestamp with time zone|YES|
 reports|resolved_by|uuid|YES|
 reports|resolution_note|text|YES|
+reviews|tags|ARRAY|NO|'{}'::text[]
+reviews|visible_at|timestamp with time zone|NO|now()
+reviews|reply|text|YES|
+reviews|replied_at|timestamp with time zone|YES|
+reviews|hidden_at|timestamp with time zone|YES|
+reviews|hidden_by|uuid|YES|
+reviews|hidden_reason|text|YES|
+buyer_ratings|id|uuid|NO|gen_random_uuid()
+buyer_ratings|booking_id|uuid|NO|
+buyer_ratings|seller_id|uuid|NO|
+buyer_ratings|buyer_id|uuid|NO|
+buyer_ratings|rating|integer|NO|
+buyer_ratings|tags|ARRAY|NO|'{}'::text[]
+buyer_ratings|note|text|YES|
+buyer_ratings|created_at|timestamp with time zone|NO|now()
+seller_profiles|badges|ARRAY|NO|'{}'::text[]
+seller_profiles|rank_parts|jsonb|YES|
+seller_profiles|ranked_at|timestamp with time zone|YES|

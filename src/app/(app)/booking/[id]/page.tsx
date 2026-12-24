@@ -30,6 +30,7 @@ import { SellerJob } from "./seller-job";
 import { bookingOpensChat } from "@/lib/chat-rule";
 import { BookingRequestReview } from "./booking-request-review";
 import { ReviewForm } from "./review-form";
+import { RateCustomer } from "./rate-customer";
 import { CancelForm } from "./cancel-form";
 import { RefundForm } from "./refund-form";
 import { formatLKR, cancellationFee, sellerIsLate, withinHold } from "@/lib/pricing";
@@ -39,6 +40,7 @@ import { ChargeList, ChargeRequest, HourlyBill, HourlyStatus, SellerCharges, typ
 import type { BookingStatus } from "@/lib/supabase/types";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill, formatDate, formatTime } from "@/i18n/format";
+import { nowMs } from "@/lib/clock";
 
 export default async function BookingPage({
   params,
@@ -201,12 +203,15 @@ export default async function BookingPage({
       ) : null;
 
     if (booking.status === "pending" && !booking.seller_approved_at) {
+      const { data: scoreRows } = await supabase.rpc("buyer_rating_summary", { p_buyer: booking.buyer_id });
+      const score = (scoreRows as { rating: number | null; ratings: number }[] | null)?.[0];
       return (
         <BookingRequestReview
           top={timeChange}
           bookingId={booking.id}
           buyerName={booking.buyer?.full_name ?? w.newCustomer}
           buyerSince={booking.buyer?.created_at ?? null}
+          buyerScore={score && score.ratings > 0 ? { rating: Number(score.rating), count: score.ratings } : null}
           serviceTitle={booking.service?.title ?? t.booking.form.service}
           packageName={booking.package?.name ?? null}
           scheduledAt={booking.scheduled_at}
@@ -219,6 +224,19 @@ export default async function BookingPage({
           planLabel={planLabel}
         />
       );
+    }
+
+    // The provider's private rating of the customer, for 14 days after the job.
+    const rateable = booking.status === "completed" || booking.outcome === "customer_absent";
+    const endedAt = new Date(booking.completed_at ?? booking.cancelled_at ?? booking.scheduled_at).getTime();
+    let rateCustomerSlot: React.ReactNode = null;
+    if (rateable) {
+      const { data: given } = await supabase.from("buyer_ratings").select("rating").eq("booking_id", id).maybeSingle();
+      if (given || nowMs() < endedAt + 14 * 86_400_000) {
+        rateCustomerSlot = (
+          <RateCustomer bookingId={booking.id} buyerName={buyerName} rated={given ? Number(given.rating) : null} />
+        );
+      }
     }
 
     let review: { rating: number; comment: string | null } | null = null;
@@ -353,6 +371,7 @@ export default async function BookingPage({
         buyerPhone={booking.buyer?.phone ?? null}
         chatOpen={bookingOpensChat(booking.status, booking.completed_at)}
         review={review}
+        rateCustomer={rateCustomerSlot}
         walletStatus={walletStatus}
       />
     );
@@ -373,10 +392,10 @@ export default async function BookingPage({
 
   const { data: reviewRow } = await supabase
     .from("reviews")
-    .select("rating, comment")
+    .select("rating, comment, visible_at, reply")
     .eq("booking_id", id)
     .maybeSingle();
-  const review = reviewRow as { rating: number; comment: string | null } | null;
+  const review = reviewRow as { rating: number; comment: string | null; visible_at: string; reply: string | null } | null;
 
   const { data: refundRow } = await supabase
     .from("refunds")
@@ -414,6 +433,12 @@ export default async function BookingPage({
         })
       : w.fullRefundNote;
   const locale = await getLocale();
+
+  // Reviews close 14 days after the job; until both sides rate, a review
+  // waits until then to show.
+  const doneAt = new Date(booking.completed_at ?? booking.scheduled_at).getTime();
+  const reviewShowsBy = new Date(doneAt + 14 * 86_400_000).toISOString();
+  const reviewOpen = nowMs() < doneAt + 14 * 86_400_000;
 
   const sched = new Date(booking.scheduled_at);
   const dateStr = formatDate(sched, locale, { weekday: "short", day: "numeric", month: "short" });
@@ -743,14 +768,25 @@ export default async function BookingPage({
               {review.comment ? (
                 <p className="mt-2 text-sm text-muted-foreground">{review.comment}</p>
               ) : null}
+              <p className="mt-2 text-xs font-bold text-muted-foreground">
+                {new Date(review.visible_at).getTime() > nowMs()
+                  ? fill(t.ratings.shownOn, { date: formatDate(review.visible_at, locale, { day: "numeric", month: "short" }) })
+                  : fill(t.ratings.shownNow, { name: sellerName.split(" ")[0] || t.booking.requested.yourPro })}
+              </p>
+              {review.reply ? (
+                <div className="mt-3 border-l-2 border-border-strong pl-3">
+                  <p className="text-xs font-extrabold">{fill(t.ratings.replyFrom, { name: sellerName.split(" ")[0] })}</p>
+                  <p className="mt-0.5 whitespace-pre-wrap text-sm text-muted-foreground [overflow-wrap:anywhere]">{review.reply}</p>
+                </div>
+              ) : null}
             </Panel>
-          ) : (
+          ) : reviewOpen ? (
             <ReviewForm
               bookingId={booking.id}
-              sellerId={booking.seller_id}
-              serviceId={booking.service_id}
+              sellerName={sellerName.split(" ")[0] || t.booking.requested.yourPro}
+              showsBy={reviewShowsBy}
             />
-          )
+          ) : null
         ) : null}
       </div>
     </div>

@@ -14,6 +14,8 @@ import { fill } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import { VisibilitySwitch } from "./share/share-forms";
 import { MarqueeText } from "@/components/ui/marquee-text";
+import { nowMs } from "@/lib/clock";
+import { nextStep, readRankParts, shownScore } from "@/lib/ratings";
 
 /**
  * Seller Profile: one place for everything buyers see about the seller,
@@ -39,6 +41,15 @@ export default async function SellerProfilePage() {
     .eq("seller_id", seller.id)
     .neq("review_status", "removed");
   const list = (ads ?? []) as { status: string; review_status: string; hidden_at: string | null }[];
+  const { count: unansweredCount } = await supabase
+    .from("reviews")
+    .select("id", { count: "exact", head: true })
+    .eq("seller_id", seller.id)
+    .is("reply", null)
+    .is("hidden_at", null)
+    .lte("visible_at", new Date(nowMs()).toISOString());
+  const unanswered = unansweredCount ?? 0;
+  const parts = readRankParts((seller as unknown as { rank_parts: unknown }).rank_parts);
   const live = list.filter((a) => a.status === "active").length;
   const hidden = list.length - live;
 
@@ -99,6 +110,27 @@ export default async function SellerProfilePage() {
             icon="photo_library"
             title={h.rowPhotos}
             note={fill(h.rowPhotosN, { count: card.photos.length, max: card.photoLimit })}
+          />
+        </Group>
+
+        <Group title={t.ratings.groupReviews}>
+          <Row
+            href="/seller-profile/reviews"
+            icon="star"
+            title={t.ratings.reviewsTitle}
+            note={
+              unanswered === 0 ? t.ratings.allAnswered : unanswered === 1 ? t.ratings.unansweredOne : fill(t.ratings.unanswered, { count: unanswered })
+            }
+          />
+          <Row
+            href="/seller-profile/score"
+            icon="trending_up"
+            title={t.ratings.profileTitle}
+            note={
+              parts
+                ? `${fill(t.ratings.scoreOf, { score: shownScore(parts) })} · ${t.ratings.steps[nextStep(parts, unanswered)]}`
+                : t.ratings.steps[nextStep(null, unanswered)]
+            }
           />
         </Group>
 

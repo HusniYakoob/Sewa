@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useActionState } from "react";
 import { approveBookingRequest, declineBookingRequest, type JobState } from "./seller-actions";
 import { AppHeader } from "@/components/nav/app-header";
@@ -23,6 +24,7 @@ export function BookingRequestReview({
   bookingId,
   buyerName,
   buyerSince,
+  buyerScore,
   serviceTitle,
   packageName,
   scheduledAt,
@@ -39,6 +41,8 @@ export function BookingRequestReview({
   bookingId: string;
   buyerName: string;
   buyerSince: string | null;
+  /** The customer's average from providers' private ratings, if any. */
+  buyerScore: { rating: number; count: number } | null;
   serviceTitle: string;
   packageName: string | null;
   scheduledAt: string;
@@ -83,9 +87,21 @@ export function BookingRequestReview({
             <Avatar name={buyerName} />
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-extrabold tracking-tight">{buyerName}</p>
-              <p className="text-xs text-muted-foreground">
-                {t.booking.detail.newCustomer}
-                {joinedLabel ? ` · ${fill(r.joined, { date: joinedLabel })}` : ""}
+              <p className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+                {buyerScore ? (
+                  <>
+                    <Icon name="star" filled className="star-on text-sm" />
+                    <span className="font-bold text-foreground">
+                      {fill(buyerScore.count === 1 ? t.ratings.customerScoreOne : t.ratings.customerScore, {
+                        rating: buyerScore.rating.toFixed(1),
+                        count: buyerScore.count,
+                      })}
+                    </span>
+                  </>
+                ) : (
+                  t.ratings.newCustomerNoRatings
+                )}
+                {joinedLabel ? <span>· {fill(r.joined, { date: joinedLabel })}</span> : null}
               </p>
             </div>
           </div>

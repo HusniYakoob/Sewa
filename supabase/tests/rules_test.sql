@@ -1119,3 +1119,72 @@ select count(*) as left_messages from support_messages where ticket_id = :'help_
 set role anon;
 select open_support_ticket('other', null, 'hi');
 reset role;
+\echo '--- T237 a finished job: the customer reviews it; the provider and ad come from the booking (expect 1 review for seller B on ad e1, not shown yet)'
+update bookings set status = 'completed', completed_at = now() - interval '1 day', outcome = 'done' where id = '00000000-0000-0000-0000-0000000000f1';
+delete from reviews where booking_id = '00000000-0000-0000-0000-0000000000f1';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select leave_review('00000000-0000-0000-0000-0000000000f1', 5, 'Spotless work', array['on_time','tidy']) is not null as reviewed;
+reset role;
+select count(*) as reviews, bool_and(seller_id = (select seller_id from bookings where id = '00000000-0000-0000-0000-0000000000f1')) as right_seller,
+       bool_and(service_id = '00000000-0000-0000-0000-0000000000e1') as right_ad, bool_and(visible_at > now()) as waiting
+from reviews where booking_id = '00000000-0000-0000-0000-0000000000f1';
+\echo '--- T238 no second review, no direct insert, no bad tag (expect already_reviewed, permission denied, bad_tags)'
+set role authenticated;
+select leave_review('00000000-0000-0000-0000-0000000000f1', 1, 'Again', null);
+insert into reviews (booking_id, reviewer_id, seller_id, service_id, rating) select id, buyer_id, seller_id, service_id, 1 from bookings limit 1;
+reset role;
+delete from reviews where booking_id = '00000000-0000-0000-0000-0000000000f1';
+set role authenticated;
+select leave_review('00000000-0000-0000-0000-0000000000f1', 4, null, array['cheap']);
+select leave_review('00000000-0000-0000-0000-0000000000f1', 5, 'Spotless work', array['on_time']) is not null as reviewed_again;
+\echo '--- T239 others do not see a review before it is shown (expect the writer sees 1, a stranger 0)'
+select count(*) as writer_sees from reviews where booking_id = '00000000-0000-0000-0000-0000000000f1';
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e', false);
+select count(*) as stranger_sees from reviews where booking_id = '00000000-0000-0000-0000-0000000000f1';
+\echo '--- T240 only the job''s provider rates the customer (expect not_allowed)'
+select rate_buyer('00000000-0000-0000-0000-0000000000f1', 4, null, null);
+\echo '--- T241 the provider rates the customer; the review is shown now (expect rated, then shown, stranger sees 1)'
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+select 'yes' as rated from (select rate_buyer('00000000-0000-0000-0000-0000000000f1', 4, array['respectful'], 'Gate code was wrong')) x;
+select bool_and(visible_at <= now()) as shown from reviews where booking_id = '00000000-0000-0000-0000-0000000000f1';
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e', false);
+select count(*) as stranger_sees from reviews where booking_id = '00000000-0000-0000-0000-0000000000f1';
+\echo '--- T242 the customer never sees ratings about them; the provider sees their score (expect 0, then 4.0 from 1)'
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select count(*) as customer_sees from buyer_ratings;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+select * from buyer_rating_summary('00000000-0000-0000-0000-00000000000a');
+\echo '--- T243 a stranger cannot look up a customer''s score; no second rating (expect not_allowed, already_rated)'
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e', false);
+select * from buyer_rating_summary('00000000-0000-0000-0000-00000000000a');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+select rate_buyer('00000000-0000-0000-0000-0000000000f1', 1, null, null);
+\echo '--- T244 the provider replies once, in public (expect replied, then not_allowed)'
+select 'yes' as replied from (select reply_to_review((select id from reviews where booking_id = '00000000-0000-0000-0000-0000000000f1'), 'Thank you, see you next time.')) x;
+select reply_to_review((select id from reviews where booking_id = '00000000-0000-0000-0000-0000000000f1'), 'Second reply');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select reply_to_review((select id from reviews where booking_id = '00000000-0000-0000-0000-0000000000f1'), 'Not mine');
+reset role;
+\echo '--- T245 shown reviews set the rating and the score; a hidden one stops counting (expect rating 5 and a score above 0, then 0 reviews)'
+select public.refresh_seller_rank(seller_id) from bookings where id = '00000000-0000-0000-0000-0000000000f1';
+select sp.rating, sp.total_reviews, (sp.rank_parts ->> 'score')::numeric > 0 as scored, s.rank_score > 0 as ad_ranked
+from seller_profiles sp join services s on s.seller_id = sp.id where s.id = '00000000-0000-0000-0000-0000000000e1';
+update reviews set hidden_at = now(), hidden_reason = 'Test' where booking_id = '00000000-0000-0000-0000-0000000000f1';
+select total_reviews from seller_profiles where id = (select seller_id from bookings where id = '00000000-0000-0000-0000-0000000000f1');
+\echo '--- T246 a suspended provider drops to 0; reviews close after 14 days (expect 0, then too_late)'
+update seller_profiles set suspended = true where id = (select seller_id from bookings where id = '00000000-0000-0000-0000-0000000000f1');
+select public.refresh_seller_rank(seller_id) from bookings where id = '00000000-0000-0000-0000-0000000000f1';
+select floor(rank_score * 1000) as suspended_score from services where id = '00000000-0000-0000-0000-0000000000e1';
+update seller_profiles set suspended = false where id = (select seller_id from bookings where id = '00000000-0000-0000-0000-0000000000f1');
+delete from reviews where booking_id = '00000000-0000-0000-0000-0000000000f1';
+update bookings set completed_at = now() - interval '15 days' where id = '00000000-0000-0000-0000-0000000000f1';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select leave_review('00000000-0000-0000-0000-0000000000f1', 5, null, null);
+\echo '--- T247 signed-out visitors cannot rate or reply, and only the server refreshes scores (expect permission denied twice)'
+set role anon;
+select rate_buyer('00000000-0000-0000-0000-0000000000f1', 5, null, null);
+set role authenticated;
+select refresh_all_ranks();
+reset role;

@@ -13,8 +13,12 @@ export type ReviewItem = {
   rating: number;
   comment: string | null;
   created_at: string;
+  reply?: string | null;
   reviewer: { full_name: string } | null;
 };
+
+/** The columns a public review list reads. */
+export const REVIEW_COLUMNS = "id, rating, comment, created_at, reply, reviewer:profiles(full_name)";
 
 /** Average, count and how many reviews gave each number of stars. */
 export function summarise(ratings: number[]) {
@@ -68,7 +72,16 @@ export function RatingSummary({ summary, t }: { summary: ReturnType<typeof summa
   );
 }
 
-export function ReviewCard({ r, locale }: { r: ReviewItem; locale: Locale }) {
+export function ReviewCard({
+  r,
+  locale,
+  replyLabel,
+}: {
+  r: ReviewItem;
+  locale: Locale;
+  /** "Reply from Kamal", shown above the provider's reply. */
+  replyLabel?: string;
+}) {
   return (
     <article className="rounded-xl border border-border bg-surface p-4 lg:p-5">
       <div className="flex items-start gap-3">
@@ -85,6 +98,12 @@ export function ReviewCard({ r, locale }: { r: ReviewItem; locale: Locale }) {
         </span>
       </div>
       {r.comment ? <p className="mt-3 text-[13px] leading-relaxed [overflow-wrap:anywhere]">{r.comment}</p> : null}
+      {r.reply ? (
+        <div className="mt-3 rounded-lg bg-surface-muted px-3 py-2.5">
+          {replyLabel ? <p className="text-[11px] font-extrabold">{replyLabel}</p> : null}
+          <p className="mt-0.5 whitespace-pre-wrap text-[13px] leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{r.reply}</p>
+        </div>
+      ) : null}
     </article>
   );
 }
@@ -100,12 +119,14 @@ export function ReviewsSection({
   latest,
   t,
   locale,
+  replyLabel,
 }: {
   serviceId: string;
   ratings: number[];
   latest: ReviewItem[];
   t: Dictionary;
   locale: Locale;
+  replyLabel?: string;
 }) {
   const w = t.browse.reviews;
   const summary = summarise(ratings);
@@ -135,7 +156,7 @@ export function ReviewsSection({
           <RatingSummary summary={summary} t={t} />
           <div className="mt-2.5 flex flex-col gap-2.5 lg:grid lg:grid-cols-2 lg:gap-3">
             {latest.map((r) => (
-              <ReviewCard key={r.id} r={r} locale={locale} />
+              <ReviewCard key={r.id} r={r} locale={locale} replyLabel={replyLabel} />
             ))}
           </div>
         </>
