@@ -227,3 +227,10 @@ begin
   end if;
 end;
 $$;
+
+-- Signed-out visitors cannot call the chat functions (Supabase grants new
+-- functions to anon by default; each also checks who is signed in).
+revoke execute on function public.in_conversation(uuid) from anon;
+revoke execute on function public.unsend_message(uuid) from anon;
+revoke execute on function public.report_message(uuid, text, text) from anon;
+revoke execute on function public.erase_old_unsent() from anon;
