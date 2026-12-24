@@ -91,6 +91,27 @@ export async function GET() {
       )
     : [];
 
+  // Help chats with Sewa: the person's own messages and staff answers (internal staff notes are not theirs).
+  const helpChats = await rows(
+    supabase
+      .from("support_tickets")
+      .select("id, booking_id, topic, status, rating, rating_note, created_at, solved_at")
+      .eq("user_id", uid)
+      .order("created_at"),
+  );
+  const helpIds = (helpChats as { id: string }[]).map((h) => h.id);
+  const helpMessages = helpIds.length
+    ? await rows(
+        supabase
+          .from("support_messages")
+          .select("ticket_id, from_staff, body, created_at")
+          .in("ticket_id", helpIds)
+          .eq("internal", false)
+          .order("created_at"),
+      )
+    : [];
+  const sosAlerts = await rows(supabase.from("sos_alerts").select("booking_id, lat, lng, created_at, handled_at").eq("user_id", uid).order("created_at"));
+
   const body = {
     about:
       "Your data from Sewa. Times are in UTC. Money is in Sri Lankan rupees (LKR). For questions, write to support@sewa.lk.",
@@ -99,6 +120,7 @@ export async function GET() {
     asBuyer: { bookings: bookingsAsBuyer, payments, refunds, reviewsWritten, savedServices, tasks, reports },
     asSeller: sellerPart,
     chats: { conversations: [...conversationsAsBuyer, ...((sellerPart?.conversations ?? []) as unknown[])], messages },
+    helpChats: { chats: helpChats, messages: helpMessages, sosAlerts },
     notifications,
   };
   const day = new Date().toISOString().slice(0, 10);

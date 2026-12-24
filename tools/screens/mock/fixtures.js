@@ -26,6 +26,7 @@ const profiles = [
   { id: U.buyer, role: "buyer", full_name: "Nimal Perera", email: "nimal@example.com", phone: "+94712345678", phone_verified: true, active_context: "buyer", onboarding_completed: true },
   { id: U.seller, role: "seller", full_name: "Fathima Rizwan", email: "fathima@example.com", phone: "+94771234567", phone_verified: true, active_context: "seller", onboarding_completed: true },
   { id: U.admin, role: "admin", full_name: "Sewa Owner", email: "owner@example.com", active_context: "buyer", onboarding_completed: true },
+  { id: id(1870), role: "admin", full_name: "Nadeesha Fernando", email: "nadeesha@example.com", active_context: "buyer", onboarding_completed: true },
   { id: U.seller2, role: "seller", full_name: "Kasun Silva", active_context: "seller", onboarding_completed: true },
   { id: U.seller3, role: "seller", full_name: "Tharushi Fernando", active_context: "seller", onboarding_completed: true },
   { id: U.buyer2, role: "buyer", full_name: "Dilan Wickramasinghe", active_context: "buyer", onboarding_completed: true },
@@ -211,6 +212,25 @@ const known_devices = [
   { user_id: U.seller, device_hash: "a".repeat(64), label: "Chrome on Android", browser: "Chrome", os: "Android", city: "Colombo", country: "LK", first_seen_at: at(-40 * D), last_seen_at: at(-2 * H) },
   { user_id: U.seller, device_hash: "b".repeat(64), label: "Safari on iPhone", browser: "Safari", os: "iOS", city: "Dehiwala", country: "LK", first_seen_at: at(-10 * D), last_seen_at: at(-3 * D) },
 ];
+const STAFF = id(1870);
+const support_tickets = [
+  { id: id(1800), user_id: U.buyer, booking_id: bookings[1].id, topic: "refund", queue: "money", status: "waiting", assigned_to: STAFF, last_message_at: mins(50), last_user_message_at: at(-3 * H), user_read_at: mins(70), created_at: at(-3 * H) },
+  { id: id(1801), user_id: U.buyer2, booking_id: null, topic: "unsafe", queue: "safety", status: "open", assigned_to: null, last_message_at: mins(12), last_user_message_at: mins(12), user_read_at: mins(12), created_at: mins(15) },
+  { id: id(1802), user_id: U.seller, booking_id: bookings[1].id, topic: "not_home", queue: "general", status: "solved", assigned_to: U.admin, rating: null, last_message_at: at(-2 * D), last_user_message_at: at(-2 * D - H), user_read_at: at(-2 * D), solved_at: at(-2 * D), created_at: at(-2 * D - 2 * H) },
+  { id: id(1803), user_id: U.newbuyer, booking_id: null, topic: "account", queue: "general", status: "open", assigned_to: null, last_message_at: at(-5 * H), last_user_message_at: at(-5 * H), user_read_at: at(-5 * H), created_at: at(-5 * H) },
+];
+const support_messages = [
+  { id: id(1820), ticket_id: id(1800), sender_id: U.buyer, from_staff: false, internal: false, body: "I cancelled the cleaning I booked for last week but I have not seen the refund on my card yet.", created_at: at(-3 * H) },
+  { id: id(1821), ticket_id: id(1800), sender_id: STAFF, from_staff: false, internal: true, body: "PayHere shows the refund was sent on Monday. Reference checked.", created_at: mins(55) },
+  { id: id(1822), ticket_id: id(1800), sender_id: STAFF, from_staff: true, internal: false, body: "Your refund was sent on Monday. It can take a few working days to reach your card. You can follow it in Refunds.", created_at: mins(50) },
+  { id: id(1830), ticket_id: id(1801), sender_id: U.buyer2, from_staff: false, internal: false, body: "I pressed SOS on this booking.\nMy place: https://maps.google.com/?q=6.90123,79.85321", created_at: mins(15) },
+  { id: id(1831), ticket_id: id(1801), sender_id: U.buyer2, from_staff: false, internal: false, body: "The person who came is not the provider on the app and is refusing to leave.", created_at: mins(12) },
+  { id: id(1840), ticket_id: id(1802), sender_id: U.seller, from_staff: false, internal: false, body: "I waited 30 minutes at the house and nobody answered the gate.", created_at: at(-2 * D - 2 * H) },
+  { id: id(1841), ticket_id: id(1802), sender_id: STAFF, from_staff: true, internal: false, body: "Thank you for waiting. You can mark the customer as not available on the booking; your share of the fee is paid after 72 hours.", created_at: at(-2 * D) },
+  { id: id(1850), ticket_id: id(1803), sender_id: U.newbuyer, from_staff: false, internal: false, body: "Please change my email address to my new work email.", created_at: at(-5 * H) },
+];
+// A closed SOS alert (an open one would show its red bar on every console screen).
+const sos_alerts = [{ id: id(1860), user_id: U.buyer2, booking_id: null, ticket_id: id(1801), lat: 6.90123, lng: 79.85321, handled_at: mins(5), handled_by: STAFF, handled_note: "Called her; the person left. Police were not needed.", created_at: mins(15) }];
 const reports = [{ id: id(1500), reporter_id: U.buyer, reported_user_id: U.seller, booking_id: null, category: "Late", subject: "Came 40 minutes late", details: "Arrived late without a message.", status: "open", created_at: at(-4 * D) }, { id: id(1502), reporter_id: U.buyer, reported_user_id: U.seller, booking_id: bookings[1].id, category: "chat_message", subject: "pay_outside", details: "Asked me to pay outside the app.", message_id: id(954), message_body: "Noted. Next time you can pay me directly by bank transfer, it is cheaper without the app.", status: "open", created_at: mins(25) }];
 const audit_logs = [
   { id: id(1600), admin_id: U.admin, action: "approved_nic", entity_type: "profile", entity_id: U.seller, note: null, created_at: at(-39 * D) },
@@ -248,5 +268,5 @@ const task_offers = [
 module.exports = {
   id,
   users,
-  tables: { seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies },
+  tables: { seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, support_tickets, support_messages, sos_alerts, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies },
 };

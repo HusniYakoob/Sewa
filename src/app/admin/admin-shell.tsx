@@ -18,6 +18,8 @@ export type Counts = {
   tasks: number;
   companies: number;
   reports: number;
+  support: number;
+  sos: number;
 };
 
 /** The console's sections, grouped by the kind of work. */
@@ -39,13 +41,20 @@ const GROUPS: { title: string; items: Item[] }[] = [
     ],
   },
   {
+    title: "Trust and Safety",
+    items: [
+      { href: "/admin/support", label: "Support Inbox", icon: "support_agent", badge: "support" },
+      { href: "/admin/reports", label: "Reports", icon: "flag", badge: "reports" },
+    ],
+  },
+  {
     title: "Checks",
     items: [
       { href: "/admin/ads", label: "Ads", icon: "campaign", badge: "ads" },
       { href: "/admin/tasks", label: "Tasks", icon: "work", badge: "tasks" },
       { href: "/admin/nic", label: "NIC Checks", icon: "badge", badge: "nic" },
       { href: "/admin/companies", label: "Companies", icon: "apartment", badge: "companies" },
-      { href: "/admin/audit", label: "Reports and Log", icon: "history", badge: "reports" },
+      { href: "/admin/audit", label: "Audit Log", icon: "history" },
     ],
   },
   {
@@ -182,7 +191,7 @@ export function AdminShell({
   const [shownFor, setShownFor] = useState(pathname);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const menuBtn = useRef<HTMLButtonElement>(null);
-  const waiting = counts.refunds + counts.nic + counts.ads + counts.companies + counts.reports;
+  const waiting = counts.refunds + counts.nic + counts.ads + counts.companies + counts.reports + counts.support + counts.sos;
 
   // A new page closes the menu.
   if (shownFor !== pathname) {
@@ -284,7 +293,19 @@ export function AdminShell({
       </div>
 
       <div className="lg:pl-[264px]">
-        <main className="mx-auto max-w-[1000px] px-5 pb-16 pt-6 sm:px-6 sm:pt-8 lg:px-10 lg:pt-10">{children}</main>
+        <main className="mx-auto max-w-[1000px] px-5 pb-16 pt-6 sm:px-6 sm:pt-8 lg:px-10 lg:pt-10">
+          {counts.sos > 0 ? (
+            <Link
+              href="/admin/support?f=sos"
+              className="mb-5 flex min-h-12 items-center gap-2.5 rounded-xl bg-danger px-4 py-3 text-[14px] font-extrabold text-danger-foreground tap"
+            >
+              <Icon name="sos" className="flex-none text-[20px]" />
+              <span className="flex-1">{counts.sos === 1 ? "1 SOS alert needs someone now" : `${counts.sos} SOS alerts need someone now`}</span>
+              <Icon name="chevron_right" className="flex-none text-[18px]" />
+            </Link>
+          ) : null}
+          {children}
+        </main>
       </div>
     </div>
   );

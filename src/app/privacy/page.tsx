@@ -125,7 +125,7 @@ export default function PrivacyPage() {
       <Section title="6. Access by Our Team">
         <p>
           Sewa staff see personal data only when a task needs it, such as checking an NIC, reviewing a report,
-          settling a refund or sending a payout. Actions taken in the Sewa console are recorded in a log.
+          settling a refund, answering a help chat or sending a payout. Actions taken in the Sewa console are recorded in a log.
         </p>
         <p>
           Chats between a customer and a provider are private. Sewa staff can open a chat to look into a report, a
@@ -142,7 +142,7 @@ export default function PrivacyPage() {
           company memberships. Booking, payment and payout records are kept without your name, because the law
           requires them for accounting. Messages you sent stay in the other person&apos;s chat under &quot;Deleted
           account&quot;. When you unsend a message, it disappears from the chat, but we keep a copy for 90 days in
-          case of a dispute and then erase it. Delete for Me only hides a message from your own chat. An account cannot be deleted while a job is open or money is still owed to you.
+          case of a dispute and then erase it. Delete for Me only hides a message from your own chat. Help chats with Sewa are kept for one year after they are solved and then erased; staff notes in them are seen only by staff. When you press SOS, we keep the alert, and your place if you chose to share it, with the help chat. An account cannot be deleted while a job is open or money is still owed to you.
         </p>
       </Section>
 

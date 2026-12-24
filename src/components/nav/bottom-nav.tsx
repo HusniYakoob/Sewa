@@ -44,7 +44,7 @@ export function isActiveTab(pathname: string, href: string): boolean {
  * (its message box sits at the bottom instead). Phones and tablets only; a
  * computer has no tab bar anyway.
  */
-const NO_DOCK = [/^\/chats\/[^/]+$/];
+const NO_DOCK = [/^\/chats\/[^/]+$/, /^\/help\/support\/(?!new$)[^/]+$/];
 
 export function hidesBottomNav(pathname: string): boolean {
   return NO_DOCK.some((r) => r.test(pathname));

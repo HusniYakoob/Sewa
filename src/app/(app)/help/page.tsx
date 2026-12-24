@@ -20,7 +20,15 @@ export default async function HelpPage() {
           <h2 className="text-[19px]">{h.stillNeed}</h2>
           <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{h.contactBody}</p>
           <div className="mt-4 flex flex-col gap-2.5">
-            <Link href="/help/report" className={buttonVariants({ block: true })}>
+            <Link href="/help/support/new" className={buttonVariants({ block: true })}>
+              <Icon name="support_agent" />
+              {t.support.chatWithUs}
+            </Link>
+            <Link href="/help/support" className={buttonVariants({ variant: "outline", block: true })}>
+              <Icon name="forum" />
+              {t.support.title}
+            </Link>
+            <Link href="/help/report" className={buttonVariants({ variant: "outline", block: true })}>
               <Icon name="flag" />
               {h.report}
             </Link>

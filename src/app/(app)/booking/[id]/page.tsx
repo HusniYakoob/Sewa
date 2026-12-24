@@ -23,6 +23,8 @@ import {
 } from "./booking-ui";
 import { listingArt, type ListingArtworkSource } from "@/lib/subcategory-art";
 import { getCurrentSellerProfile } from "@/lib/auth";
+import { BookingHelp } from "./booking-help";
+import { SOS_STATUSES } from "@/lib/support";
 import { RevealPin } from "./reveal-pin";
 import { SellerJob } from "./seller-job";
 import { bookingOpensChat } from "@/lib/chat-rule";
@@ -327,7 +329,12 @@ export default async function BookingPage({
             canAfter={booking.status === "in_progress"}
           />
         }
-        actions={actions}
+        actions={
+          <>
+            {actions}
+            <BookingHelp bookingId={booking.id} sos={SOS_STATUSES.includes(booking.status)} />
+          </>
+        }
         during={during}
         completedExtras={completedExtras}
         closedNote={booking.outcome === "customer_absent" ? t.booking.endings.absentDone : undefined}
@@ -695,6 +702,8 @@ export default async function BookingPage({
             ))}
           </RowList>
         ) : null}
+
+        {isPaid || closed ? <BookingHelp bookingId={booking.id} sos={SOS_STATUSES.includes(booking.status)} /> : null}
 
         {cancellable ? <CancelForm bookingId={booking.id} note={cancelNote} /> : null}
 

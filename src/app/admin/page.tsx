@@ -136,7 +136,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     { label: "Ads to review", count: q.ads, href: "/admin/ads", icon: "campaign", note: "New ads waiting" },
     { label: "Tasks to review", count: q.tasks, href: "/admin/tasks", icon: "work", note: "New tasks waiting" },
     { label: "NIC checks", count: q.nic, href: "/admin/nic", icon: "badge", note: "Sellers to verify" },
-    { label: "Reports", count: q.reports, href: "/admin/audit", icon: "warning", note: "From users" },
+    { label: "Help chats", count: q.support, href: "/admin/support", icon: "support_agent", note: "Waiting for Sewa" },
+    { label: "Reports", count: q.reports, href: "/admin/reports", icon: "flag", note: "From users" },
   ];
   if (q.companies) {
     queues.push({ label: "Companies", count: q.companies, href: "/admin/companies", icon: "apartment", note: "To approve" });

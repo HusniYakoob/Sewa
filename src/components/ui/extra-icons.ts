@@ -49,6 +49,28 @@ export const EXTRA_ICONS: Record<string, string> = {
   // Two arrows, up and down: the sort order on Browse.
   swap_vert: '<path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/>',
   open_in_new: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+  // A life ring: SOS and the safety line.
+  sos: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5M14.5 14.5 18 18M18 6l-3.5 3.5M9.5 14.5 6 18"/>',
+  // A shield with a star: call the police.
+  local_police: '<path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6z"/><path d="m12 8.5 1.1 2.2 2.4.3-1.75 1.7.4 2.4L12 14l-2.15 1.1.4-2.4-1.75-1.7 2.4-.3z"/>',
+  // A van with a cross: call an ambulance.
+  ambulance: '<path d="M3 16.5V7.5A1.5 1.5 0 0 1 4.5 6h9v10.5M13.5 9.5h3.8l3.2 3.5v3.5H19"/><path d="M3 16.5h2M10 16.5h6"/><circle cx="7.5" cy="17" r="2"/><circle cx="17.5" cy="17" r="2"/><path d="M8.5 8.5v4M6.5 10.5h4"/>',
+  // A bulb: a tip that may solve it.
+  lightbulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>',
+  // A speech bubble with a plus: start a help chat.
+  add_comment: '<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M12 8.5v7M8.5 12h7"/>',
+  // A person with a plus: take this chat.
+  person_add: '<circle cx="9.5" cy="8" r="3.5"/><path d="M3 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M19 8v6M16 11h6"/>',
+  // A door: customer not at home.
+  door_front: '<path d="M5.5 21V4.5A1.5 1.5 0 0 1 7 3h10a1.5 1.5 0 0 1 1.5 1.5V21M3 21h18"/><path d="M15 12.5v.01"/>',
+  // A clipboard with dots: job not finished.
+  pending_actions: '<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 13h.01M12 13h.01M15 13h.01"/>',
+  // A tag with arrows: price changed.
+  price_change: '<path d="M4 12V5.5A1.5 1.5 0 0 1 5.5 4H12l8 8-7.5 7.5z"/><circle cx="8.5" cy="8.5" r="1.25"/><path d="M3 17.5h6M6.5 15l2.5 2.5L6.5 20"/>',
+  // A cracked frame: something damaged.
+  broken_image: '<path d="M4 15V5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V12M20 17v1.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V19"/><path d="m4 15 4-3 3 3 3-4 2 3-4 6M20 12l-3 2"/>',
+  // A person with a gear: account help.
+  manage_accounts: '<circle cx="9.5" cy="8" r="3.5"/><path d="M3 20c0-3.6 2.9-6 6.5-6 1 0 1.9.2 2.7.5"/><circle cx="17.5" cy="17.5" r="2"/><path d="M17.5 13.5v2M17.5 19.5v2M13.5 17.5h2M19.5 17.5h2"/>',
   dot: '<circle cx="12" cy="12" r="3"/>',
   // A car: the seller is on the way.
   directions_car: '<path d="M3.5 16.5v-4L6 7h12l2.5 5.5v4z"/><path d="M4 12.5h16"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/>',

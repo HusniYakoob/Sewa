@@ -1068,3 +1068,54 @@ select erase_old_unsent() as erased;
 select count(*) as trash from storage_trash where path = 'c/old.jpg';
 \echo '--- T227 a bad warning value is refused (expect check violation)'
 update messages set warning = 'other' where sender_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T228 open a help chat about your booking; safety goes first, money second (expect 1 chat with 1 message, queue money; then safety)'
+set role authenticated;
+select set_config('request.jwt.claims','{}', false);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select open_support_ticket('refund', '00000000-0000-0000-0000-0000000000f1', 'Where is my refund?') as help_id \gset
+select count(*) as chats, max(queue) as queue from support_tickets;
+select count(*) as messages from support_messages where ticket_id = :'help_id';
+select support_queue('unsafe') as unsafe_queue;
+\echo '--- T229 not about someone else''s booking, and not a blank message (expect not_allowed, then bad_body)'
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e', false);
+select open_support_ticket('late', '00000000-0000-0000-0000-0000000000f1', 'Hello');
+select open_support_ticket('account', null, '   ');
+\echo '--- T230 others cannot read a help chat, nor write in it (expect 0 and 0, then not_allowed; then permission denied for a direct insert)'
+select count(*) as stranger_chats from support_tickets;
+select count(*) as stranger_messages from support_messages;
+select reply_support(:'help_id', 'Let me in');
+insert into support_messages (ticket_id, sender_id, body) values (:'help_id', auth.uid(), 'x');
+reset role;
+\echo '--- T231 staff notes marked internal stay in the console (expect the person sees 2 of 3 messages)'
+insert into support_messages (ticket_id, sender_id, from_staff, body) values (:'help_id', '00000000-0000-0000-0000-0000000000ad', true, 'We are checking it now.');
+insert into support_messages (ticket_id, sender_id, from_staff, internal, body) values (:'help_id', '00000000-0000-0000-0000-0000000000ad', true, true, 'PayHere ref 12345');
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select count(*) as person_sees from support_messages where ticket_id = :'help_id';
+\echo '--- T232 rating waits until solved; writing again opens a solved chat (expect not_allowed, then rated 5, then open)'
+select rate_support(:'help_id', 5, 'Quick');
+reset role;
+update support_tickets set status = 'solved', solved_at = now() where id = :'help_id';
+set role authenticated;
+select rate_support(:'help_id', 5, 'Quick');
+select rating from support_tickets where id = :'help_id';
+select reply_support(:'help_id', 'One more thing');
+select status from support_tickets where id = :'help_id';
+\echo '--- T233 SOS opens a safety chat and an alert; pressed again soon, it joins the same chat (expect 1 safety chat, 2 alerts, 2 messages)'
+select raise_sos('00000000-0000-0000-0000-0000000000f1', 6.9, 79.86, 'I pressed SOS') as sos_id \gset
+select raise_sos('00000000-0000-0000-0000-0000000000f1', 6.91, 79.86, 'I pressed SOS');
+select count(*) as safety_chats from support_tickets where queue = 'safety';
+select count(*) as alerts from sos_alerts;
+select count(*) as sos_messages from support_messages where ticket_id = :'sos_id';
+\echo '--- T234 SOS only on your own booking (expect not_allowed)'
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e', false);
+select raise_sos('00000000-0000-0000-0000-0000000000f1', null, null, null);
+reset role;
+\echo '--- T235 a solved help chat is erased after a year (expect 1 erased, its messages gone)'
+update support_tickets set status = 'solved', solved_at = now() - interval '366 days' where id = :'help_id';
+select erase_old_support() as erased;
+select count(*) as left_messages from support_messages where ticket_id = :'help_id';
+\echo '--- T236 signed-out visitors cannot open a help chat (expect permission denied)'
+set role anon;
+select open_support_ticket('other', null, 'hi');
+reset role;

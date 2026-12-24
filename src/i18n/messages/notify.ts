@@ -104,6 +104,10 @@ const en = {
       title: "Job Completed",
       body: "Well done. Your {amount} for {service} is held for 72 hours and then paid on the next payout day.",
     },
+    support_reply: {
+      title: "Sewa Support Replied",
+      body: "Sewa Support replied to your help chat. Open it to read the reply.",
+    },
     refund_sent: {
       title: "Refund Sent",
       body: "Your refund of {amount} for {service} has been sent. It can take a few working days to reach your card or account.",
@@ -324,6 +328,7 @@ const en = {
     seller_arrived: "Show the Start PIN",
     job_completed: "Rate Your Provider",
     job_completed_seller: "View the Job",
+    support_reply: "Open the Help Chat",
     refund_sent: "View Your Refund Note",
     payout_paid: "View Your Payout Slip",
     bank_changed: "Check Your Bank Details",
@@ -481,6 +486,10 @@ const si: typeof en = {
     job_completed_seller: {
       title: "කාර්යය අවසන්",
       body: "ඉතා හොඳයි. {service} සඳහා ඔබේ {amount} පැය 72ක් රඳවා, ඊළඟ ගෙවීම් දිනයේ ගෙවනු ලැබේ.",
+    },
+    support_reply: {
+      title: "Sewa සහාය පිළිතුරු දුන්නා",
+      body: "Sewa සහාය ඔබේ උදවු කතාබහට පිළිතුරු දුන්නා. පිළිතුර කියවීමට එය විවෘත කරන්න.",
     },
     refund_sent: {
       title: "මුදල් ආපසු යවා ඇත",
@@ -701,6 +710,7 @@ const si: typeof en = {
     seller_arrived: "ආරම්භක PIN පෙන්වන්න",
     job_completed: "සේවා සපයන්නා අගයන්න",
     job_completed_seller: "කාර්යය බලන්න",
+    support_reply: "උදවු කතාබහ විවෘත කරන්න",
     refund_sent: "ඔබේ ආපසු ගෙවීම් සටහන බලන්න",
     payout_paid: "ඔබේ ගෙවීම් පත්‍රිකාව බලන්න",
     bank_changed: "ඔබේ බැංකු විස්තර පරීක්ෂා කරන්න",
@@ -858,6 +868,10 @@ const ta: typeof en = {
     job_completed_seller: {
       title: "வேலை முடிந்தது",
       body: "நன்று. {service}-க்கான உங்கள் {amount} 72 மணி நேரம் வைத்திருக்கப்பட்டு, அடுத்த கொடுப்பனவு நாளில் செலுத்தப்படும்.",
+    },
+    support_reply: {
+      title: "Sewa உதவி பதிலளித்தது",
+      body: "உங்கள் உதவி அரட்டைக்கு Sewa உதவி பதிலளித்தது. பதிலைப் படிக்க அதைத் திறக்கவும்.",
     },
     refund_sent: {
       title: "பணம் திருப்பி அனுப்பப்பட்டது",
@@ -1078,6 +1092,7 @@ const ta: typeof en = {
     seller_arrived: "தொடக்க PIN-ஐக் காட்டவும்",
     job_completed: "சேவை வழங்குநரை மதிப்பிடவும்",
     job_completed_seller: "வேலையைப் பார்க்கவும்",
+    support_reply: "உதவி அரட்டையைத் திற",
     refund_sent: "உங்கள் பணத்திருப்பக் குறிப்பைப் பார்க்கவும்",
     payout_paid: "உங்கள் கொடுப்பனவுச் சீட்டைப் பார்க்கவும்",
     bank_changed: "உங்கள் வங்கி விவரங்களைச் சரிபாருங்கள்",

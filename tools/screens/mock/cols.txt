@@ -587,3 +587,37 @@ seller_photos|path|text|NO|
 seller_photos|caption|text|YES|
 seller_photos|sort_order|integer|NO|0
 seller_photos|created_at|timestamp with time zone|NO|now()
+support_tickets|id|uuid|NO|gen_random_uuid()
+support_tickets|user_id|uuid|NO|
+support_tickets|booking_id|uuid|YES|
+support_tickets|topic|text|NO|
+support_tickets|queue|text|NO|'general'::text
+support_tickets|status|text|NO|'open'::text
+support_tickets|assigned_to|uuid|YES|
+support_tickets|last_message_at|timestamp with time zone|NO|now()
+support_tickets|last_user_message_at|timestamp with time zone|NO|now()
+support_tickets|user_read_at|timestamp with time zone|NO|now()
+support_tickets|rating|smallint|YES|
+support_tickets|rating_note|text|YES|
+support_tickets|solved_at|timestamp with time zone|YES|
+support_tickets|created_at|timestamp with time zone|NO|now()
+support_messages|id|uuid|NO|gen_random_uuid()
+support_messages|ticket_id|uuid|NO|
+support_messages|sender_id|uuid|YES|
+support_messages|from_staff|boolean|NO|false
+support_messages|internal|boolean|NO|false
+support_messages|body|text|NO|
+support_messages|created_at|timestamp with time zone|NO|now()
+sos_alerts|id|uuid|NO|gen_random_uuid()
+sos_alerts|user_id|uuid|NO|
+sos_alerts|booking_id|uuid|YES|
+sos_alerts|ticket_id|uuid|YES|
+sos_alerts|lat|double precision|YES|
+sos_alerts|lng|double precision|YES|
+sos_alerts|handled_at|timestamp with time zone|YES|
+sos_alerts|handled_by|uuid|YES|
+sos_alerts|handled_note|text|YES|
+sos_alerts|created_at|timestamp with time zone|NO|now()
+reports|resolved_at|timestamp with time zone|YES|
+reports|resolved_by|uuid|YES|
+reports|resolution_note|text|YES|
