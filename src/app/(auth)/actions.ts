@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { claimInviteFromCookie } from "@/lib/server/credit-actions";
 import { cookies } from "next/headers";
 import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
@@ -637,6 +638,9 @@ export async function completeOnboarding(
       secure: process.env.NODE_ENV === "production",
     });
   }
+
+  // Joined from an invite link: add the friend's code now (never blocks).
+  await claimInviteFromCookie();
 
   redirect(profile.phone_verified ? await takeReturnTo() : "/add-phone");
 }

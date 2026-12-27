@@ -17,6 +17,7 @@ export type SubItem = {
   is_active: boolean;
   image_url: string | null;
   editableImage: boolean;
+  remind_months: number | null;
   /** Sewa's artwork for it, shown when nothing is uploaded. */
   art: string | null;
   ads: number;
@@ -151,7 +152,7 @@ export function SubRow({
           <form action={renameSub} className="flex flex-col gap-2">
             <input type="hidden" name="id" value={sub.id} />
             <label htmlFor={`name-${sub.id}`} className="text-[13px] font-extrabold">
-              Name
+              Name and Remind Me suggestion
             </label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
@@ -163,17 +164,30 @@ export function SubRow({
                 maxLength={60}
                 className={`${field} w-full bg-surface sm:flex-1`}
               />
+              <select
+                name="remind_months"
+                aria-label="Remind Me suggestion"
+                defaultValue={sub.remind_months ? String(sub.remind_months) : ""}
+                className={`${field} w-full bg-surface sm:w-44`}
+              >
+                <option value="">Category suggestion</option>
+                <option value="1">Remind every month</option>
+                <option value="2">Every 2 months</option>
+                <option value="3">Every 3 months</option>
+                <option value="6">Every 6 months</option>
+                <option value="12">Every year</option>
+              </select>
               <Button
                 type="submit"
                 size="sm"
                 className="min-h-11 w-full sm:w-auto"
                 confirm={{
-                  title: `Rename ${sub.name}?`,
-                  body: "Sellers and buyers see the new name straight away, on every ad of this type too.",
-                  confirmLabel: "Save Name",
+                  title: `Save ${sub.name}?`,
+                  body: "Sellers and buyers see the name straight away, on every ad of this type too. The reminder suggestion is used for jobs from now on.",
+                  confirmLabel: "Save",
                 }}
               >
-                Save Name
+                Save
               </Button>
             </div>
           </form>

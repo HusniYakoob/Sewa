@@ -14,7 +14,7 @@ import { ImageEditor } from "../image-editor";
 import { SubRow } from "../sub-row";
 import { CardHeading, Labelled, Notice, PageTitle, SectionTitle, field, rowButton } from "../../ui";
 
-type Sub = { id: string; name: string; slug: string; is_active: boolean; sort_order: number; image_url?: string | null };
+type Sub = { id: string; name: string; slug: string; is_active: boolean; sort_order: number; image_url?: string | null; remind_months?: number | null };
 
 export default async function AdminCategoryPage({
   params,
@@ -135,6 +135,19 @@ export default async function AdminCategoryPage({
               className={`${field} w-full`}
             />
           </Labelled>
+          <Labelled label="Remind Me suggestion" className="sm:w-full">
+            <select name="remind_months" defaultValue={cat.remind_months ? String(cat.remind_months) : ""} className={`${field} w-full`}>
+                <option value="">No suggestion</option>
+                <option value="1">Every month</option>
+                <option value="2">Every 2 months</option>
+                <option value="3">Every 3 months</option>
+                <option value="6">Every 6 months</option>
+                <option value="12">Every year</option>
+            </select>
+          </Labelled>
+          <p className="-mt-2 text-xs text-muted-foreground">
+            After a job, customers are offered a reminder to book again. A service type with its own suggestion uses that one.
+          </p>
           <fieldset>
             <legend className="mb-1.5 text-[13px] font-bold">Icon</legend>
             <p className="mb-2.5 text-xs text-muted-foreground">
@@ -165,7 +178,7 @@ export default async function AdminCategoryPage({
             className={rowButton}
             confirm={{
               title: "Save These Details?",
-              body: "Buyers and sellers see the new name, description and icon straight away.",
+              body: "Buyers and sellers see the new name, description and icon straight away. The reminder suggestion is used for jobs from now on.",
               confirmLabel: "Save Details",
             }}
           >
@@ -208,6 +221,7 @@ export default async function AdminCategoryPage({
                   is_active: s.is_active,
                   image_url: isOtherSubservice(s.slug, s.name) ? null : s.image_url ?? null,
                   editableImage: !isOtherSubservice(s.slug, s.name),
+                  remind_months: s.remind_months ?? null,
                   art: subcategoryArt(cat.slug, s.slug, s.name),
                   ads: bySub.get(s.id) ?? 0,
                 }}

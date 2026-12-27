@@ -31,6 +31,9 @@ const TO_BUYER = new Set<NoticeKind>([
   "job_confirm_done",
   "charge_time_requested",
   "charge_extra_requested",
+  "refund_credit",
+  "credit_short",
+  "remind_me",
 ]);
 
 const SITE = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://sewa-two.vercel.app").replace(/\/$/, "");

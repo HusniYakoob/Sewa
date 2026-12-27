@@ -639,3 +639,66 @@ buyer_ratings|created_at|timestamp with time zone|NO|now()
 seller_profiles|badges|ARRAY|NO|'{}'::text[]
 seller_profiles|rank_parts|jsonb|YES|
 seller_profiles|ranked_at|timestamp with time zone|YES|
+bookings|credit_used|numeric|NO|0
+categories|remind_months|smallint|YES|
+credit_entries|id|uuid|NO|gen_random_uuid()
+credit_entries|user_id|uuid|NO|
+credit_entries|amount|numeric|NO|
+credit_entries|kind|text|NO|
+credit_entries|booking_id|uuid|YES|
+credit_entries|refund_id|uuid|YES|
+credit_entries|referral_id|uuid|YES|
+credit_entries|note|text|YES|
+credit_entries|created_by|uuid|YES|
+credit_entries|created_at|timestamp with time zone|NO|now()
+payments|credit_amount|numeric|NO|0
+plans|portfolio_limit|integer|NO|4
+referral_codes|user_id|uuid|NO|
+referral_codes|code|text|NO|
+referral_codes|created_at|timestamp with time zone|NO|now()
+referral_rules|id|smallint|NO|1
+referral_rules|enabled|boolean|NO|true
+referral_rules|referrer_amount|numeric|NO|500
+referral_rules|friend_amount|numeric|NO|500
+referral_rules|min_cash|numeric|NO|2000
+referral_rules|yearly_cap|integer|NO|10
+referral_rules|window_days|integer|NO|90
+referral_rules|updated_at|timestamp with time zone|NO|now()
+referral_rules|updated_by|uuid|YES|
+referrals|id|uuid|NO|gen_random_uuid()
+referrals|referrer_id|uuid|YES|
+referrals|friend_id|uuid|YES|
+referrals|code|text|NO|
+referrals|status|text|NO|'waiting'::text
+referrals|blocked_reason|text|YES|
+referrals|booking_id|uuid|YES|
+referrals|friend_phone_hash|text|YES|
+referrals|referrer_amount|numeric|YES|
+referrals|friend_amount|numeric|YES|
+referrals|created_at|timestamp with time zone|NO|now()
+referrals|expires_at|timestamp with time zone|NO|
+referrals|decided_at|timestamp with time zone|YES|
+referrals|decided_by|uuid|YES|
+refunds|credit_amount|numeric|NO|0
+refunds|credit_from_card|numeric|NO|0
+reminders|id|uuid|NO|gen_random_uuid()
+reminders|user_id|uuid|NO|
+reminders|booking_id|uuid|NO|
+reminders|service_id|uuid|YES|
+reminders|months|smallint|NO|
+reminders|remind_on|date|NO|
+reminders|status|text|NO|'waiting'::text
+reminders|sent_at|timestamp with time zone|YES|
+reminders|created_at|timestamp with time zone|NO|now()
+reminders|updated_at|timestamp with time zone|NO|now()
+seller_profiles|handle|text|YES|
+seller_profiles|headline|text|YES|
+seller_profiles|profile_public|boolean|NO|true
+services|hidden_at|timestamp with time zone|YES|
+services|hidden_reason|text|YES|
+services|hidden_by|uuid|YES|
+storage_trash|id|bigint|NO|
+storage_trash|bucket|text|NO|
+storage_trash|path|text|NO|
+storage_trash|created_at|timestamp with time zone|NO|now()
+subcategories|remind_months|smallint|YES|

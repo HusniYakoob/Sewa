@@ -66,9 +66,16 @@ const ICON: Record<string, string> = {
   task_taken: "work",
   task_closed: "event_busy",
   task_offer_removed: "report",
+  refund_credit: "wallet",
+  credit_added: "wallet",
+  credit_short: "currency_exchange",
+  referral_rewarded: "redeem",
+  referral_welcome: "redeem",
+  remind_me: "repeat",
 };
 
-const PAYMENT_KINDS = ["refund_sent", "payout_paid", "payout_failed", "bank_changed", "dispute_refunded", "dispute_refunded_seller"];
+const PAYMENT_KINDS = ["refund_sent", "payout_paid", "payout_failed", "bank_changed", "dispute_refunded", "dispute_refunded_seller",
+  "refund_credit", "credit_added", "credit_short", "referral_rewarded", "referral_welcome"];
 const ACCOUNT_KINDS = [
   "new_sign_in",
   "nic_approved",

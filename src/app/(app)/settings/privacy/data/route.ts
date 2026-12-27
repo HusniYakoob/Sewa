@@ -46,8 +46,8 @@ export async function GET() {
     one(supabase.from("notification_settings").select("bookings, messages, promo, updated_at").eq("user_id", uid).maybeSingle()),
     rows(supabase.from("known_devices").select("label, browser, os, city, country, first_seen_at, last_seen_at").eq("user_id", uid)),
     rows(supabase.from("bookings").select("*").eq("buyer_id", uid).order("created_at")),
-    rows(supabase.from("payments").select("id, booking_id, amount, currency, status, payment_method, created_at").eq("buyer_id", uid).order("created_at")),
-    rows(supabase.from("refunds").select("id, booking_id, amount, kind, status, refund_method, explanation, sent_reference, sent_at, created_at").eq("requester_id", uid).order("created_at")),
+    rows(supabase.from("payments").select("id, booking_id, amount, credit_amount, currency, status, payment_method, created_at").eq("buyer_id", uid).order("created_at")),
+    rows(supabase.from("refunds").select("id, booking_id, amount, credit_amount, kind, status, refund_method, explanation, sent_reference, sent_at, created_at").eq("requester_id", uid).order("created_at")),
     rows(supabase.from("reviews").select("*").eq("reviewer_id", uid).order("created_at")),
     rows(supabase.from("saved_services").select("*").eq("buyer_id", uid)),
     rows(supabase.from("tasks").select("*").eq("buyer_id", uid).order("created_at")),
@@ -112,6 +112,16 @@ export async function GET() {
           .order("created_at"),
       )
     : [];
+  // Sewa Credit, invites and reminders (0038).
+  const [creditEntries, creditBalance, inviteCode, invitesSent, joinedWith, reminders] = await Promise.all([
+    rows(supabase.from("credit_entries").select("amount, kind, booking_id, note, created_at").eq("user_id", uid).order("created_at")),
+    one(supabase.rpc("my_credit")),
+    one(supabase.from("referral_codes").select("code, created_at").eq("user_id", uid).maybeSingle()),
+    one(supabase.rpc("my_referrals")),
+    one(supabase.rpc("my_invite")),
+    rows(supabase.from("reminders").select("booking_id, months, remind_on, status, sent_at, created_at").eq("user_id", uid).order("created_at")),
+  ]);
+
   const sosAlerts = await rows(supabase.from("sos_alerts").select("booking_id, lat, lng, created_at, handled_at").eq("user_id", uid).order("created_at"));
 
   // Providers' private ratings of this person as a customer: the average and
@@ -133,6 +143,9 @@ export async function GET() {
     asSeller: sellerPart,
     chats: { conversations: [...conversationsAsBuyer, ...((sellerPart?.conversations ?? []) as unknown[])], messages },
     helpChats: { chats: helpChats, messages: helpMessages, sosAlerts },
+    sewaCredit: { balance: creditBalance, entries: creditEntries },
+    invites: { yourCode: inviteCode, friendsYouInvited: invitesSent, joinedWithCode: joinedWith },
+    reminders,
     notifications,
   };
   const day = new Date().toISOString().slice(0, 10);

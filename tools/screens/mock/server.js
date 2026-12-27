@@ -155,13 +155,40 @@ const rpc = {
   revoke_my_session: () => null, end_user_sessions: () => null,
   booking_contact: () => [{ phone: "+94 71 234 5678", email: "nimal@example.com" }],
   seller_balances: () => db.seller_profiles.map((s) => ({ seller_id: s.id, held: 9500, available: 18000 })),
-  money_summary: () => ({ collected_bookings: 152400, collected_plans: 0, collected_boosts: 0, refunds_sent: 4200, refunds_to_send: 3150, refunds_to_send_count: 1, disputes_open: 6300, disputes_open_count: 1, payouts_paid: 88000, payouts_in_run: 0, seller_earnings: 128000, seller_clawbacks: 0, seller_held: 9500, seller_available: 18000, held_for_upcoming: 21000, profit_moved: 0 }),
+  money_summary: () => ({ collected_bookings: 152400, collected_plans: 0, collected_boosts: 0, refunds_sent: 4200, refunds_to_send: 3150, refunds_to_send_count: 1, disputes_open: 6300, disputes_open_count: 1, payouts_paid: 88000, payouts_in_run: 0, seller_earnings: 128000, seller_clawbacks: 0, seller_held: 9500, seller_available: 18000, held_for_upcoming: 21000, profit_moved: 0, credit_held: 18500, credit_people: 14, credit_from_referrals: 9000, credit_from_refunds: 11500, credit_from_console: 2500, credit_spent: 4500 }),
   services_near: () => db.services.filter((s) => s.status === "active").map((s) => ({ id: s.id, km: 2.4 })),
   phone_in_use: () => false, queue_notification: () => null, booking_notice_data: () => ({}),
   claim_outbox: () => [], refresh_seller_rank: () => null, recount_seller_strikes: () => null, add_seller_strike: () => null,
   create_payout_run: () => crypto.randomUUID(), monthly_statement: () => [],
   leave_review: () => crypto.randomUUID(), rate_buyer: () => null, reply_to_review: () => null, refresh_all_ranks: () => null,
   buyer_rating_summary: () => [{ rating: 4.7, ratings: 6 }],
+  // Sewa Credit, Invite Friends and Remind Me (0038).
+  credit_balance_of: (b) => db.credit_entries.filter((e) => e.user_id === b.p_user).reduce((n, e) => n + Number(e.amount), 0),
+  my_credit: () => rpc.credit_balance_of({ p_user: userId() }),
+  booking_set_credit: (b) => {
+    const bk = db.bookings.find((x) => x.id === b.p_booking);
+    if (!bk) return { error: "not_found" };
+    bk.credit_used = b.p_use ? Math.min(rpc.my_credit(), Number(bk.total_charged)) : 0;
+    return { ok: true, credit_used: bk.credit_used, to_pay: Number(bk.total_charged) - bk.credit_used, balance: rpc.my_credit() };
+  },
+  apply_booking_payment: () => ({ ok: true, payment_id: crypto.randomUUID() }),
+  take_refund_as_credit: () => ({ ok: true }),
+  admin_adjust_credit: () => ({ ok: true, balance: 0 }),
+  my_referral_code: () => db.referral_codes.find((c) => c.user_id === userId())?.code ?? "K7M2QD",
+  claim_referral: () => ({ ok: true }),
+  my_referrals: () => db.referrals.filter((r) => r.referrer_id === userId()).map((r) => ({
+    id: r.id,
+    friend_name: (db.profiles.find((x) => x.id === r.friend_id)?.full_name || "").split(" ")[0],
+    status: r.status === "blocked" ? "not_eligible" : r.status,
+    created_at: r.created_at,
+  })),
+  my_invite: () => {
+    const r = db.referrals.find((x) => x.friend_id === userId());
+    if (!r) return null;
+    return { status: r.status === "blocked" ? "not_eligible" : r.status, expires_at: r.expires_at, amount: r.friend_amount, referrer: (db.profiles.find((x) => x.id === r.referrer_id)?.full_name || "").split(" ")[0] };
+  },
+  set_reminder: () => ({ ok: true }),
+  cancel_reminder: () => ({ ok: true }),
 };
 const userId = () => db.__users[who()]?.id;
 
@@ -247,7 +274,7 @@ const server = http.createServer(async (req, res) => {
   if (m[1]) {
     const body = JSON.parse((await readBody(req)) || "{}");
     const fn = rpc[m[2]];
-    return send(res, 200, fn ? fn(body) : null);
+    return send(res, 200, JSON.stringify(fn ? fn(body) ?? null : null));
   }
   const table = m[2];
   if (!db[table]) return send(res, 404, { code: "42P01", message: `relation ${table} does not exist` });
@@ -258,7 +285,7 @@ const server = http.createServer(async (req, res) => {
   const filtersOf = (rows) => {
     // Row security for a few personal tables: a signed-in user sees only their own.
     const service = /dummy/.test(req.headers.authorization || "");
-    let out = !service && ["notifications", "saved_addresses", "message_hides", "support_tickets", "sos_alerts"].includes(table) ? rows.filter((r) => r.user_id === userId()) : rows;
+    let out = !service && ["notifications", "saved_addresses", "message_hides", "support_tickets", "sos_alerts", "credit_entries", "reminders"].includes(table) ? rows.filter((r) => r.user_id === userId()) : rows;
     // Staff notes in help chats are never sent to the person.
     if (!service && table === "support_messages") out = out.filter((r) => !r.internal);
     // buyer_ratings: only the provider who gave it (and staff) can read it.

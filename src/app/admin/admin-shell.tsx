@@ -38,6 +38,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
       { href: "/admin/chats", label: "Chats", icon: "chat" },
       { href: "/admin/refunds", label: "Refunds", icon: "currency_exchange", badge: "refunds" },
       { href: "/admin/payouts", label: "Payouts", icon: "payments" },
+      { href: "/admin/invites", label: "Invites", icon: "redeem" },
     ],
   },
   {

@@ -12,6 +12,7 @@ import { getDictionary } from "@/i18n/server";
 import { fill, slAddMonths, slDayKey, slDayStart } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { MarqueeText } from "@/components/ui/marquee-text";
+import { formatLKR } from "@/lib/pricing";
 
 type MenuKey =
   | "myBookings"
@@ -67,7 +68,7 @@ const PREFERENCES: Group = {
 };
 
 /** Buying: what you booked and posted first, then the account, then the rest (as Crossed groups Profile). */
-function buyerGroups(hasSeller: boolean): Group[] {
+function buyerGroups(hasSeller: boolean, credit: number): Group[] {
   return [
     {
       title: (t) => t.account.home.groupActivity,
@@ -76,6 +77,12 @@ function buyerGroups(hasSeller: boolean): Group[] {
         { href: "/tasks", icon: "task_alt", ...menu("myTasks") },
         { href: "/chats", icon: "chat", ...menu("messages") },
         { href: "/saved", icon: "favorite", ...menu("saved") },
+        {
+          href: "/reminders",
+          icon: "repeat",
+          label: (t: Dictionary) => t.credit.menuReminders,
+          note: (t: Dictionary) => t.credit.menuRemindersNote,
+        },
       ],
     },
     {
@@ -91,6 +98,19 @@ function buyerGroups(hasSeller: boolean): Group[] {
                 note: (t: Dictionary) => t.account.home.becomeSellerNote,
               },
             ]),
+        {
+          href: "/credit",
+          icon: "wallet",
+          label: (t: Dictionary) => t.credit.menuCredit,
+          note: (t: Dictionary) =>
+            credit > 0 ? fill(t.credit.menuCreditNote, { amount: formatLKR(credit) }) : t.credit.menuCreditNone,
+        },
+        {
+          href: "/invite",
+          icon: "redeem",
+          label: (t: Dictionary) => t.credit.menuInvite,
+          note: (t: Dictionary) => t.credit.menuInviteNote,
+        },
         { href: "/company", icon: "apartment", ...menu("company") },
       ],
     },
@@ -181,7 +201,7 @@ export default async function AccountPage() {
         fill(t.account.home.plan, { plan: planName }),
         Boolean(planKey && planKey !== "starter"),
       )
-    : buyerGroups(hasSeller);
+    : buyerGroups(hasSeller, Number((await supabase.rpc("my_credit")).data ?? 0));
 
   return (
     <div>

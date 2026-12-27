@@ -1188,3 +1188,190 @@ select rate_buyer('00000000-0000-0000-0000-0000000000f1', 5, null, null);
 set role authenticated;
 select refresh_all_ranks();
 reset role;
+
+-- ===========================================================================
+-- 0038 Sewa Credit, referrals and Remind Me
+-- ===========================================================================
+reset role;
+set sewa.skip_time_check = on;
+create function pg_temp.mkpending(p_id uuid) returns uuid language plpgsql as $f$
+begin
+  insert into bookings (id, buyer_id, seller_id, service_id, scheduled_at, service_amount, buyer_fee,
+    total_charged, seller_commission, seller_net, platform_net, status)
+  select p_id, '00000000-0000-0000-0000-00000000000a', sp.id, '00000000-0000-0000-0000-0000000000e1',
+    now() + interval '5 days', 5000, 250, 5250, 500, 4500, 618.75, 'pending'
+  from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+  return p_id;
+end;
+$f$;
+delete from credit_entries;
+\echo '--- T248 the console adds credit; only the owner sees it; nobody writes the ledger directly (expect ok 1000, 1000, 0, permission denied)'
+select admin_adjust_credit('00000000-0000-0000-0000-00000000000a', 1000, 'Sorry for the wait', '00000000-0000-0000-0000-0000000000ad') ->> 'balance' as balance;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select my_credit() as mine;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e', false);
+select count(*) as stranger_sees from credit_entries;
+insert into credit_entries (user_id, amount, kind) values (auth.uid(), 9999, 'admin');
+reset role;
+select pg_temp.mkpending('00000000-0000-0000-0000-0000000000a1');
+\echo '--- T249 the customer turns credit on for an unpaid booking; nothing is taken yet; a stranger cannot (expect 1000 and 4250, balance still 1000, not_found)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select x ->> 'credit_used' as credit_used, x ->> 'to_pay' as to_pay
+from (select booking_set_credit('00000000-0000-0000-0000-0000000000a1', true) as x) q;
+select my_credit() as still_held;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e', false);
+select booking_set_credit('00000000-0000-0000-0000-0000000000a1', true) ->> 'error' as stranger;
+\echo '--- T250 only the server records a payment (expect permission denied)'
+select apply_booking_payment('00000000-0000-0000-0000-0000000000a1', 4250, 'x', 'VISA');
+reset role;
+\echo '--- T251 the card part arrives: credit taken once, the payment holds the full price (expect ok, 1000 spent, 5250/1000, balance 0, then already)'
+select apply_booking_payment('00000000-0000-0000-0000-0000000000a1', 4250, 'PH1', 'VISA') ->> 'credit' as credit;
+select amount, credit_amount from payments where booking_id = '00000000-0000-0000-0000-0000000000a1';
+select credit_balance_of('00000000-0000-0000-0000-00000000000a') as balance;
+select apply_booking_payment('00000000-0000-0000-0000-0000000000a1', 4250, 'PH1', 'VISA') ->> 'already' as already;
+update bookings set paid_at = now() where id = '00000000-0000-0000-0000-0000000000a1';
+\echo '--- T252 a full refund sends the credit part back at once; the card part waits (expect 1000 credit, approved, balance 1000)'
+insert into refunds (payment_id, booking_id, requester_id, amount, reason, explanation, status, refund_method, kind, approved_at)
+select id, booking_id, buyer_id, 5250, 'other', 'Cancelled by the provider', 'approved', 'original', 'decline', now()
+from payments where booking_id = '00000000-0000-0000-0000-0000000000a1';
+select credit_amount, status from refunds where booking_id = '00000000-0000-0000-0000-0000000000a1';
+select credit_balance_of('00000000-0000-0000-0000-00000000000a') as balance;
+\echo '--- T253 the customer takes the card part as credit now; not twice; not someone else''s (expect 4250, balance 5250, completed and refunded, not_waiting, not_found)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select take_refund_as_credit(id) ->> 'amount' as taken from refunds where booking_id = '00000000-0000-0000-0000-0000000000a1';
+select my_credit() as balance;
+reset role;
+select r.status, p.status from refunds r join payments p on p.id = r.payment_id where r.booking_id = '00000000-0000-0000-0000-0000000000a1';
+set role authenticated;
+select take_refund_as_credit(id) ->> 'error' from refunds where booking_id = '00000000-0000-0000-0000-0000000000a1';
+reset role;
+select id as rid from refunds where booking_id = '00000000-0000-0000-0000-0000000000a1' \gset
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e', false);
+select take_refund_as_credit(:'rid') ->> 'error' as stranger;
+reset role;
+\echo '--- T254 part refunds split in proportion and add up (expect 380.95 then 619.05, total 1000, card 1619.05 and 2630.95)'
+select admin_adjust_credit('00000000-0000-0000-0000-00000000000a', -4250, 'Test reset', '00000000-0000-0000-0000-0000000000ad') ->> 'balance' as balance;
+select pg_temp.mkpending('00000000-0000-0000-0000-0000000000a2');
+update bookings set credit_used = 1000 where id = '00000000-0000-0000-0000-0000000000a2';
+select apply_booking_payment('00000000-0000-0000-0000-0000000000a2', 4250, 'PH2', 'VISA') ->> 'ok' as paid;
+update bookings set paid_at = now() where id = '00000000-0000-0000-0000-0000000000a2';
+insert into refunds (payment_id, booking_id, requester_id, amount, reason, explanation, status, refund_method, kind, approved_at)
+select id, booking_id, buyer_id, 2000, 'other', 'Part', 'approved', 'original', 'cancellation', now()
+from payments where booking_id = '00000000-0000-0000-0000-0000000000a2';
+insert into refunds (payment_id, booking_id, requester_id, amount, reason, explanation, status, refund_method, kind, approved_at)
+select id, booking_id, buyer_id, 3250, 'other', 'Rest', 'approved', 'original', 'admin', now()
+from payments where booking_id = '00000000-0000-0000-0000-0000000000a2';
+select kind, credit_amount, amount - credit_amount as card from refunds where booking_id = '00000000-0000-0000-0000-0000000000a2' order by amount;
+select sum(credit_amount) as credit_back from refunds where booking_id = '00000000-0000-0000-0000-0000000000a2';
+\echo '--- T255 credit spent elsewhere meanwhile: the card part comes back in full and the booking closes (expect credit_short, cancelled, refund 4250 approved)'
+select admin_adjust_credit('00000000-0000-0000-0000-00000000000a', -credit_balance_of('00000000-0000-0000-0000-00000000000a'), 'Test reset', '00000000-0000-0000-0000-0000000000ad') ->> 'balance' as balance;
+select pg_temp.mkpending('00000000-0000-0000-0000-0000000000a3');
+select apply_booking_payment('00000000-0000-0000-0000-0000000000a3', 4250, 'PH3', 'VISA') ->> 'error' as result;
+select status from bookings where id = '00000000-0000-0000-0000-0000000000a3';
+select amount, status from refunds where booking_id = '00000000-0000-0000-0000-0000000000a3';
+\echo '--- T255b Pay With Sewa Credit from an old page with too little credit: nothing taken, booking stays open (expect credit_short, true, pending, 0, no payment)'
+select pg_temp.mkpending('00000000-0000-0000-0000-0000000000a9');
+update bookings set credit_used = total_charged where id = '00000000-0000-0000-0000-0000000000a9';
+select r ->> 'error' as result, r ->> 'unpaid' as unpaid
+from (select apply_booking_payment('00000000-0000-0000-0000-0000000000a9', 0, null, null) as r) x;
+select status, credit_used, paid_at is null as unpaid from bookings where id = '00000000-0000-0000-0000-0000000000a9';
+select count(*) as payments from payments where booking_id = '00000000-0000-0000-0000-0000000000a9';
+\echo '--- T256 the console cannot take more than someone holds, needs a reason; customers cannot call it (expect not_enough, note_required, permission denied)'
+select admin_adjust_credit('00000000-0000-0000-0000-00000000000a', -1, 'Too much', '00000000-0000-0000-0000-0000000000ad') ->> 'error';
+select admin_adjust_credit('00000000-0000-0000-0000-00000000000a', 10, '', '00000000-0000-0000-0000-0000000000ad') ->> 'error';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select admin_adjust_credit('00000000-0000-0000-0000-00000000000a', 100, 'Self', null);
+reset role;
+\echo '--- T257 referral codes: one per person; a new customer joins with a friend''s code once (expect same code twice, ok, already, own_code, too_late)'
+insert into auth.users (id, email, phone, raw_user_meta_data) values
+ ('00000000-0000-0000-0000-0000000000d1','d1@x','+94775550001','{"full_name":"Nimal Perera"}'),
+ ('00000000-0000-0000-0000-0000000000d2','d2@x','+94775550002','{"full_name":"Kamal Silva"}') on conflict do nothing;
+update profiles set phone = '+94775550001', phone_verified = true where id = '00000000-0000-0000-0000-0000000000d1';
+update profiles set phone = '+94775550002', phone_verified = true where id = '00000000-0000-0000-0000-0000000000d2';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select my_referral_code() = my_referral_code() as same_code;
+select my_referral_code() as acode \gset
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000d1', false);
+select claim_referral(:'acode') ->> 'ok' as joined;
+select claim_referral(:'acode') ->> 'error' as again;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select claim_referral(my_referral_code()) ->> 'error' as own;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e', false);
+reset role;
+update profiles set created_at = now() - interval '40 days' where id = '00000000-0000-0000-0000-00000000000e';
+set role authenticated;
+select claim_referral(:'acode') ->> 'error' as late;
+\echo '--- T258 others cannot read referrals; the inviter sees first names only (expect permission denied, then Nimal waiting)'
+select count(*) from referrals;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select friend_name, status from my_referrals();
+reset role;
+create function pg_temp.mkdone(p_id uuid, p_buyer uuid, p_cash numeric) returns uuid language plpgsql as $f$
+begin
+  insert into bookings (id, buyer_id, seller_id, service_id, scheduled_at, service_amount, buyer_fee,
+    total_charged, seller_commission, seller_net, platform_net, status, paid_at, completed_at, credit_used)
+  select p_id, p_buyer, sp.id, '00000000-0000-0000-0000-0000000000e1',
+    now() - interval '5 days', 5000, 250, 5250, 500, 4500, 618.75, 'completed', now() - interval '6 days',
+    now() - interval '4 days', 5250 - p_cash
+  from seller_profiles sp where sp.user_id = '00000000-0000-0000-0000-00000000000b';
+  insert into payments (booking_id, buyer_id, seller_id, amount, credit_amount, status)
+  select id, buyer_id, seller_id, 5250, 5250 - p_cash, 'succeeded' from bookings where id = p_id;
+  return p_id;
+end;
+$f$;
+\echo '--- T259 the friend finishes a paid job: both get credit once (expect 1 paid, rewarded, 500 each, then 0 more)'
+select pg_temp.mkdone('00000000-0000-0000-0000-0000000000a4', '00000000-0000-0000-0000-0000000000d1', 5250);
+select process_referrals() as paid;
+select status from referrals where friend_id = '00000000-0000-0000-0000-0000000000d1';
+select credit_balance_of('00000000-0000-0000-0000-00000000000a') as inviter, credit_balance_of('00000000-0000-0000-0000-0000000000d1') as friend;
+select process_referrals() as paid_again;
+\echo '--- T260 the same phone number cannot earn twice; a job with the inviter does not count (expect phone_used, then own_job)'
+insert into referrals (referrer_id, friend_id, code, expires_at)
+select '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000d2', code, now() + interval '30 days'
+from referral_codes where user_id = '00000000-0000-0000-0000-00000000000a';
+update profiles set phone = null where id = '00000000-0000-0000-0000-0000000000d1';
+update profiles set phone = '+94775550001' where id = '00000000-0000-0000-0000-0000000000d2';
+select pg_temp.mkdone('00000000-0000-0000-0000-0000000000a5', '00000000-0000-0000-0000-0000000000d2', 5250);
+select process_referrals();
+select blocked_reason from referrals where friend_id = '00000000-0000-0000-0000-0000000000d2';
+update referrals set status = 'waiting', blocked_reason = null, referrer_id = '00000000-0000-0000-0000-00000000000b'
+where friend_id = '00000000-0000-0000-0000-0000000000d2';
+update profiles set phone = '+94775550002' where id = '00000000-0000-0000-0000-0000000000d2';
+select process_referrals();
+select blocked_reason from referrals where friend_id = '00000000-0000-0000-0000-0000000000d2';
+\echo '--- T261 a job paid mostly with credit is too small to count (expect small_job)'
+update referrals set status = 'waiting', blocked_reason = null, referrer_id = '00000000-0000-0000-0000-00000000000a'
+where friend_id = '00000000-0000-0000-0000-0000000000d2';
+delete from payments where booking_id = '00000000-0000-0000-0000-0000000000a5';
+delete from bookings where id = '00000000-0000-0000-0000-0000000000a5';
+select pg_temp.mkdone('00000000-0000-0000-0000-0000000000a6', '00000000-0000-0000-0000-0000000000d2', 1000);
+select process_referrals();
+select blocked_reason from referrals where friend_id = '00000000-0000-0000-0000-0000000000d2';
+delete from payments where booking_id = '00000000-0000-0000-0000-0000000000a6';
+\echo '--- T262 Remind Me on a finished job: only the customer, only set months; sent once when due (expect ok, not_found, bad_months, 1 sent, 1 notice, then 0)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000d1', false);
+select set_reminder('00000000-0000-0000-0000-0000000000a4', 6) ->> 'ok' as set;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e', false);
+select set_reminder('00000000-0000-0000-0000-0000000000a4', 6) ->> 'error' as stranger;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000d1', false);
+select set_reminder('00000000-0000-0000-0000-0000000000a4', 5) ->> 'error' as bad;
+reset role;
+update reminders set remind_on = current_date - 1 where booking_id = '00000000-0000-0000-0000-0000000000a4';
+select send_due_reminders() as sent;
+select count(*) as notices from notifications where user_id = '00000000-0000-0000-0000-0000000000d1' and kind = 'remind_me';
+select send_due_reminders() as sent_again;
+\echo '--- T263 customers cannot run the reminder or referral jobs (expect permission denied twice)'
+set role authenticated;
+select send_due_reminders();
+select process_referrals();
+reset role;
+\echo '--- T264 the nightly check finds nothing wrong with credit (expect no credit checks listed)'
+select coalesce((select string_agg(x ->> 'check', ',') from jsonb_array_elements(run_money_check()) x
+                 where x ->> 'check' like 'credit%'), 'none') as credit_checks;

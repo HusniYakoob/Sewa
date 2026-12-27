@@ -95,10 +95,17 @@ export async function saveCategory(formData: FormData) {
   if (clash?.length) back(page, `${name} is already a category.`);
   const { error } = await ctx.admin
     .from("categories")
-    .update({ name, description: description || null, icon: cleanIcon(formData) ?? "category" })
+    .update({
+      name,
+      description: description || null,
+      icon: cleanIcon(formData) ?? "category",
+      remind_months: remindMonths(formData),
+    })
     .eq("id", id);
   if (error) back(page, "The changes could not be saved. Please try again.");
-  await audit(ctx.admin, ctx.adminId, "edited_category", "category", id, { changes: { name, description } });
+  await audit(ctx.admin, ctx.adminId, "edited_category", "category", id, {
+    changes: { name, description, remind_months: remindMonths(formData) },
+  });
   refresh(id);
   back(page, "Saved.");
 }
@@ -172,6 +179,12 @@ export async function deleteCategory(formData: FormData) {
 // Service types (subcategories)
 // ---------------------------------------------------------------------------
 
+/** Remind Me suggestion: one of the five choices customers see, or none. */
+function remindMonths(formData: FormData): number | null {
+  const n = Number(str(formData, "remind_months", 3));
+  return [1, 2, 3, 6, 12].includes(n) ? n : null;
+}
+
 async function subOf(ctx: Ctx, id: string) {
   const { data } = await ctx.admin.from("subcategories").select("id, name, category_id").eq("id", id).maybeSingle();
   return data as { id: string; name: string; category_id: string } | null;
@@ -210,7 +223,7 @@ export async function renameSub(formData: FormData) {
   const page = `${LIST}/${sub.category_id}`;
   const name = str(formData, "name", 60);
   if (name.length < 3) back(page, "Enter a service type of at least 3 letters.");
-  if (name === sub.name) back(page);
+  const months = remindMonths(formData);
   const { data: clash } = await ctx.admin
     .from("subcategories")
     .select("id")
@@ -219,12 +232,12 @@ export async function renameSub(formData: FormData) {
     .neq("id", sub.id)
     .limit(1);
   if (clash?.length) back(page, `${name} is already in this category.`);
-  await ctx.admin.from("subcategories").update({ name }).eq("id", sub.id);
+  await ctx.admin.from("subcategories").update({ name, remind_months: months }).eq("id", sub.id);
   await audit(ctx.admin, ctx.adminId, "renamed_subcategory", "subcategory", sub.id, {
-    changes: { from: sub.name, to: name },
+    changes: { from: sub.name, to: name, remind_months: months },
   });
   refresh(sub.category_id);
-  back(page, "Renamed.");
+  back(page, "Saved.");
 }
 
 export async function setSubActive(formData: FormData) {

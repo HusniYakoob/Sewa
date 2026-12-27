@@ -7,6 +7,7 @@ import { textProblem } from "@/lib/server/content-check";
 import { emailLayout, sendEmail } from "@/lib/server/email";
 import { DICTIONARIES, isLocale } from "@/i18n/dictionaries";
 import { fill } from "@/i18n/format";
+import { sendSoon } from "@/lib/server/notify";
 
 /*
  * Console edits to one person's account. Every change:
@@ -280,4 +281,38 @@ export async function removeReviewReply(formData: FormData) {
     note: `${reason} (review ${row.id.slice(0, 8)})`,
   });
   done(page, "Reply removed.");
+}
+
+/**
+ * Add or take away Sewa Credit. The note is kept on the entry and shown to the
+ * person, and the change is in the audit log. Credit is never paid out as
+ * cash, so this cannot move money out of Sewa.
+ */
+export async function adjustUserCredit(formData: FormData) {
+  const { ctx, u, page, reason } = await load(formData);
+  const sign = formData.get("direction") === "remove" ? -1 : 1;
+  const amount = Math.round(Number(str(formData, "amount", 12)) * 100) / 100;
+  if (!Number.isFinite(amount) || amount <= 0) back(page, "Enter an amount above zero.");
+  if (amount > 100000) back(page, "The most at one time is LKR 100,000.");
+  const { data, error } = await ctx.admin.rpc("admin_adjust_credit", {
+    p_user: u.id,
+    p_amount: sign * amount,
+    p_note: reason,
+    p_admin: ctx.adminId,
+  });
+  const res = (data ?? {}) as { ok?: boolean; error?: string; balance?: number };
+  if (error || !res.ok) {
+    back(
+      page,
+      res.error === "not_enough"
+        ? `They only have LKR ${Number(res.balance ?? 0).toLocaleString("en-LK")} of credit.`
+        : "The credit could not be changed. Please try again.",
+    );
+  }
+  await audit(ctx.admin, ctx.adminId, sign > 0 ? "added_credit" : "removed_credit", "profile", u.id, {
+    note: reason,
+    changes: { amount, balance: res.balance },
+  });
+  if (sign > 0) sendSoon();
+  done(page, sign > 0 ? "Credit added." : "Credit removed.");
 }

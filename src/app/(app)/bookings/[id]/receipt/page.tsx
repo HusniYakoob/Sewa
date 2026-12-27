@@ -79,7 +79,7 @@ export default async function ReceiptPage({
 
   const { data: payment } = await supabase
     .from("payments")
-    .select("payhere_payment_id, payment_method, created_at")
+    .select("payhere_payment_id, payment_method, created_at, credit_amount")
     .eq("booking_id", id)
     .is("charge_id", null)
     .eq("status", "succeeded")
@@ -247,6 +247,15 @@ export default async function ReceiptPage({
                 <PriceRow label={c.billRefund} value={`− ${formatLKR(money.refund)}`} />
               ) : null}
               <PriceTotal label={w.totalPaid} value={formatLKR(money.total)} />
+              {Number(payment?.credit_amount ?? 0) > 0 ? (
+                <>
+                  <PriceRow label={t.credit.paidWithCredit} value={formatLKR(Number(payment?.credit_amount))} />
+                  <PriceRow
+                    label={t.credit.paidByCard}
+                    value={formatLKR(Math.max(0, money.total - Number(payment?.credit_amount)))}
+                  />
+                </>
+              ) : null}
             </div>
             <p className="mt-3.5 text-center font-mono text-[11px] tracking-wide text-muted-foreground [overflow-wrap:anywhere]">
               {w.refLabel}: {ref}

@@ -94,6 +94,11 @@ export default async function AdminMoney({
         />
         <Money label="Refunds to send" value={m.refundsToSend} tone={m.refundsToSend > 0 ? "warning" : undefined} />
         <Money label="Open disputes" value={m.disputesOpen} hint="Set aside until each is decided." />
+        <Money
+          label="Sewa Credit held"
+          value={m.creditHeld}
+          hint={`${m.creditPeople} ${m.creditPeople === 1 ? "person holds" : "people hold"} credit. A booking paid with it still pays the provider. ${formatLKR(m.creditFromReferrals)} from invites, ${formatLKR(m.creditFromRefunds)} from refunds, ${formatLKR(m.creditFromConsole)} from the console, ${formatLKR(m.creditSpent)} used so far.`}
+        />
       </div>
 
       <SectionTitle>So Far</SectionTitle>

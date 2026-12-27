@@ -9,6 +9,7 @@ import { artImg } from "@/lib/art-image";
 import { useT } from "@/i18n/client";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { LanguageSwitch } from "@/components/language-switch";
+import { InviteNote } from "./invite-note";
 
 /**
  * Welcome. A client screen (words from the language already loaded), so it
@@ -31,6 +32,7 @@ export function WelcomeScreen() {
       />
 
       <div className="px-5 pt-6">
+        <InviteNote />
         <div className="flex flex-col gap-3">
           <Link href="/signup" className={buttonVariants({ block: true })}>
             {t.auth.signup.create}

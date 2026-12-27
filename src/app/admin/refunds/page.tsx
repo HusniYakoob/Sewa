@@ -28,6 +28,7 @@ const KIND = REFUND_KIND;
 type RefundRow = {
   id: string;
   amount: number;
+  credit_amount: number;
   kind: string;
   explanation: string | null;
   reason: string;
@@ -36,6 +37,11 @@ type RefundRow = {
   booking_id: string;
   payment: { payhere_payment_id: string | null; amount: number } | null;
 };
+
+/** What PayHere sends back to the card: the refund less any part returned as Sewa Credit. */
+function cardPart(r: RefundRow): number {
+  return Math.round((Number(r.amount) - Number(r.credit_amount ?? 0)) * 100) / 100;
+}
 
 export default async function AdminRefundsPage({
   searchParams,
@@ -47,7 +53,7 @@ export default async function AdminRefundsPage({
   if (!ctx) redirect("/home");
 
   const select =
-    "id, amount, kind, explanation, reason, status, created_at, booking_id, payment:payments(payhere_payment_id, amount)";
+    "id, amount, credit_amount, kind, explanation, reason, status, created_at, booking_id, payment:payments(payhere_payment_id, amount)";
   const [{ data: toSend }, { data: disputes }] = await Promise.all([
     ctx.admin.from("refunds").select(select).in("status", ["approved", "processing"]).order("created_at"),
     ctx.admin.from("refunds").select(select).eq("status", "pending").order("created_at"),
@@ -74,7 +80,7 @@ export default async function AdminRefundsPage({
               <th className={th}>Reason</th>
               <th className={th}>Date</th>
               <th className={th}>PayHere Payment</th>
-              <th className={`${th} text-right`}>Amount</th>
+              <th className={`${th} text-right`}>To the Card</th>
               <th className={th}>Action</th>
             </tr>
           </thead>
@@ -88,7 +94,12 @@ export default async function AdminRefundsPage({
                 <td className={`${td} whitespace-nowrap`}>{formatDay(r.created_at)}</td>
                 <td className={`${td} tabular-nums`}>{r.payment?.payhere_payment_id ?? "unknown"}</td>
                 <td className={`${td} whitespace-nowrap text-right font-extrabold tabular-nums`}>
-                  {formatLKR(Number(r.amount))}
+                  {formatLKR(cardPart(r))}
+                  {Number(r.credit_amount) > 0 ? (
+                    <p className="mt-0.5 text-[11px] font-bold text-muted-foreground">
+                      + {formatLKR(Number(r.credit_amount))} already back as credit
+                    </p>
+                  ) : null}
                 </td>
                 <td className={td}>
                   <form action={markRefundSent} className="flex items-center gap-1.5">
@@ -106,7 +117,7 @@ export default async function AdminRefundsPage({
                       className={`${rowButton} whitespace-nowrap`}
                       confirm={{
                         level: 2,
-                        title: `Mark ${formatLKR(Number(r.amount))} as Sent?`,
+                        title: `Mark ${formatLKR(cardPart(r))} as Sent?`,
                         body: "Only after PayHere shows the refund as done. The customer is told their money is on the way.",
                         sureBody: "Check the PayHere refund reference you typed. This cannot be marked unsent from the console.",
                         confirmLabel: "Mark Sent",

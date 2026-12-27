@@ -71,6 +71,22 @@ export async function deleteAccount(
   await admin.from("saved_services").delete().eq("buyer_id", user.id);
   await admin.from("blocks").delete().or(`blocker_id.eq.${user.id},blocked_id.eq.${user.id}`);
   await admin.from("company_members").delete().eq("user_id", user.id);
+  // Sewa Credit is never paid out, so it ends with the account: one entry
+  // takes the balance to zero (the ledger stays whole for the money check),
+  // and the invite code, reminders and waiting invites go.
+  const { data: credit } = await admin.rpc("credit_balance_of", { p_user: user.id });
+  if (Number(credit ?? 0) > 0) {
+    await admin
+      .from("credit_entries")
+      .insert({ user_id: user.id, amount: -Number(credit), kind: "admin", note: "Account deleted" });
+  }
+  await admin.from("referral_codes").delete().eq("user_id", user.id);
+  await admin.from("reminders").delete().eq("user_id", user.id);
+  await admin
+    .from("referrals")
+    .update({ status: "expired", decided_at: new Date().toISOString() })
+    .eq("status", "waiting")
+    .or(`referrer_id.eq.${user.id},friend_id.eq.${user.id}`);
   if (seller) {
     await admin.from("seller_payout_accounts").delete().eq("seller_id", seller.id);
     await admin.from("services").update({ status: "paused" }).eq("seller_id", seller.id);

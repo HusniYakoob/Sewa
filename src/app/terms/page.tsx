@@ -11,7 +11,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of Service"
-      updated="14 December 2026"
+      updated="27 December 2026"
       intro={
         <p>
           These terms apply when you use Sewa, the marketplace operated by Half Motion (Pvt) Ltd (&quot;we&quot;) that
@@ -83,7 +83,34 @@ export default function TermsPage() {
         </ul>
       </Section>
 
-      <Section title="5. Sellers">
+      <Section title="5. Sewa Credit and Invite Friends">
+        <ul>
+          <li>
+            Sewa Credit is a balance in your account that pays for bookings in Sewa. It is not money: it cannot be paid
+            out, moved to another account or exchanged for cash, and it has no end date while your account is open.
+          </li>
+          <li>
+            Credit comes from refunds you choose to take as credit, from Invite Friends, and from Sewa Support. If a
+            booking paid partly or fully with credit is refunded, the credit part goes back to your Sewa Credit and the
+            card part to your card.
+          </li>
+          <li>
+            Invite Friends: when a friend joins with your code and finishes their first job paid by card above the
+            smallest amount shown on the Invite Friends page, within the time shown there, you both get the credit
+            shown there, 72 hours after the job is done. The amounts and limits on that page apply on the day your
+            friend joins.
+          </li>
+          <li>
+            Credit is not given for your own bookings, a booking with the person who invited you, accounts that share
+            a phone number, a phone number that has already earned an invite, a job that is refunded or disputed, or
+            above the yearly limit. We may hold, remove or refuse credit gained by misuse, and close accounts that
+            misuse it.
+          </li>
+          <li>Credit is lost when you delete your account. We may change or end Invite Friends; credit already given stays.</li>
+        </ul>
+      </Section>
+
+      <Section title="6. Sellers">
         <ul>
           <li>Describe your services, prices and areas truthfully, and do the work you accept with care and skill.</li>
           <li>Hold any licence the work needs and follow the law, including tax.</li>
@@ -94,7 +121,7 @@ export default function TermsPage() {
         </ul>
       </Section>
 
-      <Section title="6. What is Not Allowed">
+      <Section title="7. What is Not Allowed">
         <ul>
           <li>Taking payment for a Sewa booking outside Sewa, or asking for contact details to avoid Sewa.</li>
           <li>False, misleading or illegal listings, reviews or messages, harassment, or discrimination.</li>
@@ -103,7 +130,7 @@ export default function TermsPage() {
         <p>We may remove content, suspend or close accounts that break these terms, and keep payment records as the law requires.</p>
       </Section>
 
-      <Section title="7. Responsibility">
+      <Section title="8. Responsibility">
         <p>
           Sewa checks sellers&apos; identity, but we do not employ sellers and do not guarantee their work. To the extent
           the law allows, we are not responsible for indirect losses, and our responsibility for any booking is limited
@@ -111,14 +138,14 @@ export default function TermsPage() {
         </p>
       </Section>
 
-      <Section title="8. Changes and Ending">
+      <Section title="9. Changes and Ending">
         <p>
           We may update these terms; the date above shows the latest version, and we will tell you of important
           changes. You may stop using Sewa and delete your account at any time in Settings.
         </p>
       </Section>
 
-      <Section title="9. Law">
+      <Section title="10. Law">
         <p>These terms are governed by the laws of Sri Lanka, and the courts of Colombo have jurisdiction.</p>
       </Section>
     </LegalPage>

@@ -23,6 +23,13 @@ export interface MoneyView {
   refundsToSendCount: number;
   disputesOpen: number;
   disputesOpenCount: number;
+  /** Sewa Credit people hold: it pays providers later, so it is set aside too. */
+  creditHeld: number;
+  creditPeople: number;
+  creditFromReferrals: number;
+  creditFromRefunds: number;
+  creditFromConsole: number;
+  creditSpent: number;
   /** Safe to move to the owner's account: what is left after everything above. */
   profitReady: number;
 }
@@ -31,6 +38,7 @@ export interface MoneyView {
  * Where Sewa's money is. One bank account holds everything; this splits it:
  *   in account = collected - PayHere fees - refunds sent - payouts paid - profit moved
  *   set aside  = owed to sellers + held for upcoming jobs + refunds to send + open disputes
+ *                + Sewa Credit people hold
  *   profit ready to move = in account - set aside
  * PayHere fees are an estimate (GATEWAY_RATE) until real statements are matched.
  * Money PayHere has not settled yet is included in "collected".
@@ -46,8 +54,10 @@ export async function moneyView(admin: AdminClient): Promise<MoneyView> {
     collected - gatewayFees - n("refunds_sent") - n("payouts_paid") - n("profit_moved"),
   );
   const owedToSellers = round2(n("seller_earnings") - n("seller_clawbacks") - n("payouts_paid"));
+  // Credit is not cash anyone can take out, but a booking paid with it still
+  // pays the provider in cash, so the balance people hold is kept back.
   const setAside =
-    owedToSellers + n("held_for_upcoming") + n("refunds_to_send") + n("disputes_open");
+    owedToSellers + n("held_for_upcoming") + n("refunds_to_send") + n("disputes_open") + n("credit_held");
 
   return {
     collected: round2(collected),
@@ -66,6 +76,12 @@ export async function moneyView(admin: AdminClient): Promise<MoneyView> {
     refundsToSendCount: n("refunds_to_send_count"),
     disputesOpen: n("disputes_open"),
     disputesOpenCount: n("disputes_open_count"),
+    creditHeld: n("credit_held"),
+    creditPeople: n("credit_people"),
+    creditFromReferrals: n("credit_from_referrals"),
+    creditFromRefunds: n("credit_from_refunds"),
+    creditFromConsole: n("credit_from_console"),
+    creditSpent: n("credit_spent"),
     profitReady: Math.max(0, round2(inAccount - setAside)),
   };
 }

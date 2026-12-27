@@ -1,20 +1,13 @@
-import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { verifyNotifySignature, payhereEnv, PAYHERE_STATUS, formatAmount } from "@/lib/payhere";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createAutoRefund } from "@/lib/server/refunds";
-import { REQUEST_WINDOW_HOURS } from "@/lib/pricing";
-import { notify, sellerUserId, sendSoon } from "@/lib/server/notify";
-import { settleTaskPayment } from "@/lib/server/task-payments";
+import { sendSoon } from "@/lib/server/notify";
+import { settleBookingPayment } from "@/lib/server/booking-payment";
 import { isUuid } from "@/lib/server/guards";
 
 export const runtime = "nodejs";
 
 type Admin = ReturnType<typeof createAdminClient>;
-
-function genPin(): string {
-  return String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
-}
 
 /** Only what we need from PayHere's message is logged; card details are not. */
 function safeLog(p: Record<string, string>) {
@@ -54,7 +47,9 @@ async function logEvent(admin: Admin, event: string, p: Record<string, string>, 
  *   charge_<id> more time or an extra during a job (charge_paid() in the
  *               database adds it, or refunds it in full if it came too late)
  *   <uuid>      a booking: payment is held, and the seller has 24 hours to
- *               accept (the request expires with a full refund otherwise)
+ *               accept (the request expires with a full refund otherwise).
+ *               The amount may be less than the price when Sewa Credit pays
+ *               the rest (settleBookingPayment).
  * Every branch only acts on rows still waiting for payment, so a repeated
  * message changes nothing.
  */
@@ -195,131 +190,24 @@ export async function POST(req: Request) {
   }
 
   // ---- Booking --------------------------------------------------------------
-  const { data: bookingRow } = await admin
-    .from("bookings")
-    .select("id, status, buyer_id, seller_id, total_charged, paid_at, scheduled_at, task_id, offer_id")
-    .eq("id", orderId)
-    .maybeSingle();
-  const booking = bookingRow as {
-    id: string;
-    status: string;
-    buyer_id: string;
-    seller_id: string;
-    total_charged: number;
-    paid_at: string | null;
-    scheduled_at: string;
-    task_id: string | null;
-    offer_id: string | null;
-  } | null;
-  if (!booking) {
+  // The card part of a booking: the database takes any Sewa Credit the
+  // customer chose and checks the two add up to the price.
+  if (!isUuid(orderId) || p.payhere_currency !== "LKR") {
     await logEvent(admin, "unknown_order", p);
     return NextResponse.json({ ok: true });
   }
-  if (booking.paid_at) return NextResponse.json({ ok: true });
-  if (!amountMatches(p, booking.total_charged)) {
-    await logEvent(admin, "amount_mismatch_booking", p);
-    return NextResponse.json({ ok: true });
+  const result = await settleBookingPayment(admin, {
+    bookingId: orderId,
+    cash: Number(p.payhere_amount),
+    payhereId: p.payment_id ?? null,
+    method: p.method ?? null,
+  });
+  if (result.event === "payment_failed") {
+    await logEvent(admin, "booking_payment_failed", p);
+    // A failure on our side: PayHere tries the message again.
+    return new NextResponse("retry", { status: 500 });
   }
-
-  const { data: existingPay } = await admin
-    .from("payments")
-    .select("id")
-    .eq("booking_id", booking.id)
-    .eq("status", "succeeded")
-    .is("charge_id", null)
-    .maybeSingle();
-  if (existingPay) return NextResponse.json({ ok: true });
-
-  const { data: payment } = await admin
-    .from("payments")
-    .insert({
-      booking_id: booking.id,
-      buyer_id: booking.buyer_id,
-      seller_id: booking.seller_id,
-      amount: Number(p.payhere_amount),
-      currency: "LKR",
-      status: "succeeded",
-      escrow_status: "held",
-      payhere_order_id: booking.id,
-      payhere_payment_id: p.payment_id ?? null,
-      payment_method: p.method ?? null,
-    })
-    .select("id")
-    .single();
-  const paymentId = (payment as { id: string } | null)?.id ?? null;
-
-  // A booking from a task offer: the buyer chose this provider, so it starts
-  // accepted. If the task or the offer has gone, the buyer gets it all back.
-  if (booking.task_id) {
-    const result = await settleTaskPayment(
-      admin,
-      { id: booking.id, task_id: booking.task_id, offer_id: booking.offer_id, seller_id: booking.seller_id },
-      now.toISOString(),
-    );
-    if (result === "gone") {
-      await admin
-        .from("bookings")
-        .update({
-          status: "cancelled",
-          cancelled_at: now.toISOString(),
-          cancelled_by: "system",
-          cancel_reason: "The offer was no longer open when the payment arrived.",
-          cancellation_fee: 0,
-          outcome: "withdrawn",
-          paid_at: now.toISOString(),
-        })
-        .eq("id", booking.id)
-        .eq("status", "pending");
-      await createAutoRefund(admin, {
-        bookingId: booking.id,
-        buyerId: booking.buyer_id,
-        amount: Number(booking.total_charged),
-        kind: "late_payment",
-        explanation: "Automatic full refund: the offer was no longer open when the payment arrived.",
-      });
-      await logEvent(admin, "task_payment_refunded", p, paymentId);
-      return NextResponse.json({ ok: true });
-    }
-    await admin.from("booking_pins").upsert(
-      { booking_id: booking.id, start_pin: genPin(), end_pin: genPin() },
-      { onConflict: "booking_id", ignoreDuplicates: true },
-    );
-    await logEvent(admin, "task_booking_paid", p, paymentId);
-    return NextResponse.json({ ok: true });
-  }
-
-  // The seller answers within 24 hours, or before the job time if sooner.
-  const deadline = Math.min(
-    now.getTime() + REQUEST_WINDOW_HOURS * 3600 * 1000,
-    new Date(booking.scheduled_at).getTime(),
-  );
-  const { data: claimed } = await admin
-    .from("bookings")
-    .update({ paid_at: now.toISOString(), request_expires_at: new Date(deadline).toISOString() })
-    .eq("id", booking.id)
-    .eq("status", "pending")
-    .is("paid_at", null)
-    .select("id");
-
-  if (!claimed?.length) {
-    // The request was closed before the payment arrived (for example it was
-    // withdrawn or expired): the buyer gets everything back.
-    await createAutoRefund(admin, {
-      bookingId: booking.id,
-      buyerId: booking.buyer_id,
-      amount: Number(booking.total_charged),
-      kind: "late_payment",
-      explanation: "Automatic full refund: the payment arrived after the request had closed.",
-    });
-    await logEvent(admin, "late_payment_refunded", p, paymentId);
-    return NextResponse.json({ ok: true });
-  }
-
-  await admin.from("booking_pins").upsert(
-    { booking_id: booking.id, start_pin: genPin(), end_pin: genPin() },
-    { onConflict: "booking_id", ignoreDuplicates: true },
-  );
-  await logEvent(admin, "booking_paid", p, paymentId);
-  await notify(await sellerUserId(booking.seller_id), "booking_request", { bookingId: booking.id });
+  if (result.event !== "already") await logEvent(admin, result.event, p, result.paymentId);
+  sendSoon();
   return NextResponse.json({ ok: true });
 }

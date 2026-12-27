@@ -101,3 +101,17 @@ bookings_offer_id_fkey|bookings|offer_id|task_offers|id
 buyer_ratings_booking_id_fkey|buyer_ratings|booking_id|bookings|id
 buyer_ratings_seller_id_fkey|buyer_ratings|seller_id|seller_profiles|id
 buyer_ratings_buyer_id_fkey|buyer_ratings|buyer_id|profiles|id
+credit_entries_booking_id_fkey|credit_entries|booking_id|bookings|id
+credit_entries_created_by_fkey|credit_entries|created_by|profiles|id
+credit_entries_referral_fk|credit_entries|referral_id|referrals|id
+credit_entries_refund_id_fkey|credit_entries|refund_id|refunds|id
+credit_entries_user_id_fkey|credit_entries|user_id|profiles|id
+referral_codes_user_id_fkey|referral_codes|user_id|profiles|id
+referral_rules_updated_by_fkey|referral_rules|updated_by|profiles|id
+referrals_booking_id_fkey|referrals|booking_id|bookings|id
+referrals_decided_by_fkey|referrals|decided_by|profiles|id
+referrals_friend_id_fkey|referrals|friend_id|profiles|id
+referrals_referrer_id_fkey|referrals|referrer_id|profiles|id
+reminders_booking_id_fkey|reminders|booking_id|bookings|id
+reminders_service_id_fkey|reminders|service_id|services|id
+reminders_user_id_fkey|reminders|user_id|profiles|id

@@ -4,6 +4,10 @@
  * Together the two sets replace the 5 MB Material Symbols font.
  */
 export const EXTRA_ICONS: Record<string, string> = {
+  // A wallet with a clasp: Sewa Credit.
+  wallet: '<path d="M18.5 7.5V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2H5.5"/><path d="M16.5 14h.01"/>',
+  // A wrapped gift: invite rewards.
+  redeem: '<rect x="3.5" y="8" width="17" height="4.5" rx="1"/><path d="M5 12.5v6.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-6.5M12 8v12.5"/><path d="M12 8C10.5 4 6.5 4 6.5 6.25S10 8 12 8zM12 8c1.5-4 5.5-4 5.5-1.75S14 8 12 8z"/>',
   // Two arrows in a loop: customers who booked again.
   repeat: '<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>',
   // A clock with a plus: more time asked for on an hourly job.

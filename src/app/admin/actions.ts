@@ -158,14 +158,15 @@ export async function markRefundSent(formData: FormData) {
     })
     .eq("id", id)
     .in("status", ["approved", "processing"])
-    .select("id, payment_id, amount, booking_id, requester_id");
+    .select("id, payment_id, amount, credit_amount, booking_id, requester_id");
   const refund = rows?.[0] as
-    | { id: string; payment_id: string; amount: number; booking_id: string; requester_id: string }
+    | { id: string; payment_id: string; amount: number; credit_amount: number; booking_id: string; requester_id: string }
     | undefined;
   if (refund) {
+    // Only the card part goes through PayHere; any credit part is already back.
     await notify(refund.requester_id, "refund_sent", {
       bookingId: refund.booking_id,
-      data: { amount: Number(refund.amount) },
+      data: { amount: round2(Number(refund.amount) - Number(refund.credit_amount ?? 0)) },
       link: `/refunds/${refund.id}`,
     });
     const { data: pay } = await ctx.admin
@@ -711,4 +712,38 @@ export async function unbanUser(formData: FormData) {
   revalidatePath(page);
   revalidatePath("/admin/users");
   back(page, "Ban lifted.");
+}
+
+/** Invite Friends rules: on or off, the two amounts, the smallest first job, the yearly cap and the window. */
+export async function saveReferralRules(formData: FormData) {
+  const ctx = await ctxOrBack();
+  const page = "/admin/invites";
+  const num = (k: string) => Number(str(formData, k, 12));
+  const rules = {
+    enabled: str(formData, "enabled", 2) === "1",
+    referrer_amount: round2(num("referrer_amount")),
+    friend_amount: round2(num("friend_amount")),
+    min_cash: round2(num("min_cash")),
+    yearly_cap: Math.round(num("yearly_cap")),
+    window_days: Math.round(num("window_days")),
+  };
+  const okMoney = (n: number) => Number.isFinite(n) && n >= 0 && n <= 20000;
+  if (
+    !okMoney(rules.referrer_amount) ||
+    !okMoney(rules.friend_amount) ||
+    !(rules.min_cash >= 0 && rules.min_cash <= 200000) ||
+    !(rules.yearly_cap >= 1 && rules.yearly_cap <= 100) ||
+    !(rules.window_days >= 7 && rules.window_days <= 365)
+  ) {
+    back(page, "Check the amounts: up to LKR 20,000 each, a cap of 1 to 100 and 7 to 365 days.");
+  }
+  const { error } = await ctx.admin
+    .from("referral_rules")
+    .update({ ...rules, updated_at: new Date().toISOString(), updated_by: ctx.adminId })
+    .eq("id", 1);
+  if (error) back(page, "The rules could not be saved. Please try again.");
+  await audit(ctx.admin, ctx.adminId, "saved_referral_rules", "referral_rules", null, { changes: rules });
+  revalidatePath(page);
+  revalidatePath("/invite");
+  back(page, "Saved. New invites use these rules; waiting ones keep their amounts.");
 }

@@ -2,7 +2,7 @@ import { isFuture } from "@/lib/utils";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ReasonPicker } from "@/app/admin/reason-picker";
-import { BAN, CONTACT_CHANGE, PHOTO_REMOVE, REPLY_REMOVE, REVIEW_HIDE, SELLER_PAUSE, SIGN_OUT, USER_EDIT } from "@/app/admin/reasons";
+import { BAN, CONTACT_CHANGE, CREDIT_ADJUST, PHOTO_REMOVE, REPLY_REMOVE, REVIEW_HIDE, SELLER_PAUSE, SIGN_OUT, USER_EDIT } from "@/app/admin/reasons";
 import { DICTIONARIES } from "@/i18n/dictionaries";
 import { BUYER_TAGS, badgesOf, readRankParts, shownScore, type BuyerTag, type ReviewTag } from "@/lib/ratings";
 import { nowMs } from "@/lib/clock";
@@ -30,6 +30,7 @@ import {
   removeWorkPhoto,
   setReviewHidden,
   signOutUserEverywhere,
+  adjustUserCredit,
   updateSellerAbout,
   updateUserDetails,
 } from "../actions";
@@ -466,9 +467,54 @@ export default async function AdminUserPage({
   const name = u.full_name || "No name";
   const hours = seller?.working_hours ?? null;
 
+  // Sewa Credit (0038): balance, the ledger, and the person's referral.
+  const [{ data: creditBal }, { data: creditRows }, { data: refRows }] = await Promise.all([
+    db.rpc("credit_balance_of", { p_user: u.id }),
+    db
+      .from("credit_entries")
+      .select("id, amount, kind, note, created_at, booking_id")
+      .eq("user_id", u.id)
+      .order("created_at", { ascending: false })
+      .limit(30),
+    db
+      .from("referrals")
+      .select(
+        "id, referrer_id, friend_id, status, blocked_reason, created_at, decided_at, referrer:profiles!referrals_referrer_id_fkey(full_name), friend:profiles!referrals_friend_id_fkey(full_name)",
+      )
+      .or(`referrer_id.eq.${u.id},friend_id.eq.${u.id}`)
+      .order("created_at", { ascending: false })
+      .limit(20),
+  ]);
+  const creditBalance = Number(creditBal ?? 0);
+  const credits = (creditRows ?? []) as {
+    id: string;
+    amount: number;
+    kind: string;
+    note: string | null;
+    created_at: string;
+    booking_id: string | null;
+  }[];
+  const refs = (refRows ?? []) as unknown as {
+    id: string;
+    referrer_id: string;
+    friend_id: string;
+    status: string;
+    blocked_reason: string | null;
+    created_at: string;
+    referrer: { full_name: string | null } | null;
+    friend: { full_name: string | null } | null;
+  }[];
+  const CREDIT_KIND: Record<string, string> = {
+    referral: "Invite reward",
+    refund: "Refund as credit",
+    spend: "Paid for a booking",
+    admin: "Console",
+  };
+
   const chips = [
     ["details", "Details"],
     editable ? ["edit", "Edit"] : null,
+    ["credit", `Credit ${formatLKR(creditBalance)}`],
     seller ? ["seller", "Seller"] : null,
     seller ? ["ads", `Ads ${ads.length}`] : null,
     ["bookings", "Bookings"],
@@ -730,6 +776,93 @@ export default async function AdminUserPage({
           </Card>
         </Part>
       ) : null}
+
+      <Part id="credit" title="Sewa Credit">
+        <Card className="p-[15px] text-[13px]">
+          <CardHeading sub="Credit pays for bookings only. It is never paid out as cash and has no end date.">
+            Balance {formatLKR(creditBalance)}
+          </CardHeading>
+          {credits.length === 0 ? (
+            <Empty>No credit entries yet.</Empty>
+          ) : (
+            <ul className="mt-2 divide-y divide-border">
+              {credits.map((e) => (
+                <li key={e.id} className="flex items-start justify-between gap-3 py-2">
+                  <span className="min-w-0">
+                    <b className="block font-extrabold">{CREDIT_KIND[e.kind] ?? e.kind}</b>
+                    <span className="block text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                      {formatDay(e.created_at)}
+                      {e.booking_id ? ` · ${bookingRef(e.booking_id)}` : ""}
+                      {e.note ? ` · ${e.note}` : ""}
+                    </span>
+                  </span>
+                  <b className="flex-none tabular-nums">
+                    {Number(e.amount) > 0 ? "+ " : "− "}
+                    {formatLKR(Math.abs(Number(e.amount)))}
+                  </b>
+                </li>
+              ))}
+            </ul>
+          )}
+          {refs.length ? (
+            <div className="mt-3 border-t border-border pt-3">
+              <p className="text-xs font-bold text-muted-foreground">Invites</p>
+              <ul className="mt-1.5 flex flex-col gap-1.5">
+                {refs.map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-center gap-2">
+                    <Badge variant={r.status === "rewarded" ? "success" : r.status === "blocked" ? "danger" : "neutral"}>
+                      {({ waiting: "Waiting", rewarded: "Rewarded", blocked: "Not Eligible", expired: "Expired" } as Record<string, string>)[r.status] ?? r.status}
+                    </Badge>
+                    <span>
+                      {r.referrer_id === u.id ? "Invited " : "Joined with the code of "}
+                      <Link
+                        className="font-bold underline"
+                        href={`/admin/users/${r.referrer_id === u.id ? r.friend_id : r.referrer_id}`}
+                      >
+                        {(r.referrer_id === u.id ? r.friend?.full_name : r.referrer?.full_name) || "No name"}
+                      </Link>
+                      {` on ${formatDay(r.created_at)}`}
+                      {r.blocked_reason ? ` · ${r.blocked_reason.replace(/_/g, " ")}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </Card>
+        {editable ? (
+          <Card className="mt-3 flex flex-col gap-2.5 p-[15px]">
+            <ActionPanel label="Add or Remove Credit" icon="wallet">
+              <form action={adjustUserCredit} className="flex flex-col gap-[9px]">
+                {hidden}
+                <Labelled label="Add or remove">
+                  <Select name="direction" defaultValue="add">
+                    <option value="add">Add credit</option>
+                    <option value="remove">Remove credit</option>
+                  </Select>
+                </Labelled>
+                <Labelled label="Amount (LKR)">
+                  <Input name="amount" type="number" inputMode="decimal" min="1" max="100000" step="0.01" required />
+                </Labelled>
+                <ReasonPicker reasons={CREDIT_ADJUST} required maxLength={300} label="Note (shown to them and kept in the log)" />
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  type="submit"
+                  className={rowButton}
+                  confirm={{
+                    title: "Change Their Sewa Credit?",
+                    body: "The note is shown to them in their credit history, and the change is kept in the log.",
+                    confirmLabel: "Change Credit",
+                  }}
+                >
+                  Change Credit
+                </Button>
+              </form>
+            </ActionPanel>
+          </Card>
+        ) : null}
+      </Part>
 
       {seller ? (
         <Part id="seller" title="Seller">

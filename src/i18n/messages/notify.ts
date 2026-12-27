@@ -108,6 +108,30 @@ const en = {
       title: "Sewa Support Replied",
       body: "Sewa Support replied to your help chat. Open it to read the reply.",
     },
+    refund_credit: {
+      title: "Credit Added",
+      body: "{amount} from your refund for {service} is back in your Sewa Credit. Use it on your next booking.",
+    },
+    credit_added: {
+      title: "Sewa Credit Added",
+      body: "Sewa added {amount} to your Sewa Credit. Use it at checkout on your next booking.",
+    },
+    credit_short: {
+      title: "Payment Returned",
+      body: "Your Sewa Credit was no longer enough for {service}, so the request was not sent. The {amount} you paid by card is on its way back to you.",
+    },
+    referral_rewarded: {
+      title: "Your Friend Earned You Credit",
+      body: "{name} finished their first job on Sewa. {amount} is now in your Sewa Credit. Thank you for inviting them.",
+    },
+    referral_welcome: {
+      title: "Welcome Credit Added",
+      body: "Thanks for joining with {name}'s code. {amount} is now in your Sewa Credit for your next booking.",
+    },
+    remind_me: {
+      title: "Time to Book {service} Again",
+      body: "You asked us to remind you about {service} with {name}. Book again in a few taps.",
+    },
     refund_sent: {
       title: "Refund Sent",
       body: "Your refund of {amount} for {service} has been sent. It can take a few working days to reach your card or account.",
@@ -329,6 +353,12 @@ const en = {
     job_completed: "Rate Your Provider",
     job_completed_seller: "View the Job",
     support_reply: "Open the Help Chat",
+    refund_credit: "See Your Sewa Credit",
+    credit_added: "See Your Sewa Credit",
+    credit_short: "View the Booking",
+    referral_rewarded: "See Your Sewa Credit",
+    referral_welcome: "See Your Sewa Credit",
+    remind_me: "Book Again",
     refund_sent: "View Your Refund Note",
     payout_paid: "View Your Payout Slip",
     bank_changed: "Check Your Bank Details",
@@ -490,6 +520,30 @@ const si: typeof en = {
     support_reply: {
       title: "Sewa සහාය පිළිතුරු දුන්නා",
       body: "Sewa සහාය ඔබේ උදවු කතාබහට පිළිතුරු දුන්නා. පිළිතුර කියවීමට එය විවෘත කරන්න.",
+    },
+    refund_credit: {
+      title: "ණය මුදල එකතු කළා",
+      body: "{service} සඳහා ඔබේ ආපසු ගෙවීමෙන් {amount} ඔබේ Sewa ණය මුදලට නැවත පැමිණියා. ඔබේ ඊළඟ වෙන්කිරීමට එය භාවිත කරන්න.",
+    },
+    credit_added: {
+      title: "Sewa ණය මුදල එකතු කළා",
+      body: "Sewa ඔබේ Sewa ණය මුදලට {amount} එකතු කළා. ඔබේ ඊළඟ වෙන්කිරීමේ ගෙවීමේදී එය භාවිත කරන්න.",
+    },
+    credit_short: {
+      title: "ගෙවීම ආපසු ලබා දුන්නා",
+      body: "{service} සඳහා ඔබේ Sewa ණය මුදල තවදුරටත් ප්‍රමාණවත් නොවූ බැවින් ඉල්ලීම යවනු ලැබුවේ නැත. ඔබ කාඩ්පතෙන් ගෙවූ {amount} ඔබට නැවත ලැබෙමින් පවතී.",
+    },
+    referral_rewarded: {
+      title: "ඔබේ මිතුරා ඔබට ණය මුදල් ලබා දුන්නා",
+      body: "{name} Sewa හි ඔවුන්ගේ පළමු වැඩය අවසන් කළා. {amount} දැන් ඔබේ Sewa ණය මුදලේ ඇත. ඔවුන්ට ආරාධනා කිරීම ගැන ස්තුතියි.",
+    },
+    referral_welcome: {
+      title: "සාදරයෙන් පිළිගැනීමේ ණය මුදල එකතු කළා",
+      body: "{name}ගේ කේතයෙන් එක්වීම ගැන ස්තුතියි. ඔබේ ඊළඟ වෙන්කිරීම සඳහා {amount} දැන් ඔබේ Sewa ණය මුදලේ ඇත.",
+    },
+    remind_me: {
+      title: "{service} නැවත වෙන්කිරීමට කාලයයි",
+      body: "{name} සමඟ {service} ගැන සිහිකැඳවීමට ඔබ අපෙන් ඉල්ලුවා. පියවර කිහිපයකින් නැවත වෙන්කරන්න.",
     },
     refund_sent: {
       title: "මුදල් ආපසු යවා ඇත",
@@ -711,6 +765,12 @@ const si: typeof en = {
     job_completed: "සේවා සපයන්නා අගයන්න",
     job_completed_seller: "කාර්යය බලන්න",
     support_reply: "උදවු කතාබහ විවෘත කරන්න",
+    refund_credit: "ඔබේ Sewa ණය මුදල බලන්න",
+    credit_added: "ඔබේ Sewa ණය මුදල බලන්න",
+    credit_short: "වෙන්කිරීම බලන්න",
+    referral_rewarded: "ඔබේ Sewa ණය මුදල බලන්න",
+    referral_welcome: "ඔබේ Sewa ණය මුදල බලන්න",
+    remind_me: "නැවත වෙන්කරන්න",
     refund_sent: "ඔබේ ආපසු ගෙවීම් සටහන බලන්න",
     payout_paid: "ඔබේ ගෙවීම් පත්‍රිකාව බලන්න",
     bank_changed: "ඔබේ බැංකු විස්තර පරීක්ෂා කරන්න",
@@ -872,6 +932,30 @@ const ta: typeof en = {
     support_reply: {
       title: "Sewa உதவி பதிலளித்தது",
       body: "உங்கள் உதவி அரட்டைக்கு Sewa உதவி பதிலளித்தது. பதிலைப் படிக்க அதைத் திறக்கவும்.",
+    },
+    refund_credit: {
+      title: "கிரெடிட் சேர்க்கப்பட்டது",
+      body: "{service} க்கான உங்கள் பணத்திருப்பத்திலிருந்து {amount} உங்கள் Sewa கிரெடிட்டுக்குத் திரும்பியது. அடுத்த முன்பதிவில் பயன்படுத்தவும்.",
+    },
+    credit_added: {
+      title: "Sewa கிரெடிட் சேர்க்கப்பட்டது",
+      body: "Sewa உங்கள் Sewa கிரெடிட்டில் {amount} சேர்த்தது. அடுத்த முன்பதிவில் கட்டணம் செலுத்தும்போது பயன்படுத்தவும்.",
+    },
+    credit_short: {
+      title: "கட்டணம் திருப்பப்பட்டது",
+      body: "{service} க்கு உங்கள் Sewa கிரெடிட் இனி போதவில்லை, எனவே கோரிக்கை அனுப்பப்படவில்லை. அட்டையால் செலுத்திய {amount} உங்களுக்குத் திரும்பி வருகிறது.",
+    },
+    referral_rewarded: {
+      title: "உங்கள் நண்பர் உங்களுக்குக் கிரெடிட் பெற்றுத் தந்தார்",
+      body: "{name} Sewa இல் தனது முதல் வேலையை முடித்தார். {amount} இப்போது உங்கள் Sewa கிரெடிட்டில் உள்ளது. அவர்களை அழைத்ததற்கு நன்றி.",
+    },
+    referral_welcome: {
+      title: "வரவேற்புக் கிரெடிட் சேர்க்கப்பட்டது",
+      body: "{name} இன் குறியீட்டுடன் இணைந்ததற்கு நன்றி. அடுத்த முன்பதிவுக்கு {amount} இப்போது உங்கள் Sewa கிரெடிட்டில் உள்ளது.",
+    },
+    remind_me: {
+      title: "{service} ஐ மீண்டும் முன்பதிவு செய்யும் நேரம்",
+      body: "{name} உடனான {service} பற்றி நினைவூட்டும்படி கேட்டீர்கள். சில தட்டல்களில் மீண்டும் முன்பதிவு செய்யவும்.",
     },
     refund_sent: {
       title: "பணம் திருப்பி அனுப்பப்பட்டது",
@@ -1093,6 +1177,12 @@ const ta: typeof en = {
     job_completed: "சேவை வழங்குநரை மதிப்பிடவும்",
     job_completed_seller: "வேலையைப் பார்க்கவும்",
     support_reply: "உதவி அரட்டையைத் திற",
+    refund_credit: "உங்கள் Sewa கிரெடிட்டைப் பார்க்கவும்",
+    credit_added: "உங்கள் Sewa கிரெடிட்டைப் பார்க்கவும்",
+    credit_short: "முன்பதிவைப் பார்க்கவும்",
+    referral_rewarded: "உங்கள் Sewa கிரெடிட்டைப் பார்க்கவும்",
+    referral_welcome: "உங்கள் Sewa கிரெடிட்டைப் பார்க்கவும்",
+    remind_me: "மீண்டும் முன்பதிவு செய்யவும்",
     refund_sent: "உங்கள் பணத்திருப்பக் குறிப்பைப் பார்க்கவும்",
     payout_paid: "உங்கள் கொடுப்பனவுச் சீட்டைப் பார்க்கவும்",
     bank_changed: "உங்கள் வங்கி விவரங்களைச் சரிபாருங்கள்",

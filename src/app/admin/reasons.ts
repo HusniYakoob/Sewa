@@ -229,3 +229,12 @@ export const REPLY_REMOVE = [
   "Shares the customer's personal details",
   "Asked by the provider",
 ] as const;
+
+/** Sewa Credit added or removed by the console (the note is shown to the person). */
+export const CREDIT_ADJUST = [
+  "Goodwill for a job that did not go well.",
+  "Make-up for a problem with the app.",
+  "Correction of a credit added by mistake.",
+  "Referral credit added by hand after a check.",
+  "Promotion credit.",
+] as const;

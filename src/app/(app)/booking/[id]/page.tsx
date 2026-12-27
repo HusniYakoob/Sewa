@@ -30,6 +30,7 @@ import { SellerJob } from "./seller-job";
 import { bookingOpensChat } from "@/lib/chat-rule";
 import { BookingRequestReview } from "./booking-request-review";
 import { ReviewForm } from "./review-form";
+import { RemindMe } from "./remind-me";
 import { RateCustomer } from "./rate-customer";
 import { CancelForm } from "./cancel-form";
 import { RefundForm } from "./refund-form";
@@ -61,7 +62,7 @@ export default async function BookingPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, total_charged, service_amount, seller_net, seller_commission, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, commission_rate, final_service_amount, final_seller_net, unused_refund, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, cancelled_at, completed_at, cancellation_fee, outcome, late_reported_at, late_eta_at, on_way_at, on_way_eta, reschedule_proposed_at, reschedule_requested_by, reschedule_note, package:service_packages(name), service:services(title, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
+      "id, status, total_charged, service_amount, seller_net, seller_commission, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, commission_rate, final_service_amount, final_seller_net, unused_refund, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, cancelled_at, completed_at, cancellation_fee, outcome, late_reported_at, late_eta_at, on_way_at, on_way_eta, reschedule_proposed_at, reschedule_requested_by, reschedule_note, package:service_packages(name), service:services(title, custom_subcategory, category:categories(name, slug, remind_months), subcategory:subcategories(*)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -396,6 +397,23 @@ export default async function BookingPage({
     .eq("booking_id", id)
     .maybeSingle();
   const review = reviewRow as { rating: number; comment: string | null; visible_at: string; reply: string | null } | null;
+
+  // Remind Me (0038): the customer's reminder, and the suggestion from the
+  // service type or, failing that, its category.
+  let reminder: { months: number; remind_on: string; status: string } | null = null;
+  let remindSuggested: number | null = null;
+  if (booking.status === "completed") {
+    const { data: rem } = await supabase
+      .from("reminders")
+      .select("months, remind_on, status")
+      .eq("booking_id", id)
+      .maybeSingle();
+    reminder = rem as typeof reminder;
+    const svc = booking.service as
+      | { subcategory?: { remind_months?: number | null } | null; category?: { remind_months?: number | null } | null }
+      | null;
+    remindSuggested = svc?.subcategory?.remind_months ?? svc?.category?.remind_months ?? null;
+  }
 
   const { data: refundRow } = await supabase
     .from("refunds")
@@ -787,6 +805,15 @@ export default async function BookingPage({
               showsBy={reviewShowsBy}
             />
           ) : null
+        ) : null}
+
+        {booking.status === "completed" ? (
+          <RemindMe
+            bookingId={booking.id}
+            service={booking.service?.title ?? t.booking.form.service}
+            suggested={remindSuggested}
+            reminder={reminder}
+          />
         ) : null}
       </div>
     </div>

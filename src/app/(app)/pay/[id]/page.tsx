@@ -14,6 +14,7 @@ import {
   RowList,
 } from "@/app/(app)/booking/[id]/booking-ui";
 import { PayForm } from "./pay-form";
+import { CreditPanel, PayWithCreditButton } from "./credit-panel";
 import { payhereEnv, formatAmount, generateCheckoutHash } from "@/lib/payhere";
 import { formatLKR } from "@/lib/pricing";
 import { blockedBy } from "@/lib/server/settings";
@@ -38,7 +39,7 @@ export default async function PayPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, scheduled_at, location, service_amount, buyer_fee, total_charged, buyer_id, paid_at, price_unit, hourly_rate, paid_hours, service:services(title), seller:seller_profiles(rating, total_reviews, total_bookings, nic_verified, profile:profiles(full_name))",
+      "id, status, scheduled_at, location, service_amount, buyer_fee, total_charged, credit_used, buyer_id, paid_at, price_unit, hourly_rate, paid_hours, service:services(title), seller:seller_profiles(rating, total_reviews, total_bookings, nic_verified, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -51,6 +52,7 @@ export default async function PayPage({
     service_amount: number;
     buyer_fee: number;
     total_charged: number;
+    credit_used: number;
     buyer_id: string;
     paid_at: string | null;
     price_unit: "job" | "hour";
@@ -75,6 +77,13 @@ export default async function PayPage({
   const { merchantId, checkoutUrl, appUrl, configured: hasKeys } = payhereEnv();
   const configured = hasKeys && !paused;
   const amount = Number(booking.total_charged);
+  // Sewa Credit the customer chose; the card pays the rest. The PayHere hash
+  // is for the card part, and the database checks the two add up.
+  const { data: balanceData } = await supabase.rpc("my_credit");
+  const balance = Number(balanceData ?? 0);
+  const creditUsed = Math.min(Number(booking.credit_used ?? 0), amount);
+  const cardAmount = Math.round((amount - creditUsed) * 100) / 100;
+  const c = t.credit;
   const [firstName, ...rest] = (profile?.full_name || "Customer").split(" ");
   const lastName = rest.join(" ") || firstName;
   const scheduled = new Date(booking.scheduled_at);
@@ -87,7 +96,7 @@ export default async function PayPage({
     order_id: id,
     items: booking.service?.title ?? "Sewa service",
     currency: "LKR",
-    amount: formatAmount(amount),
+    amount: formatAmount(cardAmount),
     first_name: firstName,
     last_name: lastName,
     email: profile?.email ?? "",
@@ -95,7 +104,7 @@ export default async function PayPage({
     address: "",
     city: "Colombo",
     country: "Sri Lanka",
-    hash: generateCheckoutHash(id, amount),
+    hash: generateCheckoutHash(id, cardAmount),
   };
 
   const sellerName = booking.seller?.profile?.full_name ?? f.sewaPro;
@@ -172,6 +181,12 @@ export default async function PayPage({
             />
             <PriceRow label={f.serviceFee} value={formatLKR(booking.buyer_fee)} />
             <PriceTotal label={f.total} value={formatLKR(amount)} />
+            {creditUsed > 0 ? (
+              <>
+                <PriceRow label={c.creditRow} value={`− ${formatLKR(creditUsed)}`} />
+                <PriceTotal label={c.toPay} value={formatLKR(cardAmount)} />
+              </>
+            ) : null}
           </div>
           {booking.price_unit === "hour" ? (
             <Notice icon="schedule" className="mt-3">
@@ -191,6 +206,11 @@ export default async function PayPage({
           </div>
         </Panel>
 
+        {balance > 0 || creditUsed > 0 ? (
+          <CreditPanel bookingId={booking.id} balance={balance} used={creditUsed} />
+        ) : null}
+
+        {cardAmount > 0 ? (
         <section className="mt-2">
           <h2 className="text-[23px]">{p.payWith}</h2>
           <RowList>
@@ -202,10 +222,13 @@ export default async function PayPage({
             />
           </RowList>
         </section>
+        ) : null}
 
         <div className="mt-2">
-          {configured ? (
-            <PayForm checkoutUrl={checkoutUrl} fields={fields} label={fill(p.payAmount, { amount: formatLKR(amount) })} />
+          {cardAmount === 0 && !paused ? (
+            <PayWithCreditButton bookingId={booking.id} amount={amount} />
+          ) : configured ? (
+            <PayForm checkoutUrl={checkoutUrl} fields={fields} label={fill(p.payAmount, { amount: formatLKR(cardAmount) })} />
           ) : (
             <Notice tone="warning" icon="info" title={p.unavailableTitle}>
               {paused ?? p.notSetUp}

@@ -7,8 +7,10 @@ import { AppHeader } from "@/components/nav/app-header";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/client";
+import { fill } from "@/i18n/format";
+import { formatLKR } from "@/lib/pricing";
 
-export function DeleteAccountForm() {
+export function DeleteAccountForm({ credit = 0 }: { credit?: number }) {
   const t = useT();
   const [state, action, pending] = useActionState<DeleteAccountState, FormData>(
     deleteAccount,
@@ -41,6 +43,7 @@ export function DeleteAccountForm() {
             <li>{t.account.delete.rule3}</li>
             <li>{t.account.delete.rule4}</li>
             <li>{t.account.delete.rule5}</li>
+            {credit > 0 ? <li className="font-bold">{fill(t.credit.lostOnDelete, { amount: formatLKR(credit) })}</li> : null}
           </ul>
         </section>
 

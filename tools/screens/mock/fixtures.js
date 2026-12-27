@@ -18,6 +18,7 @@ const users = {
   buyer: { id: U.buyer, email: "nimal@example.com", phone: "+94712345678", full_name: "Nimal Perera" },
   seller: { id: U.seller, email: "fathima@example.com", phone: "+94771234567", full_name: "Fathima Rizwan" },
   admin: { id: U.admin, email: "owner@example.com", full_name: "Sewa Owner" },
+  buyer2: { id: U.buyer2, email: "dilan@example.com", phone: "+94763456789", full_name: "Dilan Wickramasinghe" },
 };
 
 const profiles = [
@@ -46,8 +47,9 @@ const seller_profiles = [
 ];
 
 const catList = [["Cleaning", "cleaning", "cleaning_services"], ["Plumbing", "plumbing", "plumbing"], ["Electrical", "electrical", "electrical_services"], ["AC Repair", "ac-repair", "mode_fan"], ["Painting", "painting", "format_paint"], ["Gardening", "gardening", "yard"], ["Pest Control", "pest-control", "pest_control"], ["Handyman", "handyman", "handyman"], ["Other Services", "other", "more_horiz"]];
-const categories = catList.map(([name, slug, icon], i) => ({ id: id(300 + i), name, slug, icon, is_active: true, sort_order: i + 1, description: name }));
-const subcategories = [{ id: id(350), category_id: id(300), name: "Deep Cleaning", slug: "deep-cleaning", is_active: true, sort_order: 1 }];
+const REMIND = { cleaning: 3, "ac-repair": 6, "pest-control": 3, gardening: 1 };
+const categories = catList.map(([name, slug, icon], i) => ({ id: id(300 + i), name, slug, icon, is_active: true, sort_order: i + 1, description: name, remind_months: REMIND[slug] ?? null }));
+const subcategories = [{ id: id(350), category_id: id(300), name: "Deep Cleaning", slug: "deep-cleaning", is_active: true, sort_order: 1, remind_months: 3 }];
 
 const svc = (n, seller, cat, title, price, area, extra = {}) => ({ id: id(400 + n), seller_id: seller, category_id: id(300 + cat), title, description: "Careful, on time work with my own tools. Message me before booking if you are unsure what you need.", price: String(price), price_unit: "job", location_area: area, status: "active", rating: "4.8", total_bookings: 12, created_at: at(-30 * D), ...extra });
 const services = [
@@ -105,7 +107,10 @@ const bookings = [
   bk(13, "in_progress", -H, { ...hourly, accepted_at: at(-D), arrived_at: at(-H), started_at: at(-40 * 60000) }), // nothing asked yet
   bk(14, "completed", -2 * D, { ...hourly, paid_hours: "4", billed_hours: "3", worked_minutes: 165, final_service_amount: "7000.00", final_seller_net: "6300.00", unused_refund: "2100.00", accepted_at: at(-3 * D), arrived_at: at(-2 * D), started_at: at(-2 * D), completed_at: at(-2 * D + 165 * 60000) }),
   bk(15, "accepted", 20 * 60000, { accepted_at: at(-D), seller_approved_at: at(-D), on_way_at: at(-10 * 60000), on_way_eta: at(20 * 60000), notes: "Second floor, flat 4B. Ring twice." }), // seller on the way
-  bk(16, "pending", 3 * D, { paid_at: null, request_expires_at: null, notes: "Please bring a ladder for the ceiling fans." }), // not paid yet
+  bk(16, "pending", 3 * D, { paid_at: null, request_expires_at: null, credit_used: "2000.00", notes: "Please bring a ladder for the ceiling fans." }), // not paid yet, part by Sewa Credit
+  // Sewa Credit (0038): a small job the credit covers in full, and an AC service done in September.
+  bk(17, "pending", 4 * D, { paid_at: null, request_expires_at: null, service_id: id(404), service_amount: "2000.00", buyer_fee: "100.00", total_charged: "2100.00", seller_commission: "200.00", seller_net: "1800.00", platform_net: "300.00", credit_used: "2100.00", notes: "Just the kitchen sink." }),
+  bk(18, "completed", -92 * D, { service_id: id(404), accepted_at: at(-93 * D), arrived_at: at(-92 * D), started_at: at(-92 * D), completed_at: at(-92 * D + 2 * H), paid_at: at(-94 * D), created_at: at(-94 * D) }),
 ];
 const booking_pins = bookings.map((b, i) => ({ id: id(700 + i), booking_id: b.id, start_pin: "482913", end_pin: "730551", start_pin_verified_at: b.started_at || null, end_pin_verified_at: b.completed_at || null }));
 const ch = (n, b, kind, status, service, extra = {}) => ({
@@ -121,7 +126,7 @@ const booking_charges = [
   ch(5, bookings[13], "extra", "paid", 1000, { title: "Curtain wash" }),
   ch(6, bookings[13], "extra", "declined", 3000, { title: "Window grill painting" }),
 ];
-const payments = bookings.filter((b) => b.paid_at).map((b, i) => ({ id: id(800 + i), booking_id: b.id, buyer_id: b.buyer_id, seller_id: b.seller_id, amount: b.total_charged, currency: "LKR", status: "succeeded", escrow_status: b.status === "completed" ? "released" : "held", payhere_order_id: b.id, payhere_payment_id: "320025" + i, payment_method: "VISA" })).concat(
+const payments = bookings.filter((b) => b.paid_at).map((b, i) => ({ id: id(800 + i), booking_id: b.id, buyer_id: b.buyer_id, seller_id: b.seller_id, amount: b.total_charged, credit_amount: b.id === id(606) ? "1500.00" : "0", currency: "LKR", status: "succeeded", escrow_status: b.status === "completed" ? "released" : "held", payhere_order_id: b.id, payhere_payment_id: "320025" + i, payment_method: "VISA" })).concat(
   booking_charges.filter((c) => c.status === "paid").map((c, i) => {
     const b = bookings.find((x) => x.id === c.booking_id);
     return { id: id(850 + i), booking_id: b.id, charge_id: c.id, buyer_id: b.buyer_id, seller_id: b.seller_id, amount: c.total, currency: "LKR", status: "succeeded", escrow_status: "held", payhere_order_id: "charge_" + c.id, payhere_payment_id: "320090" + i, payment_method: "VISA" };
@@ -185,7 +190,7 @@ const booking_events = [
 const refunds = [
   { id: id(1200), payment_id: id(809), booking_id: bookings[9].id, requester_id: U.buyer, amount: "4462.50", reason: "other", explanation: "Refund less the 50% late fee: the customer was not there after 30 minutes.", status: "completed", refund_method: "original", kind: "customer_absent", sent_reference: "PH-RF-58213", sent_at: at(-H), processed_at: at(-H), created_at: at(-2 * H) },
   { id: id(1201), payment_id: id(852), booking_id: bookings[13].id, requester_id: U.buyer, amount: "1050.00", reason: "other", explanation: "Unused hours on an hourly job.", status: "approved", refund_method: "original", kind: "unused_time", created_at: at(-2 * D + 165 * 60000) },
-  { id: id(1202), payment_id: id(851), booking_id: bookings[13].id, requester_id: U.buyer, amount: "1050.00", reason: "other", explanation: "Unused hours on an hourly job.", status: "approved", refund_method: "original", kind: "unused_time", created_at: at(-2 * D + 165 * 60000) },
+  { id: id(1202), payment_id: id(851), booking_id: bookings[13].id, requester_id: U.buyer, amount: "1050.00", credit_amount: "400.00", reason: "other", explanation: "Unused hours on an hourly job.", status: "approved", refund_method: "original", kind: "unused_time", created_at: at(-2 * D + 165 * 60000) },
 ];
 const app_settings = ["signups", "bookings", "payments", "corporate"].map((k) => ({ key: k, enabled: true, updated_at: at(-D) })).concat(["boosts", "pro_plans", "maintenance", "sms_alerts"].map((k) => ({ key: k, enabled: false, updated_at: at(-D) })));
 const notifications = [
@@ -279,8 +284,29 @@ const task_offers = [
   { id: id(1702), task_id: T.open, seller_id: SP.seller, service_id: id(401), price_unit: "job", amount: "3000", hours: null, message: "Quick clean at a low price, available this week.", start_at: at(4 * D), status: "active", low_price: true, removed_reason: null, created_at: at(-2 * H), updated_at: at(-2 * H) },
 ];
 
+// Sewa Credit, Invite Friends and Remind Me (0038).
+const REF = { dilan: id(2001), amaya: id(2002), tharushi: id(2003) };
+const credit_entries = [
+  { id: id(2100), user_id: U.buyer, amount: "500.00", kind: "referral", referral_id: REF.dilan, created_at: at(-20 * D) },
+  { id: id(2101), user_id: U.buyer, amount: "1000.00", kind: "admin", note: "Goodwill for a job that did not go well.", created_by: STAFF, created_at: at(-10 * D) },
+  { id: id(2102), user_id: U.buyer, amount: "3500.00", kind: "refund", booking_id: id(608), refund_id: null, created_at: at(-6 * D) },
+  { id: id(2103), user_id: U.buyer, amount: "-1500.00", kind: "spend", booking_id: id(606), created_at: at(-4 * D) },
+  { id: id(2104), user_id: U.buyer2, amount: "500.00", kind: "referral", referral_id: REF.dilan, created_at: at(-20 * D) },
+];
+const referral_rules = [{ id: 1, enabled: true, referrer_amount: 500, friend_amount: 500, min_cash: 2000, yearly_cap: 10, window_days: 90, updated_at: at(-12 * D), updated_by: U.admin }];
+const referral_codes = [{ user_id: U.buyer, code: "NPX7KQ", created_at: at(-40 * D) }];
+const referrals = [
+  { id: REF.dilan, code: "NPX7KQ", referrer_id: U.buyer, friend_id: U.buyer2, status: "rewarded", referrer_amount: 500, friend_amount: 500, booking_id: id(1981), expires_at: at(60 * D), decided_at: at(-20 * D), created_at: at(-30 * D) },
+  { id: REF.amaya, code: "NPX7KQ", referrer_id: U.buyer, friend_id: U.newbuyer, status: "waiting", referrer_amount: 500, friend_amount: 500, expires_at: at(90 * D - H), created_at: at(-H) },
+  { id: REF.tharushi, code: "NPX7KQ", referrer_id: U.buyer, friend_id: U.seller3, status: "blocked", blocked_reason: "phone_used", referrer_amount: 500, friend_amount: 500, expires_at: at(70 * D), decided_at: at(-5 * D), created_at: at(-20 * D) },
+];
+const reminders = [
+  { id: id(2200), user_id: U.buyer, booking_id: id(606), service_id: services[0].id, months: 3, remind_on: new Date(now + 87 * D).toISOString().slice(0, 10), status: "waiting", created_at: at(-3 * D) },
+  { id: id(2201), user_id: U.buyer, booking_id: id(618), service_id: id(404), months: 3, remind_on: new Date(now - D).toISOString().slice(0, 10), status: "sent", sent_at: at(-D + 3 * H), created_at: at(-92 * D) },
+];
+
 module.exports = {
   id,
   users,
-  tables: { buyer_ratings, seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, support_tickets, support_messages, sos_alerts, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies },
+  tables: { buyer_ratings, seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, support_tickets, support_messages, sos_alerts, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies, credit_entries, referral_rules, referral_codes, referrals, reminders },
 };

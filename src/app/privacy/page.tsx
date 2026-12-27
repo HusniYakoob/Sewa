@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="24 December 2026"
+      updated="27 December 2026"
       intro={
         <p>
           This policy explains what personal data Sewa collects, why, who it is shared with, how long it is kept and
@@ -43,6 +43,13 @@ export default function PrivacyPage() {
             <strong>Bookings and payments:</strong> what you booked or provided, dates, addresses you enter for a job,
             amounts, fees, refunds and payouts. Card payments are made on PayHere&apos;s secure page; we never see or
             store your card number.
+          </li>
+          <li>
+            <strong>Sewa Credit, invites and reminders:</strong> your credit balance and what added or used it, your
+            invite code, who joined with it and whether they earned credit, and the Remind Me reminders you set. To stop
+            one person earning invite credit many times, we compare a coded, one-way form of the phone numbers on the two
+            accounts. The person who invited you sees only your first name and whether the invite is waiting, rewarded
+            or not eligible.
           </li>
           <li>
             <strong>Messages and reviews:</strong> chat messages and photos you send to the other person in a booking,
@@ -118,7 +125,8 @@ export default function PrivacyPage() {
         <p>
           We send what you need to use Sewa: codes to confirm your email, sign in or reset your password, booking
           requests, answers, reminders and changes, refund and payout notices, a receipt when you ask for one, an
-          alert when your account is opened on a new device, and a note to your old address when your email changes.
+          alert when your account is opened on a new device, a note to your old address when your email changes, notices
+          when Sewa Credit is added, and the Remind Me reminders you ask for.
           Urgent booking updates can also come by SMS to your verified mobile number.
         </p>
         <p>
@@ -152,7 +160,7 @@ export default function PrivacyPage() {
         <p>
           We keep your data while your account is open. When you delete your account in Settings, we remove your
           name, photo, phone number, email address, description, bank details, NIC record and photos, saved ads and
-          company memberships. Booking, payment and payout records are kept without your name, because the law
+          company memberships, your invite code and reminders; any Sewa Credit left ends. Booking, payment and payout records are kept without your name, because the law
           requires them for accounting. Messages you sent stay in the other person&apos;s chat under &quot;Deleted
           account&quot;. When you unsend a message, it disappears from the chat, but we keep a copy for 90 days in
           case of a dispute and then erase it. Delete for Me only hides a message from your own chat. Help chats with Sewa are kept for one year after they are solved and then erased; staff notes in them are seen only by staff. When you press SOS, we keep the alert, and your place if you chose to share it, with the help chat. An account cannot be deleted while a job is open or money is still owed to you.
@@ -186,7 +194,8 @@ export default function PrivacyPage() {
       <Section title="10. Cookies">
         <p>
           Sewa uses only the cookies and device storage it needs to work: to keep you signed in, to remember your
-          language, theme and chosen area, and to protect sign-in forms. We do not use advertising cookies.
+          language, theme and chosen area, to keep a friend&apos;s invite code for 30 days after you open their invite
+          link, and to protect sign-in forms. We do not use advertising cookies.
         </p>
       </Section>
 
