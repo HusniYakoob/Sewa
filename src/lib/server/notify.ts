@@ -208,6 +208,7 @@ const EMAIL_BANNER: Record<string, "booking" | "done" | "payout" | "verification
   nic_approved: "verification",
   ad_approved: "verification",
   ad_approved_nic: "verification",
+  ad_approved_setup: "verification",
   company_approved: "verification",
   task_approved: "task",
   task_offer: "task",

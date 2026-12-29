@@ -115,3 +115,6 @@ referrals_referrer_id_fkey|referrals|referrer_id|profiles|id
 reminders_booking_id_fkey|reminders|booking_id|bookings|id
 reminders_service_id_fkey|reminders|service_id|services|id
 reminders_user_id_fkey|reminders|user_id|profiles|id
+chargebacks_booking_id_fkey|chargebacks|booking_id|bookings|id
+chargebacks_seller_id_fkey|chargebacks|seller_id|seller_profiles|id
+chargebacks_resolved_by_fkey|chargebacks|resolved_by|profiles|id

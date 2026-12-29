@@ -26,6 +26,7 @@ import {
   RowList,
 } from "./booking-ui";
 import { formatLKR } from "@/lib/pricing";
+import { mapsLink } from "@/lib/geo";
 import { NotesFrom } from "./job-day";
 import type { BookingStatus } from "@/lib/supabase/types";
 import { useT, useLocale } from "@/i18n/client";
@@ -47,6 +48,7 @@ export function SellerJob({
   scheduledAt,
   startedAt,
   location,
+  mapPin = null,
   notes,
   totalCharged,
   sellerCommission,
@@ -79,6 +81,8 @@ export function SellerJob({
   scheduledAt: string;
   startedAt: string | null;
   location: string | null;
+  /** The customer's map pin for the address, when they pinned it. */
+  mapPin?: { lat: number; lng: number } | null;
   notes: string | null;
   totalCharged?: number;
   sellerCommission?: number;
@@ -159,7 +163,23 @@ export function SellerJob({
                 sub={formatDateTime(scheduledAt, locale, { day: "numeric", month: "short", year: "numeric" })}
               />
               {location ? (
-                <DetailRow icon="location_on" label={t.booking.ui.serviceAddress} sub={location} />
+                <DetailRow
+                  icon="location_on"
+                  label={t.booking.ui.serviceAddress}
+                  sub={location}
+                  end={
+                    mapPin ? (
+                      <a
+                        href={mapsLink(mapPin.lat, mapPin.lng)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-[44px] items-center gap-0.5 text-sm font-extrabold underline underline-offset-2"
+                      >
+                        {t.setup.openMaps}
+                      </a>
+                    ) : undefined
+                  }
+                />
               ) : null}
             </RowList>
             {notes ? <p className="mt-3 text-sm">{notes}</p> : null}
@@ -319,12 +339,29 @@ function PinForm({
     action,
     {},
   );
+  // Where the PIN is entered, if the phone allows it: proof the seller was there.
+  const [spot, setSpot] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
+  useEffect(() => {
+    if (!("geolocation" in navigator)) return;
+    navigator.geolocation.getCurrentPosition(
+      (p) => setSpot({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: Math.round(p.coords.accuracy) }),
+      () => undefined,
+      { enableHighAccuracy: true, maximumAge: 60_000, timeout: 15_000 },
+    );
+  }, []);
   return (
     <form action={formAction} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3.5">
       <FieldLabel htmlFor="pin">
         {label}
       </FieldLabel>
       <input type="hidden" name="booking_id" value={bookingId} />
+      {spot ? (
+        <>
+          <input type="hidden" name="lat" value={spot.lat} />
+          <input type="hidden" name="lng" value={spot.lng} />
+          <input type="hidden" name="accuracy" value={spot.accuracy} />
+        </>
+      ) : null}
       <Input
         id="pin"
         name="pin"
@@ -340,6 +377,10 @@ function PinForm({
       <Button type="submit" block disabled={pending}>
         {pending ? t.booking.job.verifying : cta}
       </Button>
+      <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
+        <Icon name="location_on" className="mt-px flex-none text-[14px]" />
+        {t.setup.pinPlaceNote}
+      </p>
     </form>
   );
 }

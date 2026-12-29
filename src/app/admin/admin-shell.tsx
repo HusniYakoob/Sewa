@@ -20,6 +20,7 @@ export type Counts = {
   reports: number;
   support: number;
   sos: number;
+  chargebacks: number;
 };
 
 /** The console's sections, grouped by the kind of work. */
@@ -37,6 +38,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
       { href: "/admin/bookings", label: "Bookings", icon: "event" },
       { href: "/admin/chats", label: "Chats", icon: "chat" },
       { href: "/admin/refunds", label: "Refunds", icon: "currency_exchange", badge: "refunds" },
+      { href: "/admin/chargebacks", label: "Chargebacks", icon: "credit_card", badge: "chargebacks" },
       { href: "/admin/payouts", label: "Payouts", icon: "payments" },
       { href: "/admin/invites", label: "Invites", icon: "redeem" },
     ],
@@ -192,7 +194,7 @@ export function AdminShell({
   const [shownFor, setShownFor] = useState(pathname);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const menuBtn = useRef<HTMLButtonElement>(null);
-  const waiting = counts.refunds + counts.nic + counts.ads + counts.companies + counts.reports + counts.support + counts.sos;
+  const waiting = counts.refunds + counts.nic + counts.ads + counts.companies + counts.reports + counts.support + counts.sos + counts.chargebacks;
 
   // A new page closes the menu.
   if (shownFor !== pathname) {

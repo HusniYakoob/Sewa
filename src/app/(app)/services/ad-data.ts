@@ -40,10 +40,16 @@ export async function loadWizardData(supabase: SupabaseClient, seller: SellerPro
       : nicStatus === "rejected"
         ? "rejected"
         : "none";
+  // Every setup step done (photo, phone, NIC, bank): an approved ad goes live at once.
+  const { data: missing } = seller
+    ? await supabase.rpc("seller_setup_missing", { p_seller: seller.id })
+    : { data: null };
+  const setupDone = Array.isArray(missing) && missing.length === 0;
   return {
     categories: list,
     guides: (guides ?? []) as { category_id: string; subcategory_id: string | null; low: number; high: number }[],
     districts: allDistricts().map(({ name, nameSi, nameTa }) => ({ name, nameSi, nameTa })),
     nic,
+    setupDone,
   };
 }

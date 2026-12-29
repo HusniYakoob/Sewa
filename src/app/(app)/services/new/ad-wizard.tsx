@@ -98,6 +98,7 @@ export function AdWizard({
   guides = [],
   districts,
   nic,
+  setupDone = true,
   initial,
   arrived,
 }: {
@@ -105,6 +106,7 @@ export function AdWizard({
   guides?: Guide[];
   districts: DistrictOption[];
   nic: NicState;
+  setupDone?: boolean;
   initial?: AdInitial;
   arrived?: Arrived;
 }) {
@@ -1062,7 +1064,7 @@ export function AdWizard({
                 {w.nextTitle}
               </h3>
               <ol className="mt-2 flex flex-col gap-2">
-                {[w.next1, w.next2, nic === "approved" ? w.next3 : w.next3Nic].map((line, i) => (
+                {[w.next1, w.next2, nic !== "approved" ? w.next3Nic : setupDone ? w.next3 : t.setup.waitNote].map((line, i) => (
                   <li key={line} className="flex items-start gap-2.5 text-[13px] leading-relaxed text-muted-foreground">
                     <span className="flex h-5 w-5 flex-none items-center justify-center rounded-full bg-surface text-[11px] font-extrabold text-foreground">
                       {i + 1}

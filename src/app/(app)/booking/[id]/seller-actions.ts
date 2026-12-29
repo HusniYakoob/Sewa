@@ -1,5 +1,6 @@
 "use server";
 
+import { spotFromForm, type Spot } from "@/lib/geo";
 import crypto from "crypto";
 
 import { revalidatePath } from "next/cache";
@@ -158,6 +159,7 @@ async function checkPin(
   bookingId: string,
   which: "start" | "end",
   entered: string,
+  spot: Spot | null = null,
 ): Promise<{ error?: string; ok?: boolean }> {
   const e = (await getDictionary()).booking.errors;
   const { data: row } = await admin
@@ -201,6 +203,10 @@ async function checkPin(
       [`${which}_pin_verified_at`]: new Date().toISOString(),
       [`${which}_pin_attempts`]: 0,
       [`${which}_pin_locked_until`]: null,
+      // Where it was entered, when the seller's phone shared it.
+      [`${which}_pin_lat`]: spot?.lat ?? null,
+      [`${which}_pin_lng`]: spot?.lng ?? null,
+      [`${which}_pin_accuracy`]: spot?.accuracy ?? null,
     })
     .eq("booking_id", bookingId);
   return { ok: true };
@@ -220,7 +226,7 @@ export async function verifyStartPin(
   if (booking.status !== "arrived") {
     return { error: e.markArrivedFirst };
   }
-  const check = await checkPin(admin, bookingId, "start", pin);
+  const check = await checkPin(admin, bookingId, "start", pin, spotFromForm(formData));
   if (check.error) return { error: check.error };
 
   await admin
@@ -253,7 +259,7 @@ export async function verifyEndPin(
     .eq("booking_id", bookingId)
     .eq("status", "requested");
   if (open) return { error: e.chargeOpen };
-  const check = await checkPin(admin, bookingId, "end", pin);
+  const check = await checkPin(admin, bookingId, "end", pin, spotFromForm(formData));
   if (check.error) return { error: check.error };
 
   // Completes once, even if the button is pressed twice: releases the

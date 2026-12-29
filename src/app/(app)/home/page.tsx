@@ -2,6 +2,7 @@
 import { StateArtwork, StateNote } from "@/components/ui/state-artwork";
 import Link from "next/link";
 import { getCurrentProfile, getCurrentSellerProfile } from "@/lib/auth";
+import { getSetup, SETUP_STEPS } from "@/lib/server/setup";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/ui/icon";
 import { Avatar } from "@/components/ui/avatar";
@@ -770,6 +771,9 @@ async function SellerHome({
     .is("hidden_at", null)
     .lte("visible_at", new Date(nowMs()).toISOString());
   const scoreStep = nextStep(rankParts, unansweredReviews ?? 0);
+  // Setup steps still to do before any ad can go live come first.
+  const setup = await getSetup();
+  const setupLeft = setup?.missing.length ?? 0;
 
   // Days and months are Sri Lanka days, whatever clock the server keeps.
   const todayKey = slDayKey();
@@ -984,7 +988,21 @@ async function SellerHome({
   return (
     <div className="px-5 pb-6 pt-4 sm:pt-6 lg:pb-10 lg:pt-10">
       <HomeBar name={name} avatarUrl={avatarUrl} context="seller" />
-      {rankParts ? (
+      {setupLeft > 0 ? (
+        <Link
+          href="/setup"
+          className="mb-[17px] flex items-center gap-3 rounded-xl bg-brand-tint p-3 text-brand-tint-foreground hover:bg-brand-tint-hover lg:mb-6 lg:max-w-[560px] lg:p-4"
+        >
+          <ProgressDonut percent={Math.round(((SETUP_STEPS.length - setupLeft) / SETUP_STEPS.length) * 100)} />
+          <span className="min-w-0 flex-1">
+            <b className="block text-sm leading-snug">{t.setup.cardTitle}</b>
+            <small className="block text-xs opacity-80">
+              {setupLeft === 1 ? t.setup.cardBodyOne : fill(t.setup.cardBody, { count: setupLeft })}
+            </small>
+          </span>
+          <Icon name="chevron_right" className="text-lg" />
+        </Link>
+      ) : rankParts ? (
         <Link
           href="/seller-profile/score"
           className="mb-[17px] flex items-center gap-3 rounded-xl bg-brand-tint p-3 text-brand-tint-foreground hover:bg-brand-tint-hover lg:mb-6 lg:max-w-[560px] lg:p-4"

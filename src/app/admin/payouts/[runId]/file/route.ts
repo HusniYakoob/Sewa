@@ -21,18 +21,20 @@ export async function GET(_req: Request, ctx: { params: Promise<{ runId: string 
 
   const { data } = await admin.admin
     .from("payouts")
-    .select("id, amount, bank_account_name, bank_account_number, bank_name, bank_branch")
+    .select("id, amount, bank_account_name, bank_account_number, bank_name, bank_branch, bank_code, branch_code")
     .eq("run_id", runId)
     .neq("status", "failed")
     .order("amount", { ascending: false });
 
   const csv = toCsv(
-    ["Beneficiary Name", "Account Number", "Bank", "Branch", "Amount (LKR)", "Reference"],
+    ["Beneficiary Name", "Account Number", "Bank", "Bank Code", "Branch", "Branch Code", "Amount (LKR)", "Reference"],
     (data ?? []).map((p) => [
       p.bank_account_name,
       p.bank_account_number,
       p.bank_name,
+      p.bank_code ?? "",
       p.bank_branch ?? "",
+      p.branch_code ?? "",
       Number(p.amount).toFixed(2),
       `SEWA ${String(p.id).slice(0, 8).toUpperCase()}`,
     ]),

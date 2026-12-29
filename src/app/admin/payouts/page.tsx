@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatLKR, MIN_PAYOUT } from "@/lib/pricing";
 import { createPayoutRun, verifyPayoutAccount } from "../actions";
+import { nameMatch, type NameMatch } from "@/lib/banks/name-match";
 import {
   CardHeading,
   Metric,
@@ -27,7 +28,16 @@ type Account = {
   account_number: string;
   bank_name: string;
   branch: string | null;
+  bank_code: string | null;
+  branch_code: string | null;
   verified_at: string | null;
+};
+
+const MATCH: Record<NameMatch, { label: string; variant: "success" | "warning" | "danger" | "neutral" }> = {
+  match: { label: "Same Name", variant: "success" },
+  close: { label: "Initials Fit", variant: "success" },
+  different: { label: "Looks Different", variant: "danger" },
+  unknown: { label: "Check by Eye", variant: "neutral" },
 };
 
 export default async function AdminPayoutsPage({
@@ -154,10 +164,24 @@ export default async function AdminPayoutsPage({
                 <tr key={s.id}>
                   <td className={`${td} font-bold`}>{s.profile?.full_name || "Seller"}</td>
                   <td className={`${td} font-extrabold`}>{nicName.get(s.user_id) ?? "Not verified"}</td>
-                  <td className={`${td} font-extrabold`}>{a?.account_name}</td>
+                  <td className={`${td} font-extrabold`}>
+                    {a?.account_name}
+                    {(() => {
+                      const m = MATCH[nameMatch(a?.account_name ?? "", nicName.get(s.user_id) ?? "")];
+                      return (
+                        <Badge variant={m.variant} className="ml-2 align-middle">
+                          {m.label}
+                        </Badge>
+                      );
+                    })()}
+                  </td>
                   <td className={`${td} text-muted-foreground`}>
                     {a?.bank_name}
                     {a?.branch ? `, ${a.branch}` : ""} · ****{a?.account_number.slice(-4)}
+                    <span className="block text-xs">
+                      {a?.bank_code ? `Bank ${a.bank_code}` : "No bank code"}
+                      {a?.branch_code ? ` · Branch ${a.branch_code}` : a?.bank_code ? " · Branch typed, no code" : ""}
+                    </span>
                   </td>
                   <td className={td}>
                     <form action={verifyPayoutAccount}>

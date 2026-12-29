@@ -80,6 +80,13 @@ export async function POST(req: Request) {
   if (p.status_code !== PAYHERE_STATUS.SUCCESS) {
     if (p.status_code === PAYHERE_STATUS.CHARGEDBACK) {
       await logEvent(admin, "chargeback", p);
+      // Opens a case for the console and holds the seller's earning for the job.
+      await admin.rpc("record_chargeback", {
+        p_order: p.order_id ?? "",
+        p_payment: p.payment_id ?? "",
+        p_amount: Number(p.payhere_amount ?? 0) || 0,
+      });
+      sendSoon();
     }
     return NextResponse.json({ ok: true });
   }

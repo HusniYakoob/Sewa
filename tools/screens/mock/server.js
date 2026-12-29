@@ -187,10 +187,29 @@ const rpc = {
     if (!r) return null;
     return { status: r.status === "blocked" ? "not_eligible" : r.status, expires_at: r.expires_at, amount: r.friend_amount, referrer: (db.profiles.find((x) => x.id === r.referrer_id)?.full_name || "").split(" ")[0] };
   },
+  // Setup steps before the first ad goes live (0039).
+  seller_setup_missing_raw: (b) => setupMissing(b.p_seller),
+  seller_setup_missing: (b) => setupMissing(b.p_seller),
+  sellers_setup_missing: (b) => (b.p_sellers || []).map((s) => ({ seller_id: s, missing: setupMissing(s) })),
+  record_chargeback: () => crypto.randomUUID(),
+  settle_chargeback: () => ({ ok: true, taken_back: 0 }),
   set_reminder: () => ({ ok: true }),
   cancel_reminder: () => ({ ok: true }),
 };
 const userId = () => db.__users[who()]?.id;
+function setupMissing(sellerId) {
+  const sp = db.seller_profiles.find((s) => s.id === sellerId);
+  if (!sp) return [];
+  const pr = db.profiles.find((p) => p.id === sp.user_id) || {};
+  // The established provider in the sample data has finished everything.
+  if (pr.full_name === "Fathima Rizwan" || sp.user_id !== db.__users.newseller?.id) return [];
+  const out = [];
+  if (!pr.avatar_url) out.push("photo");
+  if (!pr.phone_verified) out.push("phone");
+  if (!sp.nic_verified) out.push("nic");
+  if (!db.seller_payout_accounts.some((a) => a.seller_id === sellerId)) out.push("bank");
+  return out;
+}
 
 // ---------- http ----------
 function send(res, status, body, headers = {}) {

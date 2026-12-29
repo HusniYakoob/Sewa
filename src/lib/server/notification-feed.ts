@@ -72,10 +72,15 @@ const ICON: Record<string, string> = {
   referral_rewarded: "redeem",
   referral_welcome: "redeem",
   remind_me: "repeat",
+  ad_approved_setup: "task_alt",
+  chargeback_hold: "pause_circle",
+  chargeback_released: "check_circle",
+  chargeback_taken: "currency_exchange",
 };
 
 const PAYMENT_KINDS = ["refund_sent", "payout_paid", "payout_failed", "bank_changed", "dispute_refunded", "dispute_refunded_seller",
-  "refund_credit", "credit_added", "credit_short", "referral_rewarded", "referral_welcome"];
+  "refund_credit", "credit_added", "credit_short", "referral_rewarded", "referral_welcome",
+  "chargeback_hold", "chargeback_released", "chargeback_taken"];
 const ACCOUNT_KINDS = [
   "new_sign_in",
   "nic_approved",

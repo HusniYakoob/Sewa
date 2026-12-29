@@ -6,6 +6,7 @@ import { BankForm } from "./bank-form";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill, formatDateTime } from "@/i18n/format";
 import { isFuture } from "@/lib/utils";
+import { bankByName } from "@/lib/banks";
 
 export default async function BankDetailsPage() {
   const t = await getDictionary();
@@ -15,9 +16,20 @@ export default async function BankDetailsPage() {
   const supabase = await createClient();
   const { data: account } = await supabase
     .from("seller_payout_accounts")
-    .select("account_name, account_number, bank_name, branch, hold_until")
+    .select("account_name, account_number, bank_name, branch, bank_code, branch_code, hold_until")
     .eq("seller_id", seller?.id ?? "")
     .maybeSingle();
+  // The name on the approved NIC: the account must be in the seller's own name.
+  const { data: nic } = seller
+    ? await supabase
+        .from("nic_verifications")
+        .select("full_name, status")
+        .eq("user_id", seller.user_id)
+        .maybeSingle()
+    : { data: null };
+  const nicName = nic && (nic as { status: string }).status === "approved" ? ((nic as { full_name: string | null }).full_name ?? null) : null;
+  // Details saved before the bank list: find the bank by its name.
+  const bankCode = (account?.bank_code as string | null) ?? bankByName(account?.bank_name)?.code ?? "";
   // New details wait 48 hours before any payout goes to them.
   const holdUntil = (account?.hold_until as string | null) ?? null;
   const onHold = isFuture(holdUntil);
@@ -46,10 +58,12 @@ export default async function BankDetailsPage() {
         </p>
       ) : null}
       <BankForm
+        nicName={nicName}
         defaults={{
           name: account?.account_name ?? "",
           number: account?.account_number ?? "",
-          bank: account?.bank_name ?? "",
+          bankCode,
+          branchCode: (account?.branch_code as string | null) ?? "",
           branch: account?.branch ?? "",
         }}
       />

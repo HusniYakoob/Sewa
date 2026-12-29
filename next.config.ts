@@ -22,7 +22,7 @@ const csp = [
   "img-src 'self' data: blob: https://*.supabase.co",
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com https://accounts.google.com",
-  "frame-src https://challenges.cloudflare.com https://accounts.google.com",
+  "frame-src https://challenges.cloudflare.com https://accounts.google.com https://www.openstreetmap.org",
   "frame-ancestors 'none'",
   "form-action 'self' https://sandbox.payhere.lk https://www.payhere.lk https://*.supabase.co https://accounts.google.com",
   "base-uri 'self'",

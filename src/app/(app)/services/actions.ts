@@ -338,7 +338,10 @@ export async function setAdPaused(serviceId: string, pause: boolean): Promise<Ad
     .from("services")
     .update({ status: pause ? "paused" : "active" })
     .eq("id", ad.id);
-  if (error) return { error: error.code === "P0001" ? t.common.nicFirst : error.code === "P0003" ? e.errHidden : e.errSave };
+  if (error) {
+    const setupLeft = error.code === "P0001" && /setup steps/i.test(error.message ?? "");
+    return { error: setupLeft ? t.setup.errSetup : error.code === "P0001" ? t.common.nicFirst : error.code === "P0003" ? e.errHidden : e.errSave };
+  }
   revalidatePath("/services");
   revalidatePath(`/service/${ad.id}`);
   return { ok: true };

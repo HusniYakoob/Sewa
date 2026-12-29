@@ -182,6 +182,22 @@ const en = {
       title: "Ad Approved",
       body: "{service} is approved. It goes live as soon as your NIC is verified.",
     },
+    ad_approved_setup: {
+      title: "Ad Approved",
+      body: "{service} is approved. It goes live as soon as you finish your setup steps.",
+    },
+    chargeback_hold: {
+      title: "A Payment is Being Checked",
+      body: "The customer's bank is checking the payment for {service}. Your earning for this job is on hold until Sewa settles it. We will tell you the outcome.",
+    },
+    chargeback_released: {
+      title: "Your Earning is Released",
+      body: "The bank check on {service} is settled. Your earning for this job is released as normal.",
+    },
+    chargeback_taken: {
+      title: "Earning Taken Back",
+      body: "The customer's bank decided in their favour for {service}. {amount} of your earning for this job has been taken back. Contact Sewa Support if you have questions.",
+    },
     ad_changes: {
       title: "Changes Needed on Your Ad",
       body: "Sewa asked for changes to {service}: {reason}",
@@ -371,6 +387,10 @@ const en = {
     dispute_closed_seller: "View the Booking",
     ad_approved: "View Your Ad",
     ad_approved_nic: "Verify Your NIC",
+    ad_approved_setup: "Finish Setting Up",
+    chargeback_hold: "View Your Earnings",
+    chargeback_released: "View Your Earnings",
+    chargeback_taken: "View Your Earnings",
     ad_changes: "Edit Your Ad",
     ad_removed: "View Your Ads",
     ad_hidden: "View Your Ads",
@@ -595,6 +615,22 @@ const si: typeof en = {
       title: "දැන්වීම අනුමතයි",
       body: "{service} අනුමතයි. ඔබේ NIC තහවුරු වූ වහාම එය සජීවී වේ.",
     },
+    ad_approved_setup: {
+      title: "දැන්වීම අනුමතයි",
+      body: "{service} අනුමත කර ඇත. ඔබ සැකසුම් පියවර අවසන් කළ විගසම එය සජීවී වේ.",
+    },
+    chargeback_hold: {
+      title: "ගෙවීමක් පරීක්ෂා කරමින් පවතී",
+      body: "{service} සඳහා වූ ගෙවීම පාරිභෝගිකයාගේ බැංකුව පරීක්ෂා කරමින් සිටී. Sewa එය විසඳන තුරු මෙම රැකියාවේ ඔබේ ඉපැයීම රඳවා තබා ඇත. ප්‍රතිඵලය අපි ඔබට දන්වන්නෙමු.",
+    },
+    chargeback_released: {
+      title: "ඔබේ ඉපැයීම නිදහස් කළා",
+      body: "{service} පිළිබඳ බැංකු පරීක්ෂාව විසඳා ඇත. මෙම රැකියාවේ ඔබේ ඉපැයීම සුපුරුදු පරිදි නිදහස් කර ඇත.",
+    },
+    chargeback_taken: {
+      title: "ඉපැයීම ආපසු ගත්තා",
+      body: "{service} සඳහා පාරිභෝගිකයාගේ බැංකුව ඔවුන්ට පක්ෂව තීරණය කළා. මෙම රැකියාවේ ඔබේ ඉපැයීමෙන් {amount} ආපසු ගෙන ඇත. ප්‍රශ්න ඇත්නම් Sewa සහාය අමතන්න.",
+    },
     ad_changes: {
       title: "ඔබේ දැන්වීමට වෙනස්කම් අවශ්‍යයි",
       body: "Sewa {service} සඳහා වෙනස්කම් ඉල්ලා ඇත: {reason}",
@@ -783,6 +819,10 @@ const si: typeof en = {
     dispute_closed_seller: "වෙන්කිරීම බලන්න",
     ad_approved: "ඔබේ දැන්වීම බලන්න",
     ad_approved_nic: "ඔබේ NIC තහවුරු කරන්න",
+    ad_approved_setup: "සැකසීම අවසන් කරන්න",
+    chargeback_hold: "ඔබේ ඉපැයීම් බලන්න",
+    chargeback_released: "ඔබේ ඉපැයීම් බලන්න",
+    chargeback_taken: "ඔබේ ඉපැයීම් බලන්න",
     ad_changes: "ඔබේ දැන්වීම සංස්කරණය කරන්න",
     ad_removed: "ඔබේ දැන්වීම් බලන්න",
     ad_hidden: "ඔබේ දැන්වීම් බලන්න",
@@ -1007,6 +1047,22 @@ const ta: typeof en = {
       title: "விளம்பரம் அங்கீகரிக்கப்பட்டது",
       body: "{service} அங்கீகரிக்கப்பட்டது. உங்கள் NIC உறுதிசெய்யப்பட்டவுடன் இது நேரலைக்கு வரும்.",
     },
+    ad_approved_setup: {
+      title: "விளம்பரம் அங்கீகரிக்கப்பட்டது",
+      body: "{service} அங்கீகரிக்கப்பட்டது. உங்கள் அமைப்புப் படிகளை முடித்தவுடன் அது நேரலைக்கு வரும்.",
+    },
+    chargeback_hold: {
+      title: "ஒரு கட்டணம் சரிபார்க்கப்படுகிறது",
+      body: "{service} க்கான கட்டணத்தை வாடிக்கையாளரின் வங்கி சரிபார்க்கிறது. Sewa இதைத் தீர்க்கும் வரை இந்த வேலைக்கான உங்கள் வருமானம் நிறுத்திவைக்கப்பட்டுள்ளது. முடிவை உங்களுக்குத் தெரிவிப்போம்.",
+    },
+    chargeback_released: {
+      title: "உங்கள் வருமானம் விடுவிக்கப்பட்டது",
+      body: "{service} பற்றிய வங்கிச் சரிபார்ப்பு தீர்க்கப்பட்டது. இந்த வேலைக்கான உங்கள் வருமானம் வழக்கம்போல் விடுவிக்கப்பட்டது.",
+    },
+    chargeback_taken: {
+      title: "வருமானம் திரும்பப் பெறப்பட்டது",
+      body: "{service} க்கு வாடிக்கையாளரின் வங்கி அவர்களுக்குச் சாதகமாக முடிவெடுத்தது. இந்த வேலைக்கான உங்கள் வருமானத்தில் {amount} திரும்பப் பெறப்பட்டது. கேள்விகள் இருந்தால் Sewa உதவியைத் தொடர்புகொள்ளவும்.",
+    },
     ad_changes: {
       title: "உங்கள் விளம்பரத்தில் மாற்றங்கள் தேவை",
       body: "Sewa {service} இல் மாற்றங்களைக் கேட்டுள்ளது: {reason}",
@@ -1195,6 +1251,10 @@ const ta: typeof en = {
     dispute_closed_seller: "முன்பதிவைப் பார்க்கவும்",
     ad_approved: "உங்கள் விளம்பரத்தைப் பார்க்கவும்",
     ad_approved_nic: "உங்கள் NIC-ஐ உறுதிசெய்யவும்",
+    ad_approved_setup: "அமைப்பை முடிக்கவும்",
+    chargeback_hold: "உங்கள் வருமானத்தைப் பார்க்கவும்",
+    chargeback_released: "உங்கள் வருமானத்தைப் பார்க்கவும்",
+    chargeback_taken: "உங்கள் வருமானத்தைப் பார்க்கவும்",
     ad_changes: "உங்கள் விளம்பரத்தைத் திருத்தவும்",
     ad_removed: "உங்கள் விளம்பரங்களைப் பார்க்கவும்",
     ad_hidden: "உங்கள் விளம்பரங்களைப் பார்க்கவும்",

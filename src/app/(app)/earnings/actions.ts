@@ -7,6 +7,8 @@ import { allow, tooMany } from "@/lib/server/rate-limit";
 import { getDictionary } from "@/i18n/server";
 import { fill } from "@/i18n/format";
 import { BANK_WORD } from "./bank-word";
+import { bankByCode } from "@/lib/banks";
+import { branchName } from "@/lib/banks/branches";
 
 export interface EarningsState {
   error?: string;
@@ -27,11 +29,18 @@ export async function updateBankDetails(
   const b = t.seller.bank;
   const name = String(formData.get("bank_account_name") ?? "").trim();
   const number = String(formData.get("bank_account_number") ?? "").replace(/[\s-]/g, "");
-  const bank = String(formData.get("bank_name") ?? "").trim();
-  const branch = String(formData.get("bank_branch") ?? "").trim();
+  const bankCode = String(formData.get("bank_code") ?? "").trim();
+  const branchCode = String(formData.get("branch_code") ?? "").trim();
+  // The bank comes from the Central Bank list; the branch from its list, or
+  // typed when it is not listed.
+  const bank = bankByCode(bankCode)?.name ?? "";
+  const listed = branchCode ? branchName(bankCode, branchCode) : undefined;
+  const branch = listed ?? (branchCode ? "" : String(formData.get("bank_branch") ?? "").trim());
 
-  if (!name || !number || !bank) return { error: b.errRequired };
-  if (name.length > 120 || bank.length > 80 || branch.length > 80) {
+  if (!name || !number) return { error: b.errRequired };
+  if (!bank) return { error: t.setup.errBank };
+  if (!branch) return { error: t.setup.errBranch };
+  if (name.length > 120 || branch.length > 80) {
     return { error: b.errTooLong };
   }
   if (!/^\d{6,20}$/.test(number)) return { error: b.errDigits };
@@ -50,7 +59,9 @@ export async function updateBankDetails(
       account_name: name,
       account_number: number,
       bank_name: bank,
-      branch: branch || null,
+      branch,
+      bank_code: bankCode,
+      branch_code: listed ? branchCode : null,
     },
     { onConflict: "seller_id" },
   );

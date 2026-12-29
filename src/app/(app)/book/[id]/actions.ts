@@ -150,6 +150,12 @@ export async function createBooking(
   const commissionRate = Number(service.seller.commission_rate ?? 0.1);
   const fees = computeFees(Number(pkg.price) * (hours ?? 1), commissionRate);
 
+  // A saved address pinned on the map: the booking keeps the pin for the provider.
+  // RLS keeps the lookup to the buyer's own addresses.
+  const savedPick = String(formData.get("saved_id") ?? "");
+  const { data: pinned } = isUuid(savedPick)
+    ? await supabase.from("saved_addresses").select("lat, lng").eq("id", savedPick).maybeSingle()
+    : { data: null };
   const { data: booking, error } = await admin
     .from("bookings")
     .insert({
@@ -166,6 +172,8 @@ export async function createBooking(
       paid_hours: hours,
       commission_rate: commissionRate,
       location,
+      location_lat: pinned?.lat ?? null,
+      location_lng: pinned?.lng ?? null,
       notes: notes || null,
       company_id: companyId,
       service_amount: fees.serviceAmount,

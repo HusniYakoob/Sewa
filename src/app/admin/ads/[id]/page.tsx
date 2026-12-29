@@ -42,6 +42,7 @@ type Ad = {
   category: { name: string; slug: string } | null;
   subcategory: { name: string } | null;
   seller: {
+    id: string;
     user_id: string;
     nic_verified: boolean;
     suspended: boolean;
@@ -69,6 +70,8 @@ const ACTION: Record<string, string> = {
  * (approve, send back, hide, show, remove, put back), each with its own
  * confirmation and a reason the seller or the log keeps.
  */
+const SETUP_NAMES: Record<string, string> = { photo: "Photo", phone: "Phone", nic: "NIC", bank: "Bank Details" };
+
 export default async function AdminAdPage({
   params,
   searchParams,
@@ -85,7 +88,7 @@ export default async function AdminAdPage({
     ctx.admin
       .from("services")
       .select(
-        "id, title, description, price_unit, min_hours, status, review_status, review_note, reviewed_at, hidden_at, hidden_reason, hidden_by, custom_category, custom_subcategory, location_area, submitted_at, edited_at, created_at, rating, total_bookings, category_id, category:categories(name, slug), subcategory:subcategories(name), seller:seller_profiles(user_id, nic_verified, suspended, profile:profiles(full_name, avatar_url)), packages:service_packages(tier, price, description), photos:service_photos(path, sort_order), areas:service_areas(name, sort_order)",
+        "id, title, description, price_unit, min_hours, status, review_status, review_note, reviewed_at, hidden_at, hidden_reason, hidden_by, custom_category, custom_subcategory, location_area, submitted_at, edited_at, created_at, rating, total_bookings, category_id, category:categories(name, slug), subcategory:subcategories(name), seller:seller_profiles(id, user_id, nic_verified, suspended, profile:profiles(full_name, avatar_url)), packages:service_packages(tier, price, description), photos:service_photos(path, sort_order), areas:service_areas(name, sort_order)",
       )
       .eq("id", id)
       .is("deleted_at", null)
@@ -108,6 +111,12 @@ export default async function AdminAdPage({
     ? await ctx.admin.from("profiles").select("id, full_name").in("id", adminIds)
     : { data: [] };
   const nameOf = new Map(((names ?? []) as { id: string; full_name: string | null }[]).map((p) => [p.id, p.full_name ?? "Admin"]));
+  // Setup steps the seller still has to do before an approved ad can be live.
+  const { data: missingData } = ad.seller
+    ? await ctx.admin.rpc("seller_setup_missing_raw", { p_seller: ad.seller.id })
+    : { data: null };
+  const missing = (missingData as string[] | null) ?? [];
+  const ready = Boolean(ad.seller && !ad.seller.suspended && missing.length === 0);
 
   const key = adStateOf(ad);
   const state = AD_STATES[key];
@@ -140,6 +149,9 @@ export default async function AdminAdPage({
           {ad.edited_at && ad.review_status === "approved" ? <Badge variant="warning">Edited, Not Checked</Badge> : null}
           <Badge variant={ad.seller?.nic_verified ? "success" : "warning"}>
             {ad.seller?.nic_verified ? "NIC Verified" : "NIC Not Verified"}
+          </Badge>
+          <Badge variant={missing.length === 0 ? "success" : "warning"}>
+            {missing.length === 0 ? "Setup Done" : `Setup: ${missing.map((m) => SETUP_NAMES[m] ?? m).join(", ")} to Do`}
           </Badge>
           {ad.seller?.suspended ? <Badge variant="danger">Seller Paused</Badge> : null}
         </div>
@@ -273,9 +285,9 @@ export default async function AdminAdPage({
                   ? "It is approved but stays hidden until you show it again."
                   : ad.review_status === "approved"
                     ? "The edited ad stays as it is, and it leaves the Edited list."
-                    : ad.seller?.nic_verified
+                    : ready
                       ? "It goes live for buyers straight away, in the category chosen."
-                      : "It goes live as soon as the seller's NIC is verified.",
+                      : "It goes live as soon as the seller finishes their setup steps.",
                 confirmLabel: ad.review_status === "approved" ? "Looks Fine" : "Approve and Publish",
               }}
             >
@@ -296,9 +308,9 @@ export default async function AdminAdPage({
                 confirm={{
                   level: 2,
                   title: "Put This Ad Back?",
-                  body: ad.seller?.nic_verified
+                  body: ready
                     ? "It is approved again and goes live for buyers straight away."
-                    : "It is approved again and goes live once the seller's NIC is verified.",
+                    : "It is approved again and goes live once the seller finishes their setup steps.",
                   sureBody: "The seller is told their ad is back.",
                   confirmLabel: "Put Ad Back",
                 }}
@@ -323,9 +335,9 @@ export default async function AdminAdPage({
                   title: "Show This Ad Again?",
                   body:
                     ad.review_status === "approved"
-                      ? ad.seller?.nic_verified
+                      ? ready
                         ? "Buyers can see and book it again straight away."
-                        : "It goes live once the seller's NIC is verified."
+                        : "It goes live once the seller finishes their setup steps."
                       : "It goes back to the review list as it was.",
                   sureBody: "The seller is told their ad is back.",
                   confirmLabel: "Show Ad",

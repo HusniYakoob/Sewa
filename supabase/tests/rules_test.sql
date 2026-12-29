@@ -11,6 +11,10 @@ update profiles set phone = '+94772222222' where id = '00000000-0000-0000-0000-0
 update profiles set phone = '+94771111111' where id = '00000000-0000-0000-0000-00000000000a';
 insert into categories (id, name, slug) values ('00000000-0000-0000-0000-0000000000c1','Cleaning','cleaning');
 update seller_profiles set nic_verified = true where user_id = '00000000-0000-0000-0000-00000000000b';
+-- Seller B has finished the setup steps (0039), so their ads can go live.
+update profiles set avatar_url = 'b/avatar.jpg', phone_verified = true where id = '00000000-0000-0000-0000-00000000000b';
+insert into seller_payout_accounts (seller_id, account_name, account_number, bank_name)
+  select id, 'B Seller', '1234567890', 'Commercial Bank' from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';
 insert into services (id, seller_id, category_id, title, price, status, review_status)
  select '00000000-0000-0000-0000-0000000000e1'::text::uuid, id, '00000000-0000-0000-0000-0000000000c1', 'Home cleaning', 5000, 'active', 'approved' from seller_profiles limit 1;
 insert into bookings (id, buyer_id, seller_id, service_id, scheduled_at, service_amount, buyer_fee, total_charged, seller_commission, seller_net, platform_net, status, paid_at, request_expires_at)
@@ -71,7 +75,8 @@ select rank_score from services;
 \echo '--- T13 payout run'
 update seller_profiles set suspended = false;
 insert into wallet_entries (seller_id, booking_id, type, amount, status, available_at) select id, null, 'earning', 4500, 'pending', now() - interval '1 hour' from seller_profiles;
-insert into seller_payout_accounts (seller_id, account_name, account_number, bank_name, verified_at) select id, 'B Seller', '1234567890', 'Commercial Bank', now() from seller_profiles;
+insert into seller_payout_accounts (seller_id, account_name, account_number, bank_name, verified_at) select id, 'B Seller', '1234567890', 'Commercial Bank', now() from seller_profiles
+  on conflict (seller_id) do update set verified_at = now();
 select * from seller_balances();
 select create_payout_run('00000000-0000-0000-0000-00000000000a') is not null as run_created;
 select amount, status, bank_account_number from payouts;
@@ -1375,3 +1380,93 @@ reset role;
 \echo '--- T264 the nightly check finds nothing wrong with credit (expect no credit checks listed)'
 select coalesce((select string_agg(x ->> 'check', ',') from jsonb_array_elements(run_money_check()) x
                  where x ->> 'check' like 'credit%'), 'none') as credit_checks;
+
+-- 0039: setup steps, bank codes, chargebacks, PIN places and map pins
+reset role;
+-- As the server: nobody signed in.
+select set_config('request.jwt.claim.sub', '', false);
+\echo '--- T265 a new seller has four setup steps to do (expect {photo,phone,nic,bank})'
+insert into auth.users (id, email, phone, raw_user_meta_data) values
+ ('00000000-0000-0000-0000-0000000000f1','f1@x','+94773333333','{"full_name":"Seller F","role":"seller"}');
+select seller_setup_missing(id) as missing from seller_profiles where user_id = '00000000-0000-0000-0000-0000000000f1';
+\echo '--- T266 another seller cannot read them; the seller can (expect null, then the four steps)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+select seller_setup_missing((select id from seller_profiles where user_id = '00000000-0000-0000-0000-0000000000f1')) as other;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000f1', false);
+select seller_setup_missing(current_seller_id()) as own;
+reset role;
+\echo '--- T267 approved before setup: the ad waits as a draft, even with the NIC done (expect draft, draft)'
+insert into services (id, seller_id, category_id, title, price, status, review_status, reviewed_at)
+  select '00000000-0000-0000-0000-0000000000e7', id, '00000000-0000-0000-0000-0000000000c1', 'Window cleaning', 3500, 'active', 'approved', now()
+  from seller_profiles where user_id = '00000000-0000-0000-0000-0000000000f1'
+  returning status;
+update seller_profiles set nic_verified = true where user_id = '00000000-0000-0000-0000-0000000000f1';
+select status from services where id = '00000000-0000-0000-0000-0000000000e7';
+\echo '--- T268 the seller cannot publish it yet (expect Finish your setup steps)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000f1', false);
+update services set status = 'active' where id = '00000000-0000-0000-0000-0000000000e7';
+reset role;
+\echo '--- T269 photo and phone done, bank still missing (expect {bank}, draft)'
+update profiles set avatar_url = 'f1/a.jpg', phone_verified = true where id = '00000000-0000-0000-0000-0000000000f1';
+select seller_setup_missing(id) as missing from seller_profiles where user_id = '00000000-0000-0000-0000-0000000000f1';
+select status from services where id = '00000000-0000-0000-0000-0000000000e7';
+\echo '--- T270 the bank details are the last step: the ad goes live and the seller is told (expect active, 1)'
+insert into seller_payout_accounts (seller_id, account_name, account_number, bank_name, bank_code, branch_code)
+  select id, 'F Seller', '9876543210', 'Bank of Ceylon', '7010', '001' from seller_profiles where user_id = '00000000-0000-0000-0000-0000000000f1';
+select status from services where id = '00000000-0000-0000-0000-0000000000e7';
+select count(*) as told from notifications where user_id = '00000000-0000-0000-0000-0000000000f1' and kind = 'ad_approved';
+\echo '--- T271 a live ad stays live when a step is undone later and the ad is edited (expect active)'
+update profiles set avatar_url = null where id = '00000000-0000-0000-0000-0000000000f1';
+update services set title = 'Window and glass cleaning' where id = '00000000-0000-0000-0000-0000000000e7' returning status;
+\echo '--- T272 changing the bank or branch code restarts the check and the 48 hours (expect true, true); a bad code is refused'
+update seller_payout_accounts set verified_at = now(), hold_until = null
+  where seller_id = (select id from seller_profiles where user_id = '00000000-0000-0000-0000-0000000000f1');
+update seller_payout_accounts set branch_code = '002'
+  where seller_id = (select id from seller_profiles where user_id = '00000000-0000-0000-0000-0000000000f1')
+  returning verified_at is null as unchecked, hold_until > now() as waiting;
+update seller_payout_accounts set bank_code = '70'
+  where seller_id = (select id from seller_profiles where user_id = '00000000-0000-0000-0000-0000000000f1');
+\echo '--- T273 a payout copies the codes (expect 7010 002)'
+update seller_payout_accounts set verified_at = now(), hold_until = null
+  where seller_id = (select id from seller_profiles where user_id = '00000000-0000-0000-0000-0000000000f1');
+insert into wallet_entries (seller_id, type, amount, status, available_at)
+  select id, 'earning', 2000, 'available', now() - interval '1 day' from seller_profiles where user_id = '00000000-0000-0000-0000-0000000000f1';
+select create_payout_run('00000000-0000-0000-0000-00000000000a') is not null as run;
+select bank_code, branch_code from payouts
+  where seller_id = (select id from seller_profiles where user_id = '00000000-0000-0000-0000-0000000000f1');
+\echo '--- T274 a chargeback on a job holds the seller earning for it, once (expect same case, 1 case, 4500 held, 1 notice)'
+select pg_temp.mkdone('00000000-0000-0000-0000-0000000000a7', '00000000-0000-0000-0000-00000000000a', 5250);
+insert into wallet_entries (seller_id, booking_id, type, amount, status, available_at)
+  select seller_id, id, 'earning', 4500, 'available', now() - interval '1 day' from bookings where id = '00000000-0000-0000-0000-0000000000a7';
+create temp table cb_before as select held from seller_balances()
+  where seller_id = (select seller_id from bookings where id = '00000000-0000-0000-0000-0000000000a7');
+select record_chargeback('00000000-0000-0000-0000-0000000000a7', 'PH-1', 5250) = record_chargeback('00000000-0000-0000-0000-0000000000a7', 'PH-1', 5250) as same_case;
+select count(*) as cases, min(kind) as kind from chargebacks where booking_id = '00000000-0000-0000-0000-0000000000a7';
+select held - (select held from cb_before) as held from seller_balances()
+  where seller_id = (select seller_id from bookings where id = '00000000-0000-0000-0000-0000000000a7');
+select count(*) as notices from notifications where user_id = '00000000-0000-0000-0000-00000000000b' and kind = 'chargeback_hold';
+\echo '--- T275 customers cannot open or settle chargebacks, nor read them (expect 2 permission denied, 0 rows)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select record_chargeback('x', 'y', 1);
+select settle_chargeback(gen_random_uuid(), 'won', auth.uid(), '');
+select count(*) as seen from chargebacks;
+reset role;
+\echo '--- T276 lost and taken back: no longer held, taken back once (expect 4500, 0 held, 1 take-back, already_settled)'
+select settle_chargeback((select id from chargebacks where booking_id = '00000000-0000-0000-0000-0000000000a7'),
+  'lost_taken_back', '00000000-0000-0000-0000-00000000000a', 'Bank decided for the card holder') ->> 'taken_back' as taken;
+select held - (select held from cb_before) as held from seller_balances()
+  where seller_id = (select seller_id from bookings where id = '00000000-0000-0000-0000-0000000000a7');
+select count(*) as taken_back from wallet_entries where booking_id = '00000000-0000-0000-0000-0000000000a7' and type = 'refund_clawback' and amount = 4500;
+select settle_chargeback((select id from chargebacks where booking_id = '00000000-0000-0000-0000-0000000000a7'),
+  'won', '00000000-0000-0000-0000-00000000000a', '') ->> 'error' as again;
+\echo '--- T277 a chargeback on a boost is kept for the console; it cannot be taken back from a job (expect boost, no_job, true)'
+select record_chargeback('boost_nothing', 'PH-2', 900) is not null as recorded;
+select kind from chargebacks where order_id = 'boost_nothing';
+select settle_chargeback((select id from chargebacks where order_id = 'boost_nothing'), 'lost_taken_back', '00000000-0000-0000-0000-00000000000a', '') ->> 'error' as err;
+select settle_chargeback((select id from chargebacks where order_id = 'boost_nothing'), 'lost_covered', '00000000-0000-0000-0000-00000000000a', 'Small amount') ->> 'ok' as ok;
+\echo '--- T278 map pins must be in Sri Lanka (expect one saved, one refused)'
+insert into saved_addresses (user_id, address, lat, lng) values ('00000000-0000-0000-0000-0000000000f1', '12 Galle Road, Colombo 3', 6.9022, 79.8530) returning lat is not null as saved;
+insert into saved_addresses (user_id, address, lat, lng) values ('00000000-0000-0000-0000-0000000000f1', 'London', 51.5, -0.12);

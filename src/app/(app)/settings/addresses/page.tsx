@@ -9,7 +9,7 @@ export default async function SavedAddressesPage() {
     getDictionary(),
     supabase
       .from("saved_addresses")
-      .select("id, label, address, notes, last_used_at")
+      .select("id, label, address, notes, last_used_at, lat, lng")
       .order("last_used_at", { ascending: false }),
   ]);
   const w = t.booking.jobDay;

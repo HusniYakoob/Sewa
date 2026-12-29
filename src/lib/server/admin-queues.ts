@@ -12,11 +12,12 @@ export type AdminQueues = {
   reports: number;
   support: number;
   sos: number;
+  chargebacks: number;
 };
 
 export async function adminQueues(admin: AdminClient): Promise<AdminQueues> {
   const head = { count: "exact" as const, head: true };
-  const [refunds, disputes, nic, ads, tasks, companies, reports, support, sos] = await Promise.all([
+  const [refunds, disputes, nic, ads, tasks, companies, reports, support, sos, chargebacks] = await Promise.all([
     admin.from("refunds").select("id", head).in("status", ["approved", "processing"]),
     admin.from("refunds").select("id", head).eq("status", "pending"),
     admin.from("nic_verifications").select("user_id", head).eq("status", "pending"),
@@ -26,6 +27,7 @@ export async function adminQueues(admin: AdminClient): Promise<AdminQueues> {
     admin.from("reports").select("id", head).eq("status", "open"),
     admin.from("support_tickets").select("id", head).eq("status", "open"),
     admin.from("sos_alerts").select("id", head).is("handled_at", null),
+    admin.from("chargebacks").select("id", head).eq("status", "open"),
   ]);
   return {
     refunds: refunds.count ?? 0,
@@ -37,5 +39,6 @@ export async function adminQueues(admin: AdminClient): Promise<AdminQueues> {
     reports: reports.count ?? 0,
     support: support.count ?? 0,
     sos: sos.count ?? 0,
+    chargebacks: chargebacks.count ?? 0,
   };
 }

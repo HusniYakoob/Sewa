@@ -18,7 +18,9 @@ type Ad = {
   review_status: string;
   category_id: string;
   hidden_at: string | null;
-  seller: { user_id: string; nic_verified: boolean; suspended: boolean } | null;
+  seller: { id: string; user_id: string; nic_verified: boolean; suspended: boolean } | null;
+  /** Setup steps done and not suspended: an approved ad may be live. */
+  ready?: boolean;
 };
 
 async function ctxOrBack(): Promise<Ctx> {
@@ -47,11 +49,16 @@ function backTo(formData: FormData): string {
 async function loadAd(ctx: Ctx, id: string): Promise<Ad | null> {
   const { data } = await ctx.admin
     .from("services")
-    .select("id, title, status, review_status, category_id, hidden_at, seller:seller_profiles(user_id, nic_verified, suspended)")
+    .select("id, title, status, review_status, category_id, hidden_at, seller:seller_profiles(id, user_id, nic_verified, suspended)")
     .eq("id", id)
     .is("deleted_at", null)
     .maybeSingle();
-  return data as unknown as Ad | null;
+  const ad = data as unknown as Ad | null;
+  if (ad?.seller) {
+    const { data: missing } = await ctx.admin.rpc("seller_setup_missing_raw", { p_seller: ad.seller.id });
+    ad.ready = !ad.seller.suspended && Array.isArray(missing) && missing.length === 0;
+  }
+  return ad;
 }
 
 function refresh(id: string) {
@@ -78,7 +85,7 @@ export async function approveAd(formData: FormData) {
   const moveTo = str(formData, "category_id", 40);
   const move = isUuid(moveTo) && moveTo !== ad.category_id;
   const firstApproval = ad.review_status !== "approved";
-  const verified = Boolean(ad.seller?.nic_verified && !ad.seller?.suspended);
+  const verified = Boolean(ad.ready);
   // A hidden ad stays offline until the console shows it again.
   const status = ad.hidden_at ? (ad.status === "active" ? "paused" : ad.status) : verified ? (ad.status === "paused" ? "paused" : "active") : "draft";
   const { error } = await ctx.admin
@@ -95,9 +102,9 @@ export async function approveAd(formData: FormData) {
     .eq("id", id);
   if (error) back(path, "The ad could not be approved. Please try again.");
   if (firstApproval && !ad.hidden_at) {
-    await notify(ad.seller?.user_id, verified ? "ad_approved" : "ad_approved_nic", {
+    await notify(ad.seller?.user_id, verified ? "ad_approved" : "ad_approved_setup", {
       data: { service: ad.title },
-      link: verified ? `/service/${id}` : "/verify-nic",
+      link: verified ? `/service/${id}` : "/setup",
     });
   }
   await audit(ctx.admin, ctx.adminId, firstApproval ? "approved_ad" : "checked_ad_edit", "service", id, {
@@ -111,7 +118,7 @@ export async function approveAd(formData: FormData) {
       : firstApproval
         ? verified
           ? "Approved. The ad is live."
-          : "Approved. It goes live when the NIC is verified."
+          : "Approved. It goes live when the seller finishes their setup steps."
         : "Marked as checked.",
   );
 }
@@ -223,7 +230,7 @@ export async function showAd(formData: FormData) {
   const ad = await loadAd(ctx, id);
   if (!ad || ad.review_status === "removed") back(path, "This ad is no longer there.");
   if (!ad.hidden_at) back(path, "This ad is not hidden.");
-  const verified = Boolean(ad.seller?.nic_verified && !ad.seller?.suspended);
+  const verified = Boolean(ad.ready);
   const approved = ad.review_status === "approved";
   const status = approved ? (verified ? "active" : "draft") : ad.status;
   const { error } = await ctx.admin
@@ -234,7 +241,7 @@ export async function showAd(formData: FormData) {
   await notify(ad.seller?.user_id, "ad_restored", { data: { service: ad.title }, link: status === "active" ? `/service/${id}` : "/services" });
   await audit(ctx.admin, ctx.adminId, "showed_ad", "service", id, { note: reason });
   refresh(id);
-  back(path, status === "active" ? "Shown again. The ad is live." : "Shown again. It goes live once it is approved and the NIC is verified.");
+  back(path, status === "active" ? "Shown again. The ad is live." : "Shown again. It goes live once it is approved and the seller finishes their setup steps.");
 }
 
 /** Put a removed ad back, approved. It goes live if its seller is verified. */
@@ -248,7 +255,7 @@ export async function restoreAd(formData: FormData) {
   const ad = await loadAd(ctx, id);
   if (!ad) back(path, "This ad is no longer there.");
   if (ad.review_status !== "removed") back(path, "This ad is not removed.");
-  const verified = Boolean(ad.seller?.nic_verified && !ad.seller?.suspended);
+  const verified = Boolean(ad.ready);
   const { error } = await ctx.admin
     .from("services")
     .update({
@@ -264,10 +271,10 @@ export async function restoreAd(formData: FormData) {
     })
     .eq("id", id);
   if (error) back(path, "The ad could not be put back. Please try again.");
-  await notify(ad.seller?.user_id, "ad_restored", { data: { service: ad.title }, link: verified ? `/service/${id}` : "/verify-nic" });
+  await notify(ad.seller?.user_id, "ad_restored", { data: { service: ad.title }, link: verified ? `/service/${id}` : "/setup" });
   await audit(ctx.admin, ctx.adminId, "restored_ad", "service", id, { note: reason });
   refresh(id);
-  back(path, verified ? "Put back. The ad is live." : "Put back. It goes live when the NIC is verified.");
+  back(path, verified ? "Put back. The ad is live." : "Put back. It goes live when the seller finishes their setup steps.");
 }
 
 // ---------------------------------------------------------------------------

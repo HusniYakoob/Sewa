@@ -62,7 +62,7 @@ export default async function BookingPage({
   const { data } = await supabase
     .from("bookings")
     .select(
-      "id, status, total_charged, service_amount, seller_net, seller_commission, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, commission_rate, final_service_amount, final_seller_net, unused_refund, scheduled_at, duration_hours, location, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, cancelled_at, completed_at, cancellation_fee, outcome, late_reported_at, late_eta_at, on_way_at, on_way_eta, reschedule_proposed_at, reschedule_requested_by, reschedule_note, package:service_packages(name), service:services(title, custom_subcategory, category:categories(name, slug, remind_months), subcategory:subcategories(*)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
+      "id, status, total_charged, service_amount, seller_net, seller_commission, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, commission_rate, final_service_amount, final_seller_net, unused_refund, scheduled_at, duration_hours, location, location_lat, location_lng, notes, buyer_id, seller_id, service_id, seller_approved_at, paid_at, started_at, arrived_at, cancelled_at, completed_at, cancellation_fee, outcome, late_reported_at, late_eta_at, on_way_at, on_way_eta, reschedule_proposed_at, reschedule_requested_by, reschedule_note, package:service_packages(name), service:services(title, custom_subcategory, category:categories(name, slug, remind_months), subcategory:subcategories(*)), seller:seller_profiles(nic_verified, profile:profiles(full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -87,6 +87,8 @@ export default async function BookingPage({
     scheduled_at: string;
     duration_hours: number;
     location: string | null;
+    location_lat: number | null;
+    location_lng: number | null;
     notes: string | null;
     buyer_id: string;
     seller_id: string;
@@ -364,6 +366,7 @@ export default async function BookingPage({
         scheduledAt={booking.scheduled_at}
         startedAt={booking.started_at}
         location={booking.location}
+        mapPin={booking.location_lat != null && booking.location_lng != null ? { lat: booking.location_lat, lng: booking.location_lng } : null}
         notes={booking.notes}
         totalCharged={jobAmount}
         sellerCommission={Math.round((jobAmount - net) * 100) / 100}

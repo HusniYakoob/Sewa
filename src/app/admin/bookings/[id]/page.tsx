@@ -5,6 +5,7 @@ import { ReasonPicker } from "@/app/admin/reason-picker";
 import { BOOKING_CANCEL, BOOKING_DONE, BOOKING_NOTE } from "@/app/admin/reasons";
 import { requireAdmin, isUuid } from "@/lib/server/guards";
 import { Card } from "@/components/ui/card";
+import { mapsLink, metresBetween } from "@/lib/geo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -35,11 +36,24 @@ import {
 import { bookingMoney } from "@/lib/booking-money";
 import { adminAddNote, adminCancelBooking, adminCompleteBooking, adminProviderNoShow } from "../actions";
 
+type PinRow = {
+  start_pin_verified_at: string | null;
+  start_pin_lat: number | null;
+  start_pin_lng: number | null;
+  start_pin_accuracy: number | null;
+  end_pin_verified_at: string | null;
+  end_pin_lat: number | null;
+  end_pin_lng: number | null;
+  end_pin_accuracy: number | null;
+};
+
 type Booking = WatchedBooking & {
   id: string;
   buyer_id: string;
   seller_id: string;
   location: string | null;
+  location_lat: number | null;
+  location_lng: number | null;
   notes: string | null;
   on_way_eta: string | null;
   total_charged: number | string;
@@ -120,7 +134,7 @@ export default async function AdminBookingPage({
   const { data } = await ctx.admin
     .from("bookings")
     .select(
-      "id, status, scheduled_at, duration_hours, paid_at, arrived_at, started_at, late_eta_at, late_reported_at, on_way_eta, request_expires_at, reschedule_proposed_at, buyer_id, seller_id, location, notes, total_charged, service_amount, buyer_fee, seller_commission, seller_net, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, final_service_amount, final_seller_net, unused_refund, cancellation_fee, cancel_reason, outcome, created_at, service:services(title)",
+      "id, status, scheduled_at, duration_hours, paid_at, arrived_at, started_at, late_eta_at, late_reported_at, on_way_eta, request_expires_at, reschedule_proposed_at, buyer_id, seller_id, location, location_lat, location_lng, notes, total_charged, service_amount, buyer_fee, seller_commission, seller_net, price_unit, hourly_rate, min_hours, paid_hours, billed_hours, worked_minutes, final_service_amount, final_seller_net, unused_refund, cancellation_fee, cancel_reason, outcome, created_at, service:services(title)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -150,7 +164,7 @@ export default async function AdminBookingPage({
     : { data: [] };
   const photos = photoList.map((p, i) => ({ ...p, url: photoLinks?.[i]?.signedUrl ?? "" })).filter((p) => p.url);
 
-  const [{ data: sp }, { data: events }, { data: refunds }, { data: wallet }, { data: payment }, { data: chargeRows }] = await Promise.all([
+  const [{ data: sp }, { data: events }, { data: refunds }, { data: wallet }, { data: payment }, { data: chargeRows }, { data: pinRow }] = await Promise.all([
     ctx.admin.from("seller_profiles").select("user_id").eq("id", b.seller_id).maybeSingle(),
     ctx.admin
       .from("booking_events")
@@ -176,7 +190,22 @@ export default async function AdminBookingPage({
       .select("id, kind, title, hours, service_amount, total, seller_net, status, requested_at")
       .eq("booking_id", id)
       .order("requested_at"),
+    ctx.admin
+      .from("booking_pins")
+      .select("start_pin_verified_at, start_pin_lat, start_pin_lng, start_pin_accuracy, end_pin_verified_at, end_pin_lat, end_pin_lng, end_pin_accuracy")
+      .eq("booking_id", id)
+      .maybeSingle(),
   ]);
+  const pins = pinRow as PinRow | null;
+  const home = b.location_lat != null && b.location_lng != null ? { lat: b.location_lat, lng: b.location_lng } : null;
+  const pinSpots = (["start", "end"] as const).flatMap((which) => {
+    const at = pins?.[`${which}_pin_verified_at`];
+    if (!at) return [];
+    const lat = pins?.[`${which}_pin_lat`];
+    const lng = pins?.[`${which}_pin_lng`];
+    const spot = lat != null && lng != null ? { lat, lng, accuracy: pins?.[`${which}_pin_accuracy`] ?? null } : null;
+    return [{ which, at, spot, away: spot && home ? metresBetween(spot, home) : null }];
+  });
   const charges = (chargeRows ?? []) as {
     id: string;
     kind: "time" | "extra";
@@ -390,6 +419,36 @@ export default async function AdminBookingPage({
           </span>
           <Icon name="chevron_right" className="text-[17px]" />
         </Link>
+      ) : null}
+
+      {pinSpots.length ? (
+        <>
+          <SectionTitle>Where the PINs Were Entered</SectionTitle>
+          <p className="-mt-1 mb-3 max-w-2xl text-[13px] text-muted-foreground">
+            The provider&apos;s phone shares its location when the PIN is entered, if allowed. Use it when a customer says the provider did not come.
+          </p>
+          <Card className="divide-y divide-border">
+            {pinSpots.map((p) => (
+              <div key={p.which} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-[15px] py-3 text-sm">
+                <span className="min-w-[110px] font-extrabold">{p.which === "start" ? "Start PIN" : "End PIN"}</span>
+                <span className="text-muted-foreground">{when(p.at)}</span>
+                {p.spot ? (
+                  <>
+                    <span>
+                      {p.away != null ? `${p.away < 1000 ? `${p.away} m` : `${(p.away / 1000).toFixed(1)} km`} from the customer's pin` : "Customer did not pin the address"}
+                      {p.spot.accuracy != null ? <span className="text-muted-foreground"> · within {p.spot.accuracy} m</span> : null}
+                    </span>
+                    <a href={mapsLink(p.spot.lat, p.spot.lng)} target="_blank" rel="noreferrer" className="font-extrabold underline underline-offset-2">
+                      Open in Maps
+                    </a>
+                  </>
+                ) : (
+                  <span className="text-muted-foreground">No location shared</span>
+                )}
+              </div>
+            ))}
+          </Card>
+        </>
       ) : null}
 
       <SectionTitle>Timeline</SectionTitle>

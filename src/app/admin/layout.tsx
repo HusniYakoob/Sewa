@@ -35,6 +35,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         reports: q.reports,
         support: q.support,
         sos: q.sos,
+        chargebacks: q.chargebacks,
       }}
     >
       {children}

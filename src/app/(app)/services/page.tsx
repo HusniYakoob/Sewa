@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isOn } from "@/lib/server/settings";
 import { getCurrentSellerProfile } from "@/lib/auth";
+import { getSetup } from "@/lib/server/setup";
 import { AppHeader } from "@/components/nav/app-header";
 import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
@@ -63,6 +64,7 @@ export default async function ServicesPage() {
   const t = await getDictionary();
   const s = t.seller.services;
   const seller = await getCurrentSellerProfile();
+  const setupLeft = (await getSetup())?.missing.length ?? 0;
   const supabase = await createClient();
   const [{ data }, { data: planData }, boostsOn] = await Promise.all([
     supabase
@@ -100,7 +102,7 @@ export default async function ServicesPage() {
     review: s.statusReview,
     draft: s.statusDraft,
     changes: s.statusChanges,
-    waiting: s.statusWaitingNic,
+    waiting: setupLeft > 0 && seller?.nic_verified ? t.setup.statusWaiting : s.statusWaitingNic,
     paused: s.statusPaused,
     hidden: s.statusHidden,
     removed: s.statusRemoved,
@@ -122,16 +124,18 @@ export default async function ServicesPage() {
           </Link>
         </div>
 
-        {/* Verification comes first: ads cannot go live without it */}
-        {seller && !seller.nic_verified ? (
+        {/* Setup steps come first: ads cannot go live without them */}
+        {seller && setupLeft > 0 ? (
           <Link
-            href="/verify-nic"
+            href="/setup"
             className="mt-5 flex items-start gap-3 rounded-xl bg-surface-muted p-3.5 hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Icon name="badge" className="mt-px flex-none text-[20px]" />
             <span className="min-w-0 flex-1">
-              <b className="block text-sm font-extrabold">{s.nicTitle}</b>
-              <small className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{s.nicBody}</small>
+              <b className="block text-sm font-extrabold">{t.setup.cardTitle}</b>
+              <small className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+                {setupLeft === 1 ? t.setup.cardBodyOne : fill(t.setup.cardBody, { count: setupLeft })}
+              </small>
             </span>
             <Icon name="chevron_right" className="mt-0.5 flex-none text-[15px]" />
           </Link>
@@ -196,7 +200,7 @@ export default async function ServicesPage() {
                   : state === "changes"
                     ? fill(s.noteChanges, { note: svc.review_note ?? "" })
                     : state === "waiting"
-                      ? s.noteWaitingNic
+                      ? seller?.nic_verified ? t.setup.noteWaiting : s.noteWaitingNic
                       : state === "removed"
                         ? fill(s.noteRemoved, { note: svc.review_note ?? "" })
                         : state === "hidden"

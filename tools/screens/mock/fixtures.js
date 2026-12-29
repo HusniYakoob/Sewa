@@ -23,7 +23,7 @@ const users = {
 
 const profiles = [
   { id: U.newbuyer, role: "buyer", full_name: "Amaya Jayasinghe", email: "amaya@example.com", active_context: "buyer", onboarding_completed: false, created_at: at(-H) },
-  { id: U.newseller, role: "seller", full_name: "Ruwan Bandara", email: "ruwan@example.com", active_context: "seller", onboarding_completed: true, created_at: at(-H) },
+  { id: U.newseller, role: "seller", full_name: "Ruwan Bandara", email: "ruwan@example.com", phone: "+94785551234", phone_verified: true, active_context: "seller", onboarding_completed: true, created_at: at(-H) },
   { id: U.buyer, role: "buyer", full_name: "Nimal Perera", email: "nimal@example.com", phone: "+94712345678", phone_verified: true, active_context: "buyer", onboarding_completed: true },
   { id: U.seller, role: "seller", full_name: "Fathima Rizwan", email: "fathima@example.com", phone: "+94771234567", phone_verified: true, active_context: "seller", onboarding_completed: true },
   { id: U.admin, role: "admin", full_name: "Sewa Owner", email: "owner@example.com", active_context: "buyer", onboarding_completed: true },
@@ -112,7 +112,20 @@ const bookings = [
   bk(17, "pending", 4 * D, { paid_at: null, request_expires_at: null, service_id: id(404), service_amount: "2000.00", buyer_fee: "100.00", total_charged: "2100.00", seller_commission: "200.00", seller_net: "1800.00", platform_net: "300.00", credit_used: "2100.00", notes: "Just the kitchen sink." }),
   bk(18, "completed", -92 * D, { service_id: id(404), accepted_at: at(-93 * D), arrived_at: at(-92 * D), started_at: at(-92 * D), completed_at: at(-92 * D + 2 * H), paid_at: at(-94 * D), created_at: at(-94 * D) }),
 ];
-const booking_pins = bookings.map((b, i) => ({ id: id(700 + i), booking_id: b.id, start_pin: "482913", end_pin: "730551", start_pin_verified_at: b.started_at || null, end_pin_verified_at: b.completed_at || null }));
+// Every booking is at the customer's pinned Flower Road address; PINs were entered close by.
+for (const b of bookings) { b.location_lat = 6.91472; b.location_lng = 79.85731; }
+const booking_pins = bookings.map((b, i) => ({
+  id: id(700 + i), booking_id: b.id, start_pin: "482913", end_pin: "730551",
+  start_pin_verified_at: b.started_at || null, end_pin_verified_at: b.completed_at || null,
+  start_pin_lat: b.started_at ? 6.91491 : null, start_pin_lng: b.started_at ? 79.85712 : null, start_pin_accuracy: b.started_at ? 12 : null,
+  end_pin_lat: b.completed_at ? 6.91478 : null, end_pin_lng: b.completed_at ? 79.85745 : null, end_pin_accuracy: b.completed_at ? 9 : null,
+}));
+// Chargebacks: two open (one for a job, one for a plan), one settled.
+const chargebacks = [
+  { id: id(1901), order_id: bookings[5]?.id ?? id(1999), kind: "booking", booking_id: bookings[5]?.id ?? null, seller_id: SP.seller, amount: 6300, payhere_payment_id: "320025118734", status: "open", note: null, taken_back: 0, created_at: at(-2 * D), resolved_at: null, resolved_by: null },
+  { id: id(1902), order_id: "plan_" + id(1950), kind: "plan", booking_id: null, seller_id: SP.seller2, amount: 1490, payhere_payment_id: "320025090112", status: "open", note: null, taken_back: 0, created_at: at(-6 * H), resolved_at: null, resolved_by: null },
+  { id: id(1903), order_id: bookings[6]?.id ?? id(1998), kind: "booking", booking_id: bookings[6]?.id ?? null, seller_id: SP.seller, amount: 4200, payhere_payment_id: "320024977310", status: "won", note: "Bank accepted the PIN and photo proof.", taken_back: 0, created_at: at(-20 * D), resolved_at: at(-12 * D), resolved_by: U.admin },
+];
 const ch = (n, b, kind, status, service, extra = {}) => ({
   id: id(1300 + n), booking_id: b.id, kind, title: null, hours: null, service_amount: String(service), buyer_fee: String(service * 0.05),
   total: String(service * 1.05), seller_commission: String(service * 0.1), seller_net: String(service * 0.9), status,
@@ -213,7 +226,7 @@ seller_profiles.forEach((s) => { s.working_hours = wh; });
 const seller_holidays = [{ seller_id: SP.seller, starts_on: "2026-12-24", ends_on: "2026-12-26", note: "Christmas with family" }];
 
 const nic_verifications = [{ id: id(1401), user_id: U.newseller, nic_masked: "*********456V", full_name: "Ruwan Bandara", date_of_birth: "1995-09-02", document_url: "nic/ruwan/handyman.jpg", selfie_url: "nic/ruwan/guest.jpg", status: "pending", nic_last4: "456V", created_at: at(-2 * H), updated_at: at(-2 * H) }, { id: id(1400), user_id: U.seller, nic_masked: "*********123V", full_name: "Fathima Rizwan", date_of_birth: "1992-04-18", status: "approved", nic_last4: "123V", created_at: at(-40 * D), reviewed_at: at(-39 * D), documents_deleted_at: at(-39 * D) }];
-const seller_payout_accounts = [{ seller_id: SP.seller, account_name: "F Rizwan", account_number: "0012345678", bank_name: "Commercial Bank", branch: "Wellawatte", verified_at: null, updated_at: at(-5 * D), hold_until: at(40 * H) }];
+const seller_payout_accounts = [{ seller_id: SP.seller, account_name: "F Rizwan", account_number: "0012345678", bank_name: "Commercial Bank of Ceylon PLC", branch: "Wellawatte", bank_code: "7056", branch_code: "010", verified_at: null, updated_at: at(-5 * D), hold_until: at(40 * H) }];
 const payouts = [{ id: id(1300), seller_id: SP.seller, amount: "18000.00", status: "completed", bank_account_name: "F Rizwan", bank_account_number: "0012345678", bank_name: "Commercial Bank", bank_branch: "Wellawatte", bank_reference: "CB-TRF-77120", requested_at: at(-3 * D), processed_at: at(-2 * D), created_at: at(-3 * D) }];
 const booking_photos = [
   { id: id(1501), booking_id: id(605), stage: "before", path: "jobs/a/laundry.jpg", uploaded_by: U.seller, created_at: at(-110 * 60000) },
@@ -223,7 +236,7 @@ const booking_photos = [
   { id: id(1505), booking_id: id(606), stage: "after", path: "jobs/b/cleaning.jpg", uploaded_by: U.seller, created_at: at(-3 * D + 2 * H) },
 ];
 const saved_addresses = [
-  { id: id(1601), user_id: U.buyer, label: "Home", address: "No. 24, Flower Road, Colombo 07", notes: "Blue gate, please park on the road.", created_at: at(-20 * D), last_used_at: at(-2 * D) },
+  { id: id(1601), user_id: U.buyer, label: "Home", address: "No. 24, Flower Road, Colombo 07", notes: "Blue gate, please park on the road.", created_at: at(-20 * D), last_used_at: at(-2 * D), lat: 6.91472, lng: 79.85731 },
   { id: id(1602), user_id: U.buyer, label: "Amma's House", address: "15 Temple Lane, Nugegoda", notes: "", created_at: at(-40 * D), last_used_at: at(-15 * D) },
 ];
 const money_checks = [{ id: id(901), ran_at: at(-6 * H), problems: [{ check: "stuck_refunds", count: 1 }, { check: "failed_messages", count: 2 }] }];
@@ -308,5 +321,5 @@ const reminders = [
 module.exports = {
   id,
   users,
-  tables: { buyer_ratings, seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, support_tickets, support_messages, sos_alerts, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies, credit_entries, referral_rules, referral_codes, referrals, reminders },
+  tables: { chargebacks, buyer_ratings, seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, support_tickets, support_messages, sos_alerts, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies, credit_entries, referral_rules, referral_codes, referrals, reminders },
 };
