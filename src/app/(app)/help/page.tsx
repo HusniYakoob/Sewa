@@ -44,7 +44,7 @@ export default async function HelpPage() {
         <ul className="mt-3 overflow-hidden rounded-xl border border-border bg-surface">
           {POLICY_LINKS.map((p) => (
             <li key={p.href} className="border-b border-border last:border-b-0">
-              <Link href={p.href} className="flex min-h-[52px] items-center gap-3 px-3.5 tap hover:bg-formula">
+              <Link href={p.href} className="flex min-h-[52px] items-center gap-3 px-3.5 py-2.5 tap hover:bg-formula">
                 <Icon name={p.icon} className="text-[19px] text-muted-foreground" />
                 <span className="min-w-0 flex-1 text-[14px] font-extrabold">{h[p.key]}</span>
                 {locale !== "en" ? <span className="flex-none text-xs text-muted-foreground">{h.englishOnly}</span> : null}

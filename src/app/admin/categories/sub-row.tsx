@@ -87,7 +87,7 @@ export function SubRow({
             type="button"
             size="sm"
             variant={editing ? "primary" : "secondary"}
-            className="w-full"
+            className="w-full sm:w-auto"
             aria-expanded={editing}
             onClick={() => setEditing((v) => !v)}
           >
@@ -101,7 +101,7 @@ export function SubRow({
               type="submit"
               size="sm"
               variant="outline"
-              className="w-full"
+              className="w-full sm:w-auto"
               confirm={
                 sub.is_active
                   ? {

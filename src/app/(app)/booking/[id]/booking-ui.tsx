@@ -134,7 +134,7 @@ export function PriceRow({ label, value }: { label: React.ReactNode; value: Reac
   return (
     <div className="flex justify-between gap-2.5 py-[5px] text-muted-foreground">
       <span className="min-w-0">{label}</span>
-      <span className="flex-none text-right tabular-nums">{value}</span>
+      <span className="max-w-[62%] flex-none text-right tabular-nums [overflow-wrap:anywhere]">{value}</span>
     </div>
   );
 }
@@ -144,7 +144,7 @@ export function PriceTotal({ label, value }: { label: React.ReactNode; value: Re
   return (
     <div className="mt-2 flex justify-between gap-2.5 border-t border-border pt-2.5 text-[17px] font-extrabold text-foreground">
       <span className="min-w-0">{label}</span>
-      <span className="flex-none text-right tabular-nums">{value}</span>
+      <span className="max-w-[62%] flex-none text-right tabular-nums [overflow-wrap:anywhere]">{value}</span>
     </div>
   );
 }
@@ -475,7 +475,7 @@ export function TicketHead({
             <p className="text-[11px] font-extrabold uppercase tracking-[.06em] text-muted-foreground">{kicker}</p>
             <p className="mt-0.5 text-[17px] font-extrabold tabular-nums">#{reference}</p>
           </div>
-          <div className="flex-none">{badge}</div>
+          <div className="min-w-0 max-w-[55%] text-right">{badge}</div>
         </div>
         <div className="mt-4 flex items-center gap-3">
           <ServiceTile art={art} icon={icon} />
@@ -498,7 +498,7 @@ export function TicketHead({
           <p className="text-[11px] font-extrabold uppercase tracking-[.06em] text-brand-foreground/70">{kicker}</p>
           <p className="mt-0.5 text-[17px] font-extrabold tabular-nums">#{reference}</p>
         </div>
-        <div className="flex-none">{badge}</div>
+        <div className="min-w-0 max-w-[55%] text-right">{badge}</div>
       </div>
       <div className="relative mt-4 flex items-center gap-3">
         <ServiceTile art={art} icon={icon} />

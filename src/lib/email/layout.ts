@@ -45,9 +45,11 @@ const C = {
 /**
  * The app's dark palette, for mail apps that follow the phone's dark mode and
  * read the style block (Apple Mail, iOS Mail, Outlook, Samsung Mail, Hey).
- * Gmail's apps ignore it and darken the light email on their own, so the
- * light design must also survive that: the logo has a white edge that only
- * shows on a dark card, and nothing relies on a colour Gmail might change.
+ * Gmail's apps ignore it and darken the light email on their own: they turn
+ * dark text light but leave light fills alone. So the light design must also
+ * survive that: the logo is one picture on its own forest badge (pictures are
+ * never recoloured), and the button is forest with white text, which Gmail
+ * leaves as it is.
  */
 const D = {
   page: "#121511",
@@ -77,11 +79,10 @@ const DARK_RULES = `
 .em-body{color:${D.body}!important}
 .em-muted{color:${D.muted}!important}
 .em-faint{color:${D.faint}!important}
-.em-link,.em-accent{color:${C.lime}!important}
+.em-link{color:${C.lime}!important}
+.em-accent{color:${C.lime}!important}
 .em-btn{background-color:${C.lime}!important}
-.em-btn-a{color:${C.forest}!important}
-.em-logo-light{display:none!important;max-height:0!important;overflow:hidden!important}
-.em-logo-dark{display:block!important;max-height:none!important;overflow:visible!important}`;
+.em-btn-a{color:${C.forest}!important}`;
 
 function darkStyles(): string {
   const outlook = (sel: "[data-ogsc]" | "[data-ogsb]") =>
@@ -92,7 +93,6 @@ function darkStyles(): string {
       .join("\n");
   return `<style>
 :root{color-scheme:light dark;supported-color-schemes:light dark}
-.em-logo-dark{display:none;max-height:0;overflow:hidden}
 @media (prefers-color-scheme: dark){${DARK_RULES}
 }
 ${outlook("[data-ogsc]")}
@@ -190,14 +190,17 @@ export function emailCode(value: string): string {
 }
 
 /**
- * The one call to action: lime with forest text, like the app's main button.
+ * The one call to action: forest with white text, which reads in light mode
+ * and survives Gmail's own darkening (it lightens dark text but keeps light
+ * fills, so lime with forest text turned into white on lime). Mail apps that
+ * follow dark mode properly show the app's lime button with forest text.
  * Full width, because on a phone a small button off to one side is a small
  * target. The table form is the one Outlook draws correctly.
  */
 export function emailButton(href: string, label: string, marginBottom = 0): string {
   return `<table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%" style="width:100%;margin:0 0 ${marginBottom}px;">
-  <tr><td class="em-btn" align="center" bgcolor="${C.lime}" style="background-color:${C.lime};border-radius:999px;">
-    <a class="em-btn-a" href="${href}" style="display:block;padding:15px 24px;font-family:${EMAIL_FONT};font-size:15px;font-weight:700;color:${C.forest};text-decoration:none;text-align:center;">${label}</a>
+  <tr><td class="em-btn" align="center" bgcolor="${C.forest}" style="background-color:${C.forest};border-radius:999px;">
+    <a class="em-btn-a" href="${href}" style="display:block;padding:15px 24px;font-family:${EMAIL_FONT};font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;text-align:center;">${label}</a>
   </td></tr>
 </table>`;
 }
@@ -292,8 +295,7 @@ ${darkStyles()}
         <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
           ${banner}
           <tr><td align="center" style="padding:${GUTTER}px ${GUTTER}px 0;text-align:center;">
-            <img class="em-logo-light" src="${opts.site}/media/email/logo-email-v2.png" alt="Sewa" width="132" height="34" style="display:block;width:132px;height:34px;border:0;margin:0 auto;" />
-            <!--[if !mso]><!--><div class="em-logo-dark" style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><img src="${opts.site}/media/email/logo-email-dark.png" alt="Sewa" width="132" height="34" style="display:block;width:132px;height:34px;border:0;margin:0 auto;" /></div><!--<![endif]-->
+            <img src="${opts.site}/media/email/logo-email-badge.png" alt="Sewa" width="136" height="44" style="display:block;width:136px;height:44px;border:0;margin:0 auto;" />
           </td></tr>
           <tr><td style="padding:${GUTTER + 4}px ${GUTTER}px ${GUTTER}px;font-family:${EMAIL_FONT};">
             ${opts.content}

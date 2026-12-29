@@ -176,7 +176,7 @@ export default async function AdminCategoriesPage({
                   </div>
                   {ordering ? null : (
                     <div className="mt-3 flex gap-2 *:min-w-0 *:flex-1 sm:pl-[68px] sm:*:flex-none">
-                      <Link href={edit} className={buttonVariants({ size: "sm", variant: "secondary", className: "w-full" })}>
+                      <Link href={edit} className={buttonVariants({ size: "sm", variant: "secondary", className: "w-full sm:w-auto" })}>
                         <Icon name="edit" /> Edit
                       </Link>
                       <form action={setCategoryActive}>
@@ -186,7 +186,7 @@ export default async function AdminCategoriesPage({
                           size="sm"
                           variant="outline"
                           type="submit"
-                          className="w-full"
+                          className="w-full sm:w-auto"
                           confirm={
                             c.is_active
                               ? {

@@ -46,7 +46,7 @@ export default function SupportPage() {
         <ul className="mt-3 overflow-hidden rounded-2xl border border-border bg-surface">
           {POLICY_LINKS.map((p) => (
             <li key={p.href} className="border-b border-border last:border-b-0">
-              <Link href={p.href} className="flex min-h-[52px] items-center gap-3 px-4 tap hover:bg-formula">
+              <Link href={p.href} className="flex min-h-[52px] items-center gap-3 px-4 py-2.5 tap hover:bg-formula">
                 <Icon name={p.icon} className="text-[19px] text-muted-foreground" />
                 <span className="min-w-0 flex-1 text-[14px] font-extrabold">{p.title}</span>
                 <Icon name="chevron_right" className="flex-none text-lg text-muted-foreground" />

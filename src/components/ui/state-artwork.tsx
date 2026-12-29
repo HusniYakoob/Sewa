@@ -50,7 +50,7 @@ export function StateNote({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center gap-2 py-4 text-center text-sm text-muted-foreground", className)}>
+    <div className={cn("flex flex-col items-center gap-2 px-4 py-4 text-center text-sm text-muted-foreground", className)}>
       <StateArtwork name={artwork} size={size} />
       {children}
     </div>
