@@ -20,11 +20,13 @@ import { fill, formatDateTime } from "@/i18n/format";
 import { chatDay, chatDayLabel, chatTime } from "../when";
 import { Spinner } from "@/components/ui/spinner";
 import { MarqueeText } from "@/components/ui/marquee-text";
+import { Badge } from "@/components/ui/badge";
+import { NOTE_ICON, STATUS_VARIANT, type ChatBooking, type NoteKind } from "./thread-items";
 
 export interface Msg {
   id: string;
   sender_id: string;
-  type: "text" | "photo" | "location";
+  type: "text" | "photo" | "location" | "booking" | "note";
   body: string | null;
   photo_url: string | null;
   location_label: string | null;
@@ -33,6 +35,10 @@ export interface Msg {
   unsent_at?: string | null;
   /** A safety note under the message (paying outside Sewa, bank details, a link). */
   warning?: ChatWarning | null;
+  /** For a booking card. */
+  booking?: ChatBooking;
+  /** For a note such as "Booking accepted"; the title only when the chat has more than one booking. */
+  note?: { kind: NoteKind; bookingId: string; title: string | null };
 }
 
 /** The note shown under a message with a warning. */
@@ -333,14 +339,70 @@ export function ChatThread({
 
           const sending = m.id.startsWith("local-");
           const read = !sending && readAt >= new Date(m.created_at).getTime();
+          const dayLine = showDay ? (
+            <p className="mb-2 mt-4 text-center text-[11px] font-extrabold text-muted-foreground">
+              {chatDayLabel(m.created_at, locale, w)}
+            </p>
+          ) : null;
+
+          if (m.type === "booking" && m.booking) {
+            const b = m.booking;
+            return (
+              <div key={m.id}>
+                {dayLine}
+                <Link
+                  href={`/booking/${b.id}`}
+                  className="mx-auto mt-3 block w-full max-w-[360px] overflow-hidden rounded-xl border border-border bg-surface tap hover:bg-hover active:scale-[.98]"
+                >
+                  <span className="flex items-center gap-3 px-3.5 pb-2.5 pt-3">
+                    {b.art ? (
+                      <img {...artImg(b.art, "37px")} alt="" className="h-auto w-[37px] flex-none rounded-lg" />
+                    ) : (
+                      <span className="flex h-[37px] w-[37px] flex-none items-center justify-center rounded-lg bg-surface-muted">
+                        <Icon name="work" className="text-[17px]" />
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[11px] font-extrabold text-muted-foreground">
+                        {fill(w.bookedAt, { time: chatTime(m.created_at, locale) })}
+                      </span>
+                      <MarqueeText className="text-sm font-extrabold leading-snug">{b.title}</MarqueeText>
+                    </span>
+                    <Badge variant={STATUS_VARIANT[b.status]} className="flex-none">
+                      {t.status[b.status]}
+                    </Badge>
+                  </span>
+                  <span className="flex items-center gap-2 border-t border-border px-3.5 py-2.5 text-xs">
+                    <Icon name="calendar_month" className="text-[15px] text-muted-foreground" />
+                    <span className="min-w-0 flex-1">{formatDateTime(b.scheduled_at, locale)}</span>
+                    <span className="font-extrabold">{w.viewBooking}</span>
+                    <Icon name="chevron_right" className="text-[15px] text-muted-foreground" />
+                  </span>
+                </Link>
+              </div>
+            );
+          }
+
+          if (m.type === "note" && m.note) {
+            const n = m.note;
+            return (
+              <div key={m.id}>
+                {dayLine}
+                <p className="mx-auto mt-3 flex w-fit max-w-[92%] items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1.5 text-center text-[12px] font-semibold leading-snug text-muted-foreground">
+                  <Icon name={NOTE_ICON[n.kind]} className="flex-none text-[14px]" />
+                  <span className="min-w-0">
+                    {w.notes[n.kind]}
+                    {n.title ? ` · ${n.title}` : ""}
+                    {` · ${chatTime(m.created_at, locale)}`}
+                  </span>
+                </p>
+              </div>
+            );
+          }
 
           return (
             <div key={m.id}>
-              {showDay ? (
-                <p className="mb-2 mt-4 text-center text-[11px] font-extrabold text-muted-foreground">
-                  {chatDayLabel(m.created_at, locale, w)}
-                </p>
-              ) : null}
+              {dayLine}
               <div
                 className={cn(
                   "flex flex-col",

@@ -84,7 +84,7 @@ const bk = (n, status, schedOffset, extra = {}) => ({
   id: id(600 + n), buyer_id: U.buyer, seller_id: SP.seller, service_id: services[0].id, package_id: service_packages[0].id,
   status, scheduled_at: at(schedOffset), duration_hours: "3", location: "No. 24, Flower Road, Colombo 07", notes: "Two bedrooms, one bathroom. Gate code 2580.",
   service_amount: "8500.00", buyer_fee: "425.00", total_charged: "8925.00", seller_commission: "850.00", seller_net: "7650.00", platform_net: "1275.00",
-  paid_at: at(-2 * D), created_at: at(-2 * D), request_expires_at: at(20 * H), ...extra,
+  paid_at: at(Math.min(schedOffset - 2 * D, -H)), created_at: at(Math.min(schedOffset - 2 * D, -H)), request_expires_at: at(20 * H), ...extra,
 });
 const hourly = {
   service_id: id(407), package_id: id(518), price_unit: "hour", hourly_rate: "2000.00", min_hours: "2", paid_hours: "3", duration_hours: "3",
@@ -195,6 +195,12 @@ const buyer_ratings = [
 
 const ev = (n, b, actor, kind, offset, data = {}) => ({ id: 5000 + n, booking_id: b.id, actor, actor_id: null, kind, data, created_at: at(offset) });
 const booking_events = [
+  ev(31, bookings[1], "seller", "accepted", -20 * H, { from: "pending" }),
+  ev(32, bookings[5], "seller", "accepted", -4 * D, { from: "pending" }),
+  ev(33, bookings[5], "seller", "on_way", -3 * D - 30 * 60000, {}),
+  ev(34, bookings[5], "seller", "arrived", -3 * D, { from: "accepted" }),
+  ev(35, bookings[5], "seller", "in_progress", -3 * D + 5 * 60000, { from: "arrived" }),
+  ev(36, bookings[5], "seller", "completed", -3 * D + 3 * H, { from: "in_progress" }),
   ev(1, bookings[2], "buyer", "requested", -2 * D, { total: 8925 }),
   ev(2, bookings[2], "buyer", "paid", -2 * D + 60000, { total: 8925 }),
   ev(3, bookings[2], "seller", "accepted", -D, { from: "pending" }),

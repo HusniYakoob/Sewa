@@ -3,6 +3,8 @@ import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { listingArt, type ListingArtworkSource } from "@/lib/subcategory-art";
 import { ChatThread, type BookingContext, type Msg } from "./chat-thread";
+import { NOTE_KINDS, SYSTEM_SENDER, type ChatBooking, type NoteKind } from "./thread-items";
+import type { BookingStatus } from "@/lib/supabase/types";
 import { markConversationRead } from "./actions";
 import { getDictionary } from "@/i18n/server";
 import { chatOpen } from "@/lib/server/chat-access";
@@ -51,28 +53,78 @@ export default async function ChatThreadPage({
   const hidden = new Set(((hideRows ?? []) as { message_id: string }[]).map((r) => r.message_id));
   const reportedIds = ((reportRows ?? []) as { message_id: string }[]).map((r) => r.message_id);
 
-  let bookingContext: BookingContext | null = null;
+  // Every paid booking between these two people, for the cards and notes in
+  // the thread, and the one to pin at the top: the next booking still under
+  // way, or else the booking the chat started from.
+  const { data: bookingRows } = await supabase
+    .from("bookings")
+    .select(
+      "id, status, scheduled_at, paid_at, created_at, service:services(title, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*))",
+    )
+    .eq("buyer_id", convo.buyer_id)
+    .eq("seller_id", convo.seller_id)
+    .not("paid_at", "is", null)
+    .order("paid_at", { ascending: true });
+  const pairBookings: ChatBooking[] = ((bookingRows ?? []) as unknown as {
+    id: string;
+    status: BookingStatus;
+    scheduled_at: string;
+    paid_at: string;
+    service: ListingArtworkSource | null;
+  }[]).map((b) => ({
+    id: b.id,
+    status: b.status,
+    scheduled_at: b.scheduled_at,
+    at: b.paid_at,
+    title: b.service?.title ?? t.account.chat.bookingFallback,
+    art: listingArt(b.service),
+  }));
+  const ids = pairBookings.map((b) => b.id);
+  const { data: eventRows } = ids.length
+    ? await supabase
+        .from("booking_events")
+        .select("id, booking_id, kind, created_at")
+        .in("booking_id", ids)
+        .in("kind", [...NOTE_KINDS])
+        .order("created_at", { ascending: true })
+        .limit(300)
+    : { data: [] };
+  const titleOf = new Map(pairBookings.map((b) => [b.id, b.title]));
+  const systemItems: Msg[] = [
+    ...pairBookings.map((b) => ({
+      id: `booking-${b.id}`,
+      sender_id: SYSTEM_SENDER,
+      type: "booking" as const,
+      body: null,
+      photo_url: null,
+      location_label: null,
+      created_at: b.at,
+      booking: b,
+    })),
+    ...((eventRows ?? []) as { id: number; booking_id: string; kind: NoteKind; created_at: string }[]).map((e) => ({
+      id: `event-${e.id}`,
+      sender_id: SYSTEM_SENDER,
+      type: "note" as const,
+      body: null,
+      photo_url: null,
+      location_label: null,
+      created_at: e.created_at,
+      note: { kind: e.kind, bookingId: e.booking_id, title: pairBookings.length > 1 ? (titleOf.get(e.booking_id) ?? null) : null },
+    })),
+  ];
+
+  const live = pairBookings
+    .filter((b) => ["pending", "accepted", "arrived", "in_progress"].includes(b.status))
+    .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))[0];
+  const pinned = live ?? pairBookings.find((b) => b.id === convo.booking_id) ?? null;
+  const bookingContext: BookingContext | null = pinned
+    ? { id: pinned.id, title: pinned.title, scheduled_at: pinned.scheduled_at, art: pinned.art }
+    : null;
   let phone: string | null = null;
-  if (convo.booking_id) {
-    const [{ data: bk }, { data: contactRows }] = await Promise.all([
-      supabase
-        .from("bookings")
-        .select("id, scheduled_at, service:services(title, custom_subcategory, category:categories(name, slug), subcategory:subcategories(*))")
-        .eq("id", convo.booking_id)
-        .maybeSingle(),
-      // The phone number only through booking_contact(), which the database
-      // releases once the booking is paid and accepted ("contact hidden until paid").
-      supabase.rpc("booking_contact", { p_booking: convo.booking_id }),
-    ]);
-    if (bk) {
-      const service = bk.service as unknown as ListingArtworkSource | null;
-      bookingContext = {
-        id: bk.id,
-        title: service?.title ?? t.account.chat.bookingFallback,
-        scheduled_at: bk.scheduled_at,
-        art: listingArt(service),
-      };
-    }
+  if (pinned) {
+    // The phone number only through booking_contact(), which the database
+    // releases once the booking is paid and accepted ("contact hidden until paid").
+    const { data: contactRows } = await supabase.rpc("booking_contact", { p_booking: pinned.id });
     const contact = (contactRows as { full_name: string; phone: string | null }[] | null)?.[0];
     const digits = contact?.phone?.replace(/[^\d+]/g, "") ?? "";
     phone = digits.length >= 7 ? digits : null;
@@ -92,7 +144,9 @@ export default async function ChatThreadPage({
       phone={open ? phone : null}
       closed={!open}
       bookingContext={bookingContext}
-      initialMessages={((msgData ?? []) as unknown as Msg[]).filter((m) => !hidden.has(m.id))}
+      initialMessages={[...((msgData ?? []) as unknown as Msg[]).filter((m) => !hidden.has(m.id)), ...systemItems].sort((a, b) =>
+        a.created_at.localeCompare(b.created_at),
+      )}
       reportedIds={reportedIds}
     />
   );
