@@ -8,6 +8,7 @@ import { GuestBar, GuestProvider } from "@/components/nav/guest";
 import { Icon } from "@/components/ui/icon";
 import { maintenanceMessage } from "@/lib/server/settings";
 import { getDictionary } from "@/i18n/server";
+import { PushSetup } from "@/components/push-setup";
 
 /**
  * The app around every signed-in page: the computer logo bar, the page
@@ -57,6 +58,7 @@ export async function AppShell({ children, allowGuests = false }: { children: Re
         <PageFrame>{children}</PageFrame>
       </ViewerProvider>
       <BottomNav context={profile.active_context} words={t.nav} />
+      <PushSetup />
     </div>
   );
 }

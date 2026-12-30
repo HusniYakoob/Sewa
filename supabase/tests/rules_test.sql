@@ -1681,3 +1681,52 @@ select (weekly_numbers(now() + interval '7 days')->'last'->>'bookings')::int = (
 set role authenticated;
 select weekly_numbers();
 reset role;
+
+-- ============================================================================
+-- 0047: push devices
+-- ============================================================================
+\echo '--- T310 a signed-in person registers their phone (expect 1)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select register_push_device('tokenAAAAAAAAAAAAAAAAAAAAAAAA:1', 'android', '1.0.0');
+select count(*) as mine from push_devices;
+\echo '--- T311 they cannot add rows directly (expect permission denied)'
+insert into push_devices (token, user_id, platform) values ('tokenBBBBBBBBBBBBBBBBBBBBBBBB', auth.uid(), 'ios');
+\echo '--- T312 bad token, bad platform (expect two errors)'
+select register_push_device('short', 'android');
+select register_push_device('tokenCCCCCCCCCCCCCCCCCCCCCCCC', 'windows');
+\echo '--- T313 the same phone signed in to another account moves over (expect 1 for seller, then 0 for buyer)'
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+select register_push_device('tokenAAAAAAAAAAAAAAAAAAAAAAAA:1', 'android', '1.0.0');
+select count(*) as seller_sees from push_devices;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select count(*) as buyer_sees from push_devices;
+reset role;
+\echo '--- T314 signed-out visitors cannot register (expect permission denied)'
+set role anon;
+select register_push_device('tokenDDDDDDDDDDDDDDDDDDDDDDDD', 'ios');
+reset role;
+\echo '--- T315 at most 10 phones each (expect 10)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select register_push_device('tokenEEEEEEEEEEEEEEEEEEEEEE' || g, 'ios') from generate_series(1, 11) g;
+select count(*) as kept from push_devices;
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+\echo '--- T316 notices for someone with the app add a push row; chat push goes now, its email later (expect t t t)'
+delete from notification_outbox where user_id = '00000000-0000-0000-0000-00000000000a';
+select queue_notification('00000000-0000-0000-0000-00000000000a', 'booking_accepted', '{}'::jsonb, '/bookings');
+select queue_notification('00000000-0000-0000-0000-00000000000a', 'new_message', '{}'::jsonb, '/chats/x', false, now() + interval '10 minutes');
+select exists (select 1 from notification_outbox where user_id = '00000000-0000-0000-0000-00000000000a' and channel = 'push' and kind = 'booking_accepted') as booking_push,
+       exists (select 1 from notification_outbox where user_id = '00000000-0000-0000-0000-00000000000a' and channel = 'push' and kind = 'new_message' and send_after <= now()) as chat_push_now,
+       not exists (select 1 from notification_outbox where user_id = '00000000-0000-0000-0000-00000000000a' and channel <> 'push' and kind = 'new_message' and send_after <= now()) as chat_email_later;
+\echo '--- T317 Messages switched off: no chat push; no phone: no push at all (expect t t)'
+insert into notification_settings (user_id, messages) values ('00000000-0000-0000-0000-00000000000a', false)
+  on conflict (user_id) do update set messages = false;
+delete from notification_outbox where user_id = '00000000-0000-0000-0000-00000000000a';
+select queue_notification('00000000-0000-0000-0000-00000000000a', 'new_message', '{}'::jsonb, '/chats/x', false);
+select not exists (select 1 from notification_outbox where user_id = '00000000-0000-0000-0000-00000000000a' and channel = 'push') as no_chat_push;
+update notification_settings set messages = true where user_id = '00000000-0000-0000-0000-00000000000a';
+delete from push_devices where user_id = '00000000-0000-0000-0000-00000000000b';
+select queue_notification('00000000-0000-0000-0000-00000000000b', 'booking_request', '{}'::jsonb, '/bookings');
+select not exists (select 1 from notification_outbox where user_id = '00000000-0000-0000-0000-00000000000b' and channel = 'push') as no_phone_no_push;

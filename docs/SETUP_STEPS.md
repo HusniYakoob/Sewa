@@ -212,4 +212,8 @@ What the apps are and how they are built is in `docs/PHONE_APPS.md`. You need a 
 5. **Apple**: https://developer.apple.com/account, **Identifiers**, **+**, App IDs, bundle id `lk.sewa.app`, tick **Push Notifications**. Then in https://appstoreconnect.apple.com, **Apps**, **+**, **New App**, bundle id `lk.sewa.app`, name Sewa.
 6. **Apple signing in Codemagic**: **Teams**, **Integrations**, **Developer Portal**, add your App Store Connect API key and name the integration exactly `Sewa App Store Connect`. Then **Code signing identities**: fetch an App Store profile for `lk.sewa.app` named `sewa_app_store` and a distribution certificate named `sewa_distribution`.
 7. In Codemagic add the Sewa GitHub repository and start **Android Release** and **iOS Release**.
+8. **Keys for phone alerts** (in Vercel, **Settings**, **Environment Variables**, Production, turn on **Sensitive** for each, then redeploy):
+   - Android: Firebase, **Project settings**, **Service accounts**, **Generate new private key**. Open the downloaded file, copy all of it, and add it as `FCM_SERVICE_ACCOUNT`. Then delete the file from your computer.
+   - iPhone: https://developer.apple.com/account, **Keys**, **+**, name it Sewa Push, tick **Apple Push Notifications service (APNs)**, **Continue**, **Register**, **Download** (it can be downloaded only once). Add the file's whole text as `APNS_KEY`, the Key ID shown on that page as `APNS_KEY_ID`, and your Team ID (top right of the developer site, under your name) as `APNS_TEAM_ID`. Keep the file in your password manager.
+   Until these are added the apps work, but send no alerts.
 

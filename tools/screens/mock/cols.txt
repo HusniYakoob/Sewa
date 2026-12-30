@@ -706,3 +706,9 @@ seller_profiles|gender|text|YES|
 customer_prefs|user_id|uuid|NO|
 customer_prefs|provider_gender|text|YES|
 customer_prefs|updated_at|timestamp with time zone|NO|now()
+push_devices|token|text|NO|
+push_devices|user_id|uuid|NO|
+push_devices|platform|text|NO|
+push_devices|app_version|text|YES|
+push_devices|created_at|timestamp with time zone|NO|now()
+push_devices|last_seen_at|timestamp with time zone|NO|now()

@@ -9,6 +9,7 @@ import { formatLKR } from "@/lib/pricing";
 import { sendEmail, emailLayout } from "./email";
 import { logError } from "./error-log";
 import { sendSms } from "./sms";
+import { pushReady, sendPush, type PushPlatform } from "./push";
 
 type Admin = ReturnType<typeof createAdminClient>;
 type NoticeData = Record<string, unknown>;
@@ -160,7 +161,7 @@ function noticePlace(locale: Locale, data: NoticeData): string {
 type OutboxRow = {
   id: string;
   user_id: string;
-  channel: "email" | "sms";
+  channel: "email" | "sms" | "push";
   kind: string;
   data: NoticeData;
   link: string | null;
@@ -186,8 +187,16 @@ export async function processOutbox(): Promise<number> {
   return sent;
 }
 
-async function finish(admin: Admin, id: string, result: { sent?: boolean; skipped?: string; error?: string }) {
-  if (!result.sent && !result.skipped) await logError("email", result.error ?? "Email or text failed to send", { path: "outbox" });
+async function finish(
+  admin: Admin,
+  id: string,
+  result: { sent?: boolean; skipped?: string; error?: string },
+  channel: OutboxRow["channel"] = "email",
+) {
+  if (!result.sent && !result.skipped) {
+    if (channel === "push") await logError("job", result.error ?? "Push notification failed to send", { path: "outbox/push" });
+    else await logError("email", result.error ?? "Email or text failed to send", { path: "outbox" });
+  }
   await admin
     .from("notification_outbox")
     .update(
@@ -253,6 +262,12 @@ async function deliver(admin: Admin, row: OutboxRow): Promise<boolean> {
   }
   const url = `${SITE()}${row.link ?? "/home"}`;
 
+  if (row.channel === "push") {
+    const res = await deliverPush(admin, row, words);
+    await finish(admin, row.id, res, "push");
+    return Boolean(res.sent);
+  }
+
   if (row.channel === "email") {
     if (!person.email) return finish(admin, row.id, { skipped: "no email" }).then(() => false);
     if (!process.env.RESEND_API_KEY) return finish(admin, row.id, { skipped: "email not set up" }).then(() => false);
@@ -279,6 +294,46 @@ async function deliver(admin: Admin, row: OutboxRow): Promise<boolean> {
   const res = await sendSms(person.phone, words.sms);
   await finish(admin, row.id, res.ok ? { sent: true } : { error: res.error });
   return res.ok;
+}
+
+/**
+ * A push to every phone the person has the app on. Sent if at least one
+ * phone took it; tokens a phone no longer accepts are removed.
+ */
+async function deliverPush(
+  admin: Admin,
+  row: OutboxRow,
+  words: { title: string; body: string },
+): Promise<{ sent?: boolean; skipped?: string; error?: string }> {
+  const { data: devices } = await admin
+    .from("push_devices")
+    .select("token, platform")
+    .eq("user_id", row.user_id)
+    .order("last_seen_at", { ascending: false })
+    .limit(10);
+  const list = (devices ?? []) as { token: string; platform: PushPlatform }[];
+  if (!list.length) return { skipped: "no phone" };
+  const ready = list.filter((d) => pushReady(d.platform));
+  if (!ready.length) return { skipped: "push not set up" };
+  // One chat or booking shows as one notification on the phone, replaced
+  // by the next one about it rather than stacking up.
+  const tag =
+    typeof row.data.conversation_id === "string"
+      ? `chat-${row.data.conversation_id}`
+      : typeof row.data.booking_id === "string"
+        ? `booking-${row.data.booking_id}`
+        : undefined;
+  const message = { title: words.title, body: words.body, link: row.link ?? "/notifications", tag };
+  const results = await Promise.all(ready.map((d) => sendPush(d.platform, d.token, message)));
+  const gone = ready.filter((_, i) => {
+    const r = results[i];
+    return !r.ok && r.gone;
+  });
+  if (gone.length) await admin.from("push_devices").delete().in("token", gone.map((d) => d.token));
+  if (results.some((r) => r.ok)) return { sent: true };
+  if (gone.length === ready.length) return { skipped: "phone no longer accepts alerts" };
+  const firstError = results.find((r): r is Extract<typeof r, { ok: false }> => !r.ok);
+  return { error: firstError?.error ?? "push failed" };
 }
 
 /** Constant-time check of the secret the Supabase webhook sends. */

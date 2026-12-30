@@ -394,6 +394,13 @@ export async function verifyEmailCode(
 /** Sign out and return to the landing page. */
 export async function signOut(): Promise<void> {
   const supabase = await createClient();
+  // In the phone apps: this phone stops getting this person's alerts.
+  const jar = await cookies();
+  const pushToken = jar.get("sewa_push")?.value;
+  if (pushToken) {
+    await supabase.from("push_devices").delete().eq("token", pushToken);
+    jar.delete("sewa_push");
+  }
   await supabase.auth.signOut();
   redirect("/");
 }

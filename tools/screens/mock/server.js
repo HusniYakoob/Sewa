@@ -327,7 +327,7 @@ const server = http.createServer(async (req, res) => {
   const filtersOf = (rows) => {
     // Row security for a few personal tables: a signed-in user sees only their own.
     const service = /dummy/.test(req.headers.authorization || "");
-    let out = !service && ["notifications", "saved_addresses", "message_hides", "support_tickets", "sos_alerts", "credit_entries", "reminders", "customer_prefs"].includes(table) ? rows.filter((r) => r.user_id === userId()) : rows;
+    let out = !service && ["notifications", "saved_addresses", "message_hides", "support_tickets", "sos_alerts", "credit_entries", "reminders", "customer_prefs", "push_devices"].includes(table) ? rows.filter((r) => r.user_id === userId()) : rows;
     // Staff notes in help chats are never sent to the person.
     if (!service && table === "support_messages") out = out.filter((r) => !r.internal);
     // buyer_ratings: only the provider who gave it (and staff) can read it.

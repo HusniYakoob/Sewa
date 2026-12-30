@@ -122,11 +122,13 @@ export async function GET() {
     rows(supabase.from("reminders").select("booking_id, months, remind_on, status, sent_at, created_at").eq("user_id", uid).order("created_at")),
   ]);
 
-  const [sosAlerts, savedAddresses, privacyRequests, homeVisits] = await Promise.all([
+  const [sosAlerts, savedAddresses, privacyRequests, homeVisits, phoneApps] = await Promise.all([
     rows(supabase.from("sos_alerts").select("booking_id, lat, lng, created_at, handled_at").eq("user_id", uid).order("created_at")),
     rows(supabase.from("saved_addresses").select("label, address, lat, lng, created_at").eq("user_id", uid).order("created_at")),
     rows(supabase.from("privacy_requests").select("kind, details, status, due_at, reply, created_at, resolved_at").eq("user_id", uid).order("created_at")),
     one(supabase.from("customer_prefs").select("provider_gender, updated_at").eq("user_id", uid).maybeSingle()),
+    // Phones with the app that get alerts: which kind and when, not the token itself.
+    rows(supabase.from("push_devices").select("platform, app_version, created_at, last_seen_at").eq("user_id", uid).order("created_at")),
   ]);
 
   // Where this provider's phone was when they entered each job PIN. Read with
@@ -159,7 +161,7 @@ export async function GET() {
     about:
       "Your data from Sewa. Times are in UTC. Money is in Sri Lankan rupees (LKR). For questions, write to support@sewa.lk.",
     exportedAt: new Date().toISOString(),
-    account: { profile, notificationSettings, signedInDevices: devices, identityChecks, savedAddresses, privacyRequests, homeVisits },
+    account: { profile, notificationSettings, signedInDevices: devices, identityChecks, savedAddresses, privacyRequests, homeVisits, phoneApps },
     asBuyer: { bookings: bookingsAsBuyer, payments, refunds, reviewsWritten, customerRating, savedServices, tasks, reports },
     asSeller: sellerPart ? { ...sellerPart, pinPlaces } : sellerPart,
     chats: { conversations: [...conversationsAsBuyer, ...((sellerPart?.conversations ?? []) as unknown[])], messages },

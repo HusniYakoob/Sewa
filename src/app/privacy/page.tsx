@@ -58,6 +58,13 @@ export default function PrivacyPage() {
             Visits, and use it only to filter your searches. You can change or remove either at any time.
           </li>
           <li>
+            <strong>Phone app alerts:</strong> if you use the Sewa app on Android or iPhone and allow notifications, we
+            keep a code that your phone&apos;s maker (Google or Apple) gives for sending alerts to that phone, with the
+            kind of phone and the app version. We use it only to send you the alerts you choose in Settings,
+            Notifications. Signing out on that phone, removing the app or turning notifications off in your phone&apos;s
+            settings stops them, and we delete codes that no longer work.
+          </li>
+          <li>
             <strong>Messages and reviews:</strong> chat messages and photos you send to the other person in a booking,
             reviews you write, a provider&apos;s replies to reviews, and the private rating a provider gives a customer
             after a job.
@@ -117,7 +124,7 @@ export default function PrivacyPage() {
           <li>
             <strong>Our service providers</strong>, only to run Sewa for us: Supabase (database and sign-in, hosted in
             India), Vercel (website hosting), PayHere (card payments), Text.lk (SMS codes and alerts), Resend (email),
-            Google (Google sign-in, if you use it) and Cloudflare (a check that stops automated sign-ups). If you tap
+            Google (Google sign-in, if you use it, and alerts to Android phones), Apple (alerts to iPhones) and Cloudflare (a check that stops automated sign-ups). If you tap
             Translate in a chat, the message text opens in Google Translate.
           </li>
           <li>
