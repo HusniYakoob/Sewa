@@ -222,7 +222,11 @@ const notifications = [
   { id: id(990), user_id: U.buyer, kind: "booking_accepted", data: { service: "Full House Deep Cleaning", seller_name: "Fathima Rizwan", scheduled_at: bookings[1].scheduled_at }, link: "/booking/" + bookings[1].id, created_at: at(-2 * H) },
   { id: id(991), user_id: U.buyer, kind: "task_offer", data: { task: "Fix a leaking kitchen tap", name: "Kasun Perera", amount: 4500 }, link: "/tasks", created_at: at(-5 * H), read_at: at(-4 * H) },
   { id: id(992), user_id: U.buyer, kind: "refund_sent", data: { amount: 2500, service: "AC Service" }, link: "/bookings", created_at: at(-26 * H) },
-  { id: id(993), user_id: U.buyer, kind: "new_sign_in", data: { device: "Chrome on Windows" }, link: null, created_at: at(-4 * 24 * H), read_at: at(-4 * 24 * H) },
+  { id: id(993), user_id: U.buyer, kind: "new_sign_in", data: { browser: "Chrome", os: "Windows", at: at(-4 * 24 * H), city: "Kandy", country: "LK" }, link: null, created_at: at(-4 * 24 * H), read_at: at(-4 * 24 * H) },
+  { id: id(985), user_id: U.buyer, kind: "job_review_nudge", data: { service: "AC Service and Gas Top Up", seller_name: "Ruwan Jayasinghe", step: 1 }, link: "/booking/" + bookings[0].id, created_at: at(-40 * 60000) },
+  { id: id(986), user_id: U.buyer, kind: "privacy_done", data: { kind: "copy" }, link: "/settings/privacy/requests", created_at: at(-33 * 24 * H), read_at: at(-33 * 24 * H) },
+  { id: id(987), user_id: U.seller, kind: "job_rate_customer", data: { service: "Full House Deep Cleaning", buyer_name: "Nimal Perera", step: 2 }, link: "/booking/" + bookings[0].id, created_at: at(-3 * H) },
+  { id: id(988), user_id: U.buyer, kind: "job_review_last", data: { service: "Garden Clean Up", seller_name: "Nimal Silva", step: 3, until: at(2 * 24 * H) }, link: "/bookings", created_at: at(-7 * 24 * H), read_at: at(-7 * 24 * H) },
   { id: id(994), user_id: U.buyer, kind: "job_completed", data: { service: "Garden Clean Up", seller_name: "Nimal Silva" }, link: "/bookings", created_at: at(-12 * 24 * H), read_at: at(-12 * 24 * H) },
 ];
 notifications.push(

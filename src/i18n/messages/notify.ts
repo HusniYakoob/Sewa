@@ -190,6 +190,18 @@ const en = {
       title: "A Payment is Being Checked",
       body: "The customer's bank is checking the payment for {service}. Your earning for this job is on hold until Sewa settles it. We will tell you the outcome.",
     },
+    job_review_nudge: {
+      title: "How Did {service} Go?",
+      body: "Please rate {name}. It takes a minute and helps other customers choose well.",
+    },
+    job_review_last: {
+      title: "Last Days to Review",
+      body: "You can review {name} for {service} until {until}. After that the review closes.",
+    },
+    job_rate_customer: {
+      title: "Rate Your Customer",
+      body: "How was working with {name} on {service}? Only providers see the average, and the customer's review of you shows as soon as you rate.",
+    },
     privacy_done: {
       title: "Your Privacy Request is Answered",
       body: "Sewa has answered your privacy request. Open it to read the answer.",
@@ -397,6 +409,9 @@ const en = {
     ad_approved_nic: "Verify Your NIC",
     ad_approved_setup: "Finish Setting Up",
     chargeback_hold: "View Your Earnings",
+    job_review_nudge: "Leave a Review",
+    job_review_last: "Leave a Review",
+    job_rate_customer: "Rate the Customer",
     privacy_done: "View Your Request",
     privacy_refused: "View Your Request",
     chargeback_released: "View Your Earnings",
@@ -633,6 +648,18 @@ const si: typeof en = {
       title: "ගෙවීමක් පරීක්ෂා කරමින් පවතී",
       body: "{service} සඳහා වූ ගෙවීම පාරිභෝගිකයාගේ බැංකුව පරීක්ෂා කරමින් සිටී. Sewa එය විසඳන තුරු මෙම රැකියාවේ ඔබේ ඉපැයීම රඳවා තබා ඇත. ප්‍රතිඵලය අපි ඔබට දන්වන්නෙමු.",
     },
+    job_review_nudge: {
+      title: "{service} කොහොමද?",
+      body: "කරුණාකර {name} ට ශ්‍රේණිගත කරන්න. එයට විනාඩියක් ගත වන අතර අනෙක් පාරිභෝගිකයින්ට හොඳින් තෝරා ගැනීමට උදව් වේ.",
+    },
+    job_review_last: {
+      title: "සමාලෝචනයට අවසන් දින",
+      body: "ඔබට {until} දක්වා {service} සඳහා {name} සමාලෝචනය කළ හැක. ඉන් පසු සමාලෝචනය වැසේ.",
+    },
+    job_rate_customer: {
+      title: "ඔබේ පාරිභෝගිකයා ශ්‍රේණිගත කරන්න",
+      body: "{service} හි {name} සමඟ වැඩ කිරීම කොහොමද? සාමාන්‍යය දකින්නේ සේවා සපයන්නන් පමණි, ඔබ ශ්‍රේණිගත කළ විගස පාරිභෝගිකයාගේ සමාලෝචනය පෙන්වයි.",
+    },
     privacy_done: {
       title: "ඔබේ පෞද්ගලිකත්ව ඉල්ලීමට පිළිතුරු ලැබුණි",
       body: "Sewa ඔබේ පෞද්ගලිකත්ව ඉල්ලීමට පිළිතුරු දී ඇත. පිළිතුර කියවීමට එය විවෘත කරන්න.",
@@ -839,6 +866,9 @@ const si: typeof en = {
     ad_approved_nic: "ඔබේ NIC තහවුරු කරන්න",
     ad_approved_setup: "සැකසීම අවසන් කරන්න",
     chargeback_hold: "ඔබේ ඉපැයීම් බලන්න",
+    job_review_nudge: "සමාලෝචනයක් තබන්න",
+    job_review_last: "සමාලෝචනයක් තබන්න",
+    job_rate_customer: "පාරිභෝගිකයා ශ්‍රේණිගත කරන්න",
     privacy_done: "ඔබේ ඉල්ලීම බලන්න",
     privacy_refused: "ඔබේ ඉල්ලීම බලන්න",
     chargeback_released: "ඔබේ ඉපැයීම් බලන්න",
@@ -1075,6 +1105,18 @@ const ta: typeof en = {
       title: "ஒரு கட்டணம் சரிபார்க்கப்படுகிறது",
       body: "{service} க்கான கட்டணத்தை வாடிக்கையாளரின் வங்கி சரிபார்க்கிறது. Sewa இதைத் தீர்க்கும் வரை இந்த வேலைக்கான உங்கள் வருமானம் நிறுத்திவைக்கப்பட்டுள்ளது. முடிவை உங்களுக்குத் தெரிவிப்போம்.",
     },
+    job_review_nudge: {
+      title: "{service} எப்படி இருந்தது?",
+      body: "தயவுசெய்து {name} ஐ மதிப்பிடுங்கள். இது ஒரு நிமிடம் மட்டுமே எடுக்கும், மற்ற வாடிக்கையாளர்கள் நன்றாகத் தேர்வு செய்ய உதவும்.",
+    },
+    job_review_last: {
+      title: "மதிப்பாய்வுக்கான கடைசி நாட்கள்",
+      body: "{service} க்காக {name} ஐ {until} வரை மதிப்பாய்வு செய்யலாம். அதன் பிறகு மதிப்பாய்வு மூடப்படும்.",
+    },
+    job_rate_customer: {
+      title: "உங்கள் வாடிக்கையாளரை மதிப்பிடுங்கள்",
+      body: "{service} இல் {name} உடன் வேலை செய்தது எப்படி இருந்தது? சராசரியை வழங்குநர்கள் மட்டுமே பார்ப்பார்கள், நீங்கள் மதிப்பிட்டவுடன் வாடிக்கையாளரின் மதிப்பாய்வு காட்டப்படும்.",
+    },
     privacy_done: {
       title: "உங்கள் தனியுரிமைக் கோரிக்கைக்குப் பதில் வந்துள்ளது",
       body: "உங்கள் தனியுரிமைக் கோரிக்கைக்கு Sewa பதிலளித்துள்ளது. பதிலைப் படிக்க அதைத் திறக்கவும்.",
@@ -1281,6 +1323,9 @@ const ta: typeof en = {
     ad_approved_nic: "உங்கள் NIC-ஐ உறுதிசெய்யவும்",
     ad_approved_setup: "அமைப்பை முடிக்கவும்",
     chargeback_hold: "உங்கள் வருமானத்தைப் பார்க்கவும்",
+    job_review_nudge: "மதிப்பாய்வு செய்யவும்",
+    job_review_last: "மதிப்பாய்வு செய்யவும்",
+    job_rate_customer: "வாடிக்கையாளரை மதிப்பிடவும்",
     privacy_done: "உங்கள் கோரிக்கையைப் பார்க்கவும்",
     privacy_refused: "உங்கள் கோரிக்கையைப் பார்க்கவும்",
     chargeback_released: "உங்கள் வருமானத்தைப் பார்க்கவும்",

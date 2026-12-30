@@ -1513,3 +1513,40 @@ select run_retention();
 select count(*) as seen from data_incidents;
 reset role;
 select set_config('request.jwt.claim.sub', '', false);
+
+-- ============================================================================
+-- 0041: review reminders
+-- ============================================================================
+create temp table noon as select (date_trunc('day', now() at time zone 'Asia/Colombo') + interval '12 hours') at time zone 'Asia/Colombo' as t;
+select pg_temp.mkdone('00000000-0000-0000-0000-0000000000a8', '00000000-0000-0000-0000-00000000000a', 5250);
+select pg_temp.mkdone('00000000-0000-0000-0000-000000000ab9', '00000000-0000-0000-0000-00000000000a', 5250);
+select pg_temp.mkdone('00000000-0000-0000-0000-0000000000aa', '00000000-0000-0000-0000-00000000000a', 5250);
+update bookings set completed_at = (select t from noon) - interval '3 hours' where id in ('00000000-0000-0000-0000-0000000000a8', '00000000-0000-0000-0000-0000000000aa');
+update bookings set completed_at = (select t from noon) - interval '6 days' where id = '00000000-0000-0000-0000-000000000ab9';
+insert into reviews (booking_id, reviewer_id, seller_id, service_id, rating, visible_at)
+  select id, buyer_id, seller_id, service_id, 5, now() from bookings where id = '00000000-0000-0000-0000-0000000000aa';
+\echo '--- T284 at night nothing is sent (expect 0)'
+select send_review_nudges((select t from noon) + interval '11 hours') as sent;
+\echo '--- T285 two hours after a job: the customer and the provider are each reminded once, in the app only (expect 1, 1, 0 emails, then 1 again)'
+select send_review_nudges((select t from noon)) > 0 as sent;
+select count(*) as buyer_nudges from notifications where kind = 'job_review_nudge' and data ->> 'booking_id' = '00000000-0000-0000-0000-0000000000a8';
+select count(*) as seller_nudges from notifications where kind = 'job_rate_customer' and data ->> 'booking_id' = '00000000-0000-0000-0000-0000000000a8';
+select count(*) as emails from notification_outbox where kind in ('job_review_nudge', 'job_rate_customer') and data ->> 'booking_id' = '00000000-0000-0000-0000-0000000000a8';
+select send_review_nudges((select t from noon)) is not null as again;
+select count(*) as buyer_nudges from notifications where kind = 'job_review_nudge' and data ->> 'booking_id' = '00000000-0000-0000-0000-0000000000a8';
+\echo '--- T286 on day 6 only the last call goes, by email too, with the closing date; a reviewed job gets nothing (expect 0, 1, 1 email, true, 0)'
+select count(*) as early from notifications where kind = 'job_review_nudge' and data ->> 'booking_id' = '00000000-0000-0000-0000-000000000ab9';
+select count(*) as last_call from notifications where kind = 'job_review_last' and data ->> 'booking_id' = '00000000-0000-0000-0000-000000000ab9';
+select count(*) as emails from notification_outbox where kind = 'job_review_last' and data ->> 'booking_id' = '00000000-0000-0000-0000-000000000ab9';
+select (data ->> 'until')::timestamptz = (select completed_at + interval '14 days' from bookings where id = '00000000-0000-0000-0000-000000000ab9') as until_right
+  from notifications where kind = 'job_review_last' and data ->> 'booking_id' = '00000000-0000-0000-0000-000000000ab9';
+select count(*) as reviewed_job from notifications where kind like 'job_review%' and data ->> 'booking_id' = '00000000-0000-0000-0000-0000000000aa';
+\echo '--- T287 the next day the second reminder goes (expect 2)'
+select send_review_nudges((select t from noon) + interval '1 day') is not null as ran;
+select count(*) as buyer_nudges from notifications where kind = 'job_review_nudge' and data ->> 'booking_id' = '00000000-0000-0000-0000-0000000000a8';
+\echo '--- T288 customers cannot run it (expect permission denied)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select send_review_nudges();
+reset role;
+select set_config('request.jwt.claim.sub', '', false);

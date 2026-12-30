@@ -21,6 +21,8 @@ const TO_BUYER = new Set<NoticeKind>([
   "seller_arrived",
   "seller_on_way",
   "job_completed",
+  "job_review_nudge",
+  "job_review_last",
   "refund_sent",
   "dispute_refunded",
   "dispute_closed",

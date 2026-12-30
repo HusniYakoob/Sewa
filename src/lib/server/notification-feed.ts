@@ -76,6 +76,9 @@ const ICON: Record<string, string> = {
   chargeback_hold: "pause_circle",
   chargeback_released: "check_circle",
   privacy_done: "lock",
+  job_review_nudge: "star",
+  job_review_last: "star",
+  job_rate_customer: "star",
   privacy_refused: "lock",
   chargeback_taken: "currency_exchange",
 };
@@ -93,6 +96,8 @@ const ACCOUNT_KINDS = [
   "company_rejected",
   "ad_hidden",
   "ad_restored",
+  "privacy_done",
+  "privacy_refused",
 ];
 
 /** Which filter a kind of notice belongs to. */
