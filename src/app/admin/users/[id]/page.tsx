@@ -100,6 +100,7 @@ type Seller = {
   id: string;
   nic_verified: boolean;
   nic_verified_at: string | null;
+  gender: string | null;
   suspended: boolean;
   suspended_reason: string | null;
   strikes: number;
@@ -207,7 +208,7 @@ export default async function AdminUserPage({
     db
       .from("seller_profiles")
       .select(
-        "id, nic_verified, nic_verified_at, suspended, suspended_reason, strikes, total_bookings, total_reviews, rating, commission_rate, description, service_areas, working_hours, plan_renews_at, badges, rank_parts, ranked_at, plan:plans(key)",
+        "id, nic_verified, nic_verified_at, gender, suspended, suspended_reason, strikes, total_bookings, total_reviews, rating, commission_rate, description, service_areas, working_hours, plan_renews_at, badges, rank_parts, ranked_at, plan:plans(key)",
       )
       .eq("user_id", id)
       .maybeSingle(),
@@ -884,6 +885,9 @@ export default async function AdminUserPage({
                 {seller.commission_rate != null ? `${Math.round(Number(seller.commission_rate) * 1000) / 10}%` : "Default"}
               </Fact>
               <Fact label="NIC Verified">{seller.nic_verified_at ? formatDay(seller.nic_verified_at) : "No"}</Fact>
+              <Fact label="Gender for Home Visits">
+                {seller.gender === "woman" ? "Woman" : seller.gender === "man" ? "Man" : "Not said"}
+              </Fact>
             </dl>
             <div className="mt-4 rounded-lg border border-border px-3 py-2.5">
               <p className="text-xs font-bold text-muted-foreground">

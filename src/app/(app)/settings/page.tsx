@@ -17,6 +17,15 @@ export default async function SettingsPage() {
     supabase.from("notification_settings").select("bookings, messages, promo").maybeSingle(),
     getCurrentProfile(),
   ]);
+  const { data: prefs } = me
+    ? await supabase.from("customer_prefs").select("provider_gender").eq("user_id", me.id).maybeSingle()
+    : { data: null };
+  const visitsNote =
+    prefs?.provider_gender === "women"
+      ? t.visits.rowWomen
+      : prefs?.provider_gender === "men"
+        ? t.visits.rowMen
+        : t.visits.rowAnyone;
   const profile = { phone: me?.phone ?? null, email: me?.email ?? null };
   return (
     <div>
@@ -60,6 +69,9 @@ export default async function SettingsPage() {
             title={t.booking.jobDay.addressesTitle}
             note={t.booking.jobDay.addressesRowNote}
           />
+          {me?.active_context !== "seller" ? (
+            <SettingsRow href="/settings/visits" icon="home" title={t.visits.rowTitle} note={visitsNote} />
+          ) : null}
           <SettingsRow
             href="/settings/privacy"
             icon="shield"

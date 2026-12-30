@@ -183,6 +183,13 @@ export function BrowseShell({
   if (filters.pro) on.push({ key: "pro", label: tf.chipPro, icon: "crown", remove: { pro: false } });
   if (filters.km !== null && nearUsable)
     on.push({ key: "km", label: fill(tf.within, { km: filters.km }), icon: "location_on", remove: { km: null } });
+  if (filters.gender === "women" || filters.gender === "men")
+    on.push({
+      key: "gender",
+      label: filters.gender === "women" ? t.visits.chipWomen : t.visits.chipMen,
+      icon: "home",
+      remove: { gender: "any" },
+    });
 
   // Quick filters suggested while they are off (phones and tablets; computers have the sidebar).
   const suggest: { key: string; label: string; icon: string; add: Partial<BrowseFilters> }[] = [];

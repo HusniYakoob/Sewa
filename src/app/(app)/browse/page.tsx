@@ -14,7 +14,7 @@ import { coverPhotos } from "@/lib/server/service-covers";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { fill } from "@/i18n/format";
 import { activeFilterCount, parseFilters } from "./filters";
-import { loadCatalog, resolveFilters, searchServicesFriendly } from "./search";
+import { loadCatalog, resolveFilters, searchServicesFriendly, withSavedGender } from "./search";
 
 /**
  * Browse: search and filter the active ads. Everything is read from the
@@ -40,7 +40,7 @@ export default async function BrowsePage({
     getCurrentProfile(),
   ]);
   const tb = t.browse.browse;
-  const filters = resolveFilters(parseFilters(params), catalog, place);
+  const filters = resolveFilters(await withSavedGender(supabase, parseFilters(params), profile?.id), catalog, place);
 
   const [result, savedRows] = await Promise.all([
     searchServicesFriendly(supabase, filters, catalog, place),

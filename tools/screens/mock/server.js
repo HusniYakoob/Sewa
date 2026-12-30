@@ -107,6 +107,8 @@ function project(table, row, sel) {
   return out;
 }
 
+function widen(sel) { return sel.map((it) => (it.embed ? { ...it, sub: [{ col: "*" }, ...widen(it.sub)] } : it)); }
+
 // ---------- filters ----------
 function getPath(obj, p) { return p.split(".").reduce((o, k) => (o == null ? undefined : Array.isArray(o) ? o.map((x) => x?.[k]) : o[k]), obj); }
 function cmp(v, op, raw) {
@@ -315,7 +317,7 @@ const server = http.createServer(async (req, res) => {
   const filtersOf = (rows) => {
     // Row security for a few personal tables: a signed-in user sees only their own.
     const service = /dummy/.test(req.headers.authorization || "");
-    let out = !service && ["notifications", "saved_addresses", "message_hides", "support_tickets", "sos_alerts", "credit_entries", "reminders"].includes(table) ? rows.filter((r) => r.user_id === userId()) : rows;
+    let out = !service && ["notifications", "saved_addresses", "message_hides", "support_tickets", "sos_alerts", "credit_entries", "reminders", "customer_prefs"].includes(table) ? rows.filter((r) => r.user_id === userId()) : rows;
     // Staff notes in help chats are never sent to the person.
     if (!service && table === "support_messages") out = out.filter((r) => !r.internal);
     // buyer_ratings: only the provider who gave it (and staff) can read it.
@@ -326,7 +328,8 @@ const server = http.createServer(async (req, res) => {
       if (["select", "order", "limit", "offset", "on_conflict", "columns"].includes(k)) continue;
       if (k === "or") { out = out.filter((r) => orTest(r, v)); continue; }
       if (k === "and") { out = out.filter((r) => splitTop(v.replace(/^\(|\)$/g, "")).every((q) => single(r, q))); continue; }
-      out = out.filter((r) => test(k.includes(".") ? project(table, r, sel) : r, k, v));
+      // Like PostgREST, a filter on an embedded table may name columns that are not selected.
+      out = out.filter((r) => test(k.includes(".") ? project(table, r, widen(sel)) : r, k, v));
     }
     return out;
   };

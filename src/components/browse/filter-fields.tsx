@@ -8,6 +8,7 @@ import { fill } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import {
   DISTANCES,
+  GENDERS,
   PRICE_PRESETS,
   RATINGS,
   type BrowseFilters,
@@ -196,6 +197,7 @@ export function FilterFields({
 }) {
   const t = useT();
   const tf = t.browse.filters;
+  const tv = t.visits;
   const category = catalog.categories.find((c) => c.slug === value.category);
   const subs = category ? catalog.subcategories.filter((s) => s.category_id === category.id) : [];
   const presetLabels = { low: tf.priceLow5k, mid: tf.priceMid, high: tf.priceHigh15k };
@@ -294,6 +296,22 @@ export function FilterFields({
           checked={value.pro}
           onChange={(pro) => onChange({ pro })}
         />
+      </Section>
+
+      <Section title={tv.filterTitle} hint={tv.filterHint}>
+        <div role="radiogroup" aria-label={tv.filterTitle} className="flex flex-wrap gap-2">
+          <Choice
+            selected={value.gender !== "women" && value.gender !== "men"}
+            onSelect={() => onChange({ gender: "any" })}
+          >
+            {tv.anyone}
+          </Choice>
+          {GENDERS.map((g) => (
+            <Choice key={g} selected={value.gender === g} onSelect={() => onChange({ gender: g })}>
+              {g === "women" ? tv.women : tv.men}
+            </Choice>
+          ))}
+        </div>
       </Section>
 
       {placeName && nearOk ? (

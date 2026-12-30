@@ -1,7 +1,9 @@
 /**
  * Browse search state, kept in the address so results can be shared, the
  * back button works and other pages can link in with filters:
- * `/browse?q=&category=&subcategory=&sort=&min=&max=&rating=&verified=1&pro=1&km=&page=`.
+ * `/browse?q=&category=&subcategory=&sort=&min=&max=&rating=&verified=1&pro=1&km=&g=&page=`.
+ * `g` is women, men or any. With no `g`, a customer's saved choice (Settings,
+ * Home Visits) is used; `g=any` turns it off for one search.
  * Pure functions, used on the server (to search) and in the browser (to
  * build the next address).
  */
@@ -11,6 +13,10 @@ export type Sort = (typeof SORTS)[number];
 
 export const RATINGS = [4, 4.5] as const;
 export const DISTANCES = [5, 10, 25] as const;
+
+/** Who comes to the home: providers who said they are women, or men. */
+export const GENDERS = ["women", "men"] as const;
+export type GenderChoice = (typeof GENDERS)[number];
 
 /** Price presets in LKR: up to 5,000; 5,000 to 15,000; 15,000 and up. */
 export const PRICE_PRESETS = [
@@ -41,6 +47,8 @@ export type BrowseFilters = {
   verified: boolean;
   pro: boolean;
   km: number | null;
+  /** null: not in the address (the saved choice applies); "any": anyone, for this search. */
+  gender: GenderChoice | "any" | null;
   page: number;
 };
 
@@ -55,6 +63,7 @@ export const EMPTY_FILTERS: BrowseFilters = {
   verified: false,
   pro: false,
   km: null,
+  gender: null,
   page: 1,
 };
 
@@ -105,6 +114,7 @@ export function parseFilters(p: Params): BrowseFilters {
   const rating = Number(one(p, "rating"));
   const km = Number(one(p, "km"));
   const page = Number(one(p, "page"));
+  const g = one(p, "g");
   let min = price(one(p, "min"));
   let max = price(one(p, "max"));
   if (min !== null && max !== null && min > max) [min, max] = [max, min];
@@ -121,6 +131,7 @@ export function parseFilters(p: Params): BrowseFilters {
     verified: one(p, "verified") === "1",
     pro: one(p, "pro") === "1",
     km: (DISTANCES as readonly number[]).includes(km) ? km : null,
+    gender: g === "any" || (GENDERS as readonly string[]).includes(g ?? "") ? (g as GenderChoice | "any") : null,
     page: Number.isInteger(page) && page > 1 ? Math.min(page, MAX_PAGE) : 1,
   };
 }
@@ -138,6 +149,7 @@ export function filtersToQuery(f: BrowseFilters): string {
   if (f.verified) p.set("verified", "1");
   if (f.pro) p.set("pro", "1");
   if (f.km !== null) p.set("km", String(f.km));
+  if (f.gender) p.set("g", f.gender);
   if (f.page > 1) p.set("page", String(f.page));
   return p.toString();
 }
@@ -151,11 +163,16 @@ export function activeFilterCount(f: BrowseFilters): number {
     (f.rating !== null ? 1 : 0) +
     (f.verified ? 1 : 0) +
     (f.pro ? 1 : 0) +
-    (f.km !== null ? 1 : 0)
+    (f.km !== null ? 1 : 0) +
+    (f.gender === "women" || f.gender === "men" ? 1 : 0)
   );
 }
 
-/** The same search with every filter off (the words and the sort stay). */
+/**
+ * The same search with every filter off (the words and the sort stay). A
+ * women or men choice becomes "any" for this search, so a saved choice does
+ * not come straight back.
+ */
 export function withoutFilters(f: BrowseFilters): BrowseFilters {
-  return { ...EMPTY_FILTERS, q: f.q, sort: f.sort };
+  return { ...EMPTY_FILTERS, q: f.q, sort: f.sort, gender: f.gender === null ? null : "any" };
 }

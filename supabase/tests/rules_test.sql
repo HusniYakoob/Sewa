@@ -1640,3 +1640,30 @@ select set_staff('00000000-0000-0000-0000-00000000000a', array['owner'], '000000
 reset role;
 select set_config('request.jwt.claim.sub', '', false);
 select staff_roles from profiles where id = '00000000-0000-0000-0000-00000000000a';
+
+-- ============================================================================
+-- 0045: gender preference for home visits
+-- ============================================================================
+\echo '--- T303 a provider sets their own gender, nothing else changes (expect woman, strikes still 0 after trying 5)'
+select strikes as strikes_before from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+update seller_profiles set gender = 'woman', strikes = 5 where user_id = auth.uid();
+reset role;
+select gender, strikes as strikes_after from seller_profiles where user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T304 only woman or man (expect check violation)'
+update seller_profiles set gender = 'other' where user_id = '00000000-0000-0000-0000-00000000000b';
+\echo '--- T305 a customer keeps their own choice private (expect 1 row; RLS error; 0 rows)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+insert into customer_prefs (user_id, provider_gender) values (auth.uid(), 'women');
+select count(*) as mine from customer_prefs;
+insert into customer_prefs (user_id, provider_gender) values ('00000000-0000-0000-0000-00000000000b', 'men');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+select count(*) as seen_by_other from customer_prefs;
+reset role;
+\echo '--- T306 signed-out visitors cannot read choices (expect permission denied)'
+set role anon;
+select count(*) from customer_prefs;
+reset role;
+select set_config('request.jwt.claim.sub', '', false);

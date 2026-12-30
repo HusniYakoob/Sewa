@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="27 December 2026"
+      updated="30 December 2026"
       intro={
         <p>
           This policy explains what personal data Sewa collects, why, who it is shared with, how long it is kept and
@@ -50,6 +50,12 @@ export default function PrivacyPage() {
             one person earning invite credit many times, we compare a coded, one-way form of the phone numbers on the two
             accounts. The person who invited you sees only your first name and whether the invite is waiting, rewarded
             or not eligible.
+          </li>
+          <li>
+            <strong>Home visits:</strong> if you are a provider, you may say whether you are a woman or a man. It is
+            optional, is never shown on your profile, and is used only so customers who ask for women or men providers
+            for visits to their home can find you. If you are a customer, we keep the choice you save in Settings, Home
+            Visits, and use it only to filter your searches. You can change or remove either at any time.
           </li>
           <li>
             <strong>Messages and reviews:</strong> chat messages and photos you send to the other person in a booking,

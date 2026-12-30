@@ -19,7 +19,7 @@ import { coverPhotos } from "@/lib/server/service-covers";
 import { listingArt } from "@/lib/subcategory-art";
 import { nameMatches } from "@/lib/search-words";
 import { EMPTY_FILTERS, MIN_QUERY, cleanQuery } from "../browse/filters";
-import { loadCatalog, resolveFilters, searchServicesFriendly } from "../browse/search";
+import { loadCatalog, resolveFilters, searchServicesFriendly, withSavedGender } from "../browse/search";
 
 /** Ads shown on the Services page for a search; the rest are one tap away in Browse. */
 const SHOWN = 12;
@@ -123,7 +123,7 @@ async function SearchResults({ q }: { q: string }) {
     getBuyerPlace().catch(() => null),
     getCurrentProfile(),
   ]);
-  const filters = resolveFilters({ ...EMPTY_FILTERS, q }, catalog, place);
+  const filters = resolveFilters(await withSavedGender(supabase, { ...EMPTY_FILTERS, q }, profile?.id), catalog, place);
   const result = await searchServicesFriendly(supabase, filters, catalog, place);
   const used = result.correctedTo ?? q;
   const rows = result.rows.slice(0, SHOWN);

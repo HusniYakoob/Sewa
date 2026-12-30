@@ -53,6 +53,10 @@ export async function saveAbout(_prev: SellerFormState, formData: FormData): Pro
   const t = await getDictionary();
   const headline = String(formData.get("headline") ?? "").trim().replace(/\s+/g, " ");
   const description = String(formData.get("description") ?? "").trim();
+  const rawGender = formData.get("gender");
+  // Missing (an older page) leaves it as it is; empty means Prefer Not to Say.
+  const gender = rawGender === null ? undefined : String(rawGender);
+  if (gender !== undefined && !["", "woman", "man"].includes(gender)) return { error: t.visits.errBad };
   if (headline.length > 80) return { error: t.sp.about.errHeadline };
   if (description.length > 2000) return { error: t.seller.profile.errTooLong };
   const problem = await textProblem([headline, description], { contacts: true });
@@ -63,7 +67,11 @@ export async function saveAbout(_prev: SellerFormState, formData: FormData): Pro
   if (!(await allow(`seller-profile:${s.userId}`, 30, 3600))) return { error: await tooMany() };
   const { error } = await s.supabase
     .from("seller_profiles")
-    .update({ headline: headline || null, description })
+    .update({
+      headline: headline || null,
+      description,
+      ...(gender === undefined ? {} : { gender: gender || null }),
+    })
     .eq("id", s.sellerId);
   if (error) return { error: t.common.genericError };
   refreshPublic(s.sellerId, s.handle);

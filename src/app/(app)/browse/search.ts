@@ -4,7 +4,7 @@ import { isOtherSubservice } from "@/lib/subcategory-art";
 import type { Place } from "@/lib/places";
 import { sponsoredServiceIds } from "@/lib/server/sponsored";
 import { correctQuery, normalise, searchTerms, vocabulary } from "@/lib/search-words";
-import { PAGE_SIZE, queryWords, type BrowseFilters, type Catalog, type CatalogCategory, type CatalogSubcategory } from "./filters";
+import { PAGE_SIZE, queryWords, type BrowseFilters, type GenderChoice, type Catalog, type CatalogCategory, type CatalogSubcategory } from "./filters";
 
 /**
  * The Browse search, run with the signed-in person's own client, so the
@@ -78,6 +78,26 @@ export function resolveFilters(f: BrowseFilters, catalog: Catalog, place: Place 
     if (out.sort === "nearest") out.sort = "recommended";
   }
   return out;
+}
+
+/**
+ * The customer's saved home-visit choice (Settings, Home Visits), used when
+ * the address has no `g`. Without the table (before migration 0045) or a
+ * signed-in customer, nothing changes.
+ */
+export async function withSavedGender(
+  supabase: SupabaseClient,
+  f: BrowseFilters,
+  userId: string | null | undefined,
+): Promise<BrowseFilters> {
+  if (f.gender !== null || !userId) return f;
+  const { data, error } = await supabase
+    .from("customer_prefs")
+    .select("provider_gender")
+    .eq("user_id", userId)
+    .maybeSingle();
+  const g = error ? null : (data?.provider_gender as GenderChoice | null | undefined);
+  return g === "women" || g === "men" ? { ...f, gender: g } : f;
 }
 
 /** A value for a PostgREST `or` filter: LIKE wildcards escaped, then quoted, so commas, dots and brackets stay plain text. */
@@ -158,7 +178,8 @@ function filtered(
   select: "full" | "keys" | "id",
   options?: { count?: "exact"; head?: boolean },
 ) {
-  const sellerInner = f.verified || f.pro || f.rating !== null;
+  const gender = f.gender === "women" ? "woman" : f.gender === "men" ? "man" : null;
+  const sellerInner = f.verified || f.pro || f.rating !== null || gender !== null;
   const plan = `plan:plans${f.pro ? "!inner" : ""}(key)`;
   const seller = `seller:seller_profiles${sellerInner ? "!inner" : ""}`;
   const columns =
@@ -180,6 +201,7 @@ function filtered(
   if (f.verified) query = query.eq("seller.nic_verified", true);
   if (f.rating !== null) query = query.gte("seller.rating", f.rating).gte("seller.total_reviews", 1);
   if (f.pro) query = query.neq("seller.plan.key", "starter");
+  if (gender) query = query.eq("seller.gender", gender);
   for (const group of wordGroups(f.q, catalog)) query = query.or(group);
   return query;
 }

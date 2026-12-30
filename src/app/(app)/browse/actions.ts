@@ -5,7 +5,7 @@ import { getCurrentProfile } from "@/lib/auth";
 import { getBuyerPlace } from "@/lib/places";
 import { allow, clientKey } from "@/lib/server/rate-limit";
 import { parseFilters } from "./filters";
-import { loadCatalog, resolveFilters, searchServices } from "./search";
+import { loadCatalog, resolveFilters, searchServices, withSavedGender } from "./search";
 
 /**
  * How many ads match filters not applied yet (the "Show N Results" button in
@@ -21,7 +21,11 @@ export async function countResults(query: string): Promise<number | null> {
   try {
     const supabase = await createClient();
     const [catalog, place] = await Promise.all([loadCatalog(supabase), getBuyerPlace().catch(() => null)]);
-    const filters = resolveFilters(parseFilters(new URLSearchParams(query)), catalog, place);
+    const filters = resolveFilters(
+      await withSavedGender(supabase, parseFilters(new URLSearchParams(query)), profile.id),
+      catalog,
+      place,
+    );
     const { count } = await searchServices(supabase, filters, catalog, place, true);
     return count;
   } catch {

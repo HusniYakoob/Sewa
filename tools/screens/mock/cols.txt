@@ -702,3 +702,7 @@ storage_trash|bucket|text|NO|
 storage_trash|path|text|NO|
 storage_trash|created_at|timestamp with time zone|NO|now()
 subcategories|remind_months|smallint|YES|
+seller_profiles|gender|text|YES|
+customer_prefs|user_id|uuid|NO|
+customer_prefs|provider_gender|text|YES|
+customer_prefs|updated_at|timestamp with time zone|NO|now()

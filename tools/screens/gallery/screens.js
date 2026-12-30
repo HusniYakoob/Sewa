@@ -72,6 +72,7 @@ const app = [
   ["b-addresses", "Customer: Account", "Saved Addresses", "buyer", "/settings/addresses"],
   ["b-privacy", "Customer: Account", "Privacy Choices", "buyer", "/settings/privacy"],
   ["b-privacy-requests", "Customer: Account", "Privacy Requests", "buyer", "/settings/privacy/requests"],
+  ["b-visits", "Customer: Account", "Home Visits Choice", "buyer", "/settings/visits"],
   ["b-language", "Customer: Account", "Language", "buyer", "/settings/language"],
   ["b-password", "Customer: Account", "Password", "buyer", "/settings/password"],
   ["b-phone", "Customer: Account", "Phone Number", "buyer", "/settings/phone"],
