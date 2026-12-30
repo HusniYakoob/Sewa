@@ -1730,3 +1730,25 @@ update notification_settings set messages = true where user_id = '00000000-0000-
 delete from push_devices where user_id = '00000000-0000-0000-0000-00000000000b';
 select queue_notification('00000000-0000-0000-0000-00000000000b', 'booking_request', '{}'::jsonb, '/bookings');
 select not exists (select 1 from notification_outbox where user_id = '00000000-0000-0000-0000-00000000000b' and channel = 'push') as no_phone_no_push;
+
+-- ============================================================================
+-- 0048: app versions
+-- ============================================================================
+\echo '--- T318 anyone can read the versions (expect 2)'
+set role anon;
+select count(*) as versions from app_versions;
+\echo '--- T319 nobody but the server can change them (expect permission denied)'
+update app_versions set latest = '9.9.9' where platform = 'android';
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+update app_versions set latest = '9.9.9' where platform = 'android';
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+\echo '--- T320 versions compare as numbers: 1.0.10 above 1.0.9, 2.1.01 equals 2.1.1 (expect t t)'
+select version_parts('1.0.10') > version_parts('1.0.9') as ten_above_nine, version_parts('2.1.01') = version_parts('2.1.1') as leading_zero;
+\echo '--- T321 Minimum cannot be above Latest; bad version text refused (expect two check violations)'
+update app_versions set minimum = '1.0.10', latest = '1.0.9' where platform = 'android';
+update app_versions set latest = '1.0.x' where platform = 'android';
+\echo '--- T322 store link must be Google Play or the App Store (expect check violation)'
+update app_versions set store_url = 'https://example.com/sewa' where platform = 'ios';

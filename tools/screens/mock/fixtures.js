@@ -141,6 +141,10 @@ const fraud_flag_checks = [
   { flag_key: "shared_device:d1", kind: "shared_device", note: "Father and son on the family computer. Called both, no harm.", checked_by: U.admin, checked_at: at(-8 * D) },
   { flag_key: "pair_cancels:z9", kind: "pair_cancels", note: "Rain on three Saturdays in a row. Gardening jobs moved, not paid outside.", checked_by: U.admin, checked_at: at(-20 * D) },
 ];
+const app_versions = [
+  { platform: "android", latest: "1.1.0", minimum: "1.0.0", store_url: "https://play.google.com/store/apps/details?id=lk.sewa.app", updated_at: new Date(Date.now() - 2 * 86400000).toISOString(), updated_by: null },
+  { platform: "ios", latest: "1.1.0", minimum: "1.0.0", store_url: null, updated_at: new Date(Date.now() - 2 * 86400000).toISOString(), updated_by: null },
+];
 const customer_prefs = [{ user_id: U.buyer, provider_gender: "women", updated_at: new Date(Date.now() - 3 * 86400000).toISOString() }];
 const privacy_requests = [
   { id: id(2601), user_id: U.buyer, kind: "erase", details: "Please erase the old address in Kandy from my saved places and from my past bookings if you can.", status: "open", due_at: at(16 * D), reply: null, created_at: at(-5 * D), resolved_at: null, resolved_by: null },
@@ -364,5 +368,5 @@ const reminders = [
 module.exports = {
   id,
   users,
-  tables: { customer_prefs, app_error_groups, system_alerts, fraud_flags, fraud_flag_checks, privacy_requests, data_incidents, retention_runs, chargebacks, buyer_ratings, seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, support_tickets, support_messages, sos_alerts, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies, credit_entries, referral_rules, referral_codes, referrals, reminders },
+  tables: { app_versions, customer_prefs, app_error_groups, system_alerts, fraud_flags, fraud_flag_checks, privacy_requests, data_incidents, retention_runs, chargebacks, buyer_ratings, seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, support_tickets, support_messages, sos_alerts, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies, credit_entries, referral_rules, referral_codes, referrals, reminders },
 };

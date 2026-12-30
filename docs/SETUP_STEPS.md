@@ -216,4 +216,5 @@ What the apps are and how they are built is in `docs/PHONE_APPS.md`. You need a 
    - Android: Firebase, **Project settings**, **Service accounts**, **Generate new private key**. Open the downloaded file, copy all of it, and add it as `FCM_SERVICE_ACCOUNT`. Then delete the file from your computer.
    - iPhone: https://developer.apple.com/account, **Keys**, **+**, name it Sewa Push, tick **Apple Push Notifications service (APNs)**, **Continue**, **Register**, **Download** (it can be downloaded only once). Add the file's whole text as `APNS_KEY`, the Key ID shown on that page as `APNS_KEY_ID`, and your Team ID (top right of the developer site, under your name) as `APNS_TEAM_ID`. Keep the file in your password manager.
    Until these are added the apps work, but send no alerts.
+9. **After the first iPhone release**: copy the App Store link of the Sewa listing (it ends in `id` and a number) into the console, **Switches**, **Phone App Versions**, iPhone, **Store Link**, and **Save**. The Android link is already filled in.
 

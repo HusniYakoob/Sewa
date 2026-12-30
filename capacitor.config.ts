@@ -1,10 +1,12 @@
+import { readFileSync } from "fs";
 import type { CapacitorConfig } from "@capacitor/cli";
 
 /**
  * The Sewa phone apps (Android and iPhone) open the live website inside the
  * app, so every web release reaches the apps at once. The app adds
- * "SewaApp/<platform>" to its browser identity; the server reads it to leave
- * out things that cannot work inside an app (see src/lib/native-app.ts).
+ * "SewaApp/<platform>/<version>" to its browser identity; the server reads
+ * it to leave out things that cannot work inside an app, and to ask people
+ * on an old app to update (src/lib/server/app-versions.ts).
  *
  * SEWA_APP_URL picks the site the app opens (default: the live site). The
  * app id is fixed once the app is first uploaded to a store: confirm it
@@ -12,13 +14,16 @@ import type { CapacitorConfig } from "@capacitor/cli";
  */
 const url = process.env.SEWA_APP_URL ?? "https://sewa-two.vercel.app";
 const platform = process.env.SEWA_PLATFORM === "ios" ? "ios" : "android";
+// The version this build of the app carries (docs/PHONE_APPS.md). The
+// Capacitor commands run from the project folder, where package.json is.
+const version = (JSON.parse(readFileSync("package.json", "utf8")) as { version: string }).version;
 
 const config: CapacitorConfig = {
   appId: "lk.sewa.app",
   appName: "Sewa",
   // Only the offline page (and a fallback start page) ship inside the app.
   webDir: "app-shell",
-  appendUserAgent: `SewaApp/${platform}`,
+  appendUserAgent: `SewaApp/${platform}/${version}`,
   backgroundColor: "#ffffff",
   server: {
     url,

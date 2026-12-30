@@ -1,12 +1,14 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, audit, isUuid, round2 } from "@/lib/server/guards";
 import type { ConsoleArea } from "@/lib/console-roles";
 import { moneyView } from "@/lib/server/money";
 import { notify, sellerUserId } from "@/lib/server/notify";
 import type { SettingKey } from "@/lib/supabase/types";
+import { compareVersions, isVersion } from "@/lib/versions";
+import { APP_VERSIONS_TAG } from "@/lib/server/app-versions";
 
 /**
  * Admin console actions. Every one:
@@ -559,6 +561,35 @@ export async function setSwitch(formData: FormData) {
     .upsert({ key, enabled, updated_at: new Date().toISOString(), updated_by: ctx.adminId }, { onConflict: "key" });
   await audit(ctx.admin, ctx.adminId, `switch_${key}_${enabled ? "on" : "off"}`, "app_setting", null);
   revalidatePath("/", "layout");
+  back("/admin/settings", "Saved.");
+}
+
+/** Latest and Minimum for one phone app (migration 0048, docs/PHONE_APPS.md). */
+export async function saveAppVersion(formData: FormData) {
+  const ctx = await ctxOrBack("setup");
+  const platform = str(formData, "platform", 10);
+  const latest = str(formData, "latest", 24);
+  const minimum = str(formData, "minimum", 24);
+  const storeUrl = str(formData, "store_url", 300);
+  if (platform !== "android" && platform !== "ios") back("/admin/settings");
+  if (!isVersion(latest) || !isVersion(minimum)) {
+    back("/admin/settings", "Versions are numbers with dots, such as 1.0.2.");
+  }
+  if (compareVersions(minimum, latest) > 0) back("/admin/settings", "Minimum cannot be newer than Latest.");
+  const host = platform === "android" ? "https://play.google.com/" : "https://apps.apple.com/";
+  if (storeUrl && !storeUrl.startsWith(host)) {
+    back("/admin/settings", `The store link must start with ${host}`);
+  }
+  const { error } = await ctx.admin
+    .from("app_versions")
+    .update({ latest, minimum, store_url: storeUrl || null, updated_at: new Date().toISOString(), updated_by: ctx.adminId })
+    .eq("platform", platform);
+  if (error) back("/admin/settings", "Could not save. Check the versions and try again.");
+  await audit(ctx.admin, ctx.adminId, "saved_app_version", "app_version", null, {
+    changes: { platform, latest, minimum, storeUrl: storeUrl || null },
+  });
+  revalidateTag(APP_VERSIONS_TAG, "max");
+  revalidatePath("/admin/settings");
   back("/admin/settings", "Saved.");
 }
 

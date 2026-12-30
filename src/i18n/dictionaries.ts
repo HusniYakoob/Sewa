@@ -26,6 +26,7 @@ import { setup } from "./messages/setup";
 import { privacyRequests } from "./messages/privacy";
 import { errors } from "./messages/errors";
 import { visits } from "./messages/visits";
+import { phoneApp } from "./messages/phone-app";
 
 export const LOCALES = ["en", "si", "ta"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -57,6 +58,7 @@ function build(l: Locale) {
     privacyRequests: privacyRequests[l],
     errors: errors[l],
     visits: visits[l],
+    phoneApp: phoneApp[l],
   };
 }
 

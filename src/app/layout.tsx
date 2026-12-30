@@ -11,6 +11,8 @@ import { Toaster } from "@/components/ui/toast";
 import { LaunchSplash } from "@/components/launch-splash";
 import { NavHistory } from "@/components/nav/nav-history";
 import { NativeBridge } from "@/components/native-bridge";
+import { AppUpdate } from "@/components/app-update";
+import { appFromUserAgent, appUpdateFor } from "@/lib/server/app-versions";
 
 // Interface text is Inter. Titles, subtitles, hero headlines and big
 // figures use Bricolage Grotesque (SIL Open Font License), in normal case.
@@ -63,9 +65,12 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
-  // Inside the Sewa phone apps (capacitor.config.ts adds "SewaApp/<platform>"
-  // to the browser identity): CSS hides what cannot work there (.web-only).
-  const app = /SewaApp\/(android|ios)/.exec((await headers()).get("user-agent") ?? "")?.[1];
+  // Inside the Sewa phone apps (capacitor.config.ts adds "SewaApp/<platform>/
+  // <version>" to the browser identity): CSS hides what cannot work there
+  // (.web-only), and an old app is asked to update.
+  const ua = (await headers()).get("user-agent");
+  const app = appFromUserAgent(ua)?.platform;
+  const update = app ? await appUpdateFor(ua) : null;
   return (
     <html
       lang={locale}
@@ -77,6 +82,7 @@ export default async function RootLayout({
         <ThemeProvider>
           <I18nProvider locale={locale} t={DICTIONARIES[locale]}>
             {children}
+            {update ? <AppUpdate update={update} /> : null}
           </I18nProvider>
           <LaunchSplash />
           <NavProgress />
