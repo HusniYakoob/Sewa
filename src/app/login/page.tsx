@@ -87,7 +87,10 @@ export default function LoginPage() {
 
         <AuthDivider />
         <div className="flex flex-col gap-3">
-          <GoogleSignIn />
+          {/* Google does not allow its sign-in inside apps: hidden in the Sewa apps. */}
+          <div className="web-only">
+            <GoogleSignIn />
+          </div>
           <Link href="/email-code" className={buttonVariants({ variant: "secondary", block: true })}>
             <Icon name="mail" />
             {t.auth.login.emailCode}

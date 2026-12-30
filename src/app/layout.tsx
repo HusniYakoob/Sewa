@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Bricolage_Grotesque, Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
 import { getLocale } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
@@ -9,6 +10,7 @@ import { NavProgress } from "@/components/nav/nav-progress";
 import { Toaster } from "@/components/ui/toast";
 import { LaunchSplash } from "@/components/launch-splash";
 import { NavHistory } from "@/components/nav/nav-history";
+import { NativeBridge } from "@/components/native-bridge";
 
 // Interface text is Inter. Titles, subtitles, hero headlines and big
 // figures use Bricolage Grotesque (SIL Open Font License), in normal case.
@@ -61,9 +63,13 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
+  // Inside the Sewa phone apps (capacitor.config.ts adds "SewaApp/<platform>"
+  // to the browser identity): CSS hides what cannot work there (.web-only).
+  const app = /SewaApp\/(android|ios)/.exec((await headers()).get("user-agent") ?? "")?.[1];
   return (
     <html
       lang={locale}
+      data-app={app}
       suppressHydrationWarning
       className={`${sans.variable} ${display.variable} ${sinhala.variable} ${tamil.variable} h-full antialiased`}
     >
@@ -75,6 +81,7 @@ export default async function RootLayout({
           <LaunchSplash />
           <NavProgress />
           <NavHistory />
+          <NativeBridge />
           <Toaster />
         </ThemeProvider>
       </body>

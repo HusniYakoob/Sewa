@@ -32,6 +32,7 @@ import type { BookingStatus } from "@/lib/supabase/types";
 import { useT, useLocale } from "@/i18n/client";
 import { fill, formatDateTime, formatTime } from "@/i18n/format";
 import { MarqueeText } from "@/components/ui/marquee-text";
+import { getCurrentPosition } from "@/lib/native";
 
 export function SellerJob({
   top,
@@ -343,7 +344,7 @@ function PinForm({
   const [spot, setSpot] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
   useEffect(() => {
     if (!("geolocation" in navigator)) return;
-    navigator.geolocation.getCurrentPosition(
+    getCurrentPosition(
       (p) => setSpot({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: Math.round(p.coords.accuracy) }),
       () => undefined,
       { enableHighAccuracy: true, maximumAge: 60_000, timeout: 15_000 },

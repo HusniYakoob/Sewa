@@ -8,6 +8,7 @@ import { useLocale, useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
 import { districtName, placeName, type PlaceOption } from "@/lib/place-names";
 import { cn } from "@/lib/utils";
+import { getCurrentPosition } from "@/lib/native";
 
 const CLOSE_MS = 220;
 const DEBOUNCE_MS = 180;
@@ -34,7 +35,7 @@ type Geo = "idle" | "locating" | "denied" | "unavailable" | "outside";
 function findNearest(): Promise<PlaceOption | Exclude<Geo, "idle" | "locating">> {
   return new Promise((resolve) => {
     if (!("geolocation" in navigator)) return resolve("unavailable");
-    navigator.geolocation.getCurrentPosition(
+    getCurrentPosition(
       async (pos) => {
         // About 1 km is close enough to name the place, and the precise
         // point never leaves the device.

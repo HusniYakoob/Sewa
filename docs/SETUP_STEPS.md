@@ -200,3 +200,16 @@ Until step 1 is done, Home falls back to matching the typed area, as before.
 - Ask your bank: bulk transfer file format (send me a blank template) and the fee per transfer.
 - Book the lawyer session before the first real booking (holding customer money, terms, privacy policy).
 - Find a native Sinhala speaker and a native Tamil speaker to check the translations.
+
+## Part 11. Phone Apps (once, before the first store upload)
+
+What the apps are and how they are built is in `docs/PHONE_APPS.md`. You need a Google Play developer account, an Apple Developer account and a Codemagic account (the same kind you use for Crossed).
+
+1. **Confirm the app id.** It is `lk.sewa.app` on both stores and can never change after the first upload. If you want a different one, tell me before step 2.
+2. **Firebase** (for Android notifications): https://console.firebase.google.com, **Add project**, name it Sewa. Then **Project settings**, **Add app**, Android, package name `lk.sewa.app`. Download `google-services.json` and send it to me (it is not secret, it goes into the code).
+3. **Google Play**: https://play.google.com/console, **Create app**, name Sewa, app, free.
+4. **Android upload key**: in Codemagic, **Teams**, **Code signing identities**, **Android keystores**, **Generate keystore**. Name it exactly `sewa_keystore`. Keep a copy of the keystore file and its passwords in your password manager: losing it means a new Play listing.
+5. **Apple**: https://developer.apple.com/account, **Identifiers**, **+**, App IDs, bundle id `lk.sewa.app`, tick **Push Notifications**. Then in https://appstoreconnect.apple.com, **Apps**, **+**, **New App**, bundle id `lk.sewa.app`, name Sewa.
+6. **Apple signing in Codemagic**: **Teams**, **Integrations**, **Developer Portal**, add your App Store Connect API key and name the integration exactly `Sewa App Store Connect`. Then **Code signing identities**: fetch an App Store profile for `lk.sewa.app` named `sewa_app_store` and a distribution certificate named `sewa_distribution`.
+7. In Codemagic add the Sewa GitHub repository and start **Android Release** and **iOS Release**.
+

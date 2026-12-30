@@ -10,6 +10,7 @@ import { toast } from "@/components/ui/toast";
 import { useT } from "@/i18n/client";
 import { raiseSos } from "@/app/(app)/help/support/actions";
 import { DetailRow, RowList } from "./booking-ui";
+import { getCurrentPosition } from "@/lib/native";
 
 /** Get Help on a booking, and SOS while the job is on. */
 export function BookingHelp({ bookingId, sos }: { bookingId: string; sos: boolean }) {
@@ -22,7 +23,7 @@ export function BookingHelp({ bookingId, sos }: { bookingId: string; sos: boolea
   function place(): Promise<{ lat: number; lng: number } | null> {
     return new Promise((resolve) => {
       if (!("geolocation" in navigator)) return resolve(null);
-      navigator.geolocation.getCurrentPosition(
+      getCurrentPosition(
         (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
         () => resolve(null),
         { enableHighAccuracy: true, timeout: 6000, maximumAge: 60_000 },

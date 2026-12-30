@@ -1,0 +1,88 @@
+# Builds the Sewa phone apps on Codemagic (docs/PHONE_APPS.md). Both apps
+# open the live site; what is built here is the shell around it: icons,
+# splash, offline page, permissions, push notifications and location.
+workflows:
+  android-release:
+    name: Android Release
+    max_build_duration: 60
+    environment:
+      # The Google Play upload key, added once in Codemagic under Teams >
+      # Code signing identities > Android keystores with exactly this name.
+      # Codemagic then sets CM_KEYSTORE_PATH and the passwords that
+      # android/app/build.gradle reads.
+      android_signing:
+        - sewa_keystore
+      node: 22.11.0
+      java: 21
+    scripts:
+      - name: Install dependencies
+        script: npm ci
+      - name: Sync Capacitor plugins
+        script: npx cap sync android
+      - name: Check Firebase config
+        script: |
+          if [ ! -f android/app/google-services.json ]; then
+            echo "Missing android/app/google-services.json. Download it from Firebase (Project settings, Android app lk.sewa.app) and commit it."
+            exit 1
+          fi
+      - name: Build release AAB
+        script: |
+          cd android
+          ./gradlew bundleRelease
+      - name: Build debug APK
+        script: |
+          cd android
+          ./gradlew assembleDebug
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+      - android/app/build/outputs/apk/debug/*.apk
+
+  ios-release:
+    name: iOS Release
+    max_build_duration: 90
+    instance_type: mac_mini_m2
+    # App Store Connect API key, added once in Codemagic (Teams > Integrations >
+    # Developer Portal). The name here must match the one given there.
+    integrations:
+      app_store_connect: Sewa App Store Connect
+    environment:
+      # The App Store profile and certificate for lk.sewa.app, added in
+      # Codemagic under Teams > Code signing identities with these names.
+      # The profile must include Push Notifications.
+      ios_signing:
+        provisioning_profiles:
+          - sewa_app_store
+        certificates:
+          - sewa_distribution
+      vars:
+        # Read by capacitor.config.ts while syncing: the iPhone app gets the
+        # bundled offline page and the SewaApp/ios browser identity.
+        SEWA_PLATFORM: ios
+      node: 22.11.0
+      xcode: latest
+    scripts:
+      - name: Install dependencies
+        script: npm ci
+      - name: Sync Capacitor plugins
+        script: npx cap sync ios
+      - name: Version and build number
+        script: |
+          # Every upload needs a higher build number; Codemagic numbers its
+          # builds. The version people see is "version" in package.json,
+          # shared with Android.
+          PLIST=ios/App/App/Info.plist
+          VERSION=$(node -p "require('./package.json').version")
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$PLIST"
+      - name: Set up signing
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        # Builds reach internal testers in TestFlight without Apple's beta
+        # review; sending one for App Review is done by hand.
+        submit_to_testflight: false

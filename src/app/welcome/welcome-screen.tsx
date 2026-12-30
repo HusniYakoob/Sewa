@@ -42,8 +42,11 @@ export function WelcomeScreen() {
           </Link>
         </div>
 
-        <AuthDivider />
-        <GoogleSignIn />
+        {/* Google does not allow its sign-in inside apps: hidden in the Sewa apps. */}
+        <div className="web-only">
+          <AuthDivider />
+          <GoogleSignIn />
+        </div>
         <p className="mt-5 text-center text-xs leading-relaxed text-muted-foreground">
           <AgreeLine />
         </p>

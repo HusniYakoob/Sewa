@@ -988,3 +988,9 @@ form:has([data-held]) button:not([data-busy]):not(:has(.btn-spinner)) {
     animation: none;
   }
 }
+
+/* Inside the Sewa phone apps (data-app on <html>, set from the app's browser
+   identity in the root layout): things that cannot work in an app. */
+html[data-app] .web-only {
+  display: none !important;
+}

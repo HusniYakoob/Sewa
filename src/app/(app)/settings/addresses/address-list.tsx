@@ -7,6 +7,7 @@ import { useT, useLocale } from "@/i18n/client";
 import { fill, formatDate } from "@/i18n/format";
 import { pinSavedAddress, removeSavedAddress, unpinSavedAddress } from "./actions";
 import { inSriLanka, mapEmbed, mapsLink } from "@/lib/geo";
+import { getCurrentPosition } from "@/lib/native";
 
 export type AddressRow = {
   id: string;
@@ -48,7 +49,7 @@ export function AddressList({ initial }: { initial: AddressRow[] }) {
     }
     setBusy(id);
     setLocating(id);
-    navigator.geolocation.getCurrentPosition(
+    getCurrentPosition(
       async (p) => {
         setLocating(null);
         const { latitude: lat, longitude: lng } = p.coords;
