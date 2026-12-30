@@ -192,6 +192,16 @@ const rpc = {
   // Setup steps before the first ad goes live (0039).
   seller_setup_missing_raw: (b) => setupMissing(b.p_seller),
   seller_setup_missing: (b) => setupMissing(b.p_seller),
+  weekly_numbers: () => {
+    const day = 86400000;
+    const sl = (ms) => { const d = new Date(ms + 5.5 * 3600000); d.setUTCHours(0, 0, 0, 0); return d.getTime() - 5.5 * 3600000; };
+    const w1 = sl(Date.now()) - 6 * day;
+    const w0 = w1 - 7 * day;
+    return {
+      this: { from: new Date(w1).toISOString(), to: new Date().toISOString(), bookings: 38, paid: 31, paid_in: 214500, done: 27, cancelled: 3, new_accounts: 46, new_providers: 5, reviews: 19, avg_rating: 4.68, customers: 29, repeat_customers: 11 },
+      last: { from: new Date(w0).toISOString(), to: new Date(w1).toISOString(), bookings: 32, paid: 26, paid_in: 181000, done: 24, cancelled: 4, new_accounts: 39, new_providers: 5, reviews: 17, avg_rating: 4.71, customers: 24, repeat_customers: 8 },
+    };
+  },
   system_health: () => ({
     errors_24h: 7, error_kinds_24h: 2, emails_waiting: 3, emails_stuck: 0, emails_failed_24h: 1, last_email_sent: new Date(Date.now() - 4 * 60000).toISOString(),
     failed_jobs_24h: [], last_cleanup: new Date(Date.now() - 14 * 3600000).toISOString(), last_money_check: new Date(Date.now() - 13 * 3600000).toISOString(),

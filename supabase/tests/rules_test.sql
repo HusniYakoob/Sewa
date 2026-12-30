@@ -1667,3 +1667,17 @@ set role anon;
 select count(*) from customer_prefs;
 reset role;
 select set_config('request.jwt.claim.sub', '', false);
+
+-- ============================================================================
+-- 0046: weekly numbers
+-- ============================================================================
+\echo '--- T307 this week matches a direct count (expect t t t)'
+select (weekly_numbers()->'this'->>'bookings')::int = (select count(*) from bookings where created_at >= ((now() at time zone 'Asia/Colombo')::date - 6)::timestamp at time zone 'Asia/Colombo') as bookings_ok,
+       (weekly_numbers()->'this'->>'new_accounts')::int = (select count(*) from profiles where created_at >= ((now() at time zone 'Asia/Colombo')::date - 6)::timestamp at time zone 'Asia/Colombo') as accounts_ok,
+       (weekly_numbers()->'this'->>'paid_in')::numeric = (select coalesce(sum(total_charged), 0) from bookings where paid_at >= ((now() at time zone 'Asia/Colombo')::date - 6)::timestamp at time zone 'Asia/Colombo' and paid_at < now()) as paid_ok;
+\echo '--- T308 a week later, this week becomes last week (expect t)'
+select (weekly_numbers(now() + interval '7 days')->'last'->>'bookings')::int = (weekly_numbers()->'this'->>'bookings')::int as moved;
+\echo '--- T309 signed-in people cannot call it (expect permission denied)'
+set role authenticated;
+select weekly_numbers();
+reset role;

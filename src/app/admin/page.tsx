@@ -15,6 +15,7 @@ import { DailyBars } from "./home-chart";
 import { Notice } from "./ui";
 import { canUse, type ConsoleArea } from "@/lib/console-roles";
 import { MarqueeText } from "@/components/ui/marquee-text";
+import { WeeklyNumbersCard, type WeeklyNumbers } from "./weekly-numbers";
 
 const TZ = "Asia/Colombo";
 const DAY_MS = 86_400_000;
@@ -68,7 +69,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const from14 = slDayStart(slAddDays(today, -13));
   const from28 = slDayStart(slAddDays(today, -27));
 
-  const [q, m, me, watch, recent, completed, newPeople, todayJobs, activity] = await Promise.all([
+  const [q, m, me, watch, recent, completed, newPeople, todayJobs, activity, weekly] = await Promise.all([
     adminQueues(admin),
     moneyView(admin),
     admin.from("profiles").select("full_name").eq("id", ctx.adminId).maybeSingle(),
@@ -102,7 +103,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       .select("id, action, note, created_at, admin:profiles(full_name)")
       .order("created_at", { ascending: false })
       .limit(5),
+    admin.rpc("weekly_numbers"),
   ]);
+  const week = weekly.error ? null : (weekly.data as WeeklyNumbers | null);
 
   const stuck = ((watch.data ?? []) as unknown as WatchedBooking[]).filter((b) => stuckReason(b, now) !== null).length;
 
@@ -282,6 +285,13 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         </Link>
         ) : null}
       </div>
+
+      {/* This week against last week. */}
+      {week?.this && week.last ? (
+        <div className="mt-3">
+          <WeeklyNumbersCard data={week} money={canUse(ctx.roles, "money")} />
+        </div>
+      ) : null}
 
       <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
         {/* Today's jobs. */}
