@@ -6,7 +6,7 @@ import { audit, isUuid, requireAdmin } from "@/lib/server/guards";
 
 /** Move a report on: being looked at, or closed with what was done. */
 export async function updateReport(formData: FormData) {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("reports");
   if (!ctx) redirect("/home");
   const id = String(formData.get("report_id") ?? "");
   if (!isUuid(id)) redirect("/admin/reports");

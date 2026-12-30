@@ -46,7 +46,7 @@ export default async function AdminPayoutsPage({
   searchParams: Promise<{ msg?: string }>;
 }) {
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("payouts");
   if (!ctx) redirect("/home");
   const { admin } = ctx;
 

@@ -41,7 +41,7 @@ export default async function AdminBookingsPage({
   searchParams: Promise<{ msg?: string; q?: string; f?: string }>;
 }) {
   const { msg, q, f } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("bookings");
   if (!ctx) redirect("/home");
   const filter: Filter = f && f in FILTERS ? (f as Filter) : "all";
   const needle = cleanQuery(q);

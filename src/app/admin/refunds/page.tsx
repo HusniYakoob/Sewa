@@ -49,7 +49,7 @@ export default async function AdminRefundsPage({
   searchParams: Promise<{ msg?: string }>;
 }) {
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("disputes");
   if (!ctx) redirect("/home");
 
   const select =

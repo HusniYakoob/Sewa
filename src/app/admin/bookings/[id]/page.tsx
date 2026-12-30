@@ -127,7 +127,7 @@ export default async function AdminBookingPage({
 }) {
   const { id } = await params;
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("bookings");
   if (!ctx) redirect("/home");
   if (!isUuid(id)) notFound();
 

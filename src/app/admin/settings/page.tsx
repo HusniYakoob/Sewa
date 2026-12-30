@@ -33,7 +33,7 @@ export default async function AdminSettingsPage({
   searchParams: Promise<{ msg?: string }>;
 }) {
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("setup");
   if (!ctx) redirect("/home");
   const settings = await getSettings();
 

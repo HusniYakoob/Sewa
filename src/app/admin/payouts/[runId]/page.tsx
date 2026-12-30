@@ -32,7 +32,7 @@ export default async function PayoutRunPage({
 }) {
   const { runId } = await params;
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("payouts");
   if (!ctx) redirect("/home");
   if (!isUuid(runId)) notFound();
 

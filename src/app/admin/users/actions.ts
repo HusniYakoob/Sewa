@@ -8,6 +8,9 @@ import { emailLayout, sendEmail } from "@/lib/server/email";
 import { DICTIONARIES, isLocale } from "@/i18n/dictionaries";
 import { fill } from "@/i18n/format";
 import { sendSoon } from "@/lib/server/notify";
+import { canUse } from "@/lib/console-roles";
+
+const NOT_YOURS = "Your console role does not include that. Ask an owner if you need it.";
 
 /*
  * Console edits to one person's account. Every change:
@@ -47,7 +50,7 @@ function confirmed(formData: FormData, word: string): boolean {
 
 /** The admin, the person and their page, or back to the list. */
 async function load(formData: FormData): Promise<{ ctx: Ctx; u: Target; page: string; reason: string }> {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("people");
   if (!ctx) redirect("/home");
   const id = str(formData, "user_id", 40);
   if (!isUuid(id)) back("/admin/users");
@@ -253,6 +256,7 @@ async function ownReview(ctx: Ctx, u: Target, page: string, formData: FormData) 
  */
 export async function setReviewHidden(formData: FormData) {
   const { ctx, u, page, reason } = await load(formData);
+  if (!canUse(ctx.roles, "enforce")) back(page, NOT_YOURS);
   const row = await ownReview(ctx, u, page, formData);
   const hide = formData.get("hide") === "1";
   const { error } = await ctx.admin
@@ -273,6 +277,7 @@ export async function setReviewHidden(formData: FormData) {
 /** Take down the provider's public reply. They may write a new one. */
 export async function removeReviewReply(formData: FormData) {
   const { ctx, u, page, reason } = await load(formData);
+  if (!canUse(ctx.roles, "enforce")) back(page, NOT_YOURS);
   const row = await ownReview(ctx, u, page, formData);
   if (!row.reply) back(page, "That review has no reply.");
   const { error } = await ctx.admin.from("reviews").update({ reply: null, replied_at: null }).eq("id", row.id);
@@ -290,6 +295,7 @@ export async function removeReviewReply(formData: FormData) {
  */
 export async function adjustUserCredit(formData: FormData) {
   const { ctx, u, page, reason } = await load(formData);
+  if (!canUse(ctx.roles, "money")) back(page, NOT_YOURS);
   const sign = formData.get("direction") === "remove" ? -1 : 1;
   const amount = Math.round(Number(str(formData, "amount", 12)) * 100) / 100;
   if (!Number.isFinite(amount) || amount <= 0) back(page, "Enter an amount above zero.");

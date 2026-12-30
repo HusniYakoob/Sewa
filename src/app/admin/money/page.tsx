@@ -37,7 +37,7 @@ export default async function AdminMoney({
   searchParams: Promise<{ msg?: string }>;
 }) {
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("money");
   if (!ctx) redirect("/home");
   const { admin } = ctx;
   const m = await moneyView(admin);

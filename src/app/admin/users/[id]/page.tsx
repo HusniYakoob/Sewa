@@ -181,7 +181,7 @@ export default async function AdminUserPage({
   searchParams: Promise<{ msg?: string }>;
 }) {
   const [{ id }, { msg }] = await Promise.all([params, searchParams]);
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("people");
   if (!ctx) redirect("/home");
   if (!isUuid(id)) notFound();
   const db = ctx.admin;

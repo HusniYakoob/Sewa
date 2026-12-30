@@ -74,7 +74,7 @@ function dayTime(iso: string): string {
 /** Privacy: requests with due dates, the breach plan and log, and what the nightly cleanup erased. */
 export default async function AdminPrivacyPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("privacy");
   if (!ctx) redirect("/home");
 
   const select = "id, user_id, kind, details, status, due_at, reply, created_at, resolved_at, person:profiles!privacy_requests_user_id_fkey(full_name, email)";

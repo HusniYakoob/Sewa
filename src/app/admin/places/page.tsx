@@ -13,7 +13,7 @@ import { fillPlaces } from "./actions";
  */
 export default async function AdminPlacesPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("setup");
   if (!ctx) redirect("/home");
   const plan = await planBackfill(ctx.admin);
   const matched = plan.matches.reduce((n, m) => n + m.ids.length, 0);

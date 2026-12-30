@@ -15,7 +15,7 @@ import { CardHeading, Notice, PageTitle, rowButton } from "../ui";
  */
 export default async function AdminWordsPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("words");
   if (!ctx) redirect("/home");
   const { data } = await ctx.admin.from("blocked_words").select("word, created_at").order("word");
   const words = (data ?? []) as { word: string; created_at: string }[];

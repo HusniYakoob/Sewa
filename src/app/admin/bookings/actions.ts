@@ -14,7 +14,7 @@ import { sendSoon } from "@/lib/server/notify";
 type Ctx = NonNullable<Awaited<ReturnType<typeof requireAdmin>>>;
 
 async function ctxOrHome(): Promise<Ctx> {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("bookings");
   if (!ctx) redirect("/home");
   return ctx;
 }

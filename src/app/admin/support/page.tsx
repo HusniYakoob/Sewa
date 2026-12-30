@@ -40,7 +40,7 @@ function waited(since: string, now: number): string {
  */
 export default async function SupportInboxPage({ searchParams }: { searchParams: Promise<{ f?: string; msg?: string }> }) {
   const { f, msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("support");
   if (!ctx) redirect("/home");
   const filter = ["open", "waiting", "solved", "mine", "sos"].includes(f ?? "") ? (f as string) : "open";
 

@@ -8,6 +8,7 @@ import { Logo } from "@/components/brand/logo";
 import { Icon } from "@/components/ui/icon";
 import { ButtonBase } from "@/components/ui/button-base";
 import { cn } from "@/lib/utils";
+import { areaOf, canUse } from "@/lib/console-roles";
 import { MarqueeText } from "@/components/ui/marquee-text";
 
 type Item = { href: string; label: string; icon: string; badge?: keyof Counts };
@@ -82,6 +83,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
       { href: "/admin/words", label: "Blocked Words", icon: "block" },
       { href: "/admin/places", label: "Places", icon: "location_on" },
       { href: "/admin/settings", label: "Switches", icon: "tune" },
+      { href: "/admin/team", label: "Team", icon: "manage_accounts" },
     ],
   },
 ];
@@ -90,11 +92,13 @@ function isActive(pathname: string, href: string) {
   return href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(href + "/");
 }
 
-function Nav({ counts, onNavigate }: { counts: Counts; onNavigate?: () => void }) {
+function Nav({ counts, roles, onNavigate }: { counts: Counts; roles: string[]; onNavigate?: () => void }) {
   const pathname = usePathname();
+  // Only the sections this person's console roles may open.
+  const groups = GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => canUse(roles, areaOf(i.href))) })).filter((g) => g.items.length);
   return (
     <nav aria-label="Console" className="flex flex-col gap-5 px-3 py-4">
-      {GROUPS.map((g) => (
+      {groups.map((g) => (
         <div key={g.title}>
           <p className="px-3 pb-1.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">
             {g.title}
@@ -188,11 +192,13 @@ export function AdminShell({
   name,
   email,
   counts,
+  roles,
   children,
 }: {
   name: string;
   email: string | null;
   counts: Counts;
+  roles: string[];
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -233,7 +239,7 @@ export function AdminShell({
           <Brand />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <Nav counts={counts} />
+          <Nav counts={counts} roles={roles} />
         </div>
         <Account name={name} email={email} />
       </aside>
@@ -295,7 +301,7 @@ export function AdminShell({
             </button>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-            <Nav counts={counts} onNavigate={() => setOpen(false)} />
+            <Nav counts={counts} roles={roles} onNavigate={() => setOpen(false)} />
           </div>
           <Account name={name} email={email} />
         </aside>

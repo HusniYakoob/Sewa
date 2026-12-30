@@ -33,7 +33,7 @@ export default async function AdminUsersPage({
   searchParams: Promise<{ msg?: string; q?: string }>;
 }) {
   const { msg, q } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("people");
   if (!ctx) redirect("/home");
 
   const needle = cleanQuery(q);

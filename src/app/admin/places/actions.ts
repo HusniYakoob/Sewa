@@ -12,7 +12,7 @@ import { planBackfill } from "./backfill";
  * the typed area is kept, and it is safe to run again.
  */
 export async function fillPlaces() {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("setup");
   if (!ctx) redirect("/home");
   if (!(await allow(`admin-places:${ctx.adminId}`, 10, 3600))) {
     redirect("/admin/places?msg=" + encodeURIComponent("Too many runs. Please wait an hour."));

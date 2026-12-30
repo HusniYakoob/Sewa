@@ -1613,3 +1613,30 @@ select check_system_health();
 select count(*) as seen from app_errors;
 reset role;
 select set_config('request.jwt.claim.sub', '', false);
+
+-- ============================================================================
+-- 0044: console roles
+-- ============================================================================
+\echo '--- T298 the existing admin is an owner (expect {owner})'
+-- Test accounts are made after the migrations, so repeat the migration's step.
+update profiles set staff_roles = '{owner}' where role = 'admin' and staff_roles = '{}';
+select staff_roles from profiles where id = '00000000-0000-0000-0000-0000000000ad';
+\echo '--- T299 a customer joins as support, and duplicates are dropped (expect true, admin, {money,support})'
+select (set_staff('00000000-0000-0000-0000-00000000000a', array['support', 'money', 'support'], '00000000-0000-0000-0000-0000000000ad') ->> 'ok')::boolean as ok;
+select role, staff_roles from profiles where id = '00000000-0000-0000-0000-00000000000a';
+\echo '--- T300 refused: provider, unknown role, own owner role, last owner (expect is_seller, bad_role, self, last_owner)'
+select set_staff('00000000-0000-0000-0000-00000000000b', array['support'], '00000000-0000-0000-0000-0000000000ad') ->> 'error' as e;
+select set_staff('00000000-0000-0000-0000-00000000000a', array['boss'], '00000000-0000-0000-0000-0000000000ad') ->> 'error' as e;
+select set_staff('00000000-0000-0000-0000-0000000000ad', array['money'], '00000000-0000-0000-0000-0000000000ad') ->> 'error' as e;
+select set_staff('00000000-0000-0000-0000-0000000000ad', array['money'], '00000000-0000-0000-0000-00000000000a') ->> 'error' as e;
+\echo '--- T301 removing a team member makes them a customer again (expect true, buyer, {})'
+select (set_staff('00000000-0000-0000-0000-00000000000a', '{}', '00000000-0000-0000-0000-0000000000ad') ->> 'ok')::boolean as ok;
+select role, staff_roles from profiles where id = '00000000-0000-0000-0000-00000000000a';
+\echo '--- T302 the app cannot give itself a role (expect 2 permission denied, {})'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+update profiles set staff_roles = '{owner}' where id = '00000000-0000-0000-0000-00000000000a';
+select set_staff('00000000-0000-0000-0000-00000000000a', array['owner'], '00000000-0000-0000-0000-00000000000a');
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+select staff_roles from profiles where id = '00000000-0000-0000-0000-00000000000a';

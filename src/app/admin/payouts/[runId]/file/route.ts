@@ -7,7 +7,7 @@ import { toCsv } from "@/lib/server/csv";
  * Sri Lankan banks ask for; adjust to your bank's template when it is known.
  */
 export async function GET(_req: Request, ctx: { params: Promise<{ runId: string }> }) {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("payouts");
   if (!admin) return new NextResponse("Not found", { status: 404 });
   const { runId } = await ctx.params;
   if (!isUuid(runId)) return new NextResponse("Not found", { status: 404 });

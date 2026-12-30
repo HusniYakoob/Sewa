@@ -56,7 +56,7 @@ function late(at: string | null, hours: number, now: number): boolean {
 
 /** System Health: errors, stuck emails, failed jobs and the alerts sent about them. */
 export default async function SystemHealthPage() {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("health");
   if (!ctx) redirect("/home");
   const now = nowMs();
 

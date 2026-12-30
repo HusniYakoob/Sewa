@@ -13,7 +13,7 @@ function back(msg: string): never {
 
 /** Mark a flag as checked, with what staff found. It comes back if its numbers grow. */
 export async function markFlagChecked(formData: FormData) {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("flags");
   if (!ctx) redirect("/home");
   const key = String(formData.get("key") ?? "").trim().slice(0, 300);
   const kind = String(formData.get("kind") ?? "");

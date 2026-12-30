@@ -12,7 +12,7 @@ const back = (id: string, msg: string) => redirect(`/admin/support/${id}?msg=${e
  * After an answer the chat waits for the person, or is marked solved.
  */
 export async function staffReply(formData: FormData) {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("support");
   if (!ctx) redirect("/home");
   const id = String(formData.get("ticket_id") ?? "");
   if (!isUuid(id)) redirect("/admin/support");
@@ -47,7 +47,7 @@ export async function staffReply(formData: FormData) {
 
 /** Take the chat, move it to another line, or change its status. */
 export async function updateTicket(formData: FormData) {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("support");
   if (!ctx) redirect("/home");
   const id = String(formData.get("ticket_id") ?? "");
   if (!isUuid(id)) redirect("/admin/support");
@@ -77,7 +77,7 @@ export async function updateTicket(formData: FormData) {
 
 /** An SOS alert has been dealt with: who, when and what was done. */
 export async function handleSos(formData: FormData) {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("support");
   if (!ctx) redirect("/home");
   const alertId = String(formData.get("alert_id") ?? "");
   const ticketId = String(formData.get("ticket_id") ?? "");

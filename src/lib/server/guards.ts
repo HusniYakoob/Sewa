@@ -1,6 +1,8 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { redirect } from "next/navigation";
+import { canUse, type ConsoleArea } from "@/lib/console-roles";
 
 export type AdminClient = ReturnType<typeof createAdminClient>;
 
@@ -27,18 +29,28 @@ export async function adminTwoStep(): Promise<"done" | "verify" | "enrol"> {
 }
 
 /**
- * Confirm the caller is an admin who has passed two-step sign-in in this
- * session, then hand back a service-role client. Every console page and
- * action goes through here, so a stolen password alone opens nothing.
+ * Confirm the caller is on the console team, has passed two-step sign-in in
+ * this session and has a role that may use this area (migration 0044), then
+ * hand back a service-role client. Every console page and action goes
+ * through here, so a stolen password alone opens nothing. A team member
+ * without the role is sent to the console home with a note.
  */
-export async function requireAdmin(): Promise<{ admin: AdminClient; adminId: string } | null> {
+export async function requireAdmin(
+  area: ConsoleArea,
+): Promise<{ admin: AdminClient; adminId: string; roles: string[] } | null> {
   const userId = await currentUserId();
   if (!userId) return null;
   if ((await adminTwoStep()) !== "done") return null;
   const admin = createAdminClient();
-  const { data } = await admin.from("profiles").select("role").eq("id", userId).maybeSingle();
-  if ((data as { role?: string } | null)?.role !== "admin") return null;
-  return { admin, adminId: userId };
+  const { data } = await admin.from("profiles").select("role, staff_roles").eq("id", userId).maybeSingle();
+  const row = data as { role?: string; staff_roles?: string[] | null } | null;
+  if (row?.role !== "admin") return null;
+  const roles = row.staff_roles ?? [];
+  if (!roles.length) return null;
+  if (!canUse(roles, area)) {
+    redirect(`/admin?msg=${encodeURIComponent("Your console role does not include that. Ask an owner if you need it.")}`);
+  }
+  return { admin, adminId: userId, roles };
 }
 
 /** Write one line to the audit log. Every admin action calls this. */

@@ -29,7 +29,7 @@ export default async function SupportTicketPage({
   searchParams: Promise<{ msg?: string }>;
 }) {
   const [{ id }, { msg }] = await Promise.all([params, searchParams]);
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("support");
   if (!ctx) redirect("/home");
   if (!isUuid(id)) notFound();
 

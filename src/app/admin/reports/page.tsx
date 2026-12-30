@@ -19,7 +19,7 @@ type Report = {
 /** Reports from customers and providers: about a booking, a person or a chat message. Oldest open first. */
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ f?: string; msg?: string }> }) {
   const { f, msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("reports");
   if (!ctx) redirect("/home");
   const filter = f === "reviewing" || f === "resolved" ? f : "open";
   const head = { count: "exact" as const, head: true };

@@ -25,7 +25,7 @@ function when(formData: FormData, key: string): string | null {
 
 /** Answer a privacy request: done, or not possible with the reason. */
 export async function answerPrivacyRequest(formData: FormData) {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("privacy");
   if (!ctx) redirect("/home");
   const id = str(formData, "id", 40);
   const status = str(formData, "status", 10);
@@ -48,7 +48,7 @@ export async function answerPrivacyRequest(formData: FormData) {
 
 /** Log a possible breach as soon as it is found. */
 export async function logIncident(formData: FormData) {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("privacy");
   if (!ctx) redirect("/home");
   const title = str(formData, "title", 140);
   const what = str(formData, "what", 4000);
@@ -72,7 +72,7 @@ export async function logIncident(formData: FormData) {
 
 /** Record the decision and who was told, or close the incident. */
 export async function updateIncident(formData: FormData) {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("privacy");
   if (!ctx) redirect("/home");
   const id = str(formData, "id", 40);
   if (!isUuid(id)) back("Incident not found.");

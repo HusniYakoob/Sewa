@@ -4,7 +4,7 @@ import { PageTitle, Table, td, th } from "../ui";
 
 /** Every admin action, newest first. Reports from users have their own page. */
 export default async function AdminAuditPage() {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("setup");
   if (!ctx) redirect("/home");
   const { data: logs } = await ctx.admin
     .from("audit_logs")

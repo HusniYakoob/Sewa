@@ -16,7 +16,7 @@ export default async function AdminCompaniesPage({
   searchParams: Promise<{ msg?: string }>;
 }) {
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("companies");
   if (!ctx) redirect("/home");
   const { data } = await ctx.admin
     .from("companies")

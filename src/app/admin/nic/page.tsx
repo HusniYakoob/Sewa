@@ -21,7 +21,7 @@ export default async function AdminNicPage({
   searchParams: Promise<{ msg?: string }>;
 }) {
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("nic");
   if (!ctx) redirect("/home");
   const { data } = await ctx.admin
     .from("nic_verifications")

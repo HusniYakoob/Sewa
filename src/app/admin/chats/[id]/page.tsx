@@ -43,7 +43,7 @@ export default async function AdminChatPage({
 }) {
   const { id } = await params;
   const { as: asParam, msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("chats");
   if (!ctx) redirect("/home");
   if (!isUuid(id)) notFound();
   const as = asParam === "seller" ? "seller" : "buyer";

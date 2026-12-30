@@ -53,7 +53,7 @@ export default async function AdminTasksPage({
   searchParams: Promise<{ view?: string; q?: string; state?: string; msg?: string }>;
 }) {
   const { view: v, q: rawQ, state: rawState, msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("tasks");
   if (!ctx) redirect("/home");
   const view = v === "open" || v === "all" ? v : "waiting";
   const q = (rawQ ?? "").trim().slice(0, 80).replace(/[,()*%]/g, " ").trim();

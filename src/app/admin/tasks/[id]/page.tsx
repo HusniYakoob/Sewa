@@ -101,7 +101,7 @@ export default async function AdminTaskPage({
   searchParams: Promise<{ msg?: string }>;
 }) {
   const [{ id }, { msg }] = await Promise.all([params, searchParams]);
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("tasks");
   if (!ctx) redirect("/home");
   if (!isUuid(id)) notFound();
 

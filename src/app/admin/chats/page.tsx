@@ -26,7 +26,7 @@ export default async function AdminChatsPage({
   searchParams: Promise<{ msg?: string; q?: string; f?: string }>;
 }) {
   const { msg, q, f } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("chats");
   if (!ctx) redirect("/home");
   const filter = f === "reported" || f === "warnings" ? f : "all";
   const needle = cleanQuery(q);

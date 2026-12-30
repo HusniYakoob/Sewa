@@ -4,7 +4,7 @@ import { toCsv } from "@/lib/server/csv";
 
 /** Monthly statement as a spreadsheet file (CSV). Admins only. */
 export async function GET(req: Request) {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("money");
   if (!ctx) return new NextResponse("Not found", { status: 404 });
   const month = new URL(req.url).searchParams.get("month") ?? "";
   if (!/^\d{4}-\d{2}$/.test(month)) return new NextResponse("Choose a month", { status: 400 });

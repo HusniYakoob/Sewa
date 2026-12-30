@@ -19,7 +19,7 @@ function back(path: string, msg?: string): never {
 }
 
 async function ctxOrHome() {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("setup");
   if (!ctx) redirect("/home");
   return ctx;
 }
@@ -298,7 +298,7 @@ function storedPath(url: string | null | undefined): string | null {
  * is saved. With no file (`remove`), the app goes back to Sewa's artwork.
  */
 export async function setCatalogImage(formData: FormData): Promise<ImageState> {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("setup");
   if (!ctx) return { error: "Please sign in again." };
   const kind = str(formData, "kind", 12) === "sub" ? "sub" : "category";
   const id = str(formData, "id", 40);

@@ -96,7 +96,7 @@ export default async function AdminAdsPage({
 }) {
   const { msg, view: rawView, state: rawState, q: rawQ } = await searchParams;
   const view = rawView === "edited" ? "edited" : rawView === "all" ? "all" : "waiting";
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("ads");
   if (!ctx) redirect("/home");
   if (view === "all") {
     const key = FILTERS.find((f) => f === rawState);

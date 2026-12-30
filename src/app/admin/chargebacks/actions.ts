@@ -19,7 +19,7 @@ function back(msg: string): never {
  * earning for the job is taken back, up to the amount charged back.
  */
 export async function settleChargeback(formData: FormData) {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("chargebacks");
   if (!ctx) redirect("/home");
   const id = String(formData.get("id") ?? "");
   const outcome = String(formData.get("outcome") ?? "") as (typeof OUTCOMES)[number];

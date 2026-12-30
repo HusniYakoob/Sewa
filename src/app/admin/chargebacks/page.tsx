@@ -44,7 +44,7 @@ const OUTCOME: Record<Exclude<Row["status"], "open">, { label: string; variant: 
 /** Chargebacks: a card holder's bank took a payment back. Each is settled by hand. */
 export default async function AdminChargebacksPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("chargebacks");
   if (!ctx) redirect("/home");
 
   const select =

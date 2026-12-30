@@ -62,7 +62,7 @@ function finding(f: Flag): string {
 /** Fraud flags: patterns worth a look, each marked checked with what staff found. */
 export default async function FraudFlagsPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("flags");
   if (!ctx) redirect("/home");
 
   const [{ data: flagData }, { data: checkData }] = await Promise.all([

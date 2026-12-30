@@ -48,7 +48,7 @@ const WHY: Record<string, string> = {
 /** Invite Friends: the rules, and every invite with what happened to it. */
 export default async function AdminInvitesPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("invites");
   if (!ctx) redirect("/home");
   const [{ data: rulesRow }, { data: refRows }] = await Promise.all([
     ctx.admin.from("referral_rules").select("*").eq("id", 1).maybeSingle(),

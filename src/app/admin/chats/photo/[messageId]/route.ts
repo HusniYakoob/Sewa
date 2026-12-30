@@ -9,7 +9,7 @@ import { chatOpenedRecently } from "../../shared";
  */
 export async function GET(_req: Request, ctx: { params: Promise<{ messageId: string }> }) {
   const { messageId } = await ctx.params;
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("chats");
   if (!admin || !isUuid(messageId)) return new NextResponse("Not found", { status: 404 });
   const { data: msg } = await admin.admin
     .from("messages")

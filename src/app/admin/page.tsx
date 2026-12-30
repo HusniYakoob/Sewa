@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { STATUS, bookingRef, nowMs, stuckReason, type WatchedBooking } from "./bookings/shared";
 import { DailyBars } from "./home-chart";
 import { Notice } from "./ui";
+import { canUse, type ConsoleArea } from "@/lib/console-roles";
 import { MarqueeText } from "@/components/ui/marquee-text";
 
 const TZ = "Asia/Colombo";
@@ -59,7 +60,7 @@ function time(iso: string): string {
 
 export default async function AdminHome({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("home");
   if (!ctx) redirect("/home");
   const { admin } = ctx;
   const now = nowMs();
@@ -129,19 +130,21 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const total = days.reduce((n, d) => n + d.count, 0);
   const change = total - before;
 
-  const queues = [
-    { label: "Jobs to check", count: stuck, href: "/admin/bookings", icon: "schedule", note: "Past their timers" },
-    { label: "Refunds to send", count: q.refunds, href: "/admin/refunds", icon: "payments", note: "Approved, not sent" },
-    { label: "Disputes", count: q.disputes, href: "/admin/refunds", icon: "flag", note: "Waiting for a decision" },
-    { label: "Ads to review", count: q.ads, href: "/admin/ads", icon: "campaign", note: "New ads waiting" },
-    { label: "Tasks to review", count: q.tasks, href: "/admin/tasks", icon: "work", note: "New tasks waiting" },
-    { label: "NIC checks", count: q.nic, href: "/admin/nic", icon: "badge", note: "Sellers to verify" },
-    { label: "Help chats", count: q.support, href: "/admin/support", icon: "support_agent", note: "Waiting for Sewa" },
-    { label: "Reports", count: q.reports, href: "/admin/reports", icon: "flag", note: "From users" },
+  const all: { label: string; count: number; href: string; icon: string; note: string; area: ConsoleArea }[] = [
+    { label: "Jobs to check", count: stuck, href: "/admin/bookings", icon: "schedule", note: "Past their timers", area: "bookings" },
+    { label: "Refunds to send", count: q.refunds, href: "/admin/refunds", icon: "payments", note: "Approved, not sent", area: "refunds" },
+    { label: "Disputes", count: q.disputes, href: "/admin/refunds", icon: "flag", note: "Waiting for a decision", area: "disputes" },
+    { label: "Ads to review", count: q.ads, href: "/admin/ads", icon: "campaign", note: "New ads waiting", area: "ads" },
+    { label: "Tasks to review", count: q.tasks, href: "/admin/tasks", icon: "work", note: "New tasks waiting", area: "tasks" },
+    { label: "NIC checks", count: q.nic, href: "/admin/nic", icon: "badge", note: "Sellers to verify", area: "nic" },
+    { label: "Help chats", count: q.support, href: "/admin/support", icon: "support_agent", note: "Waiting for Sewa", area: "support" },
+    { label: "Reports", count: q.reports, href: "/admin/reports", icon: "flag", note: "From users", area: "reports" },
   ];
   if (q.companies) {
-    queues.push({ label: "Companies", count: q.companies, href: "/admin/companies", icon: "apartment", note: "To approve" });
+    all.push({ label: "Companies", count: q.companies, href: "/admin/companies", icon: "apartment", note: "To approve", area: "companies" });
   }
+  // Only the queues this person's console roles may work on.
+  const queues = all.filter((x) => canUse(ctx.roles, x.area));
   const waiting = queues.reduce((n, x) => n + x.count, 0);
   const hour = Number(new Date(now).toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: TZ }));
   const first = (me.data?.full_name ?? "").trim().split(/\s+/)[0];
@@ -259,7 +262,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           </dl>
         </Card>
 
-        {/* Money at a glance. */}
+        {/* Money at a glance, for the Money role. */}
+        {canUse(ctx.roles, "money") ? (
         <Link href="/admin/money" className="group lg:col-span-2">
           <Card className="card-texture flex h-full flex-col p-2.5 group-hover:border-border-strong sm:p-3">
             <div className="texture-plate flex flex-1 flex-col p-[13px] sm:p-4">
@@ -276,6 +280,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             </div>
           </Card>
         </Link>
+        ) : null}
       </div>
 
       <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">

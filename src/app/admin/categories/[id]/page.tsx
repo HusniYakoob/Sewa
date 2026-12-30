@@ -25,7 +25,7 @@ export default async function AdminCategoryPage({
 }) {
   const [{ id }, { msg, order }] = await Promise.all([params, searchParams]);
   const ordering = order === "1";
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("setup");
   if (!ctx) redirect("/home");
   if (!isUuid(id)) notFound();
 

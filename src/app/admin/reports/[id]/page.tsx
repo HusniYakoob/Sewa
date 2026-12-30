@@ -16,7 +16,7 @@ const btn = "inline-flex min-h-11 items-center gap-1.5 rounded-full border borde
 /** One report with everything needed to act on it: both people, the booking, the message, and their history. */
 export default async function ReportPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ msg?: string }> }) {
   const [{ id }, { msg }] = await Promise.all([params, searchParams]);
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("reports");
   if (!ctx) redirect("/home");
   if (!isUuid(id)) notFound();
   const { data: r } = await ctx.admin

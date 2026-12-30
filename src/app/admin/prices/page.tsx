@@ -24,7 +24,7 @@ export default async function AdminPricesPage({
   searchParams: Promise<{ msg?: string; q?: string; show?: string }>;
 }) {
   const sp = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("setup");
   if (!ctx) redirect("/home");
   const q = (sp.q ?? "").trim().slice(0, 60);
   const missingOnly = sp.show === "missing";

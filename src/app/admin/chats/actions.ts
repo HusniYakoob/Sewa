@@ -8,7 +8,7 @@ import { audit, isUuid, requireAdmin } from "@/lib/server/guards";
  * the admin's name, and the chat stays readable to that admin for 12 hours.
  */
 export async function openChat(formData: FormData) {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("chats");
   if (!ctx) redirect("/home");
   const id = String(formData.get("conversation_id") ?? "");
   const as = String(formData.get("as") ?? "") === "seller" ? "seller" : "buyer";

@@ -24,7 +24,7 @@ type Ad = {
 };
 
 async function ctxOrBack(): Promise<Ctx> {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("ads");
   if (!ctx) redirect("/home");
   return ctx;
 }

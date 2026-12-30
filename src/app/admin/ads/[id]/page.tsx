@@ -80,7 +80,7 @@ export default async function AdminAdPage({
   searchParams: Promise<{ msg?: string }>;
 }) {
   const [{ id }, { msg }] = await Promise.all([params, searchParams]);
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("ads");
   if (!ctx) redirect("/home");
   if (!isUuid(id)) notFound();
 

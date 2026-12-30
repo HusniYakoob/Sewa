@@ -30,7 +30,7 @@ type Task = {
 const MATCH_LIMIT = 30;
 
 async function ctxOrBack(): Promise<Ctx> {
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("tasks");
   if (!ctx) redirect("/home");
   return ctx;
 }

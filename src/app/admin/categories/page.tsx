@@ -56,7 +56,7 @@ export default async function AdminCategoriesPage({
   searchParams: Promise<{ msg?: string; show?: string; q?: string; order?: string }>;
 }) {
   const sp = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("setup");
   if (!ctx) redirect("/home");
   const show: Show = sp.show === "shown" || sp.show === "hidden" ? sp.show : "all";
   const q = (sp.q ?? "").trim().slice(0, 60);

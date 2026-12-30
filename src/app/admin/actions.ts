@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, audit, isUuid, round2 } from "@/lib/server/guards";
+import type { ConsoleArea } from "@/lib/console-roles";
 import { moneyView } from "@/lib/server/money";
 import { notify, sellerUserId } from "@/lib/server/notify";
 import type { SettingKey } from "@/lib/supabase/types";
@@ -19,8 +20,8 @@ import type { SettingKey } from "@/lib/supabase/types";
 
 type Ctx = NonNullable<Awaited<ReturnType<typeof requireAdmin>>>;
 
-async function ctxOrBack(): Promise<Ctx> {
-  const ctx = await requireAdmin();
+async function ctxOrBack(area: ConsoleArea): Promise<Ctx> {
+  const ctx = await requireAdmin(area);
   if (!ctx) redirect("/home");
   return ctx;
 }
@@ -49,7 +50,7 @@ function confirmed(formData: FormData, word: string): boolean {
 
 /** Create a payout run for every seller who can be paid now. */
 export async function createPayoutRun(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("payouts");
   if (!confirmed(formData, "RUN")) back("/admin/payouts", "Type RUN to create the payout run.");
   const { data, error } = await ctx.admin.rpc("create_payout_run", { p_admin: ctx.adminId });
   if (error) back("/admin/payouts", "The payout run could not be created.");
@@ -61,7 +62,7 @@ export async function createPayoutRun(formData: FormData) {
 
 /** After the bank file is processed: every payout in the run is paid. */
 export async function markRunPaid(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("payouts");
   const runId = str(formData, "run_id", 40);
   const reference = str(formData, "bank_reference", 100);
   if (!isUuid(runId)) back("/admin/payouts");
@@ -94,7 +95,7 @@ export async function markRunPaid(formData: FormData) {
 
 /** One transfer in a run bounced: mark it failed; the balance returns to the seller. */
 export async function markPayoutFailed(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("payouts");
   const id = str(formData, "payout_id", 40);
   const runId = str(formData, "run_id", 40);
   const reason = str(formData, "reason", 200) || "Bank transfer failed";
@@ -120,7 +121,7 @@ export async function markPayoutFailed(formData: FormData) {
 
 /** The bank account name matches the NIC name: payouts may go to it. */
 export async function verifyPayoutAccount(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("payouts");
   const page = personPage(formData, "/admin/payouts");
   const sellerId = str(formData, "seller_id", 40);
   if (!isUuid(sellerId)) back(page);
@@ -140,7 +141,7 @@ export async function verifyPayoutAccount(formData: FormData) {
 
 /** A refund has been sent back through PayHere. */
 export async function markRefundSent(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("refunds");
   const id = str(formData, "refund_id", 40);
   const reference = str(formData, "reference", 100);
   if (!isUuid(id)) back("/admin/refunds");
@@ -210,7 +211,7 @@ async function endDispute(admin: Ctx["admin"], bookingId: string) {
 }
 
 export async function decideDispute(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("disputes");
   const id = str(formData, "refund_id", 40);
   const decision = str(formData, "decision", 10);
   const note = str(formData, "note", 500);
@@ -328,7 +329,7 @@ export async function decideDispute(formData: FormData) {
 /** Record profit moved from the Half Motion account to the owner. */
 /** Run the nightly money check now, for example after fixing something it found. */
 export async function runMoneyCheckNow() {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("money");
   const { data, error } = await ctx.admin.rpc("run_money_check");
   if (error) back("/admin/money", "The money check could not run. Please try again.");
   const found = Array.isArray(data) ? data.length : 0;
@@ -338,7 +339,7 @@ export async function runMoneyCheckNow() {
 }
 
 export async function recordProfitTransfer(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("money");
   const amount = round2(Number(str(formData, "amount", 20)));
   const reference = str(formData, "bank_reference", 100);
   const note = str(formData, "note", 200);
@@ -381,7 +382,7 @@ async function deleteNicPhotos(ctx: Ctx, userId: string) {
 
 /** Approve a NIC: the seller is verified and the photos are deleted. */
 export async function approveNic(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("nic");
   const userId = str(formData, "user_id", 40);
   if (!isUuid(userId)) back("/admin/nic");
   const now = new Date().toISOString();
@@ -407,7 +408,7 @@ export async function approveNic(formData: FormData) {
 
 /** Reject a NIC with a reason; the photos are deleted and the seller may resubmit. */
 export async function rejectNic(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("nic");
   const userId = str(formData, "user_id", 40);
   const reason = str(formData, "reason", 300) || "The photos could not be verified.";
   if (!isUuid(userId)) back("/admin/nic");
@@ -437,7 +438,7 @@ export async function rejectNic(formData: FormData) {
 
 /** Set a seller's plan directly (support overrides). */
 export async function setSellerPlan(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("plans");
   const page = personPage(formData, "/admin/sellers");
   const sellerId = str(formData, "seller_id", 40);
   const planKey = str(formData, "plan_key", 20);
@@ -460,7 +461,7 @@ export async function setSellerPlan(formData: FormData) {
 
 /** Pause or restore a seller. Paused sellers' ads are hidden and they cannot accept jobs. */
 export async function setSellerSuspended(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("enforce");
   const page = personPage(formData, "/admin/sellers");
   const sellerId = str(formData, "seller_id", 40);
   const suspend = str(formData, "suspend", 5) === "1";
@@ -483,7 +484,7 @@ export async function setSellerSuspended(formData: FormData) {
 
 /** Remove a strike given in error. */
 export async function removeStrike(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("enforce");
   const page = personPage(formData, "/admin/sellers");
   const strikeId = str(formData, "strike_id", 40);
   const note = str(formData, "note", 300) || "Removed by admin";
@@ -546,7 +547,7 @@ const SETTING_KEYS: SettingKey[] = [
 ];
 
 export async function setSwitch(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("setup");
   const key = str(formData, "key", 20) as SettingKey;
   const enabled = str(formData, "enabled", 5) === "1";
   if (!SETTING_KEYS.includes(key)) back("/admin/settings");
@@ -562,7 +563,7 @@ export async function setSwitch(formData: FormData) {
 }
 
 export async function savePriceGuide(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("setup");
   const categoryId = str(formData, "category_id", 40);
   const subRaw = str(formData, "subcategory_id", 40);
   const subcategoryId = isUuid(subRaw) ? subRaw : null;
@@ -583,7 +584,7 @@ export async function savePriceGuide(formData: FormData) {
 }
 
 export async function saveBoostOption(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("plans");
   const id = str(formData, "id", 40);
   const days = Math.round(Number(str(formData, "days", 5)));
   const price = round2(Number(str(formData, "price_lkr", 20)));
@@ -602,7 +603,7 @@ export async function saveBoostOption(formData: FormData) {
 }
 
 export async function decideCompany(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("companies");
   const id = str(formData, "company_id", 40);
   const decision = str(formData, "decision", 10);
   const reason = str(formData, "reason", 300);
@@ -646,7 +647,7 @@ const BAN_FOREVER = "876000h";
  * seller's account is paused so their ads disappear.
  */
 export async function banUser(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("enforce");
   const page = personPage(formData, "/admin/users");
   const userId = str(formData, "user_id", 40);
   const reason = str(formData, "reason", 300);
@@ -693,7 +694,7 @@ export async function banUser(formData: FormData) {
 
 /** Lift a ban: sign-in works again, and a pause the ban set is lifted. */
 export async function unbanUser(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("enforce");
   const page = personPage(formData, "/admin/users");
   const userId = str(formData, "user_id", 40);
   if (!isUuid(userId)) back(page);
@@ -716,7 +717,7 @@ export async function unbanUser(formData: FormData) {
 
 /** Invite Friends rules: on or off, the two amounts, the smallest first job, the yearly cap and the window. */
 export async function saveReferralRules(formData: FormData) {
-  const ctx = await ctxOrBack();
+  const ctx = await ctxOrBack("invites");
   const page = "/admin/invites";
   const num = (k: string) => Number(str(formData, k, 12));
   const rules = {

@@ -52,7 +52,7 @@ export default async function AdminBoostsPage({
   searchParams: Promise<{ msg?: string }>;
 }) {
   const { msg } = await searchParams;
-  const ctx = await requireAdmin();
+  const ctx = await requireAdmin("plans");
   if (!ctx) redirect("/home");
   const [{ data: options }, { data: live }] = await Promise.all([
     ctx.admin.from("boost_options").select("*").order("days"),
