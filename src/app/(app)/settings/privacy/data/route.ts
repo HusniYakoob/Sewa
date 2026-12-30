@@ -122,7 +122,27 @@ export async function GET() {
     rows(supabase.from("reminders").select("booking_id, months, remind_on, status, sent_at, created_at").eq("user_id", uid).order("created_at")),
   ]);
 
-  const sosAlerts = await rows(supabase.from("sos_alerts").select("booking_id, lat, lng, created_at, handled_at").eq("user_id", uid).order("created_at"));
+  const [sosAlerts, savedAddresses, privacyRequests] = await Promise.all([
+    rows(supabase.from("sos_alerts").select("booking_id, lat, lng, created_at, handled_at").eq("user_id", uid).order("created_at")),
+    rows(supabase.from("saved_addresses").select("label, address, lat, lng, created_at").eq("user_id", uid).order("created_at")),
+    rows(supabase.from("privacy_requests").select("kind, details, status, due_at, reply, created_at, resolved_at").eq("user_id", uid).order("created_at")),
+  ]);
+
+  // Where this provider's phone was when they entered each job PIN. Read with
+  // the service key because the PIN row itself is never shown to anyone.
+  let pinPlaces: unknown[] = [];
+  if (sid) {
+    const { data: pinRows } = await createAdminClient()
+      .from("booking_pins")
+      .select("booking_id, start_pin_verified_at, start_pin_lat, start_pin_lng, start_pin_accuracy, end_pin_verified_at, end_pin_lat, end_pin_lng, end_pin_accuracy, bookings!inner(seller_id)")
+      .eq("bookings.seller_id", sid)
+      .or("start_pin_lat.not.is.null,end_pin_lat.not.is.null");
+    pinPlaces = ((pinRows ?? []) as Record<string, unknown>[]).map((r) => {
+      const copy = { ...r };
+      delete copy.bookings;
+      return copy;
+    });
+  }
 
   // Providers' private ratings of this person as a customer: the average and
   // how many, which is what providers they request see. Read with the service
@@ -138,9 +158,9 @@ export async function GET() {
     about:
       "Your data from Sewa. Times are in UTC. Money is in Sri Lankan rupees (LKR). For questions, write to support@sewa.lk.",
     exportedAt: new Date().toISOString(),
-    account: { profile, notificationSettings, signedInDevices: devices, identityChecks },
+    account: { profile, notificationSettings, signedInDevices: devices, identityChecks, savedAddresses, privacyRequests },
     asBuyer: { bookings: bookingsAsBuyer, payments, refunds, reviewsWritten, customerRating, savedServices, tasks, reports },
-    asSeller: sellerPart,
+    asSeller: sellerPart ? { ...sellerPart, pinPlaces } : sellerPart,
     chats: { conversations: [...conversationsAsBuyer, ...((sellerPart?.conversations ?? []) as unknown[])], messages },
     helpChats: { chats: helpChats, messages: helpMessages, sosAlerts },
     sewaCredit: { balance: creditBalance, entries: creditEntries },

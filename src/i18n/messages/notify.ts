@@ -190,6 +190,14 @@ const en = {
       title: "A Payment is Being Checked",
       body: "The customer's bank is checking the payment for {service}. Your earning for this job is on hold until Sewa settles it. We will tell you the outcome.",
     },
+    privacy_done: {
+      title: "Your Privacy Request is Answered",
+      body: "Sewa has answered your privacy request. Open it to read the answer.",
+    },
+    privacy_refused: {
+      title: "Your Privacy Request is Answered",
+      body: "Sewa could not do what you asked. Open the request to read why, and how to appeal to the Data Protection Authority.",
+    },
     chargeback_released: {
       title: "Your Earning is Released",
       body: "The bank check on {service} is settled. Your earning for this job is released as normal.",
@@ -389,6 +397,8 @@ const en = {
     ad_approved_nic: "Verify Your NIC",
     ad_approved_setup: "Finish Setting Up",
     chargeback_hold: "View Your Earnings",
+    privacy_done: "View Your Request",
+    privacy_refused: "View Your Request",
     chargeback_released: "View Your Earnings",
     chargeback_taken: "View Your Earnings",
     ad_changes: "Edit Your Ad",
@@ -623,6 +633,14 @@ const si: typeof en = {
       title: "ගෙවීමක් පරීක්ෂා කරමින් පවතී",
       body: "{service} සඳහා වූ ගෙවීම පාරිභෝගිකයාගේ බැංකුව පරීක්ෂා කරමින් සිටී. Sewa එය විසඳන තුරු මෙම රැකියාවේ ඔබේ ඉපැයීම රඳවා තබා ඇත. ප්‍රතිඵලය අපි ඔබට දන්වන්නෙමු.",
     },
+    privacy_done: {
+      title: "ඔබේ පෞද්ගලිකත්ව ඉල්ලීමට පිළිතුරු ලැබුණි",
+      body: "Sewa ඔබේ පෞද්ගලිකත්ව ඉල්ලීමට පිළිතුරු දී ඇත. පිළිතුර කියවීමට එය විවෘත කරන්න.",
+    },
+    privacy_refused: {
+      title: "ඔබේ පෞද්ගලිකත්ව ඉල්ලීමට පිළිතුරු ලැබුණි",
+      body: "ඔබ ඉල්ලූ දේ කිරීමට Sewa ට නොහැකි විය. හේතුව සහ දත්ත ආරක්ෂණ අධිකාරියට අභියාචනා කරන ආකාරය කියවීමට ඉල්ලීම විවෘත කරන්න.",
+    },
     chargeback_released: {
       title: "ඔබේ ඉපැයීම නිදහස් කළා",
       body: "{service} පිළිබඳ බැංකු පරීක්ෂාව විසඳා ඇත. මෙම රැකියාවේ ඔබේ ඉපැයීම සුපුරුදු පරිදි නිදහස් කර ඇත.",
@@ -821,6 +839,8 @@ const si: typeof en = {
     ad_approved_nic: "ඔබේ NIC තහවුරු කරන්න",
     ad_approved_setup: "සැකසීම අවසන් කරන්න",
     chargeback_hold: "ඔබේ ඉපැයීම් බලන්න",
+    privacy_done: "ඔබේ ඉල්ලීම බලන්න",
+    privacy_refused: "ඔබේ ඉල්ලීම බලන්න",
     chargeback_released: "ඔබේ ඉපැයීම් බලන්න",
     chargeback_taken: "ඔබේ ඉපැයීම් බලන්න",
     ad_changes: "ඔබේ දැන්වීම සංස්කරණය කරන්න",
@@ -1055,6 +1075,14 @@ const ta: typeof en = {
       title: "ஒரு கட்டணம் சரிபார்க்கப்படுகிறது",
       body: "{service} க்கான கட்டணத்தை வாடிக்கையாளரின் வங்கி சரிபார்க்கிறது. Sewa இதைத் தீர்க்கும் வரை இந்த வேலைக்கான உங்கள் வருமானம் நிறுத்திவைக்கப்பட்டுள்ளது. முடிவை உங்களுக்குத் தெரிவிப்போம்.",
     },
+    privacy_done: {
+      title: "உங்கள் தனியுரிமைக் கோரிக்கைக்குப் பதில் வந்துள்ளது",
+      body: "உங்கள் தனியுரிமைக் கோரிக்கைக்கு Sewa பதிலளித்துள்ளது. பதிலைப் படிக்க அதைத் திறக்கவும்.",
+    },
+    privacy_refused: {
+      title: "உங்கள் தனியுரிமைக் கோரிக்கைக்குப் பதில் வந்துள்ளது",
+      body: "நீங்கள் கேட்டதை Sewa ஆல் செய்ய முடியவில்லை. காரணத்தையும் தரவுப் பாதுகாப்பு அதிகாரசபையிடம் மேன்முறையீடு செய்வது எப்படி என்பதையும் படிக்கக் கோரிக்கையைத் திறக்கவும்.",
+    },
     chargeback_released: {
       title: "உங்கள் வருமானம் விடுவிக்கப்பட்டது",
       body: "{service} பற்றிய வங்கிச் சரிபார்ப்பு தீர்க்கப்பட்டது. இந்த வேலைக்கான உங்கள் வருமானம் வழக்கம்போல் விடுவிக்கப்பட்டது.",
@@ -1253,6 +1281,8 @@ const ta: typeof en = {
     ad_approved_nic: "உங்கள் NIC-ஐ உறுதிசெய்யவும்",
     ad_approved_setup: "அமைப்பை முடிக்கவும்",
     chargeback_hold: "உங்கள் வருமானத்தைப் பார்க்கவும்",
+    privacy_done: "உங்கள் கோரிக்கையைப் பார்க்கவும்",
+    privacy_refused: "உங்கள் கோரிக்கையைப் பார்க்கவும்",
     chargeback_released: "உங்கள் வருமானத்தைப் பார்க்கவும்",
     chargeback_taken: "உங்கள் வருமானத்தைப் பார்க்கவும்",
     ad_changes: "உங்கள் விளம்பரத்தைத் திருத்தவும்",

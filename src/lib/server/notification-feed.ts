@@ -75,6 +75,8 @@ const ICON: Record<string, string> = {
   ad_approved_setup: "task_alt",
   chargeback_hold: "pause_circle",
   chargeback_released: "check_circle",
+  privacy_done: "lock",
+  privacy_refused: "lock",
   chargeback_taken: "currency_exchange",
 };
 

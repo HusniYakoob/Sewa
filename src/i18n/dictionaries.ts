@@ -23,6 +23,7 @@ import { support } from "./messages/support";
 import { ratings } from "./messages/ratings";
 import { credit } from "./messages/credit";
 import { setup } from "./messages/setup";
+import { privacyRequests } from "./messages/privacy";
 
 export const LOCALES = ["en", "si", "ta"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -51,6 +52,7 @@ function build(l: Locale) {
     ratings: ratings[l],
     credit: credit[l],
     setup: setup[l],
+    privacyRequests: privacyRequests[l],
   };
 }
 

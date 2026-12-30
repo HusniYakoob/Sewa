@@ -1470,3 +1470,46 @@ select settle_chargeback((select id from chargebacks where order_id = 'boost_not
 \echo '--- T278 map pins must be in Sri Lanka (expect one saved, one refused)'
 insert into saved_addresses (user_id, address, lat, lng) values ('00000000-0000-0000-0000-0000000000f1', '12 Galle Road, Colombo 3', 6.9022, 79.8530) returning lat is not null as saved;
 insert into saved_addresses (user_id, address, lat, lng) values ('00000000-0000-0000-0000-0000000000f1', 'London', 51.5, -0.12);
+
+-- ============================================================================
+-- 0040: Phase 2 gaps
+-- ============================================================================
+select set_config('request.jwt.claim.sub', '', false);
+\echo '--- T279 a person makes a privacy request, due in 21 days; one open per kind (expect id, 21, already_open)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select submit_privacy_request('copy', 'Please send me everything you hold about me.') is not null as made;
+select round(extract(epoch from (due_at - created_at)) / 86400) as days from privacy_requests where kind = 'copy';
+select submit_privacy_request('copy', 'Again please.');
+reset role;
+\echo '--- T280 others cannot see it, nor answer it (expect 0 rows, permission denied)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b', false);
+select count(*) as seen from privacy_requests;
+select answer_privacy_request(gen_random_uuid(), 'done', 'Done for you', auth.uid());
+reset role;
+select set_config('request.jwt.claim.sub', '', false);
+\echo '--- T281 the console answers; the person is told; it cannot be answered twice (expect true, 1 notice, already_answered)'
+select answer_privacy_request((select id from privacy_requests where kind = 'copy'), 'done', 'Sent by email on request.', '00000000-0000-0000-0000-0000000000ad') ->> 'ok' as ok;
+select count(*) as notices from notifications where user_id = '00000000-0000-0000-0000-00000000000a' and kind = 'privacy_done';
+select answer_privacy_request((select id from privacy_requests where kind = 'copy'), 'refused', 'No reason at all', '00000000-0000-0000-0000-0000000000ad') ->> 'error' as again;
+\echo '--- T282 retention erases old devices and old PIN places, keeps recent ones (expect 1 device gone, 1 kept, pin place gone, recent kept, logged)'
+insert into known_devices (user_id, device_hash, label, last_seen_at) values
+  ('00000000-0000-0000-0000-0000000000f1', repeat('d', 64), 'Old phone', now() - interval '100 days'),
+  ('00000000-0000-0000-0000-0000000000f1', repeat('e', 64), 'New phone', now() - interval '5 days');
+insert into booking_pins (booking_id) values ('00000000-0000-0000-0000-0000000000a7') on conflict (booking_id) do nothing;
+update booking_pins set start_pin_verified_at = now() - interval '400 days', start_pin_lat = 6.91, start_pin_lng = 79.85, start_pin_accuracy = 10
+  where booking_id = '00000000-0000-0000-0000-0000000000a7';
+update booking_pins set end_pin_verified_at = now() - interval '10 days', end_pin_lat = 6.92, end_pin_lng = 79.86
+  where booking_id = '00000000-0000-0000-0000-0000000000a7';
+select (run_retention() ->> 'devices')::int >= 1 as erased;
+select count(*) as kept from known_devices where user_id = '00000000-0000-0000-0000-0000000000f1';
+select start_pin_lat is null as old_gone, end_pin_lat is not null as recent_kept from booking_pins where booking_id = '00000000-0000-0000-0000-0000000000a7';
+select count(*) >= 1 as logged from retention_runs;
+\echo '--- T283 customers cannot run retention or read the breach log (expect permission denied, 0 rows)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select run_retention();
+select count(*) as seen from data_incidents;
+reset role;
+select set_config('request.jwt.claim.sub', '', false);

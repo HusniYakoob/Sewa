@@ -42,6 +42,7 @@ export default async function PrivacyChoicesPage() {
           <Row href="/settings#notifications" icon="mail" title={p.offersName} note={p.offersNote} />
           {seller ? <Row href="/seller-profile" icon="visibility" title={p.profileName} note={p.profileNote} /> : null}
           <Row href="/settings/devices" icon="smartphone" title={p.devicesName} note={p.devicesNote} />
+          <Row href="/settings/privacy/requests" icon="lock" title={t.privacyRequests.rowTitle} note={t.privacyRequests.rowNote} />
           <Row href="/account/delete" icon="delete_forever" title={p.deleteName} note={p.deleteNote} danger />
         </div>
 

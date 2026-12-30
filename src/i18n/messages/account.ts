@@ -139,7 +139,7 @@ const en = {
     cookiesBody: "Sewa uses only the cookies and device storage it needs to work. We do not use advertising cookies.",
     more: "Read the Privacy Policy",
     askTitle: "Something Else?",
-    askBody: "To correct or erase data, or to stop a use you object to, write to support@sewa.lk.",
+    askBody: "To correct or erase data, or to stop a use you object to, use Make a Privacy Request above, or write to support@sewa.lk.",
   },
   password: {
     hint: "8 characters or more.",
@@ -516,7 +516,7 @@ const si: typeof en = {
     cookiesBody: "Sewa ක්‍රියා කිරීමට අවශ්‍ය කුකී සහ උපාංග ගබඩාව පමණක් භාවිත කරයි. අපි වෙළඳ දැන්වීම් කුකී භාවිත නොකරමු.",
     more: "පෞද්ගලිකත්ව ප්‍රතිපත්තිය කියවන්න",
     askTitle: "වෙනත් දෙයක්?",
-    askBody: "දත්ත නිවැරදි කිරීමට හෝ මකා දැමීමට, හෝ ඔබ විරුද්ධ වන භාවිතයක් නැවැත්වීමට support@sewa.lk වෙත ලියන්න.",
+    askBody: "දත්ත නිවැරදි කිරීමට හෝ මකා දැමීමට, හෝ ඔබ විරුද්ධ වන භාවිතයක් නැවැත්වීමට, ඉහත පෞද්ගලිකත්ව ඉල්ලීමක් කරන්න භාවිත කරන්න, නැතහොත් support@sewa.lk වෙත ලියන්න.",
   },
   password: {
     hint: "අක්ෂර 8ක් හෝ වැඩි.",
@@ -893,7 +893,7 @@ const ta: typeof en = {
     cookiesBody: "Sewa இயங்கத் தேவையான குக்கீகள் மற்றும் சாதனச் சேமிப்பை மட்டுமே பயன்படுத்துகிறது. விளம்பரக் குக்கீகளைப் பயன்படுத்துவதில்லை.",
     more: "தனியுரிமைக் கொள்கையைப் படிக்கவும்",
     askTitle: "வேறு ஏதாவது?",
-    askBody: "தரவைத் திருத்த அல்லது அழிக்க, அல்லது நீங்கள் எதிர்க்கும் பயன்பாட்டை நிறுத்த, support@sewa.lk க்கு எழுதுங்கள்.",
+    askBody: "தரவைத் திருத்த அல்லது அழிக்க, அல்லது நீங்கள் எதிர்க்கும் பயன்பாட்டை நிறுத்த, மேலே உள்ள தனியுரிமைக் கோரிக்கை செய்யவும் என்பதைப் பயன்படுத்தவும், அல்லது support@sewa.lk க்கு எழுதுங்கள்.",
   },
   password: {
     hint: "8 எழுத்துகள் அல்லது அதற்கு மேல்.",

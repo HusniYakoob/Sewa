@@ -165,6 +165,13 @@ export default function PrivacyPage() {
           account&quot;. When you unsend a message, it disappears from the chat, but we keep a copy for 90 days in
           case of a dispute and then erase it. Delete for Me only hides a message from your own chat. Help chats with Sewa are kept for one year after they are solved and then erased; staff notes in them are seen only by staff. When you press SOS, we keep the alert, and your place if you chose to share it, with the help chat. An account cannot be deleted while a job is open or money is still owed to you.
         </p>
+        <p>
+          When a provider enters a job PIN, we save where their phone was, if the phone allows it, so we can settle a
+          claim that they did not come. That place is erased one year after the PIN was entered. A map pin you add to
+          a saved address stays until you remove the pin or the address. Devices that have not signed in for 90 days
+          are removed from Signed-In Devices. A job keeps the pin of its address with the booking record. Every night
+          an automatic job erases what has passed these times.
+        </p>
       </Section>
 
       <Section title="8. Keeping It Safe">
@@ -184,8 +191,10 @@ export default function PrivacyPage() {
           <li>Delete your account in Settings.</li>
           <li>Turn optional notifications on or off in Settings.</li>
           <li>
-            Ask us for a copy of your data, to correct or erase it, or to stop a use you object to, by writing to
-            support@sewa.lk. We will reply within the time the law allows.
+            Ask us for a copy of your data, to correct or erase it, to stop a use you object to, or to withdraw your
+            consent, in Settings, Privacy Choices, Make a Privacy Request, or by writing to support@sewa.lk. We aim to
+            answer within 21 days, and always within the time the law allows. If we cannot do what you ask, we will
+            say why, and you may appeal to the Data Protection Authority of Sri Lanka.
           </li>
           <li>If you are not satisfied with our answer, you may complain to the Data Protection Authority of Sri Lanka.</li>
         </ul>
