@@ -14,11 +14,12 @@ export type AdminQueues = {
   sos: number;
   chargebacks: number;
   privacy: number;
+  flags: number;
 };
 
 export async function adminQueues(admin: AdminClient): Promise<AdminQueues> {
   const head = { count: "exact" as const, head: true };
-  const [refunds, disputes, nic, ads, tasks, companies, reports, support, sos, chargebacks, privacy] = await Promise.all([
+  const [refunds, disputes, nic, ads, tasks, companies, reports, support, sos, chargebacks, privacy, flags] = await Promise.all([
     admin.from("refunds").select("id", head).in("status", ["approved", "processing"]),
     admin.from("refunds").select("id", head).eq("status", "pending"),
     admin.from("nic_verifications").select("user_id", head).eq("status", "pending"),
@@ -30,6 +31,7 @@ export async function adminQueues(admin: AdminClient): Promise<AdminQueues> {
     admin.from("sos_alerts").select("id", head).is("handled_at", null),
     admin.from("chargebacks").select("id", head).eq("status", "open"),
     admin.from("privacy_requests").select("id", head).eq("status", "open"),
+    admin.rpc("open_fraud_flags", {}, head),
   ]);
   return {
     refunds: refunds.count ?? 0,
@@ -43,5 +45,6 @@ export async function adminQueues(admin: AdminClient): Promise<AdminQueues> {
     sos: sos.count ?? 0,
     chargebacks: chargebacks.count ?? 0,
     privacy: privacy.count ?? 0,
+    flags: flags.count ?? 0,
   };
 }

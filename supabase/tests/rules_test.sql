@@ -1550,3 +1550,40 @@ select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a'
 select send_review_nudges();
 reset role;
 select set_config('request.jwt.claim.sub', '', false);
+
+-- ============================================================================
+-- 0042: fraud flags
+-- ============================================================================
+\echo '--- T289 two accounts on one device who booked each other: a strong flag (expect high, true)'
+insert into known_devices (user_id, device_hash, label, last_seen_at) values
+  ('00000000-0000-0000-0000-00000000000a', repeat('9', 64), 'Samsung A15', now()),
+  ('00000000-0000-0000-0000-00000000000b', repeat('9', 64), 'Samsung A15', now() - interval '1 day');
+select strength, (detail ->> 'booked_each_other')::boolean as booked from fraud_flags()
+  where kind = 'shared_device' and people = array['00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b']::uuid[];
+\echo '--- T290 once checked it leaves the open list; a third account on the device brings it back (expect 0, 1)'
+insert into fraud_flag_checks (flag_key, kind, note)
+  select flag_key, kind, 'Husband and wife, checked by phone' from fraud_flags()
+  where kind = 'shared_device' and people = array['00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b']::uuid[];
+select count(*) as open from open_fraud_flags() where kind = 'shared_device' and '00000000-0000-0000-0000-00000000000b' = any (people);
+insert into known_devices (user_id, device_hash, label, last_seen_at) values ('00000000-0000-0000-0000-0000000000f1', repeat('9', 64), 'Samsung A15', now());
+select count(*) as open from open_fraud_flags() where kind = 'shared_device' and '00000000-0000-0000-0000-0000000000f1' = any (people);
+\echo '--- T291 three problem reports in 90 days flag the customer (expect 1 flag, 3 or more reports)'
+insert into refunds (payment_id, booking_id, requester_id, amount, reason, explanation, status, refund_method, kind)
+select p.id, p.booking_id, p.buyer_id, 100, 'other', 'Not happy with the job', 'pending', 'original', 'dispute'
+from payments p where p.booking_id in ('00000000-0000-0000-0000-0000000000a8', '00000000-0000-0000-0000-000000000ab9', '00000000-0000-0000-0000-0000000000aa');
+select count(*) as flags, max((detail ->> 'reports_90_days')::int) >= 3 as reports from fraud_flags()
+  where kind = 'refund_pattern' and people = array['00000000-0000-0000-0000-00000000000a']::uuid[];
+\echo '--- T292 three cancels between one pair in 90 days flag both people (expect 1, 2 people, 3 by the customer)'
+select pg_temp.mkdone(('00000000-0000-0000-0000-0000000000c' || n)::uuid, '00000000-0000-0000-0000-0000000000f1', 5250) from generate_series(2, 4) n;
+update bookings set status = 'cancelled', cancelled_at = now(), cancelled_by = 'buyer', completed_at = null
+  where id in ('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000c3', '00000000-0000-0000-0000-0000000000c4');
+select count(*) as flags, max(cardinality(people)) as people, max((detail ->> 'by_customer')::int) as by_customer from fraud_flags()
+  where kind = 'pair_cancels' and people[1] = '00000000-0000-0000-0000-0000000000f1';
+\echo '--- T293 customers cannot see flags or checks (expect 2 permission denied, 0 rows)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select count(*) from fraud_flags();
+select count(*) from open_fraud_flags();
+select count(*) as seen from fraud_flag_checks;
+reset role;
+select set_config('request.jwt.claim.sub', '', false);

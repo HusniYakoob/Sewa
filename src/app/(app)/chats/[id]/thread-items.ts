@@ -33,7 +33,7 @@ export const NOTE_ICON: Record<NoteKind, string> = {
   on_way: "directions_car",
   running_late: "hourglass_top",
   arrived: "location_on",
-  in_progress: "play_circle",
+  in_progress: "timer",
   completed: "task_alt",
   cancelled: "cancel",
   disputed: "flag",

@@ -121,6 +121,17 @@ const booking_pins = bookings.map((b, i) => ({
   end_pin_lat: b.completed_at ? 6.91478 : null, end_pin_lng: b.completed_at ? 79.85745 : null, end_pin_accuracy: b.completed_at ? 9 : null,
 }));
 // Chargebacks: two open (one for a job, one for a plan), one settled.
+// Fraud flags (0042): what fraud_flags() would find, and two already checked.
+const fraud_flags = [
+  { kind: "shared_device", flag_key: "shared_device:a1", people: [U.seller2, U.buyer2], strength: "high", detail: { devices: 1, device: "Samsung Galaxy A15", booked_each_other: true, invited_each_other: false }, last_at: at(-5 * H) },
+  { kind: "pair_cancels", flag_key: "pair_cancels:b1", people: [U.buyer, U.seller3], strength: "medium", detail: { cancels: 4, by_customer: 1, by_provider: 3 }, last_at: at(-D) },
+  { kind: "refund_pattern", flag_key: "refund_pattern:c1", people: [U.buyer2], strength: "medium", detail: { reports_90_days: 3, refunded_jobs: 2, jobs: 4 }, last_at: at(-2 * D) },
+  { kind: "shared_device", flag_key: "shared_device:d1", people: [U.buyer, U.newbuyer], strength: "medium", detail: { devices: 1, device: "Chrome on Windows", booked_each_other: false, invited_each_other: false }, last_at: at(-9 * D) },
+];
+const fraud_flag_checks = [
+  { flag_key: "shared_device:d1", kind: "shared_device", note: "Father and son on the family computer. Called both, no harm.", checked_by: U.admin, checked_at: at(-8 * D) },
+  { flag_key: "pair_cancels:z9", kind: "pair_cancels", note: "Rain on three Saturdays in a row. Gardening jobs moved, not paid outside.", checked_by: U.admin, checked_at: at(-20 * D) },
+];
 const privacy_requests = [
   { id: id(2601), user_id: U.buyer, kind: "erase", details: "Please erase the old address in Kandy from my saved places and from my past bookings if you can.", status: "open", due_at: at(16 * D), reply: null, created_at: at(-5 * D), resolved_at: null, resolved_by: null },
   { id: id(2602), user_id: U.buyer2, kind: "correct", details: "My name is spelt wrong on my account. It should be Dilan Wickramasinghe, not Dilan Wickramasinha.", status: "open", due_at: at(2 * D), reply: null, created_at: at(-19 * D), resolved_at: null, resolved_by: null },
@@ -343,5 +354,5 @@ const reminders = [
 module.exports = {
   id,
   users,
-  tables: { privacy_requests, data_incidents, retention_runs, chargebacks, buyer_ratings, seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, support_tickets, support_messages, sos_alerts, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies, credit_entries, referral_rules, referral_codes, referrals, reminders },
+  tables: { fraud_flags, fraud_flag_checks, privacy_requests, data_incidents, retention_runs, chargebacks, buyer_ratings, seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, support_tickets, support_messages, sos_alerts, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies, credit_entries, referral_rules, referral_codes, referrals, reminders },
 };

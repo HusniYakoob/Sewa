@@ -120,3 +120,4 @@ chargebacks_seller_id_fkey|chargebacks|seller_id|seller_profiles|id
 chargebacks_resolved_by_fkey|chargebacks|resolved_by|profiles|id
 privacy_requests_user_id_fkey|privacy_requests|user_id|profiles|id
 privacy_requests_resolved_by_fkey|privacy_requests|resolved_by|profiles|id
+fraud_flag_checks_checked_by_fkey|fraud_flag_checks|checked_by|profiles|id

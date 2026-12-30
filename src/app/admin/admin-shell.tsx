@@ -22,6 +22,7 @@ export type Counts = {
   sos: number;
   chargebacks: number;
   privacy: number;
+  flags: number;
 };
 
 /** The console's sections, grouped by the kind of work. */
@@ -49,6 +50,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { href: "/admin/support", label: "Support Inbox", icon: "support_agent", badge: "support" },
       { href: "/admin/reports", label: "Reports", icon: "flag", badge: "reports" },
+      { href: "/admin/flags", label: "Fraud Flags", icon: "report", badge: "flags" },
       { href: "/admin/privacy", label: "Privacy", icon: "lock", badge: "privacy" },
     ],
   },
@@ -196,7 +198,7 @@ export function AdminShell({
   const [shownFor, setShownFor] = useState(pathname);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const menuBtn = useRef<HTMLButtonElement>(null);
-  const waiting = counts.refunds + counts.nic + counts.ads + counts.companies + counts.reports + counts.support + counts.sos + counts.chargebacks + counts.privacy;
+  const waiting = counts.refunds + counts.nic + counts.ads + counts.companies + counts.reports + counts.support + counts.sos + counts.chargebacks + counts.privacy + counts.flags;
 
   // A new page closes the menu.
   if (shownFor !== pathname) {

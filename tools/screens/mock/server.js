@@ -190,6 +190,7 @@ const rpc = {
   // Setup steps before the first ad goes live (0039).
   seller_setup_missing_raw: (b) => setupMissing(b.p_seller),
   seller_setup_missing: (b) => setupMissing(b.p_seller),
+  open_fraud_flags: () => db.fraud_flags.filter((f) => !db.fraud_flag_checks.some((c) => c.flag_key === f.flag_key)),
   sellers_setup_missing: (b) => (b.p_sellers || []).map((s) => ({ seller_id: s, missing: setupMissing(s) })),
   record_chargeback: () => crypto.randomUUID(),
   settle_chargeback: () => ({ ok: true, taken_back: 0 }),
@@ -293,7 +294,11 @@ const server = http.createServer(async (req, res) => {
   if (m[1]) {
     const body = JSON.parse((await readBody(req)) || "{}");
     const fn = rpc[m[2]];
-    return send(res, 200, JSON.stringify(fn ? fn(body) ?? null : null));
+    const out = fn ? fn(body) ?? null : null;
+    const headers = {};
+    if (Array.isArray(out) && /count=/.test(req.headers["prefer"] || "")) headers["Content-Range"] = out.length ? `0-${out.length - 1}/${out.length}` : "*/0";
+    if (req.method === "HEAD") return send(res, 200, undefined, headers);
+    return send(res, 200, JSON.stringify(out), headers);
   }
   const table = m[2];
   if (!db[table]) return send(res, 404, { code: "42P01", message: `relation ${table} does not exist` });
