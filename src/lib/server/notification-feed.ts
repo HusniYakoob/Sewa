@@ -41,6 +41,7 @@ const ICON: Record<string, string> = {
   payout_failed: "error",
   bank_changed: "account_balance",
   admin_money_check: "verified_user",
+  system_alert: "error",
   dispute_opened: "report",
   dispute_refunded: "currency_exchange",
   dispute_refunded_seller: "report",

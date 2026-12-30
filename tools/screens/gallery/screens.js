@@ -164,6 +164,7 @@ const consoleScreens = [
   ["a-settings", "Setup", "Switches", "admin", "/admin/settings"],
   ["a-audit", "Setup", "Audit Log", "admin", "/admin/audit"],
   ["a-support", "Trust and Safety", "Support Inbox", "admin", "/admin/support"],
+  ["a-health", "Overview", "System Health", "admin", "/admin/health"],
   ["a-flags", "Trust and Safety", "Fraud Flags", "admin", "/admin/flags"],
   ["a-privacy", "Trust and Safety", "Privacy Requests and Breach Log", "admin", "/admin/privacy"],
   ["a-support-chat", "Trust and Safety", "Safety Help Chat After SOS", "admin", `/admin/support/${id(1801)}`],

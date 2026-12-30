@@ -121,6 +121,15 @@ const booking_pins = bookings.map((b, i) => ({
   end_pin_lat: b.completed_at ? 6.91478 : null, end_pin_lng: b.completed_at ? 79.85745 : null, end_pin_accuracy: b.completed_at ? 9 : null,
 }));
 // Chargebacks: two open (one for a job, one for a plan), one settled.
+// System health (0043): grouped errors and the alerts sent about them.
+const app_error_groups = [
+  { fingerprint: "e1", source: "client", path: "/chats/9b2c", message: "Failed to fetch", times: 5, people: 3, first_at: at(-20 * H), last_at: at(-35 * 60000), stack: null },
+  { fingerprint: "e2", source: "email", path: "outbox", message: "Email service answered 429: too many requests", times: 2, people: 0, first_at: at(-6 * H), last_at: at(-5 * H), stack: null },
+  { fingerprint: "e3", source: "server", path: "GET /booking/[id]", message: "Cannot read properties of null (reading 'scheduled_at')", times: 1, people: 1, first_at: at(-4 * D), last_at: at(-4 * D), stack: "TypeError: Cannot read properties of null (reading 'scheduled_at')\n    at BookingPage (src/app/(app)/booking/[id]/page.tsx:212:31)\n    at renderWithHooks (react-dom-server.js:1)" },
+];
+const system_alerts = [
+  { alert_key: "new_errors", reason: "1 new kind of error in the last 10 minutes, for example: Email service answered 429: too many requests", times: 2, first_at: at(-3 * D), last_sent_at: at(-6 * H) },
+];
 // Fraud flags (0042): what fraud_flags() would find, and two already checked.
 const fraud_flags = [
   { kind: "shared_device", flag_key: "shared_device:a1", people: [U.seller2, U.buyer2], strength: "high", detail: { devices: 1, device: "Samsung Galaxy A15", booked_each_other: true, invited_each_other: false }, last_at: at(-5 * H) },
@@ -354,5 +363,5 @@ const reminders = [
 module.exports = {
   id,
   users,
-  tables: { fraud_flags, fraud_flag_checks, privacy_requests, data_incidents, retention_runs, chargebacks, buyer_ratings, seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, support_tickets, support_messages, sos_alerts, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies, credit_entries, referral_rules, referral_codes, referrals, reminders },
+  tables: { app_error_groups, system_alerts, fraud_flags, fraud_flag_checks, privacy_requests, data_incidents, retention_runs, chargebacks, buyer_ratings, seller_holidays, booking_charges, booking_events, refunds, profiles, plans, seller_profiles, categories, subcategories, services, service_areas, blocked_words, service_packages, bookings, booking_pins, payments, conversations, messages, message_unsent, message_hides, support_tickets, support_messages, sos_alerts, reviews, app_settings, notifications, wallet_entries, nic_verifications, seller_payout_accounts, known_devices, reports, audit_logs, notification_settings, tasks, task_photos, seller_photos, task_questions, task_offers, money_checks, payouts, booking_photos, saved_addresses, service_photos, companies, credit_entries, referral_rules, referral_codes, referrals, reminders },
 };

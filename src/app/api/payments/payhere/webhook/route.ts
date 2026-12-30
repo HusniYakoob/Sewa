@@ -3,6 +3,7 @@ import { verifyNotifySignature, payhereEnv, PAYHERE_STATUS, formatAmount } from 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendSoon } from "@/lib/server/notify";
 import { settleBookingPayment } from "@/lib/server/booking-payment";
+import { logError } from "@/lib/server/error-log";
 import { isUuid } from "@/lib/server/guards";
 
 export const runtime = "nodejs";
@@ -189,6 +190,7 @@ export async function POST(req: Request) {
     if (error || res.error) {
       await logEvent(admin, res.error === "amount_mismatch" ? "amount_mismatch_charge" : "charge_failed", p);
       // A failure on our side: PayHere tries the message again.
+      if (error) await logError("webhook", error.message || "charge_paid failed", { path: "PayHere charge" });
       return error ? new NextResponse("retry", { status: 500 }) : NextResponse.json({ ok: true });
     }
     if (!res.already) await logEvent(admin, res.refunded ? "charge_late_refunded" : "charge_paid", p);
@@ -211,6 +213,7 @@ export async function POST(req: Request) {
   });
   if (result.event === "payment_failed") {
     await logEvent(admin, "booking_payment_failed", p);
+    await logError("webhook", "Booking payment could not be saved", { path: "PayHere booking" });
     // A failure on our side: PayHere tries the message again.
     return new NextResponse("retry", { status: 500 });
   }

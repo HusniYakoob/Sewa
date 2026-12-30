@@ -23,6 +23,7 @@ export type Counts = {
   chargebacks: number;
   privacy: number;
   flags: number;
+  health: number;
 };
 
 /** The console's sections, grouped by the kind of work. */
@@ -32,6 +33,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { href: "/admin", label: "Home", icon: "home" },
       { href: "/admin/money", label: "Money", icon: "account_balance" },
+      { href: "/admin/health", label: "System Health", icon: "error", badge: "health" },
     ],
   },
   {

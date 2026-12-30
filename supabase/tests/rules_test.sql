@@ -1587,3 +1587,29 @@ select count(*) from open_fraud_flags();
 select count(*) as seen from fraud_flag_checks;
 reset role;
 select set_config('request.jwt.claim.sub', '', false);
+
+-- ============================================================================
+-- 0043: error log, system health and alerts
+-- ============================================================================
+\echo '--- T294 errors are logged and grouped by kind, numbers aside (expect 3 rows, 2 kinds)'
+select log_app_error('server', 'Booking 1234 could not be loaded', '/booking/00000000-0000-0000-0000-0000000000a8?x=1', 'at page.tsx:10', 'd1', '00000000-0000-0000-0000-00000000000a');
+select log_app_error('server', 'Booking 99 could not be loaded', '/booking/00000000-0000-0000-0000-0000000000aa', null, null, null);
+select log_app_error('client', 'Cannot read properties of undefined', '/chats', null, null, null);
+select log_app_error('nonsense', 'ignored', null, null, null, null);
+select count(*) as rows, count(distinct fingerprint) as kinds from app_errors;
+select times, path from error_groups(24) where source = 'server';
+\echo '--- T295 new errors alert every admin once, not again within the hour (expect 1 or more sent, 1 notice per admin, 0 more)'
+select check_system_health() >= 1 as sent;
+select count(*) = (select count(*) from profiles where role = 'admin') as each_admin from notifications where kind = 'system_alert' and data ->> 'reason' like '2 new kinds of error%';
+select count(*) as again from (select check_system_health() as n) x where n > 0;
+\echo '--- T296 health summary has the counts (expect 3, true)'
+select (system_health() ->> 'errors_24h')::int as errors, system_health() ? 'emails_stuck' as has_emails;
+\echo '--- T297 customers cannot log, read or check (expect 3 permission denied, 0 rows)'
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false);
+select log_app_error('client', 'x', null, null, null, null);
+select system_health();
+select check_system_health();
+select count(*) as seen from app_errors;
+reset role;
+select set_config('request.jwt.claim.sub', '', false);

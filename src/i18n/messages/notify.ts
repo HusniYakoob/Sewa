@@ -154,6 +154,10 @@ const en = {
       title: "Money Check Found Problems",
       body: "The nightly money check found {count} problems. Please look at them in the console.",
     },
+    system_alert: {
+      title: "Something Needs a Look",
+      body: "{reason} Open System Health in the console for details.",
+    },
     dispute_opened: {
       title: "Problem Reported",
       body: "The customer reported a problem with {service} on {date}. Sewa will review it, and your payment is held until then.",
@@ -400,6 +404,7 @@ const en = {
     bank_changed: "Check Your Bank Details",
     payout_failed: "Check Your Bank Details",
     admin_money_check: "Open Money",
+    system_alert: "Open System Health",
     dispute_opened: "View the Report",
     dispute_refunded: "View the Booking",
     dispute_refunded_seller: "View the Booking",
@@ -611,6 +616,10 @@ const si: typeof en = {
     admin_money_check: {
       title: "මුදල් පරීක්ෂාවේ ගැටලු",
       body: "රාත්‍රී මුදල් පරීක්ෂාවෙන් ගැටලු {count}ක් හමු විය. කරුණාකර කොන්සෝලයේ ඒවා බලන්න.",
+    },
+    system_alert: {
+      title: "යමක් පරීක්ෂා කළ යුතුයි",
+      body: "{reason} විස්තර සඳහා කොන්සෝලයේ System Health විවෘත කරන්න.",
     },
     dispute_opened: {
       title: "ගැටලුවක් දන්වා ඇත",
@@ -857,6 +866,7 @@ const si: typeof en = {
     bank_changed: "ඔබේ බැංකු විස්තර පරීක්ෂා කරන්න",
     payout_failed: "ඔබේ බැංකු විස්තර පරීක්ෂා කරන්න",
     admin_money_check: "මුදල් විවෘත කරන්න",
+    system_alert: "System Health විවෘත කරන්න",
     dispute_opened: "වාර්තාව බලන්න",
     dispute_refunded: "වෙන්කිරීම බලන්න",
     dispute_refunded_seller: "වෙන්කිරීම බලන්න",
@@ -1068,6 +1078,10 @@ const ta: typeof en = {
     admin_money_check: {
       title: "பணச் சோதனையில் சிக்கல்கள்",
       body: "இரவுநேரப் பணச் சோதனையில் {count} சிக்கல்கள் கண்டறியப்பட்டன. கன்சோலில் அவற்றைப் பாருங்கள்.",
+    },
+    system_alert: {
+      title: "ஒன்றைப் பார்க்க வேண்டும்",
+      body: "{reason} விவரங்களுக்கு கன்சோலில் System Health ஐத் திறக்கவும்.",
     },
     dispute_opened: {
       title: "பிரச்சினை தெரிவிக்கப்பட்டது",
@@ -1314,6 +1328,7 @@ const ta: typeof en = {
     bank_changed: "உங்கள் வங்கி விவரங்களைச் சரிபாருங்கள்",
     payout_failed: "உங்கள் வங்கி விவரங்களைச் சரிபாருங்கள்",
     admin_money_check: "பணத்தைத் திறக்கவும்",
+    system_alert: "System Health ஐத் திறக்கவும்",
     dispute_opened: "புகாரைப் பார்க்கவும்",
     dispute_refunded: "முன்பதிவைப் பார்க்கவும்",
     dispute_refunded_seller: "முன்பதிவைப் பார்க்கவும்",

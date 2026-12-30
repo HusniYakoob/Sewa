@@ -7,6 +7,7 @@ import type { NoticeKind } from "@/i18n/messages/notify";
 import { dateTag, fill, formatDateTime, formatTime, hoursLabel } from "@/i18n/format";
 import { formatLKR } from "@/lib/pricing";
 import { sendEmail, emailLayout } from "./email";
+import { logError } from "./error-log";
 import { sendSms } from "./sms";
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -186,6 +187,7 @@ export async function processOutbox(): Promise<number> {
 }
 
 async function finish(admin: Admin, id: string, result: { sent?: boolean; skipped?: string; error?: string }) {
+  if (!result.sent && !result.skipped) await logError("email", result.error ?? "Email or text failed to send", { path: "outbox" });
   await admin
     .from("notification_outbox")
     .update(

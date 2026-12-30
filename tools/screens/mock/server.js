@@ -190,6 +190,12 @@ const rpc = {
   // Setup steps before the first ad goes live (0039).
   seller_setup_missing_raw: (b) => setupMissing(b.p_seller),
   seller_setup_missing: (b) => setupMissing(b.p_seller),
+  system_health: () => ({
+    errors_24h: 7, error_kinds_24h: 2, emails_waiting: 3, emails_stuck: 0, emails_failed_24h: 1, last_email_sent: new Date(Date.now() - 4 * 60000).toISOString(),
+    failed_jobs_24h: [], last_cleanup: new Date(Date.now() - 14 * 3600000).toISOString(), last_money_check: new Date(Date.now() - 13 * 3600000).toISOString(),
+    alerts: db.system_alerts,
+  }),
+  error_groups: () => db.app_error_groups,
   open_fraud_flags: () => db.fraud_flags.filter((f) => !db.fraud_flag_checks.some((c) => c.flag_key === f.flag_key)),
   sellers_setup_missing: (b) => (b.p_sellers || []).map((s) => ({ seller_id: s, missing: setupMissing(s) })),
   record_chargeback: () => crypto.randomUUID(),
